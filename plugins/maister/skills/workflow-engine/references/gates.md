@@ -446,6 +446,10 @@ Once the gate is continued, `gate-brief` and `gate-request` refuse it in every f
 already answered — and the writer refuses a decision or a status change over the config's
 (`state-gate-config-continued`): show the line and go on.
 
+<!-- claude-code -->
+In an autonomous run, a due gate that `auto_continue` does not list and whose recommendation is a plain continue is recorded `by: run`, with `autonomous: true`, and the brief prints `decided:` in place of the question. A granting continue, a stop, a revise, no recommendation or a held choice is asked as above, a `say:` line giving the reason first. Print `reference --at="references/autonomous-mode.md § Checkpoints"` for the cases.
+
+<!-- /claude-code -->
 ## Driver-suspended mode — the write order
 
 With `driver.kind` `cockpit` or `dispatch` the engine does not ask. It suspends, in this

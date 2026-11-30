@@ -137,6 +137,8 @@ A run changes your working tree and commits nothing. It ends with a summary, a c
 
 `/maister:work` takes a description, or an issue from GitHub, Jira or Azure DevOps.
 
+On Claude Code, `--autonomous` on `/maister:development`, `/maister:quick-dev` or `/maister:quick-bugfix` takes the recommended answers and asks you only at the hard stops; see [Autonomous mode](docs/workflows.md#autonomous-mode).
+
 Workflows hand over to each other. Pass a finished research or product-design task to development, and its report, brief and screens become the starting point:
 
 ```bash
@@ -280,6 +282,7 @@ Every setting in `.maister/config.yml`, the task directory layout and the subage
 | Checkpoints | Options, with the detail beside the one you are on | The same detail, in the question |
 | Run status in the terminal | A band above the prompt and a panel at each checkpoint | Not drawn |
 | Implementation and verification | Each loop runs in a subagent of its own | The loops run in your session |
+| `--autonomous` runs | Take the recommended answers and stop only at the hard stops | Flag not taken; every checkpoint is asked |
 | Browser steps | `playwright-cli`, a Playwright MCP server, Claude in Chrome or the desktop app's browser | `playwright-cli` |
 
 Browser checks, user guides with screenshots and the mockup gallery use the browser tool your session already has. Maister ships none, and without one those steps are offered without the browser.
@@ -344,6 +347,32 @@ claude plugin update maister@maister-plugins-beta
 On GitHub Copilot CLI, `copilot plugin update maister@maister-plugins-beta` does the same.
 
 On Claude Code, if two channels are enabled together, a warning at session start names both and the command that disables each, and workflows do not start or resume until only one is enabled and the session restarted. [Troubleshooting](docs/troubleshooting.md) has the fix.
+
+</details>
+
+<details>
+<summary><b>Installing a branch or a local checkout</b></summary>
+
+To try an unreleased branch on Claude Code, install it from a GitHub ref or from a clone on disk. The branch's marketplace has the same name as one you may already have (`maister-plugins` on `master` and feature branches cut from it, `maister-plugins-beta` on `beta`), so remove that one first:
+
+```bash
+/plugin uninstall maister@maister-plugins
+/plugin marketplace remove maister-plugins
+```
+
+Then add the branch, either from GitHub (`<owner>/<repo>#<branch>`) or from a local clone checked out on it, and install:
+
+```bash
+/plugin marketplace add SkillPanel/maister#<branch>
+# or: /plugin marketplace add /absolute/path/to/maister
+/plugin install maister@maister-plugins
+```
+
+Start a new session afterwards. After pulling new commits into the clone, or pushing to the branch, run `claude plugin marketplace update maister-plugins` and `claude plugin update maister@maister-plugins`, then start a new session.
+
+For a single session without installing anything, start Claude Code with the plugin folder of a clone: `claude --plugin-dir /absolute/path/to/maister/plugins/maister`. Disable an installed Maister for that session, or the two copies are both enabled.
+
+To go back to the released version, remove the branch's marketplace the same way and add `SkillPanel/maister` again.
 
 </details>
 

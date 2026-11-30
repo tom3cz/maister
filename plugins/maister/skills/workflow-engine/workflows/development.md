@@ -679,6 +679,10 @@ true recommends `continue-to-browser-checks`, false or absent
 `continue-past-verification`, each with its reason in the change's own terms
 ("The change adds a page; driving it in a browser catches what the reviews
 cannot"). The seed is never mirrored from the gate's answer.
+<!-- claude-code -->
+
+In an autonomous run, print `reference --at="references/autonomous-mode.md § Verification"` for the stopping question, the warnings left open and the browser recommendation.
+<!-- /claude-code -->
 
 **Budget.** Fix the failing tests and re-run, three times over, before asking
 the operator how to proceed.
@@ -912,6 +916,10 @@ grounding pack, **Done** holds the summary's "Refreshed the grounding pack
 (digest …)" line copied word for word from the summary, not a retelling of it;
 and when the run made no commit, the commit line says the pack folder goes into
 that commit.
+<!-- claude-code -->
+
+In an autonomous run the close carries an **Autonomous decisions** part between **Done** and **Next**: a line for every decision `prior-context` marks `— autonomous`, as printed, then a line for every warning the verification proceeded past. Leave the part out when there is nothing to list. Print `reference --at="references/autonomous-mode.md § The close"` for its place.
+<!-- /claude-code -->
 
 **Standard candidates in the close**: when step 4 filed candidates,
 `run-complete` prints the run's candidate lines on stderr, right below its

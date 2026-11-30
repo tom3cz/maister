@@ -433,3 +433,64 @@ test('every section the fold changed stays within the print budget in both trees
   }
   assert.ok(printedSection(ENGINE_TREES()[1][1], 'SKILL.md').length <= 19906, 'the Copilot engine skill');
 });
+
+// The autonomous-mode passages: Claude-only text in eight markdown files, every
+// one dropped by the Copilot build. They add no rule of their own: the rules
+// live in references/autonomous-mode.md.
+
+const PLUGIN = path.resolve(ENGINE_DIR, '../..');
+const AUTONOMOUS_FILES = [
+  'skills/workflow-engine/SKILL.md',
+  'skills/workflow-engine/references/gates.md',
+  'skills/workflow-engine/references/in-node-questions.md',
+  'skills/workflow-engine/workflows/development.md',
+  'skills/orchestrator-framework/references/orchestrator-patterns.md',
+  'skills/development/SKILL.md',
+  'skills/quick-dev/SKILL.md',
+  'skills/quick-bugfix/SKILL.md',
+];
+
+test('the engine skill\'s autonomous passage sits after the Step 0 run and before the pointer to Starting a run, and the Step 0 run stays unbroken', () => {
+  const text = skill();
+  const full = text.indexOf('Full framework rule: `../orchestrator-framework/references/orchestrator-patterns.md` § 2 and § 2.1.');
+  const pointer = text.indexOf('Steps 1–5 are in *Starting a run*');
+  const passage = text.indexOf('references/autonomous-mode.md');
+  assert.ok(full > 0 && pointer > full, 'the Step 0 run and the pointer are both there');
+  assert.ok(passage > full && passage < pointer, 'the passage is between them');
+  assert.ok(text.includes(collapse(STEP_ZERO)), 'the Step 0 run is word for word');
+  const marked = fs.readFileSync(SKILL, 'utf8').split('\n').filter(line => line.trim() === '<!-- claude-code -->');
+  assert.ok(marked.length >= 1, 'the passage is a Claude Code passage');
+});
+
+test('the engine skill still prints within 20,000 characters with the autonomous passage', () => {
+  const { length } = printedSection(ENGINE_DIR, 'SKILL.md');
+  assert.ok(length <= 20_000, `SKILL.md prints ${length}`);
+});
+
+test('the Copilot build names neither the autonomous reference nor the flag in the eight files that carry the passages', () => {
+  for (const file of AUTONOMOUS_FILES) {
+    const built = fs.readFileSync(path.join(variantRoot(), file), 'utf8');
+    assert.ok(!built.includes('autonomous-mode.md'), `${file}: no autonomous-mode.md`);
+    assert.ok(!built.includes('--autonomous'), `${file}: no --autonomous`);
+    assert.ok(!built.includes('--no-questions'), `${file}: no --no-questions`);
+    assert.ok(fs.readFileSync(path.join(PLUGIN, file), 'utf8').includes('autonomous-mode.md'), `${file}: the source points to the reference`);
+  }
+});
+
+test('the Copilot build\'s quick-bugfix Step 4 is the rewritten master text, with no passage text and no extra blank line', () => {
+  const built = fs.readFileSync(path.join(variantRoot(), 'skills/quick-bugfix/SKILL.md'), 'utf8');
+  const start = built.indexOf('### Step 4: Plan the Fix');
+  const end = built.indexOf('### Step 5:');
+  assert.ok(start > 0 && end > start, 'Step 4 is there');
+  const step = built.slice(start, end);
+  for (const line of [
+    '### Step 4: Plan the Fix',
+    '**Plan content:**',
+    '### Approval Gate: Mandatory Sections',
+    '**BLOCKING: Do NOT ask for approval until the plan contains:**',
+    'add it before asking for approval.',
+  ]) assert.ok(step.includes(line), `Step 4 keeps ${line}`);
+  assert.ok(step.includes('**Draft the fix plan without creating, editing or deleting any project file'), 'the rewritten plan line');
+  assert.ok(!/inline|autonomous/i.test(step), 'no passage text');
+  assert.ok(!/\n\n\n/.test(built), 'the build left no doubled blank line');
+});

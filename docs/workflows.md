@@ -91,6 +91,41 @@ Always asked:
 Asked when their step ran: **Failing test** (continue or stop), **UI mockups** (continue, revise
 the mockups, or stop), **Browser checks** (continue or stop), **User documentation** (continue or stop).
 
+### Autonomous mode
+
+Claude Code only. With `--autonomous` (or `--no-questions`) the run takes the recommended answer at
+each checkpoint and in a step's questions, and carries on without waiting for you. The token counts
+only when it is a standalone word leading or trailing the arguments; inside a quoted span or in the
+middle of the description it is part of the description. Each start and each resume of an autonomous
+run prints a line saying so.
+
+The run still stops and asks you when:
+
+- a checkpoint's recommended option would push the branch or open a pull request;
+- a checkpoint has no recommendation, or recommends a stop or a revision;
+- a question has no recommended answer, or its recommended answer stops the run;
+- a choice is held for a later checkpoint;
+- a task group has already been retried once on a default answer in this attempt;
+- the verification loop ends with a critical issue open, or the recommended answer to a critical
+  finding is to accept the risk;
+- the verification loop ends with a test or check failing that the change made fail, whatever
+  the severity of its finding;
+- a step's recovery budget is spent after its last attempt fails;
+- a wave would pass the model budget your project sets for the implementer.
+
+A stop is asked exactly as an interactive run asks it, and the run stays autonomous afterwards.
+Other warnings left open at verification do not stop the run; they are listed in the run's final summary,
+under *Autonomous decisions*, with every other decision the run took without asking.
+
+This is unrelated to the autonomy policy ceiling a project sets for driven runs
+(`orchestrator.options.ceiling`). It is not a permission mode either: a tool-permission prompt still
+stops the run until you answer it.
+
+To take a running autonomous task back under your control, resume it with
+`/maister:development <task folder> --interactive`. `/maister:work` does not pass the flag on, so
+resume through `/maister:development`. Decisions already recorded stay as they are, and every later
+checkpoint is asked. `--autonomous` on a resume turns the mode back on.
+
 ### Building on earlier work
 
 - **Research.** `--research=<research task directory>` copies the research into

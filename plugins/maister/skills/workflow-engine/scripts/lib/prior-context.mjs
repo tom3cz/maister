@@ -276,7 +276,8 @@ function decisionLine(index, item) {
   const decision = decisionOf(item);
   if (decision === null) return `[${index}] ${listItemText('decisions', item)}`;
   const id = typeof decision.question_id === 'string' && decision.question_id !== '' ? ` — id: ${scalarText(decision.question_id)}` : '';
-  return `[${index}] ${scalarText(decision.decision)} — by: ${decision.by}${id}`;
+  const autonomous = decision.autonomous === true ? ' — autonomous' : '';
+  return `[${index}] ${scalarText(decision.decision)} — by: ${decision.by}${id}${autonomous}`;
 }
 
 /**

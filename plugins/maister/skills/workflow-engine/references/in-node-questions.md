@@ -570,6 +570,10 @@ nothing is asked and the default is taken. Asking in session anyway is never rig
 
 ## When nobody can be asked
 
+<!-- claude-code -->
+An autonomous run asked in session (`references/autonomous-mode.md`) takes the recommended option of a question that has one, recorded `by: default` with `autonomous: true`, and asks a question with none. This is the one exception to "A decision a delegate returns is asked" (§ *In-node questions*), and only within the hard stops, which are asked whoever returned them. Print `reference --at="references/autonomous-mode.md § In-step questions"` and `reference --at="references/autonomous-mode.md § Hard stops"`.
+
+<!-- /claude-code -->
 **Every in-node question names its default**, once, in the *Without question sets* line of its
 node's *Asks* part — taken under a driver without question sets, or for a question a node
 reaches after its follow-up rounds are spent. The families and what each

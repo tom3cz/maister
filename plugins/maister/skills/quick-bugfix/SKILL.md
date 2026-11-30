@@ -45,6 +45,10 @@ For complex bugs that grow beyond a quick fix, offers to switch to a full develo
   "Describe the bug — what's the expected behavior vs actual behavior?"
   ```
 
+<!-- claude-code -->
+Strip a standalone `--autonomous` or `--no-questions` token from the argument first, by the rule `node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at="references/autonomous-mode.md § The flag"` prints, and print a one-line mode notice. The rest of this step applies as written; the steps below say what the mode changes.
+
+<!-- /claude-code -->
 ### Step 2: Discover Standards
 
 Discover the project's standards as part of analysis and planning (Steps 3–4), relevant to the bug area — not as a bulk upfront read. The Standards Compliance Checklist reference says where the standards come from, how the plan's checklist is written and how it is verified. Before Step 4, print it from the project root with `node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference` and one `--at="skills/orchestrator-framework/references/standards-compliance-checklist.md § <section>"` for each of its sections — *Where the standards come from*, *Writing the checklist*, *When there are no standards* and *Verifying the checklist* — in one call (the plugin root two levels above this skill's base directory, as an absolute path), never with the read tool, since the plugin sits outside the project and a host may stop the run to ask before that read.
@@ -77,6 +81,10 @@ Use AskUserQuestion — "This bug looks bigger than a quick fix: \<the signals, 
   1. "Switch to a full development run (Recommended): \<the strongest signal\>" — invoke `maister:development` with the Skill tool now, its argument the bug description followed by the analysis so far (root-cause hypothesis, affected files, covering tests), so the run starts from it; this quick fix ends here
   2. "Continue with the quick fix" — proceed, accepting the complexity
 
+<!-- claude-code -->
+In an autonomous run, escalate without asking: invoke `maister:development` with the Skill tool, its argument `--autonomous` on the first line, then the bug description and the analysis so far as above. This quick fix ends here.
+
+<!-- /claude-code -->
 **If no escalation needed or user chooses to continue:** proceed to Step 4.
 
 ### Step 4: Enter Planning Mode
@@ -85,6 +93,10 @@ Use AskUserQuestion — "This bug looks bigger than a quick fix: \<the signals, 
 
 Standards context from Step 2 and analysis from Step 3 MUST inform the plan.
 
+<!-- claude-code -->
+In an autonomous run, do not enter plan mode: print the fix plan inline in your message, with every mandatory section below, and go on to Step 5 without waiting for approval.
+
+<!-- /claude-code -->
 **Plan file content:**
 
 ```markdown
@@ -145,6 +157,10 @@ If any section is missing, add it before calling ExitPlanMode.
   - one to three generated conditions the bug might need, from the analysis ("Only with an empty cart", "Only after a session timeout"), each rerunning the test under it
   - the user's own condition is the Other answer
 
+<!-- claude-code -->
+In an autonomous run, re-investigate without asking, up to 3 times (re-read the description, check the conditions, write a new reproduction), and ask the question above only when the test still passes after the third.
+
+<!-- /claude-code -->
 ### Step 6: Fix & Verify (TDD Green)
 
 **Implement the fix:**
@@ -166,6 +182,10 @@ If any section is missing, add it before calling ExitPlanMode.
 **If still failing after 3 attempts:**
 - Stop and report the findings, then ask as the escalation check does: "Switch to a full development run (Recommended): three fixes did not pass" starts `maister:development` with the findings; "Stop here" leaves the change as it is
 
+<!-- claude-code -->
+In an autonomous run, three failed fixes escalate as Step 3 does, without asking: hand over to `maister:development` with `--autonomous` as the first line of the argument, then the findings.
+
+<!-- /claude-code -->
 ### Step 7: Summary
 
 **Provide completion summary:**
@@ -178,6 +198,10 @@ If any section is missing, add it before calling ExitPlanMode.
 - **Tests**: Which tests were run and their results (including the TDD red→green transition)
 - **Commit suggestion**: Propose a commit message, with no attribution trailer (no `Co-Authored-By`, no "Generated with" line) unless the project's own instructions ask for one
 
+<!-- claude-code -->
+In an autonomous run, the summary also lists what was decided without asking, one line each: an escalation not asked, a re-investigation, a plan printed instead of approved.
+
+<!-- /claude-code -->
 **Post-implementation standards check (mandatory):** after the test is green, go through the `## Standards Compliance Checklist` from the plan file and verify each item as the reference's *Verifying the checklist* says — mark pass/fail and report it in the summary. Address any failure before marking the task complete.
 
 **Docs index (mandatory):** the fix never edits `.maister/docs/INDEX.md` or anything under `.maister/docs/standards/`; name every document it changed under `.maister/docs/` in the summary. A convention worth keeping is suggested in one line for `/maister:standards-update`, never written into a standards file here.

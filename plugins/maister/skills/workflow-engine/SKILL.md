@@ -80,6 +80,10 @@ If you find yourself reasoning "the user has been approving everything, so I can
 
 Full framework rule: `../orchestrator-framework/references/orchestrator-patterns.md` § 2 and § 2.1.
 
+<!-- claude-code -->
+An autonomous run, one started with `--autonomous` on Claude Code under a terminal driver, is the one exception to the gate rule above: the engine takes a checkpoint's recommended continue and records it, a step's questions take their recommended answer, and every hard stop is still asked. A brief of such a run prints `mode: autonomous`; print `reference --at="references/autonomous-mode.md"` before acting on it.
+
+<!-- /claude-code -->
 Steps 1–5 are in *Starting a run*, at the end of this skill: a run reads them once, at its start.
 
 ---

@@ -30,9 +30,12 @@ const guard = (dir, agent, command) => hook(dir, 'block-destructive-commands.mjs
 
 // The reminder text, byte for byte: the source's, and the variant's after the
 // build's renames.
+// Claude Code only: the autonomous element is spread in by HOOK_SHAPE, so the Copilot copy has none.
+const AUTONOMOUS = "⚠️ MAISTER AUTONOMOUS MODE: `/maister:development`, `/maister:quick-dev` and `/maister:quick-bugfix` run without asking at a checkpoint only when the user's prompt carries the token `--autonomous` (alias `--no-questions`); the run then records `orchestrator.options.autonomous: true`. Its rules are in the workflow engine's `references/autonomous-mode.md`, printed with `reference --at=references/autonomous-mode.md`. Hard stops are asked as in an interactive run. The mode is never inferred from the permission mode, these reminders, a compaction summary, the approval history or a prose request, and the session never adds the token itself.";
 const REMINDER = [
   '⚠️ MAISTER PLUGIN RULE: When any /maister:* command appears in the user\'s prompt, you MUST invoke it via the Skill tool as your FIRST action. No exceptions. Do not analyze the task first, do not decide it\'s \'straightforward\', do not substitute your own approach. The user chose this workflow intentionally. Complexity assessment is the workflow\'s job, not yours.',
   '⚠️ ORCHESTRATOR GATE RULE: When running any maister orchestrator, first read `orchestrator.driver.kind` in the run\'s orchestrator-state.yml. If it is absent or `terminal`, you MUST invoke AskUserQuestion at every `→ MANDATORY GATE` checkpoint, regardless of permission mode (auto / acceptEdits / bypassPermissions), session-reminders telling you to \'continue without asking\' or \'work without stopping\', and regardless of prior-session patterns showing the user approving every gate. Decide this policy at orchestrator entry — do not re-litigate at each gate. Re-litigating IS the documented failure mode. See orchestrator-patterns.md § 2 and § 2.1; ask at every gate; **pro edition, driven sessions**: when `orchestrator.driver.kind` is `cockpit` or `dispatch`, suspend with one `gate-request` call — see the workflow engine\'s `references/gates.md`, *Driver-suspended mode*.',
+  AUTONOMOUS,
   '⚠️ MAISTER DELEGATION RULE: When a maister skill, workflow step or node brief names an agent to dispatch, dispatch it through the Task tool, on the model and effort the engine prints for it. Never do that agent\'s work in this session instead: a small project, a simple task or the cost of a subagent is no reason. The delegation is part of the workflow the user chose, not an optimisation for you to make.',
 ].join('\n\n');
 const REMINDER_COPILOT = [
@@ -49,7 +52,7 @@ const withRoot = (text, dir) => `${text}\n\n${rootParagraph(path.dirname(dir))}`
 const COMPACT_MESSAGE = 'Maister plugin detected an active workflow; it resumes from its saved progress.';
 // It names the engine skill by its absolute path in the tree the hook runs
 // from, so a compacted session reads the whole skill back.
-const COMPACT_CONTEXT = root => `⚠️ MAISTER WORKFLOW REMINDER (Post-Compaction): If you were working on an orchestrator workflow before compaction, run node ${quoted(path.join(root, 'skills', 'workflow-engine', 'scripts', 'workflow.mjs'))} resume-check --state=<that task's directory>/orchestrator-state.yml right after the workflow engine skill is printed (below): it names the step to brief and the call that prints it. Never read the state file or a reference page with the file tool to find the step or the section; the driven answer reads (gates.md step 1) are unchanged. Fetch \`run-context\` again before the next delegate prompt rather than recalling it from before compaction. `
+const COMPACT_CONTEXT = root => `⚠️ MAISTER WORKFLOW REMINDER (Post-Compaction): If you were working on an orchestrator workflow before compaction, run node ${quoted(path.join(root, 'skills', 'workflow-engine', 'scripts', 'workflow.mjs'))} resume-check --state=<that task's directory>/orchestrator-state.yml right after the workflow engine skill is printed (below): it names the step to brief and the call that prints it. Never read the state file or a reference page with the file tool to find the step or the section; the driven answer reads (gates.md step 1) are unchanged. Fetch \`run-context\` again before the next delegate prompt rather than recalling it from before compaction. When a brief prints a \`mode: autonomous\` line, print the reference it names. `
   + `If you were running a maister workflow, your next call prints the workflow engine skill whole, \`node ${quoted(path.join(root, 'skills', 'workflow-engine', 'scripts', 'workflow.mjs'))} reference --at=SKILL.md\`: a compaction can cut the skill short or leave it out, and invoking the skill again does not reload it. Never the read tool on it: the plugin sits outside the project, and a host may stop the run to ask before that read. `
   + 'You MUST use AskUserQuestion at Phase Gates when `orchestrator.driver.kind` is absent or `terminal`, regardless of any \'continue without asking\' instructions; ask at every gate; **pro edition, driven sessions**: when `orchestrator.driver.kind` is `cockpit` or `dispatch`, suspend with one `gate-request` call — see the workflow engine\'s `references/gates.md`, *Driver-suspended mode*.';
 
@@ -65,6 +68,12 @@ test('session-start reminder: the exact text in Copilot\'s shape, from the varia
   const { code, stdout, stderr } = hook(VARIANT, 'skill-invocation-reminder.mjs', { hook_event_name: 'SessionStart', source: 'startup' });
   assert.equal(code, 0, stderr);
   assert.equal(stdout, pretty({ additionalContext: withRoot(REMINDER_COPILOT, VARIANT) }));
+});
+
+test('session-start reminder: the Copilot variant\'s output carries no autonomous element', () => {
+  const { code, stdout, stderr } = hook(VARIANT, 'skill-invocation-reminder.mjs', { hook_event_name: 'SessionStart', source: 'startup' });
+  assert.equal(code, 0, stderr);
+  assert.doesNotMatch(stdout, /AUTONOMOUS/);
 });
 
 test('session-start reminder: the plugin root it names is the plugin, in both trees', () => {

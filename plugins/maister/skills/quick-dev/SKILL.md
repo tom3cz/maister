@@ -12,6 +12,10 @@ This works exactly as if you asked the main agent to implement the task directly
 
 1. **Get the task** — Use the argument if provided. If none, take it from the recent conversation (what was just discussed, an error, a request left open). Only when nothing there is inferable, ask in plain text — "What would you like to implement?" — and wait for the answer: with nothing to pick from it is not a question-tool call, which takes two options or more on Claude Code.
 
+<!-- claude-code -->
+Before step 1 reads the argument, strip a standalone `--autonomous` or `--no-questions` token by the rule `node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at="references/autonomous-mode.md § The flag"` prints, and print a one-line mode notice; step 1 applies as written.
+
+<!-- /claude-code -->
 2. **Implement it** — Explore the relevant code and make the changes exactly as you normally would for a direct development request.
 
 3. **Discover and enforce standards (the addition)** — Before coding, take the Standards Compliance Checklist reference: print it from the project root with `node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference` and one `--at="skills/orchestrator-framework/references/standards-compliance-checklist.md § <section>"` for each of its sections — *Where the standards come from*, *Writing the checklist*, *When there are no standards* and *Verifying the checklist* — in one call (the plugin root two levels above this skill's base directory, as an absolute path), never with the read tool, since the plugin sits outside the project and a host may stop the run to ask before that read. Follow its *Where the standards come from* as you work — including reading a new area's standards before coding it — and apply the matched standards while implementing.

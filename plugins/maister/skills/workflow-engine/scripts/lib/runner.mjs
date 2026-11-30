@@ -195,6 +195,7 @@ import { ACCEPT_OPTION } from './finding-brief.mjs';
 import { ROUNDS_MAX, checkSet, roundsAsked } from './question-set.mjs';
 import { isClassedItem } from './question-triage.mjs';
 import { hostSession } from './display-files.mjs';
+import { autonomousRun } from './autonomous-mode.mjs';
 import { stamp } from '../../../../lib/canonical.mjs';
 import { GROUP_ID_PATTERN, groupSlug } from './group-id.mjs';
 
@@ -477,8 +478,12 @@ function verificationStep({ run, node, answered, warnings, ok }) {
   // stopping question is put: `decide()` may collect and then take the defaults.
   let counts = null;
   const open = () => (counts ??= openCounts(result, runDir, warnings));
-  // Nobody answered the stopping question: undecided while a warning or critical is open.
-  const fallback = () => (open().critical + open().warning > 0 ? 'undecided' : 'continue');
+  // Nobody answered the stopping question: undecided while a critical is open,
+  // and while a warning is open unless the run is autonomous (it lets warnings
+  // go on) — but never past a test or check the change made fail, whatever its
+  // finding's severity: that is a hard stop for an autonomous run too.
+  const fallback = () => (open().critical > 0 || (open().warning > 0 && (!autonomousRun(doc) || introducedFailing(result, runDir)))
+    ? 'undecided' : 'continue');
   return decide({
     run, node, dir, answered,
     collect: () => {
@@ -522,6 +527,20 @@ function openCounts(result, runDir, warnings) {
     : `neither the result nor ${file} carries the critical and warning counts`;
   warnings.push(`runner-counts-unread: ${missing}; read as a critical open`);
   return { critical: 1, warning: 0 };
+}
+
+/**
+ * Whether the merged findings file the result names holds a test or a check
+ * that fails because of the change (`failures.introduced`, which findings-merge
+ * keeps apart from the counts). False with no file, or one without that
+ * part: a test suite that never ran is the checkpoint's to withhold.
+ */
+function introducedFailing(result, runDir) {
+  const file = typeof result.findings_path === 'string' ? result.findings_path : null;
+  const introduced = file === null ? null : readJson(path.resolve(runDir, file))?.failures?.introduced;
+  if (!isPlainObject(introduced)) return false;
+  return (Number.isInteger(introduced.tests) && introduced.tests > 0)
+    || (Array.isArray(introduced.checks) && introduced.checks.length > 0);
 }
 
 /**

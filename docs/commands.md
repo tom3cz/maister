@@ -152,6 +152,8 @@ when it does; there is no task-type flag.
 | `--architecture=PATH` | Build within a high-level design, a design document or a research task that wrote one: its interfaces, contracts and decisions constrain the specification and the plan |
 | `--sequential` | Run task groups one at a time instead of in parallel waves |
 | `--publish` | Approving the plan also publishes: when the run finishes it commits on its own branch, pushes it and opens a pull request, or updates the one already open from that branch |
+| `--autonomous` / `--no-questions` | Claude Code only. Takes the recommended answer at each checkpoint and in a step's questions, and stops only at the hard stops listed in [Autonomous mode](workflows.md#autonomous-mode) |
+| `--interactive` | On resume only: turns autonomous mode off for the rest of the run, so every later checkpoint is asked |
 
 See [Notes for every workflow command](#notes-for-every-workflow-command) for starting without a
 description, resuming and flags that are not taken.
@@ -384,6 +386,9 @@ touches, and reports a pass or fail Standards Compliance Checklist at the end.
 
 **When to use**: the task is clear and needs no architectural decisions.
 
+`--autonomous` (or `--no-questions`) prints one line saying the run is autonomous. The command asks
+nothing of its own accord, so the flag changes nothing else. Claude Code only.
+
 ### `/maister:quick-plan [task description]`
 
 Plan mode with the project's standards folded in. The plan names the standards that apply and
@@ -397,6 +402,10 @@ fixes the bug and confirms the test passes. No task folder is created.
 **When to use**: a reproducible bug whose cause is likely in a few files. When the bug turns out to
 be bigger (several subsystems, an unclear cause, architectural impact), it offers to switch to
 `/maister:development` with the analysis so far.
+
+`--autonomous` (or `--no-questions`) takes the escalation as the recommended answer, so it hands over
+to `/maister:development` with the flag, and prints the plan inline instead of entering plan mode.
+Its summary lists what it decided without asking. Claude Code only.
 
 ### `/maister:quick-design [design question]`
 

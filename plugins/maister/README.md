@@ -18,6 +18,8 @@ Structured, standards-aware development workflows for Claude Code. Describe what
 
    Given no description, `/maister:development`, `/maister:research`, `/maister:performance`, `/maister:migration` and `/maister:product-design` take the task from your conversation. `/maister:work` asks what to work on, and `/maister:mockup-studio` needs a note for its turn.
 
+   On Claude Code, `--autonomous` (or `--no-questions`) on `/maister:development`, `/maister:quick-dev` or `/maister:quick-bugfix` takes the recommended answers and asks you only at the hard stops. Resume such a run with `--interactive` to get every checkpoint back.
+
 Workflows pause at checkpoints for your decisions and save their state in the task folder under `.maister/tasks/`. To resume one, pass its task folder to the same command, for example `/maister:development .maister/tasks/development/2026-01-12-profile-page`; the run picks up from its saved state. Task folders created by Maister 2.x are not resumed.
 
 ## Commands

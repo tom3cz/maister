@@ -46,6 +46,7 @@
 
 import { ICON_HINTS, delegationOf, labelOf as optionLabelOf, titleOf } from './display.mjs';
 import * as items from './items.mjs';
+import { autonomousRun } from './autonomous-mode.mjs';
 import { placedArtifacts, whereOf } from './artifact-paths.mjs';
 import { approvalKey, approvalsOf, frozenIds } from './question-triage.mjs';
 import { GROUP_HEADING, duplicateGroups, groupAlternation, groupIdsIn, groupKey, groupValue } from './group-id.mjs';
@@ -250,6 +251,8 @@ function taskOf(state) {
     description: scalar(task.description),
     path: taskPath,
     current_activity: null,
+    // Only an autonomous run carries the key; an absent field renders as it always did.
+    ...(autonomousRun(state) ? { autonomous: true } : {}),
   };
 }
 

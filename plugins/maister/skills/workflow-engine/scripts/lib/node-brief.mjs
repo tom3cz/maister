@@ -82,6 +82,10 @@
  * - `held:` at a gate a held choice asks, with the count still waiting.
  * - `close-out:` at the closing node of a dispatched or classing run: the
  *   `held-approval` brief and the outbox publish its outcome waits on.
+ * - `mode: autonomous` under those first lines on every brief of an autonomous
+ *   run (`autonomous-mode.mjs`), with the command that prints its rules, and
+ *   at a due gate the recommended continue recorded `by: run` or the reason it
+ *   is asked; the asks line of such a run reads `asks (autonomous)`.
  * - `engine skill:` first on every brief, then `commands:`: the skill's
  *   absolute path, to be read whole now unless read in this context — a
  *   compaction can leave none of it in view — and the one-command form every
@@ -177,6 +181,7 @@ import { driftClause, atClose, closingCandidates, evaluate, gateBrief, guardSkip
 import { titleOf } from './display.mjs';
 import { attemptOf, companionsOfRun, explainerState, htmlOutput, projectRootOf, sourcesOf, startBanner, workflowConfigOf, writeState } from './state.mjs';
 import { autoContinued, configContinueLine } from './workflow-config.mjs';
+import { autonomousContinueLine, autonomousRun } from './autonomous-mode.mjs';
 import { owedCompanions } from './companions.mjs';
 import { STYLE_GUIDE, explainerLine } from './run-context.mjs';
 import { briefOfRun, delegatesFor, runHost } from './brief.mjs';
@@ -229,6 +234,15 @@ const ENGINE_SCRIPT = fileURLToPath(new URL('../workflow.mjs', import.meta.url))
 const ENGINE_SKILL_LINE = `engine skill: print it whole now with node ${quoted(ENGINE_SCRIPT)} reference --at=SKILL.md, unless it is in this context`;
 const COMMANDS_LINE = 'commands: one per call, from the project root — no cd, chain or pipe; a patch as a here-string';
 const FILES_LINE = 'plugin files: print them only with reference, never the file tool, sed or cat; a patch file is .state-patch.json beside the state file, never /dev/stdin';
+
+/** The rules of an autonomous run, which its mode line and its asks line name. */
+const AUTONOMOUS_RULES = 'references/autonomous-mode.md';
+
+/**
+ * The line under those three on every brief of an autonomous run
+ * (`autonomousRun`): the mode, and the one command that prints its rules.
+ */
+const MODE_LINE = `mode: autonomous — a recommended answer is taken and every hard stop asked; print the rules with node ${quoted(ENGINE_SCRIPT)} reference --at="${AUTONOMOUS_RULES}", unless they are in this context`;
 
 /** How each scheme runs, and the convention row that applies to it. */
 const SCHEMES = {
@@ -345,6 +359,8 @@ export function nodeBrief({ state, node, rules = `${CONVENTIONS_FILE} § Node co
     if (banner !== null) lines.unshift(BANNER_SAY, ...banner);
   }
   lines.unshift(ENGINE_SKILL_LINE, COMMANDS_LINE, FILES_LINE);
+  // An autonomous run says so on every brief, so a session after a compaction finds its rules.
+  if (autonomousRun(doc)) lines.splice(3, 0, MODE_LINE);
   // A marker that cannot be written only means the next brief prints the rows whole again.
   if (shown !== null && printedWhole.size) markConventionsShown({ root, rows: new Set([...shown, ...printedWhole]) });
   lines.push('');
@@ -355,11 +371,12 @@ export function nodeBrief({ state, node, rules = `${CONVENTIONS_FILE} § Node co
     // A gate its guard skips asks nothing, on any driver: the brief names the skip write.
     lines.push(`skip it: its guard ${resolved.when} reads false, so it is not asked — record it skipped through write-state --next: ${skip}`);
   } else if (gate) {
-    // A gate the project's config continues is recorded here and asks nothing;
-    // one it would continue but its brief advises against is asked, the reason first.
+    // A gate the project's config continues, or an autonomous run's recommended
+    // continue, is recorded here and asks nothing; one either would continue but
+    // its brief advises against is asked, the reason first.
     // An outcome handed in was attempted already: it is printed, never attempted twice.
-    const auto = continueOutcome ?? continueDecision({ state, node, doc, resolved, nodes, context, title });
-    if (typeof auto.refused === 'string') warnings.push(`node-brief-config-continue-refused: ${auto.refused}; the gate is asked as usual`);
+    const auto = continueOutcome ?? gateDecision({ state, node, doc, resolved, nodes, context, title });
+    if (typeof auto.refused === 'string') warnings.push(`node-brief-${auto.autonomous ? 'autonomous' : 'config'}-continue-refused: ${auto.refused}; the gate is asked as usual`);
     if (auto.lines) lines.push(...auto.lines, ...(auto.next ?? []));
     else {
       if (auto.say) lines.push(auto.say);
@@ -473,7 +490,8 @@ function dueInOrder(node, resolved, nodes, context) {
 }
 
 /**
- * The config continue of `node` in the run whose state file is `state`, for a
+ * The config continue of `node` in the run whose state file is `state`, or
+ * an autonomous run's (`gateDecision`), for a
  * caller that attempts it apart from the brief (the closing walk), once per
  * gate: `{lines}` — the `decided:` and `say:` lines, without the node due next
  * — when the continue was recorded, `{say}` when the brief advises against it,
@@ -498,7 +516,7 @@ export function configContinue({ state, node }) {
   const resolved = byId.get(node) ?? null;
   if (resolved?.type !== 'gate') return {};
   const context = contextOf({ doc, state, runDir, recorded, byId, current });
-  const { next: _next, ...outcome } = continueDecision({ state, node, doc, resolved, nodes, context, title: titleOf(current.display.titles, node) });
+  const { next: _next, ...outcome } = gateDecision({ state, node, doc, resolved, nodes, context, title: titleOf(current.display.titles, node) });
   return outcome;
 }
 
@@ -561,9 +579,7 @@ function continueDecision({ state, node, doc, resolved, nodes, context, title })
   });
   if (!written.ok) return { refused: written.errors.map(error => error.code).join(', ') };
   const name = typeof doc.workflow?.name === 'string' ? doc.workflow.name : '<workflow>';
-  const next = written.next === undefined ? []
-    : written.next.id === null ? ['next: none — write the closing patch with task.status, then run run-complete']
-      : [`next: ${written.next.id} (${written.next.title}) — run node-brief for it`];
+  const next = nextLines(written);
   return {
     lines: [
       `decided: ${node} — ${option}, by the project's config (workflows.${name}.auto_continue); nothing to ask, nothing to write`,
@@ -571,6 +587,79 @@ function continueDecision({ state, node, doc, resolved, nodes, context, title })
     ],
     next,
   };
+}
+
+/**
+ * What a due gate settles before it is asked: the project's config first
+ * (`continueDecision`), then, only when the config left it to be asked
+ * without a reason (`{}`), an autonomous run's recommended continue
+ * (`autonomousDecision`). The two never disagree: a gate the config lists is
+ * the config's, and a continue it advises against is asked.
+ */
+function gateDecision(args) {
+  const config = continueDecision(args);
+  return Object.keys(config).length ? config : autonomousDecision(args);
+}
+
+/**
+ * An autonomous run's due gate (`autonomousRun`), continued here instead of
+ * asked: `{lines, next}` when the gate's recommended option was recorded `by:
+ * run` with `autonomous: true` — the decision and the line to show, and apart
+ * from them the `next:` line — `{say}` when the gate is asked all the same,
+ * the reason first, `{refused, autonomous}` when the writer refused the continue, and `{}`
+ * when the run is not autonomous or the gate is not due.
+ *
+ * Only the gate brief's own recommendation is taken, and only when it is an
+ * option of the gate whose effect is `continue` and that grants nothing, no
+ * closing node recorded a stop risk, no choice is held for a person and the
+ * definition reads as frozen. A granting continue, a stop, a revise, no
+ * recommendation (a withheld one, a suite that did not run among them) and a
+ * held choice are each asked, as `references/autonomous-mode.md` §
+ * *Checkpoints* says. A continue that sets values gets them from the writer,
+ * as a person's answer does.
+ */
+function autonomousDecision({ state, node, doc, resolved, nodes, context, title }) {
+  if (!autonomousRun(doc) || !readyToStart(node, resolved, nodes, context)) return {};
+  const brief = gateBrief({ state, node, form: 'verdict', doc });
+  if (!brief.ok) return {};
+  const { verdict } = brief;
+  const closing = lowered(titleOf(verdict.titles, verdict.closing));
+  const options = isPlainObject(resolved.options) ? resolved.options : {};
+  const option = typeof verdict.recommended === 'string' && Object.hasOwn(options, verdict.recommended) ? verdict.recommended : null;
+  const grants = option !== null && isPlainObject(options[option]) && Array.isArray(options[option].grants) ? options[option].grants : [];
+  const against = verdict.drift ? 'the definition no longer reads as this run froze it'
+    : verdict.stop ? `${closing} recorded a risk that recommends stopping`
+      : verdict.held > 0 ? `${verdict.held === 1 ? 'a choice is' : `${verdict.held} choices are`} held for your approval`
+        : verdict.recommended === null ? 'no option is recommended'
+          : option === null ? 'no option of this gate is recommended'
+            : verdict.effect === 'revise' ? `${closing} recommends revising`
+              : verdict.effect !== 'continue' ? `${closing} recommends stopping`
+                : grants.length ? `${option} grants ${grants.join(', ')}`
+                  : null;
+  if (against !== null) return { say: `say: This run is autonomous, but ${against}; the gate is asked as usual.` };
+  const line = autonomousContinueLine(title);
+  const written = writeState({
+    state,
+    patch: {
+      nodes: { [node]: { status: 'completed' } },
+      node_summaries: { [node]: { headline: line, decisions: [{ option, by: 'run', as_recommended: true, autonomous: true }] } },
+    },
+  });
+  if (!written.ok) return { refused: written.errors.map(error => error.code).join(', '), autonomous: true };
+  return {
+    lines: [
+      `decided: ${node} — ${option}, recommended, by this autonomous run (orchestrator.options.autonomous); nothing to ask, nothing to write`,
+      `say: ${line}`,
+    ],
+    next: nextLines(written),
+  };
+}
+
+/** The `next:` line a continue's write names: the node due next, or the closing write. */
+function nextLines(written) {
+  return written.next === undefined ? []
+    : written.next.id === null ? ['next: none — write the closing patch with task.status, then run run-complete']
+      : [`next: ${written.next.id} (${written.next.title}) — run node-brief for it`];
 }
 
 /** A title as it reads mid-sentence: its first letter lowered. */
@@ -1019,7 +1108,9 @@ function typeText(type) {
 /**
  * `asks (<driver>): <ids>` for the question ids the node's section declares;
  * when nobody can be asked, the same ids and a pointer at the Without line of
- * each, which states the default that stands in. Asked in session on Copilot,
+ * each, which states the default that stands in. An autonomous run asked in
+ * session prints `asks (autonomous)`, naming its rules beside the in-node
+ * questions reference. Asked in session on Copilot,
  * an `ask with:` line follows, naming the command that turns the node's set
  * into the question tool's call.
  */
@@ -1030,7 +1121,10 @@ function askLines(origin, resolved, { doc, state, runDir }, node) {
   const families = [...familyLines(doc, ids, node), ...readerLines(doc, ids, clarifications, node)];
   if (questionSets(doc)) return [`asks (question sets): ${ids.join(', ')}${asksTail('When a question suspends')}`, ...families];
   if (!canAsk(doc)) return [`asks (nobody can be asked): ${ids.join(', ')} — the Without line of each applies${asksTail('When nobody can be asked')}`, ...families];
-  const lines = [`asks (in session): ${ids.join(', ')}${asksTail('In-node questions')}`, ...families];
+  // An autonomous run takes each recommended answer and asks the hard stops, by its own rules.
+  const lines = autonomousRun(doc)
+    ? [`asks (autonomous): ${ids.join(', ')} — take each recommended answer, record it by: default with autonomous: true, ask every hard stop${asksTail('In-node questions')} and reference --at="${AUTONOMOUS_RULES} § In-step questions"`, ...families]
+    : [`asks (in session): ${ids.join(', ')}${asksTail('In-node questions')}`, ...families];
   if (runHost(doc) === 'copilot') lines.push(askWithLine(state, runDir, node));
   return lines;
 }

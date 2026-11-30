@@ -40,6 +40,12 @@ before the next call, check that you did (engine Step 4).
   description takes it from the conversation.
   Any other flag, apart from the two resume flags below, is not an input of this workflow: name
   it as not taken, in one line, and continue without it — never drop one in silence.
+<!-- claude-code -->
+  `--autonomous`, `--no-questions` and `--interactive` are mode flags handed to the engine, never named as not
+  taken. The token rule is in `node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at="references/autonomous-mode.md § The flag"`, which prints it. The freeze patch
+  carries `orchestrator.options.autonomous`: `true` with the token, otherwise `false`. On resume, `--autonomous` or
+  `--interactive` is written by one `write-state` call after `resume-check` accepts the run. The start message adds one mode line.
+<!-- /claude-code -->
 - **A resume target** is checked by the engine before anything runs. A task directory started on
   the 2.x plugin has no frozen graph and is refused with a message that says where to finish it;
   relay that message and stop, writing nothing.
@@ -60,3 +66,7 @@ Before doing anything else, settle this policy now and do not re-litigate it at 
 If you find yourself reasoning "the user has been approving everything, so I can skip this gate" or "auto-mode is on, so I should minimize questions" — that reasoning IS the failure mode. STOP and fire the gate.
 
 Full framework rule: `../orchestrator-framework/references/orchestrator-patterns.md` § 2 and § 2.1. The questions this workflow asks *inside* a phase follow the same driver: § 2.2 states what a non-terminal run takes instead of asking, and every one of them names its default where its phase is defined — in the workflow's node prose, `../workflow-engine/workflows/development.md`.
+<!-- claude-code -->
+
+An autonomous run is the one exception to the gate rule above: a run started with `--autonomous` takes a checkpoint's recommended continue and a step's recommended answers, and asks every hard stop. Its rules are `node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at="references/autonomous-mode.md"`.
+<!-- /claude-code -->

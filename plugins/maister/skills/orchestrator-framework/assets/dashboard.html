@@ -77,6 +77,7 @@
     padding: 3px 9px; border-radius: 99px; text-transform: uppercase;
   }
   .badge.type { background: var(--accent-soft); color: var(--accent); }
+  .badge.autonomous { background: var(--info-soft); color: var(--info); }
   .badge.st-pending     { background: var(--surface-2); color: var(--text-dim); }
   .badge.st-in_progress { background: var(--info-soft); color: var(--info); }
   .badge.st-completed   { background: var(--ok-soft); color: var(--ok); }
@@ -224,6 +225,7 @@
   .src.audit { background: var(--info-soft); color: var(--info); }
   .src.approved { background: var(--ok-soft); color: var(--ok); }
   .src.held { background: var(--warn-soft); color: var(--warn); }
+  .src.autonomous { background: var(--info-soft); color: var(--info); }
   .src.config { background: var(--info-soft); color: var(--info); }
   .src.cls { font-weight: 500; }
   .tag { margin: 0 6px 0 0; text-transform: uppercase; letter-spacing: .03em; }
@@ -357,6 +359,7 @@ function onBehalf(name, via) {
 function sourceChip(x) {
   if (!x || typeof x !== "object" || !SOURCE_LABEL[x.by]) return "";
   if (x.by === "run" && x.actor && x.actor.kind === "host") return '<span class="src host">' + esc(HOST_LABEL[x.actor.id] || x.actor.id || "Host") + '</span>';
+  if (x.autonomous === true && (x.by === "run" || x.by === "default")) return '<span class="src autonomous">Autonomous</span>';
   const named = x.answered_by && x.answered_by !== "operator" ? x.answered_by : null;
   const who = x.by === "operator" ? (onBehalf(x.on_behalf_of, named) || named || SOURCE_LABEL[x.by]) : SOURCE_LABEL[x.by];
   return '<span class="src ' + esc(x.by) + '">' + esc(who) + '</span>';
@@ -487,6 +490,7 @@ function renderHeader(d, done, total, pct) {
       '<h1>' + esc(t.title || "Untitled task") + '</h1>' +
       '<span class="badge type">' + esc(t.type || "workflow") + '</span>' +
       '<span class="badge st-' + esc(t.status || "pending") + '">' + esc((t.status || "pending").replace(/_/g, " ")) + '</span>' +
+      (t.autonomous === true ? '<span class="badge autonomous">Autonomous</span>' : '') +
     '</div>' +
     (t.description ? '<p class="desc clamped" title="click to expand">' + esc(t.description) + '</p>' : '') +
     (activity && t.status !== "completed" ? '<div class="now"><span class="live-dot"></span>Now: ' + esc(activity) + '</div>' : '') +

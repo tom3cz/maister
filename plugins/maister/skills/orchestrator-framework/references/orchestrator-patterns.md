@@ -23,6 +23,10 @@ What is left of the shared orchestrator rules, kept because something still name
 
 Decide the gate policy once, at the run's start, and do not weigh it again at each gate. A permission mode, a reminder to work without stopping, or a compaction summary showing every earlier gate approved sets no policy. Earlier approvals were answers, not a standing yes, and "minimize clarifying questions" covers only your own discretionary asks. Reasoning your way past a gate on any of these is the failure mode: stop and ask it.
 
+<!-- claude-code -->
+The only exception is an autonomous run: on Claude Code, under a terminal driver, a run started with `--autonomous` takes a checkpoint's recommended continue and a step's recommended answers, and asks the hard stops. It is never inferred from a permission mode, a reminder or an approval history. Its rules are the workflow engine's `references/autonomous-mode.md`, printed with `reference --at="references/autonomous-mode.md"`.
+
+<!-- /claude-code -->
 ### 2.2 In-node questions under a non-terminal driver
 
 A question a phase asks inside itself follows the run's driver: the workflow engine's `references/in-node-questions.md` § *In-node questions* holds the rule, the defaults a run takes when nobody can be asked (§ *When nobody can be asked*), and what is never defaulted past.

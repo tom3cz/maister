@@ -52,3 +52,20 @@ test('approval mark: an approval by the operator reads "Approved by you", a name
   assert.equal(context.triageMarks({ ...held, approved: {} }), '<span class="src approved">Approved by you</span>');
   assert.equal(context.triageMarks({ ...held, approved: { by: 'lee' } }), '<span class="src approved">Approved by lee</span>');
 });
+
+test('source chip: an autonomous run or default decision reads "Autonomous", an operator decision with the marker keeps the operator chip, and a host answer is unchanged', () => {
+  const chip = chips();
+  const marked = by => ({ by, autonomous: true, option: 'continue-to-build', as_recommended: true });
+  assert.equal(chip(marked('run')), '<span class="src autonomous">Autonomous</span>');
+  assert.equal(chip(marked('default')), '<span class="src autonomous">Autonomous</span>');
+  assert.equal(chip(marked('operator')), '<span class="src operator">You</span>');
+  assert.equal(chip({ by: 'run', autonomous: false }), '<span class="src run">Analysis</span>');
+  const host = { by: 'run', autonomous: true, actor: { kind: 'host', id: 'copilot' } };
+  assert.equal(chip(host), '<span class="src host">Copilot</span>');
+});
+
+test('the page styles the autonomous chip and badge, and the header renders the badge only for t.autonomous === true', () => {
+  assert.match(html, /\.src\.autonomous\s*\{/);
+  assert.match(html, /\.badge\.autonomous\s*\{/);
+  assert.ok(html.includes(`(t.autonomous === true ? '<span class="badge autonomous">Autonomous</span>' : '')`));
+});

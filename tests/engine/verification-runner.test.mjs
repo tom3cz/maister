@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { FIXTURES, freezePatch, readState, scratch, verb, withoutDelegation, write } from '../helpers.mjs';
+import { FIXTURES, freezePatch, readState, run as runScript, scratch, variantRoot, verb, withoutDelegation, write } from '../helpers.mjs';
 
 // The verification runner's contract in code. The runner ends every dispatch
 // with one result, written through `runner-result`; the node reads its next
@@ -462,6 +462,83 @@ test('a dispatched run without question sets leaves the stopping point undecided
   assert.equal(record(run, stopping(1, { critical: 0, warning: 1 })).code, 0);
   assert.equal(stepOf(run).next, 'dispatch');
   assert.equal(decisionsOf(run, 1).stop, 'undecided');
+});
+
+// An autonomous run (`orchestrator.options.autonomous: true`, Claude Code, a
+// terminal driver) lets the loop end `continue` past warnings nobody answered
+// for; a critical open still ends `undecided`.
+const AUTONOMOUS = { options: { autonomous: true } };
+const variantEngine = () => path.join(variantRoot(), 'skills/workflow-engine/scripts/workflow.mjs');
+
+/** A verifying run at a stopping point with `counts` open, ready for `runner-step --answered`. */
+function stopped(t, counts, orchestrator = AUTONOMOUS) {
+  const run = verifying(t, { orchestrator });
+  cycleEntry(run, 3);
+  placeFindings(run);
+  assert.equal(record(run, stopping(3, counts)).code, 0);
+  return run;
+}
+
+test('an autonomous run with warnings only ends the loop continue, whether the stop was left unanswered or answered by default', t => {
+  const unanswered = stopped(t, { critical: 0, warning: 2 });
+  assert.equal(stepOf(unanswered, ['--answered']).next, 'dispatch');
+  assert.equal(decisionsOf(unanswered, 3).stop, 'continue');
+
+  const byDefault = stopped(t, { critical: 0, warning: 2 });
+  const item = { decision: 'Continue as is', by: 'default', question_id: GO_ON, question: 'Go on with a warning open?' };
+  write(byDefault, { node_summaries: { [NODE]: { decisions: [item] } } });
+  stepOf(byDefault, ['--answered']);
+  assert.equal(decisionsOf(byDefault, 3).stop, 'continue');
+});
+
+test('an autonomous run with a critical open and nobody answering ends the loop undecided', t => {
+  const run = stopped(t, { critical: 1, warning: 1 });
+  stepOf(run, ['--answered']);
+  assert.equal(decisionsOf(run, 3).stop, 'undecided');
+});
+
+test('an autonomous run whose only warning is a test or check the change made fail ends the loop undecided, and the close says so', t => {
+  for (const introduced of [{ checks: [], tests: 2 }, { checks: ['lint'], tests: 0 }]) {
+    const run = stopped(t, { critical: 0, warning: 1 });
+    fs.writeFileSync(path.join(run.verification, 'findings.json'), JSON.stringify({
+      findings: [], counts: { critical: 0, warning: 1, info: 0, fixed: 2 },
+      failures: { introduced, on_base: { checks: [], tests: 0 } },
+    }));
+    assert.equal(stepOf(run, ['--answered']).next, 'dispatch');
+    assert.equal(decisionsOf(run, 3).stop, 'undecided', JSON.stringify(introduced));
+    // The undecided ending reaches the close, so the checkpoint is asked.
+    cycleEntry(run, 4);
+    assert.equal(record(run, VERDICT).code, 0);
+    assert.equal(stepOf(run).undecided, true, JSON.stringify(introduced));
+  }
+
+  // Failures only on the base are not the change's: the warning goes on.
+  const onBase = stopped(t, { critical: 0, warning: 1 });
+  fs.writeFileSync(path.join(onBase.verification, 'findings.json'), JSON.stringify({
+    findings: [], counts: { critical: 0, warning: 1, info: 0, fixed: 2 },
+    failures: { introduced: { checks: [], tests: 0 }, on_base: { checks: ['lint'], tests: 3 } },
+  }));
+  stepOf(onBase, ['--answered']);
+  assert.equal(decisionsOf(onBase, 3).stop, 'continue');
+});
+
+test('without the autonomous key, warnings only still end the loop undecided', t => {
+  for (const orchestrator of [{}, { options: { autonomous: false } }]) {
+    const run = stopped(t, { critical: 0, warning: 1 }, orchestrator);
+    stepOf(run, ['--answered']);
+    assert.equal(decisionsOf(run, 3).stop, 'undecided', JSON.stringify(orchestrator));
+  }
+});
+
+test('on the Copilot build the key changes nothing: undecided past a warning, and a Copilot freeze runs inline', t => {
+  const run = stopped(t, { critical: 0, warning: 1 });
+  const result = runScript(variantEngine(), ['runner-step', `--state=${run.state}`, `--node=${NODE}`, '--answered']);
+  assert.equal(result.code, 0, result.stderr);
+  assert.notEqual(JSON.parse(result.stdout).next, 'inline');
+  assert.equal(decisionsOf(run, 3).stop, 'undecided');
+
+  const copilot = verifying(t, { host: 'copilot', orchestrator: AUTONOMOUS });
+  assert.equal(stepOf(copilot).next, 'inline');
 });
 
 test('the go-on question is read under its own id, and an answer nobody gave ends the loop undecided', t => {
