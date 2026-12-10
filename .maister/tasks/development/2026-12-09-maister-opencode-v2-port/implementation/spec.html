@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specification: Maister on OpenCode V2</title>
+<style>
+/* family:bar */
+/* The family's look: one token set, light and dark, under the root class .fam. Light is the only
+   side drawn without a class; the page's script adds .dark when the system is set to dark.
+   No colour, size or shape outside this file. */
+.fam {
+  --bg:#fbfaff; --surface:#ffffff; --surface-2:#f3f0fa; --surface-hover:#fcfbff; --border:#e6e1f2;
+  --text:#24212c; --dim:#645e73; --faint:#8e879e;
+  --accent:#7036d6; --accent-soft:#efe8fc; --on-accent:#fbfaff;
+  --ok:#0f7a37; --ok-soft:#ecfdf3; --warn:#805818; --warn-soft:#fbf3df;
+  --crit:#934638; --crit-soft:#fbede9; --info:#2563eb; --info-soft:#eff6ff;
+  --stage:#ececee;
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+  --pop:0 12px 32px -6px rgba(36,33,44,.16), 0 2px 6px rgba(36,33,44,.06);
+  background:var(--bg); color:var(--text);
+  font:13px/18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  text-align:left;
+}
+.fam.dark {
+  --bg:#131118; --surface:#1b1823; --surface-2:#25212f; --surface-hover:#211d2a; --border:#342e42;
+  --text:#ece9f3; --dim:#a9a2b9; --faint:#7b748c;
+  --accent:#a98df5; --accent-soft:#2c2348; --on-accent:#131118;
+  --ok:#5fd08a; --ok-soft:#12291c; --warn:#e0b45c; --warn-soft:#2e2410;
+  --crit:#f0998a; --crit-soft:#34191a; --info:#7aa7f7; --info-soft:#17233b;
+  --stage:#0c0c0e;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.4);
+  --pop:0 12px 32px -6px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.4);
+}
+/* The bar: the run's title, the page's name, the "Pages" control with its menu and the light and
+   dark switch, at the top of the page; inside another page's frame the control alone; never printed. */
+.fam .fam-bar { position:relative; display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 14px; background:var(--surface); border-bottom:1px solid var(--border); color:var(--text); }
+.fam .fam-bar.fam-slim { min-height:36px; padding:4px 12px; }
+.fam .fam-run { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:650; color:var(--text); text-decoration:none; }
+.fam a.fam-run { color:var(--accent); }
+.fam .fam-sep { flex:none; color:var(--faint); }
+.fam .fam-here { flex:none; font-weight:600; white-space:nowrap; }
+.fam .fam-grow { flex:1 1 auto; }
+.fam .fam-anchor { position:relative; display:inline-flex; flex:none; }
+.fam .fam-pages { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text); font:inherit; font-size:12px; line-height:16px; white-space:nowrap; cursor:pointer; }
+.fam .fam-pages[aria-expanded="true"] { background:var(--surface-2); }
+.fam .fam-caret { color:var(--faint); font-size:10px; }
+.fam .fam-menu { position:absolute; top:32px; left:0; z-index:20; min-width:240px; max-height:70vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--pop); padding:6px; }
+.fam .fam-menu[hidden] { display:none; }
+.fam .fam-group { padding:8px 8px 2px; font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; }
+.fam .fam-row { display:flex; align-items:center; gap:8px; min-height:30px; padding:4px 8px; border-radius:7px; color:var(--text); font-size:13px; line-height:18px; text-decoration:none; }
+.fam .fam-row:hover { background:var(--surface-hover); }
+.fam .fam-row.fam-cur { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+.fam .fam-end { margin-left:auto; padding-left:16px; color:var(--dim); font-size:11.5px; font-weight:400; }
+.fam .fam-nt { font-size:11px; }
+.fam .fam-switch { flex:none; display:inline-flex; width:28px; height:28px; align-items:center; justify-content:center; padding:0; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--dim); font:inherit; cursor:pointer; }
+.fam .fam-switch:focus-visible, .fam .fam-pages:focus-visible, .fam .fam-run:focus-visible, .fam .fam-row:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (max-width:900px) {
+  .fam .fam-bar { gap:8px; padding-left:12px; padding-right:12px; }
+  .fam .fam-sep, .fam .fam-here { display:none; }
+  .fam .fam-anchor { position:static; }
+  .fam .fam-menu { top:100%; left:0; right:0; min-width:0; max-height:none; border-width:0 0 1px; border-radius:0; box-shadow:none; padding:4px 8px 8px; }
+  .fam .fam-group { padding:8px 8px 4px; }
+  .fam .fam-row { min-height:44px; }
+}
+@media print {
+  .fam .fam-bar { display:none; }
+}
+/* /family:bar */
+.fam, .fam * { box-sizing:border-box; }
+.fam a { color:var(--accent); text-decoration:none; }
+.fam p { margin:0 0 8px; }
+.fam ul { margin:0; padding-left:18px; } .fam li { margin:2px 0; }
+.fam code, .fam kbd, .fam pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+.fam code { font-size:12px; background:var(--surface-2); padding:1px 5px; border-radius:5px; overflow-wrap:anywhere; }
+.fam kbd { font-size:11px; background:var(--surface-2); color:var(--dim); padding:0 5px; border-radius:5px; line-height:16px; display:inline-block; }
+
+/* type scale */
+.fam .t-title { font-size:20px; line-height:28px; font-weight:700; margin:0; }
+.fam .t-sect { font-size:15px; line-height:22px; font-weight:650; margin:0; }
+.fam .t-read { font-size:14px; line-height:21px; }
+.fam .t-row { font-size:13px; line-height:18px; }
+.fam .t-body { font-size:12.5px; line-height:19px; }
+.fam .t-label { font-size:12px; line-height:16px; }
+.fam .t-meta { font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .over { font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; }
+.fam .dim { color:var(--dim); } .fam .faintmark { color:var(--faint); }
+
+/* controls */
+.fam .ctl { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text); font-size:12px; line-height:16px; white-space:nowrap; }
+.fam .ctl.plain { border-color:transparent; color:var(--dim); }
+.fam .ctl.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
+.fam .ctl:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.fam .caret { color:var(--faint); font-size:10px; }
+.fam .seg { display:inline-flex; padding:2px; border-radius:9px; background:var(--surface-2); gap:2px; }
+.fam .seg span { padding:3px 9px; border-radius:6px; font-size:12px; line-height:16px; color:var(--dim); }
+.fam .seg span.on { background:var(--surface); color:var(--text); box-shadow:var(--shadow); }
+.fam .switch { display:inline-flex; width:28px; height:28px; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:7px; color:var(--dim); background:var(--surface); }
+
+/* menus, lists, rows */
+.fam .menu { background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--pop); padding:6px; min-width:210px; }
+.fam .menu .over { padding:8px 8px 2px; }
+.fam .row { display:flex; align-items:center; gap:8px; min-height:30px; padding:0 8px; border-radius:7px; color:var(--text); }
+.fam .row.cur { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+.fam .row:hover { background:var(--surface-hover); }
+.fam .row .end { margin-left:auto; color:var(--dim); font-size:11.5px; }
+.fam .row.tall { min-height:44px; }
+.fam .side { background:var(--bg); border-right:1px solid var(--border); padding:10px 8px; }
+.fam .side .over { padding:10px 8px 4px; }
+
+/* cards, pills, marks */
+.fam .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow); padding:12px 14px; }
+.fam .card.flat { box-shadow:none; }
+.fam .pill { display:inline-flex; align-items:center; gap:4px; padding:1px 7px; border-radius:5px; font-size:11.5px; line-height:16px; background:var(--surface-2); color:var(--dim); white-space:nowrap; }
+.fam .pill.ok { background:var(--ok-soft); color:var(--ok); } .fam .pill.warn { background:var(--warn-soft); color:var(--warn); }
+.fam .pill.crit { background:var(--crit-soft); color:var(--crit); } .fam .pill.info { background:var(--info-soft); color:var(--info); }
+.fam .pill.acc { background:var(--accent-soft); color:var(--accent); }
+.fam .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--faint); flex:none; }
+.fam .dot.ok { background:var(--ok); } .fam .dot.run { background:var(--accent); } .fam .dot.warn { background:var(--warn); } .fam .dot.crit { background:var(--crit); } .fam .dot.skip { background:transparent; border:1.5px dashed var(--faint); } .fam .dot.todo { background:transparent; border:1.5px solid var(--faint); }
+.fam .strip { display:flex; gap:5px; align-items:center; }
+.fam .strip i { display:block; width:18px; height:6px; border-radius:3px; background:var(--surface-2); }
+.fam .strip i.ok { background:var(--ok); } .fam .strip i.run { background:var(--accent); } .fam .strip i.skip { background:transparent; border:1px dashed var(--faint); }
+
+/* tables and diagrams */
+.fam table { width:100%; border-collapse:collapse; font-size:12.5px; line-height:19px; }
+.fam th { text-align:left; font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; padding:6px 10px; border-bottom:1px solid var(--border); }
+.fam td { padding:6px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+.fam .scrollbox { overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+.fam pre.diagram { margin:0; padding:10px 12px; font-size:11.5px; line-height:16px; background:var(--surface-2); border-radius:7px; overflow-x:auto; color:var(--text); }
+
+/* layout parts */
+.fam .dl-about code { flex:none; }
+.fam .pad { padding:14px 16px; }
+.fam .stack > * + * { margin-top:10px; }
+.fam .cols2 { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:start; }
+.fam .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.fam .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.fam .pinned { display:flex; align-items:center; gap:8px; padding:6px 14px; background:var(--surface); border-top:1px solid var(--border); border-bottom:1px solid var(--border); font-weight:650; }
+.fam .why { font-size:12px; line-height:17px; color:var(--dim); border-left:3px solid var(--accent-soft); padding:2px 0 2px 10px; margin-top:10px; }
+
+/* The document frame: the contents beside the text, the sections as written. */
+.fam .doc-split { display:grid; grid-template-columns:232px minmax(0,1fr); }
+.fam .doc-flow > * + * { margin-top:12px; }
+.fam .doc-flow > p { margin-bottom:0; }
+.fam .doc-flow > .t-sect { margin-top:20px; }
+.fam .doc-flow .over { margin-bottom:4px; }
+.fam .doc-tiles { display:flex; flex-wrap:wrap; gap:6px 24px; font-size:11.5px; line-height:16px; }
+.fam .doc-tiles a, .fam .doc-tiles span { color:var(--dim); display:block; }
+.fam .doc-tiles b { display:block; font-size:20px; line-height:28px; color:var(--accent); font-weight:700; }
+.fam .doc-n { flex:none; min-width:16px; color:var(--dim); font-weight:400; font-variant-numeric:tabular-nums; }
+.fam .doc-w { flex:1 1 auto; min-width:0; }
+.fam .doc-t { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fam .doc-up { flex:none; margin-left:auto; font-size:12px; line-height:16px; font-weight:400; white-space:nowrap; }
+.fam .doc-col { max-width:520px; }
+.fam .doc-sub { margin-top:12px; }
+.fam .doc-more { padding-left:18px; }
+.fam .doc-note { margin:8px 0 0; }
+.fam .doc-hint { margin:12px 8px 0; }
+.fam .doc-tbl { min-width:640px; }
+.fam .doc-tbl th:first-child, .fam .doc-tbl td:first-child { position:sticky; left:0; background:var(--surface); box-shadow:1px 0 0 var(--border); }
+.fam .doc-tbl tr:last-child td { border-bottom:0; }
+.fam .row { padding-top:4px; padding-bottom:4px; }
+.fam .pinned.doc-pin { padding-left:16px; padding-right:16px; }
+.fam .grid2.doc-one, .fam .grid3.doc-one { grid-template-columns:minmax(0,1fr); }
+/* a fold: its row is the heading it folds */
+.fam .fold { display:flex; align-items:center; gap:8px; min-height:34px; padding:4px 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); }
+.fam .fold .caret { flex:none; }
+.fam .fold .end { margin-left:auto; color:var(--dim); font-size:11.5px; white-space:nowrap; }
+.fam .fold.open, .fam details[open] > .fold { border-bottom-left-radius:0; border-bottom-right-radius:0; background:var(--surface-2); }
+.fam .foldbody { border:1px solid var(--border); border-top:0; border-radius:0 0 7px 7px; background:var(--surface); padding:10px 12px; }
+/* a view that lists things: an id or a mark at the left, the words, then a line of small labels */
+.fam .lrows { border:1px solid var(--border); border-radius:10px; background:var(--surface); overflow:hidden; }
+.fam .lrow { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:2px 10px; padding:8px 12px; border-bottom:1px solid var(--border); align-items:start; }
+.fam .lrow:last-child { border-bottom:0; }
+.fam .lrow > .id { color:var(--dim); font-variant-numeric:tabular-nums; min-width:22px; }
+.fam .lrow > .words { min-width:0; }
+.fam .lrow > .go { color:var(--faint); }
+.fam .lrow > .labels { grid-column:2 / -1; display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .lrow:hover { background:var(--surface-hover); }
+.fam .lrow.cur { background:var(--accent-soft); }
+.fam .lrows > .more { padding:8px 12px; color:var(--dim); font-size:11.5px; line-height:16px; }
+/* a lead band and a progress bar */
+.fam .band { border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:10px; background:var(--surface); padding:12px 14px; }
+.fam .band.ok { border-left-color:var(--ok); } .fam .band.warn { border-left-color:var(--warn); } .fam .band.crit { border-left-color:var(--crit); }
+.fam .meter { display:flex; height:6px; border-radius:3px; overflow:hidden; background:var(--surface-2); }
+.fam .meter i { display:block; height:6px; } .fam .meter i.ok { background:var(--ok); } .fam .meter i.run { background:var(--accent); } .fam .meter i.crit { background:var(--crit); }
+
+/* inline code stays whole where it fits and breaks only where it would overflow its column or the page; a fenced block keeps its lines */
+.fam code { white-space:normal; overflow-wrap:anywhere; }
+.fam pre code { white-space:pre; overflow-wrap:normal; }
+/* a row the script hides stays hidden, whatever display the row has */
+.fam .row[hidden] { display:none; }
+/* things to click: the new-tab mark, a focus ring, a chevron on a row that opens */
+.fam .fs-nt { font-size:11px; }
+.fam :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:5px; }
+.fam .fs-chev { flex:none; width:7px; height:7px; border-right:1.5px solid var(--dim); border-bottom:1.5px solid var(--dim); transform:rotate(45deg); margin:0 4px 4px; }
+.fam .fs-chev.up { transform:rotate(-135deg); margin:4px 4px 0; }
+.fam .fs-plain { color:var(--text); }
+/* small layout parts */
+.fam .fs-hd { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+.fam .fs-r { margin-left:auto; }
+.fam .fs-foot { padding:12px 16px; border-top:1px solid var(--border); }
+.fam .fs-lead > * + * { margin-top:8px; }
+.fam .fs-lead p { margin-bottom:0; }
+.fam .fs-lead .strip { flex-wrap:wrap; }
+.fam .fs-sub { padding-left:28px; min-height:26px; color:var(--dim); }
+.fam .fs-tocfold { margin:0 0 4px; }
+.fam .lrow > .fs-under { grid-column:1 / -1; margin-top:6px; padding:10px 12px; border:1px solid var(--border); border-radius:7px; background:var(--bg); }
+.fam .lrow > .fs-under > * + * { margin-top:8px; }
+.fam .lrow > .fs-under p { margin-bottom:0; }
+.fam .lrow.fs-open { background:var(--surface-2); }
+.fam .fs-settle { margin-left:auto; }
+/* the dashboard: phase rows, document rows, the lists of the right column */
+.fam .db-about { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:8px 16px; border-bottom:1px solid var(--border); background:var(--surface); }
+.fam .db-about .db-desc { flex:1 1 320px; min-width:0; }
+.fam .db-band { margin:16px 16px 0; }
+.fam .db-cols { padding:16px; }
+.fam .db-rows { margin:8px -6px 0; }
+.fam .db-prow { display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 8px; border-radius:7px; color:var(--text); }
+.fam .db-prow + .db-prow, .fam .db-body + .db-prow { border-top:1px solid var(--border); border-top-left-radius:0; border-top-right-radius:0; }
+.fam .db-prow:hover { background:var(--surface-2); }
+.fam .db-prow.open { background:var(--surface-2); border-bottom-left-radius:0; border-bottom-right-radius:0; }
+.fam .db-prow:focus-visible { outline-offset:-2px; border-radius:7px; }
+.fam .db-pw { flex:1 1 auto; min-width:0; }
+.fam .db-pw b { display:block; font-weight:600; }
+.fam .db-pw .t-meta { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fam .db-prow.dim b { font-weight:400; color:var(--dim); }
+.fam .db-tags { display:flex; flex:none; align-items:center; gap:6px; color:var(--dim); font-size:11.5px; }
+.fam .db-time { width:34px; text-align:right; }
+.fam .db-body { padding:10px 12px 14px 28px; background:var(--surface-2); border-radius:0 0 7px 7px; }
+.fam .db-body > * + * { margin-top:6px; }
+.fam .db-body p { margin-bottom:0; }
+.fam .db-body .over { margin-top:10px; }
+.fam .db-line { padding:3px 0; }
+.fam .db-grp { font-size:11.5px; line-height:16px; font-weight:600; color:var(--dim); margin-top:8px; }
+.fam .db-drow { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; min-height:32px; padding:4px 0; border-top:1px solid var(--border); }
+.fam .db-drow:first-of-type { border-top:0; }
+.fam .db-drow .end { margin-left:auto; color:var(--dim); font-size:11.5px; }
+.fam .db-kv { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+.fam .db-links { display:flex; flex-wrap:wrap; gap:6px 16px; }
+.fam .db-foot { padding:8px 16px; border-top:1px solid var(--border); text-align:center; }
+/* The dashboard page: its heading for a reader of the page's outline, the description as a fold,
+   the phase rows as one target each, the folds of the right column, who settled a decision and the
+   verification card's severities. */
+.fam .db-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.fam .db-empty { padding:60px 16px; text-align:center; }
+.fam .db-descfold { flex:1 1 320px; min-width:0; }
+.fam .db-descfold > summary { list-style:none; cursor:pointer; }
+.fam .db-descfold > summary::-webkit-details-marker { display:none; }
+.fam .db-desc { white-space:pre-line; }
+.fam .db-descfold:not([open]) > .db-desc { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.fam .db-updated.db-stale { color:var(--warn); }
+.fam .db-question { white-space:pre-line; max-width:720px; }
+.fam .db-answer { margin-top:4px; }
+.fam .db-outcome { max-width:760px; font-weight:600; }
+.fam .db-pct { margin-left:6px; }
+.fam .strip i.warn { background:var(--warn); } .fam .strip i.crit { background:var(--crit); }
+.fam .db-prow[role="button"] { cursor:pointer; }
+.fam .db-tools { display:inline-flex; gap:2px; }
+.fam .db-tools .ctl { height:24px; padding:0 6px; background:transparent; cursor:pointer; font:inherit; font-size:11.5px; }
+.fam .db-fold > summary { list-style:none; cursor:pointer; }
+.fam .db-fold > summary::-webkit-details-marker { display:none; }
+.fam .db-fold[open] > summary .caret { display:inline-block; transform:rotate(90deg); }
+.fam .db-fold { margin-top:8px; }
+.fam .db-folds > .db-fold { margin-top:4px; }
+.fam .db-files { padding:0 16px 16px; }
+.fam .db-files .db-fold { margin-top:0; }
+.fam .db-files .card.flat, .fam .db-fold.card { padding:0; }
+.fam .src { display:inline-flex; align-items:center; margin-left:6px; padding:1px 7px; border-radius:5px; font-size:11.5px; line-height:16px; background:var(--surface-2); color:var(--dim); white-space:nowrap; }
+.fam .src.operator { background:var(--accent-soft); color:var(--accent); }
+.fam .src.host { background:var(--warn-soft); color:var(--warn); }
+.fam .src.audit { background:var(--info-soft); color:var(--info); }
+.fam .src.config { background:var(--info-soft); color:var(--info); }
+.fam .src.approved { background:var(--ok-soft); color:var(--ok); }
+.fam .src.held { background:var(--warn-soft); color:var(--warn); }
+.fam .src.cls { background:transparent; border:1px solid var(--border); }
+.fam .sev { display:inline-block; margin-right:7px; padding:1px 7px; border-radius:5px; font-size:11px; line-height:16px; font-weight:600; background:var(--surface-2); color:var(--dim); }
+.fam .sev.critical, .fam .sev.high { background:var(--crit-soft); color:var(--crit); }
+.fam .sev.warning, .fam .sev.medium { background:var(--warn-soft); color:var(--warn); }
+.fam .sev.info, .fam .sev.low { background:var(--info-soft); color:var(--info); }
+.fam .sev.resolved { background:var(--ok-soft); color:var(--ok); }
+.fam .issue.fixed { color:var(--dim); }
+.fam .fixedtag { color:var(--ok); font-size:11.5px; font-weight:600; }
+/* the plan: the waves view */
+.fam .wv { display:grid; }
+.fam .wv-row { display:grid; grid-template-columns:150px minmax(0,1fr); gap:6px 12px; padding:8px 0 8px 12px; border-left:2px solid var(--border); margin-left:4px; align-items:start; }
+.fam .wv-row.ok { border-left-color:var(--ok); } .fam .wv-row.run { border-left-color:var(--accent); }
+.fam .wv-lab { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-weight:650; padding-top:6px; }
+.fam .wv-lane { display:flex; flex-wrap:wrap; gap:8px; }
+.fam .wv-g { flex:1 1 180px; display:block; border:1px solid var(--border); border-radius:7px; background:var(--surface); padding:6px 10px; color:var(--text); box-shadow:var(--shadow); }
+.fam .wv-g.run { border-color:var(--accent); background:var(--accent-soft); }
+.fam .wv-g.ok { background:var(--surface-2); box-shadow:none; }
+.fam .wv-g.back { border-color:var(--warn); background:var(--warn-soft); }
+.fam .wv-g:hover { border-color:var(--accent); }
+.fam .wv-t { display:block; font-weight:600; } .fam .wv-t .id { color:var(--accent); }
+.fam .wv-m { display:block; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .wv-leg { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+.fam .wv-leg span { display:inline-flex; align-items:center; gap:5px; }
+/* the plan: an open task group (a state strip, one line of facts, steps beside files and criteria) */
+.fam .tg-card { border:1px solid var(--border); border-radius:10px; background:var(--surface); box-shadow:var(--shadow); overflow:hidden; }
+.fam .tg-card.run { border-color:var(--accent); } .fam .tg-card.back { border-color:var(--warn); }
+.fam .tg-strip { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; background:var(--surface-2); padding:6px 14px; }
+.fam .tg-card.run .tg-strip { background:var(--accent-soft); } .fam .tg-card.run .tg-strip .over { color:var(--accent); }
+.fam .tg-card.back .tg-strip { background:var(--warn-soft); } .fam .tg-card.back .tg-strip .over { color:var(--warn); }
+.fam .tg-card.ok .tg-strip { background:var(--ok-soft); } .fam .tg-card.ok .tg-strip .over { color:var(--ok); }
+.fam .tg-body { padding:12px 14px; } .fam .tg-body > * + * { margin-top:10px; }
+.fam .tg-body .foldbody { margin-top:0; }
+.fam .tg-meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .tg-why { border-left:3px solid var(--warn); background:var(--warn-soft); padding:8px 10px; border-radius:0 7px 7px 0; }
+.fam .tg-two { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:20px; }
+.fam .tg-facts { display:grid; gap:10px; align-content:start; border-left:1px solid var(--border); padding-left:16px; }
+.fam .tg-files { list-style:none; padding:0; } .fam .tg-files li { padding:1px 0; }
+.fam .tg-steps { list-style:none; padding:0; margin:0; }
+.fam .tg-steps li { display:flex; align-items:flex-start; gap:8px; padding:3px 0; margin:0; }
+.fam .tg-mk { flex:none; display:inline-flex; gap:6px; color:var(--dim); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.fam .tg-mk .tg-box { color:var(--faint); } .fam .tg-mk .tg-box.ok { color:var(--ok); }
+.fam .tg-tx { flex:1 1 auto; min-width:0; }
+.fam .tg-tx .t-meta { display:block; }
+.fam .tg-steps li.skipped .tg-what { text-decoration:line-through; color:var(--dim); }
+.fam .tg-list > * + * { margin-top:8px; }
+.fam .fold.tg-closed .tg-w { flex:1 1 auto; min-width:0; }
+/* The implementation plan's page: a closed group, its files beyond the first five and its notes open in place. */
+.fam .tg-fold > summary, .fam .tg-more > summary, .fam .tg-notes > summary { list-style:none; cursor:pointer; }
+.fam .tg-fold > summary::-webkit-details-marker, .fam .tg-more > summary::-webkit-details-marker, .fam .tg-notes > summary::-webkit-details-marker { display:none; }
+.fam .tg-fold[open] > summary { margin-bottom:6px; }
+.fam .tg-more > summary { color:var(--accent); }
+.fam .pl-lead > * + * { margin-top:6px; }
+.fam .db-time { width:auto; min-width:34px; white-space:nowrap; }
+
+/* The common document page: only what the family does not hold. */
+.fam .bf-h3 { margin-top:16px; }
+.fam .bf-diagram { white-space:pre; }
+
+/* The specification's page: only what the family does not hold. */
+.fam .sp-pair { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; }
+.fam .sp-pair.sp-one { grid-template-columns:minmax(0,1fr); }
+.fam .sp-covers a.lrow { color:var(--text); }
+.fam .sp-link { color:var(--accent); font-weight:600; margin-right:4px; }
+.fam .sp-act { display:block; margin-top:2px; }
+.fam .sp-shead { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; }
+.fam .sp-card > * + * { margin-top:8px; }
+.fam .sp-stories > * + * { margin-top:10px; }
+.fam .sp-served { display:flex; flex-wrap:wrap; gap:2px 8px; padding-top:8px; border-top:1px solid var(--border); }
+.fam .sp-folds > * + * { margin-top:4px; }
+.fam .sp-fold > summary { list-style:none; cursor:pointer; }
+.fam .sp-fold > summary::-webkit-details-marker { display:none; }
+.fam .sp-fold > summary a { color:var(--accent); margin-left:4px; }
+.fam .sp-goal p { margin:0; }
+.fam .sp-reqrows .go { min-width:10px; }
+.fam .lrow > details.fs-under > summary { list-style:none; cursor:pointer; }
+.fam .lrow > details.fs-under > summary::-webkit-details-marker { display:none; }
+.fam .lrow > details.fs-under[open] > summary { margin-bottom:8px; }
+
+/* A drawn page: the page itself, its headings, the contents and the parts of a converted document. */
+body.fam { margin:0; min-height:100vh; }
+.fam h1, .fam h2, .fam h3, .fam h4, .fam h5, .fam h6 { margin:0; }
+.fam .doc-main { min-width:0; }
+.fam .fs-toc { position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto; }
+.fam .fs-toc a.row { color:var(--text); }
+.fam .fs-toc a.row.fs-sub { color:var(--dim); }
+.fam .fs-tocfold { display:none; }
+.fam .fs-tocfold > summary { list-style:none; cursor:pointer; }
+.fam .fs-tocfold > summary::-webkit-details-marker { display:none; }
+.fam .fs-tocfold > .foldbody a.row { color:var(--text); }
+.fam .doc-flow ul, .fam .doc-flow ol { margin:0; padding-left:18px; }
+.fam .doc-flow li > ul, .fam .doc-flow li > ol { margin-top:2px; }
+.fam .md-tasks { list-style:none; padding-left:0; }
+.fam .md-box { color:var(--faint); margin-right:6px; } .fam .md-box.ok { color:var(--ok); }
+.fam blockquote { margin:0; }
+.fam hr { border:0; border-top:1px solid var(--border); margin:16px 0; }
+.fam img { max-width:100%; height:auto; }
+.fam td img { display:block; }
+
+/* The design decisions' page: the ledger's pair of columns, a record's label column, the rounds. */
+.fam .dd-pair { display:grid; grid-template-columns:200px minmax(0,1fr); gap:0 12px; }
+.fam .dd-ledger a.lrow { color:var(--text); }
+.fam .dd-rec { display:grid; grid-template-columns:128px minmax(0,1fr); gap:8px 12px; align-items:start; margin-top:10px; }
+.fam .dd-rec > .over { margin-bottom:0; padding-top:2px; }
+.fam .dd-labels { display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; margin-top:4px; }
+.fam .dd-gap { margin-top:10px; }
+.fam .dd-alt > * + * { margin-top:4px; }
+.fam .dd-alt + .dd-alt { margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
+.fam .dd-h3 { margin-top:16px; }
+.fam .dd-round { padding:6px 10px; border-left:3px solid var(--border); }
+.fam .dd-round + .dd-round { margin-top:6px; }
+.fam .dd-round.dd-ineffect { border-left-color:var(--ok); background:var(--ok-soft); border-radius:0 7px 7px 0; }
+.fam .dd-tag { margin-top:12px; }
+.fam .dd-sketch { color:var(--accent); }
+.fam .dd-pic { margin-top:6px; }
+.fam .dd-folds > summary { list-style:none; cursor:pointer; }
+.fam .dd-folds > summary::-webkit-details-marker { display:none; }
+
+@media (max-width:900px) {
+  .fam .doc-split { grid-template-columns:minmax(0,1fr); }
+  .fam .fs-toc { display:none; }
+  .fam .fs-tocfold { display:block; }
+  .fam .pinned { min-height:44px; }
+  .fam .fold { min-height:44px; }
+  .fam .row { min-height:44px; }
+  .fam .cols2 { grid-template-columns:minmax(0,1fr); }
+  .fam .grid2 { grid-template-columns:minmax(0,1fr); }
+  .fam .sp-pair { grid-template-columns:minmax(0,1fr); }
+  .fam .dd-pair { grid-template-columns:minmax(0,1fr); }
+  .fam .dd-rec { grid-template-columns:minmax(0,1fr); gap:2px 0; }
+  .fam .dd-rec > .over { margin-top:8px; }
+  .fam .lrow > .labels { grid-column:1 / -1; }
+  .fam .db-band { margin:12px 12px 0; }
+  .fam .db-cols { padding:12px; }
+  .fam .db-tags .db-time { display:none; }
+  .fam .db-pw .t-meta { white-space:normal; }
+  .fam .wv-row { grid-template-columns:minmax(0,1fr); }
+  .fam .wv-lab { padding-top:0; }
+  .fam .wv-g { flex-basis:100%; }
+  .fam .tg-two { grid-template-columns:minmax(0,1fr); }
+  .fam .tg-facts { border-left:0; padding-left:0; border-top:1px solid var(--border); padding-top:10px; }
+  .fam .fold.tg-closed { flex-wrap:wrap; }
+  .fam .fold.tg-closed .end { flex:1 1 100%; margin-left:26px; white-space:normal; }
+  .fam .db-prow { flex-wrap:wrap; row-gap:4px; }
+  .fam .db-pw { flex:1 1 calc(100% - 60px); }
+  .fam .db-tags { order:3; flex:1 1 100%; padding-left:18px; }
+}
+
+/* Printed: the light tokens, no bar and no contents, every fold open, no link address, and a table
+   or a preformatted block kept on one page where it fits on one. */
+@media print {
+  .fam.dark {
+    --bg:#fbfaff; --surface:#ffffff; --surface-2:#f3f0fa; --surface-hover:#fcfbff; --border:#e6e1f2;
+    --text:#24212c; --dim:#645e73; --faint:#8e879e;
+    --accent:#7036d6; --accent-soft:#efe8fc; --on-accent:#fbfaff;
+    --ok:#0f7a37; --ok-soft:#ecfdf3; --warn:#805818; --warn-soft:#fbf3df;
+    --crit:#934638; --crit-soft:#fbede9; --info:#2563eb; --info-soft:#eff6ff;
+    --stage:#ececee;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+    --pop:0 12px 32px -6px rgba(36,33,44,.16), 0 2px 6px rgba(36,33,44,.06);
+  }
+  .fam .fs-toc, .fam .fs-tocfold { display:none; }
+  .fam .doc-split { grid-template-columns:minmax(0,1fr); }
+  .fam details::details-content { content-visibility:visible; display:block; }
+  .fam a[href]::after { content:none; }
+  .fam .scrollbox, .fam pre.diagram { overflow:visible; }
+  .fam .doc-tbl { min-width:0; }
+  .fam table, .fam pre, .fam .scrollbox, .fam img { break-inside:avoid; }
+  .fam h1, .fam h2, .fam h3, .fam h4 { break-after:avoid; }
+  .fam .card { box-shadow:none; }
+  .fam .tg-fold > summary { display:none; }
+}
+</style>
+</head>
+<body class="fam" data-fam-name="Specification" data-fam-title="Port the Maister plugin to OpenCode V2" data-fam-page="implementation/spec.html" data-fam-root="..">
+<div class="doc-split">
+<nav class="side fs-toc" aria-label="Contents">
+<div class="over">Contents</div>
+<a class="row" href="#goal" data-section="goal"><span class="doc-w">Goal</span></a>
+<a class="row" href="#tldr" data-section="tldr"><span class="doc-w">TL;DR</span></a>
+<a class="row" href="#sp-scope" data-section="sp-scope"><span class="doc-w">Scope</span><span class="end">6</span></a>
+<a class="row" href="#core-requirements" data-section="core-requirements"><span class="doc-w">Requirements</span><span class="end">23</span></a>
+<a class="row" href="#user-stories" data-section="user-stories"><span class="doc-w">Stories</span><span class="end">6</span></a>
+<a class="row" href="#technical-approach" data-section="technical-approach"><span class="doc-w">Technical Approach</span><span class="end">12</span></a>
+<a class="row" href="#success-criteria" data-section="success-criteria"><span class="doc-w">Success Criteria</span><span class="end">9</span></a>
+<a class="row" href="#assumptions" data-section="assumptions"><span class="doc-w">Assumptions</span></a>
+<a class="row" href="#reusable-components" data-section="reusable-components"><span class="doc-w">Reusable Components</span><span class="end">2</span></a>
+<a class="row fs-sub" href="#existing-code-to-leverage" data-under="reusable-components"><span class="doc-w">Existing Code to Leverage</span></a>
+<a class="row fs-sub" href="#new-components-required" data-under="reusable-components"><span class="doc-w">New Components Required</span></a>
+<a class="row" href="#implementation-guidance" data-section="implementation-guidance"><span class="doc-w">Implementation Guidance</span><span class="end">2</span></a>
+<a class="row fs-sub" href="#testing-approach" data-under="implementation-guidance"><span class="doc-w">Testing Approach</span></a>
+<a class="row fs-sub" href="#standards-compliance" data-under="implementation-guidance"><span class="doc-w">Standards Compliance</span></a>
+</nav>
+<main class="doc-main">
+<div class="pad doc-flow">
+<header>
+<div class="over">Specification</div>
+<h1 class="t-title" id="specification-maister-on-opencode-v2">Specification: Maister on OpenCode V2</h1>
+<div class="t-meta">Written by the phase Specification · <time datetime="2026-12-09T19:51:29Z">9 Dec, 19:51 UTC</time> · marks and counts from the run&#39;s record after its audit</div>
+</header>
+<details class="fs-tocfold">
+<summary class="fold"><span class="caret">▸</span><span class="doc-w">Contents</span><span class="end">10 headings</span></summary>
+<div class="foldbody">
+<a class="row" href="#goal"><span class="doc-w">Goal</span></a>
+<a class="row" href="#tldr"><span class="doc-w">TL;DR</span></a>
+<a class="row" href="#sp-scope"><span class="doc-w">Scope</span><span class="end">6</span></a>
+<a class="row" href="#core-requirements"><span class="doc-w">Requirements</span><span class="end">23</span></a>
+<a class="row" href="#user-stories"><span class="doc-w">Stories</span><span class="end">6</span></a>
+<a class="row" href="#technical-approach"><span class="doc-w">Technical Approach</span><span class="end">12</span></a>
+<a class="row" href="#success-criteria"><span class="doc-w">Success Criteria</span><span class="end">9</span></a>
+<a class="row" href="#assumptions"><span class="doc-w">Assumptions</span></a>
+<a class="row" href="#reusable-components"><span class="doc-w">Reusable Components</span><span class="end">2</span></a>
+<a class="row fs-sub" href="#existing-code-to-leverage"><span class="doc-w">Existing Code to Leverage</span></a>
+<a class="row fs-sub" href="#new-components-required"><span class="doc-w">New Components Required</span></a>
+<a class="row" href="#implementation-guidance"><span class="doc-w">Implementation Guidance</span><span class="end">2</span></a>
+<a class="row fs-sub" href="#testing-approach"><span class="doc-w">Testing Approach</span></a>
+<a class="row fs-sub" href="#standards-compliance"><span class="doc-w">Standards Compliance</span></a>
+</div>
+</details>
+<section class="sp-goal">
+<h2 class="over" id="goal">Goal</h2>
+<p class="t-read doc-col">Make Maister run fully on OpenCode V2 as a third generated host, built from the one source in <code>plugins/maister/</code>, with every host-aware script taught OpenCode and an English guide to what changed and how to use it, while Claude Code and Copilot stay unchanged.</p>
+</section>
+<section class="card flat fs-sum">
+<h2 class="over" id="tldr">TL;DR</h2>
+<ul class="t-body">
+<li>Maister gains a third generated host, OpenCode V2. A new Node build, <code>platforms/opencode/build.mjs</code>, writes it to <code>dist/opencode/</code>, and <code>build.sh</code> stays untouched.</li>
+<li>One in-process plugin entry (<code>plugin.mjs</code>, <code>Plugin.define</code> from <code>@opencode/plugin</code>) does every OpenCode job: it registers the <code>maister-</code> skills, agents, commands and hidden per-model agent copies, places the session rules, runs the guard, hands over questions, records who answered, and gives each shell a session id. A Node install script installs, updates and removes it.</li>
+<li>The engine handles the <code>opencode</code> host explicitly at about 30 host sites: inline delegation, a new <code>opencode</code> question profile (no previews, <code>multiple</code>, no Other), <code>provider/model[#variant]</code> model cells, and no <code>CLAUDE_*</code> reads. Claude Code and Copilot behaviour stays byte-identical.</li>
+<li>The first task group is a spike against the installed OpenCode 2.3.2. Its findings fix the exact hook names, the plugin-entry spelling and the question tool&#39;s result shape before anything builds on them.</li>
+<li>English documentation (<code>docs/opencode.md</code>, README, docs index, the build README, CONTRIBUTING, CLAUDE.md, authoring rules) lists what was converted and how to use it.</li>
+</ul>
+<h2 class="over doc-sub" id="key-decisions">Key Decisions</h2>
+<ul class="t-body">
+<li>Registered agents never carry a model; every model you set reaches an agent through a hidden copy <code>maister-&lt;agent&gt;--&lt;model slug&gt;</code> that the plugin registers — one mechanism covers tier, agent and step settings alike, since OpenCode&#39;s <code>subagent</code> tool takes no model per call and a tier&#39;s model depends on the plan tier and the run (decision models-per-step).</li>
+<li>The plugin registers a copy for every OpenCode model named in the sources <code>frozenSubagents</code> reads (the project&#39;s <code>.maister/config.yml</code>, every overlay and its profiles, the handed-in ladder) and in the frozen <code>subagents</code> blocks of unfinished runs. <code>dispatch-model --host=opencode</code> names the agent id to dispatch, never a model field — that way a run frozen before a configuration edit still finds its copies.</li>
+<li>A set model&#39;s availability is checked once per run, at the freeze, against <code>opencode models</code>. An unlisted model is warned about once by name and recorded, and <code>dispatch-model</code> then names the base agent (the session&#39;s model) — this settles brief step 7&#39;s &quot;warned once&quot; and clarification clarifications-model-list.</li>
+<li>The engine runs <code>opencode models</code> through the binary the plugin names in <code>MAISTER_OPENCODE_BIN</code> (OpenCode&#39;s own executable), with no shell, so Windows <code>.cmd</code> shims never need one. A run that cannot list models skips the check with one warning — this keeps the zero-shell rule.</li>
+<li>The OpenCode build writes into a sibling temporary folder and renames it into place only when every rewrite and survival check passed — this settles brief step 1, &quot;never a half-converted tree&quot;.</li>
+<li>Host-marked source passages are resolved per passage from a table in the OpenCode build: question-shape passages keep the Claude Code side and concurrency or delegation passages keep the Copilot side. A passage missing from the table stops the build. Source markdown stays untouched (decision opencode-prose-place), and a new passage forces a decision.</li>
+<li>Hook scripts export their pure logic and run their stdin entry only when they are the process&#39;s main module. Each reminder text stays in its own hook file, so the gate-rule lint counts (8 full, 10 tail) do not change (decision hook-logic-sharing).</li>
+<li>OpenCode&#39;s checks live in a Node lint, <code>tests/opencode-lint.mjs --variant=&lt;dir&gt;</code>, which <code>make validate</code> and the Windows CI job (no <code>make</code> there) both run — this settles decision ci-scope.</li>
+<li>On OpenCode the guard judges only agents named <code>maister-…</code>, copies included. It adds the PowerShell and cmd data-loss forms there and nowhere else (decision guard-windows-shell, brief step 9).</li>
+<li>The OpenCode build keeps <code>.claude-plugin/plugin.json</code> (name <code>maister</code>, the source version, an OpenCode description). <code>graph.mjs</code> <code>pluginName</code>, <code>subagents.mjs</code> <code>shippedPluginName</code> and <code>tools/interface.mjs</code> therefore still read <code>maister</code> — the same reuse the Copilot build makes. The names the engine prints for a session to dispatch do not work unchanged: <code>node-brief.mjs</code> <code>dispatchName</code> prints <code>maister:&lt;agent&gt;</code> today, and on OpenCode it prints <code>maister-&lt;agent&gt;</code> or a hidden copy&#39;s id (see <em>Engine host sites</em>).</li>
+</ul>
+<h2 class="over doc-sub" id="open-questions--risks">Open Questions / Risks</h2>
+<ul class="t-body">
+<li>If OpenCode 2.3.2 cannot register skills, agents and commands from a plugin, installing in one step fails for you. Configuration folder entries were ruled out (registration-by-plugin), and the spike (first task group) proves registration first → if it fails, the implementation stops and asks you before building on another route.</li>
+<li>If a changed <code>input</code> in the question tool&#39;s <code>execute.before</code> does not reach the tool, you may be asked the session&#39;s retyped question rather than the engine&#39;s. The spike and verification exercise it → the hand-over then fails open, and the answer record still runs.</li>
+<li>The OpenCode question tool&#39;s result shape (selected labels per question, cancellation) is not yet observed, so the record of who answered could misread an answer. The spike records the shape → the pure <code>noteOf</code> for OpenCode reads it, and its tests pin it. If the spike cannot read an answer from <code>execute.after</code>, the plugin writes no note; with no note, <code>answerEvidence</code> returns null and nothing is refused, as the hand-over fails open.</li>
+<li>If you edit <code>.maister/config.yml</code> mid-session and then start a run, a step can name a hidden copy the plugin has not registered, and the subagent call fails until OpenCode restarts. Copies are registered at session start → the guide&#39;s troubleshooting names the restart.</li>
+<li>OpenCode also reads Claude Code&#39;s skill folder, so in a session your Claude Code Maister may appear beside the <code>maister-</code> one. The scope answer scope-claude-copy keeps this unhandled → nothing changes unless you ask for it later.</li>
+<li>About 30 edits land in engine code that Claude Code and Copilot share, so a slip would change their behaviour. Verification runs the full suite, <code>make smoke</code> and a Copilot build diff before and after (markdown byte-identical; <code>.mjs</code> and <code>interface.json</code> differ only by OpenCode additions).</li>
+<li>If your build folder sits under a path with a space (common in Windows user folders), a command the build wrote could fail in a shell that does not take single quotes as quoting, such as cmd. The build writes its absolute plugin root single-quoted wherever it runs as a command, as <code>skill-invocation-reminder.mjs:24</code> and <code>ask-record.mjs:59</code> already do → the build test that builds into a folder with a space and runs a rewritten command under bash, PowerShell and cmd shows whether it holds.</li>
+</ul>
+</section>
+<div class="doc-tiles"><a href="#core-requirements"><b>23</b>requirements</a><a href="#user-stories"><b>6</b>stories · 0 not confirmed</a><a href="#sp-scope"><b>8</b>left out</a><a href="#open-questions--risks"><b>1</b>open risks</a></div>
+<h2 class="t-sect" id="sp-scope">Scope</h2>
+<div class="grid2 sp-pair sp-scope">
+<div>
+<div class="over">What this covers <span class="doc-n">6</span></div>
+<div class="lrows sp-covers"><a class="lrow" href="#user-story-install-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">install</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">build the OpenCode version and add it to OpenCode&#39;s global configuration; the install removes an earlier OpenCode Maister first.</span></span><span class="go">›</span></a><a class="lrow" href="#user-story-run-workflow-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">run-workflow</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">the workflow runs end to end.</span></span><span class="go">›</span></a><a class="lrow" href="#user-story-guard-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">guard</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">a data-loss command (POSIX, PowerShell or cmd form).</span></span><span class="go">›</span></a><a class="lrow" href="#user-story-reminders-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">reminders</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">the plugin places Maister&#39;s rules in the session&#39;s instructions and places them again after compaction, clearing the session&#39;s conventions marker.</span></span><span class="go">›</span></a><a class="lrow" href="#user-story-update-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">update</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">rebuild and reinstall; restart OpenCode.</span></span><span class="go">›</span></a><a class="lrow" href="#user-story-guide-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">guide</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">read what differs from Claude Code and how to build, install, update, remove, start each workflow and choose models.</span></span><span class="go">›</span></a></div>
+</div>
+<div>
+<div class="over">Left out <span class="doc-n">8</span></div>
+<div class="lrows sp-out"><div class="lrow"><span class="id">1</span><span class="words">Publishing the OpenCode build from CI, a dist branch, an npm package or any release channel.</span></div><div class="lrow"><span class="id">2</span><span class="words">A run panel inside OpenCode, OpenCode V1, a Polish guide, nested subagents or a raised subagent depth.</span></div><div class="lrow"><span class="id">3</span><span class="words">Special handling of Claude Code&#39;s own Maister copy in <code>~/.claude/skills/maister</code>.</span></div><div class="lrow"><span class="id">4</span><span class="words">Any change to what a workflow does on Claude Code or Copilot; any edit to <code>platforms/copilot-cli/build.sh</code> or to source markdown for OpenCode&#39;s sake.</span></div><div class="lrow"><span class="id">5</span><span class="words">An edition check on OpenCode.</span></div><div class="lrow"><span class="id">6</span><span class="words">A shared rewrite transform for every host, and a lint listing the rewrite rules both builds carry (deferred by the brief).</span></div><div class="lrow"><span class="id">7</span><span class="words">OpenCode transcripts in <code>tools/engine-turns.mjs</code>, the marketplace files and <code>tools/publish-dist.sh</code>.</span></div><div class="lrow"><span class="id">8</span><span class="words">A version bump or changelog entry.</span></div></div>
+</div>
+</div>
+<h2 class="t-sect" id="core-requirements">Requirements <span class="doc-n">23</span></h2>
+<div class="lrows sp-reqrows"><div class="lrow" id="sp-req-1"><span class="id">1</span><span class="words"><code>make build</code> builds the OpenCode version from <code>plugins/maister/</code> into an ignored <code>dist/opencode/</code> (or <code>OPENCODE_VARIANT</code>) with Node 20 and no bash, keeping the source version, writing its own <code>interface.json</code>, stopping on any construct it cannot rewrite, and leaving <code>build.sh</code> untouched.</span><span class="go"></span><div class="labels">serves <a href="#user-story-install-confirmed">install</a> <a href="#user-story-update-confirmed">update</a> <span class="fs-settle">settled in <a href="#the-opencode-build">The OpenCode build ›</a> <a href="#build-rewrites">Build rewrites ›</a> <a href="#make-tests-and-ci">Make, tests and CI ›</a></span></div></div><div class="lrow sp-reqopen" id="sp-req-2"><span class="id">2</span><span class="words">One Node install script installs or updates Maister as one entry in OpenCode&#39;s global configuration (removing an earlier OpenCode Maister first, idempotent, never touching <code>~/.claude</code> or any project) and has a remove mode; the build&#39;s last line prints its absolute install command.</span><span class="go"></span><div class="labels"><span class="pill info">changed by the audit</span> serves <a href="#user-story-install-confirmed">install</a> <a href="#user-story-update-confirmed">update</a> <span class="fs-settle">settled in <a href="#the-install-script">The install script ›</a> <a href="#first-spike-against-opencode-232">First spike against OpenCode 2.3.2 ›</a></span></div><details class="fs-under" id="requirement-2"><summary class="over"><span class="caret">▸</span> Requirement <code>2</code>, in full</summary>
+<ul class="t-body">
+<li>Modes: <code>install</code> (the default) and <code>update</code>, which are the same idempotent operation, and <code>remove</code>. Running install twice leaves the configuration byte-identical.</li>
+<li>An earlier OpenCode Maister is any configured plugin entry that points into a folder holding <code>.claude-plugin/plugin.json</code> named <code>maister</code> with <code>lib/host.mjs</code> set to <code>opencode</code>. Every such entry is removed before the new one is added. An entry whose folder no longer exists is left in place, and its exact text is printed with the line to remove it by hand.</li>
+<li>The script never reads or writes <code>~/.claude</code> or any project. Removal leaves no Maister entry and changes nothing else in the file.</li>
+</ul>
+</details></div><div class="lrow" id="sp-req-3"><span class="id">3</span><span class="words">Every skill, agent and command is registered as <code>maister-&lt;name&gt;</code>, with every reference rewritten to match. Each user-startable skill gets a generated <code>/maister-&lt;skill&gt;</code> command beside the five source commands. The six <code>user-invocable: false</code> skills get no command and stay listed, described as internal. The <code>maister-</code> prefix keeps every Maister name apart from OpenCode&#39;s own and yours; an id that collides anyway is left to OpenCode&#39;s resolution and the plugin logs it.</span><span class="go"></span><div class="labels"><span class="pill info">changed by the audit</span> serves <a href="#user-story-install-confirmed">install</a> <a href="#user-story-run-workflow-confirmed">run-workflow</a> <a href="#user-story-guide-confirmed">guide</a> <span class="fs-settle">settled in <a href="#build-rewrites">Build rewrites ›</a> <a href="#registry-and-registration">Registry and registration ›</a></span></div></div><div class="lrow" id="sp-req-4"><span class="id">4</span><span class="words">A <code>/maister-&lt;name&gt;</code> command starts or resumes a workflow as on Claude Code. Hand-offs go through OpenCode&#39;s <code>skill</code> tool by the prefixed name, a 2.x task directory is refused with a line pointing to finishing it on Claude Code or Copilot with Maister 2.x, and instructions written for <code>CLAUDE.md</code> go to <code>AGENTS.md</code>.</span><span class="go"></span><div class="labels">serves <a href="#user-story-run-workflow-confirmed">run-workflow</a> <span class="fs-settle">settled in <a href="#build-rewrites">Build rewrites ›</a> <a href="#engine-host-sites">Engine host sites ›</a></span></div></div><div class="lrow" id="sp-req-5"><span class="id">5</span><span class="words">Every OpenCode run freezes inline delegation. The main session dispatches every agent through the <code>subagent</code> tool and waits for each agent&#39;s (and each wave&#39;s) completion before reading output. <code>Explore</code> is OpenCode&#39;s <code>explore</code>, and no Maister agent can dispatch another.</span><span class="go"></span><div class="labels">serves <a href="#user-story-run-workflow-confirmed">run-workflow</a> <span class="fs-settle">settled in <a href="#engine-host-sites">Engine host sites ›</a> <a href="#build-rewrites">Build rewrites ›</a> <a href="#registry-and-registration">Registry and registration ›</a></span></div></div><div class="lrow sp-reqopen" id="sp-req-6"><span class="id">6</span><span class="words">Every checkpoint and in-step question is asked with OpenCode&#39;s question tool in the new <code>opencode</code> profile: one to four questions, a header, two to four options with label and description, the recommended option first, <code>multiple</code> for multi-select, no previews and no Other. A dismissed question is asked again; in a non-interactive run the workflow stops at its first checkpoint.</span><span class="go"></span><div class="labels">serves <a href="#user-story-run-workflow-confirmed">run-workflow</a> <span class="fs-settle">settled in <a href="#the-opencode-question-profile-and-records">The OpenCode question profile and records ›</a> <a href="#engine-host-sites">Engine host sites ›</a></span></div><details class="fs-under" id="requirement-6"><summary class="over"><span class="caret">▸</span> Requirement <code>6</code>, in full</summary>
+<ul class="t-body">
+<li>The question tool&#39;s arguments are <code>{questions:[{question, header, options:[{label, description}], multiple}]}</code>. The recommended option comes first and its label ends in &quot;(Recommended)&quot;.</li>
+<li>Where a preview would have carried detail, the question text and the option descriptions carry what the choice needs. More details writes the full context, then asks the same question again.</li>
+<li>A dismissed question records nothing and is asked again. If it is dismissed or cancelled again, which <code>opencode run</code> does to every question, the workflow stops and says it needs an interactive OpenCode session. It never takes a default.</li>
+</ul>
+</details></div><div class="lrow sp-reqopen" id="sp-req-7"><span class="id">7</span><span class="words">Every agent runs on the session&#39;s model unless <code>.maister/config.yml</code> sets an <code>opencode</code> cell (<code>provider/model[#variant]</code>) per tier, per agent or per step (precedence step over agent over tier). Tiers follow Claude Code&#39;s table, effort is never sent, an unlisted model falls back to the session&#39;s model with one warning, and <code>/maister-init</code> writes the OpenCode block commented out.</span><span class="go"></span><div class="labels">serves <a href="#user-story-run-workflow-confirmed">run-workflow</a> <span class="fs-settle">settled in <a href="#models-on-opencode">Models on OpenCode ›</a> <a href="#registry-and-registration">Registry and registration ›</a></span></div><details class="fs-under" id="requirement-7"><summary class="over"><span class="caret">▸</span> Requirement <code>7</code>, in full</summary>
+<ul class="t-body">
+<li>Model ids are <code>provider/model</code> with an optional <code>#variant</code> (the reasoning level). A cell holding a Claude alias, a Copilot id without a provider, or whitespace is refused with a message naming the expected form.</li>
+<li>With nothing set, every agent call dispatches the base <code>maister-&lt;agent&gt;</code>, which carries no model.</li>
+<li>The built-in <code>explore</code> agent always runs on OpenCode&#39;s own setting for it. A model set for <code>Explore</code> gets one note pointing to OpenCode&#39;s <code>agent.explore.model</code>.</li>
+</ul>
+</details></div><div class="lrow" id="sp-req-8"><span class="id">8</span><span class="words">The plugin places Maister&#39;s rules in each session&#39;s instructions at start and again after compaction, removing the session&#39;s conventions marker; in a project without <code>.maister/</code> the rules still name the commands.</span><span class="go"></span><div class="labels">serves <a href="#user-story-reminders-confirmed">reminders</a> <span class="fs-settle">settled in <a href="#the-plugin-entry-and-its-jobs">The plugin entry and its jobs ›</a> <a href="#hook-logic-as-exported-functions">Hook logic as exported functions ›</a></span></div></div><div class="lrow sp-reqopen" id="sp-req-9"><span class="id">9</span><span class="words">On OpenCode the guard refuses, with the guard&#39;s message, the POSIX, PowerShell and cmd forms of the data-loss commands for every <code>maister-</code> subagent (hidden copies included) except <code>maister-test-suite-runner</code>. It lets the main session and non-Maister agents through and leaves unmatched commands to OpenCode&#39;s permissions; Claude Code and Copilot are unchanged.</span><span class="go"></span><div class="labels">serves <a href="#user-story-guard-confirmed">guard</a> <span class="fs-settle">settled in <a href="#the-plugin-entry-and-its-jobs">The plugin entry and its jobs ›</a> <a href="#hook-logic-as-exported-functions">Hook logic as exported functions ›</a></span></div><details class="fs-under" id="requirement-9"><summary class="over"><span class="caret">▸</span> Requirement <code>9</code>, in full</summary>
+<ul class="t-body">
+<li>The POSIX forms are those the guard matches today. The PowerShell forms are <code>Remove-Item</code> and its aliases (<code>rm</code>, <code>ri</code>, <code>del</code>, <code>erase</code>, <code>rd</code>, <code>rmdir</code>) when the command carries both a recurse switch (<code>-Recurse</code> or any unambiguous prefix, <code>-r</code>) and a force switch (<code>-Force</code>, <code>-fo…</code>), in any order.</li>
+<li>The cmd forms are <code>rd</code> or <code>rmdir</code> with <code>/s</code>, and <code>del</code> or <code>erase</code> with <code>/s</code> together with <code>/q</code> or <code>/f</code>, case-insensitive, also inside <code>cmd /c</code> and <code>powershell -Command</code>.</li>
+<li>An agent&#39;s bare name is its id without the <code>maister-</code> prefix and without a <code>--&lt;model slug&gt;</code> suffix, so a hidden copy is judged as its base agent.</li>
+</ul>
+</details></div><div class="lrow" id="sp-req-10"><span class="id">10</span><span class="words">The plugin puts the engine&#39;s printed question in place of the session&#39;s retyped one, once and only while fresh and matching, and after each question records who answered beside the run&#39;s state, so the state writer refuses an answer no person gave.</span><span class="go"></span><div class="labels">serves <a href="#user-story-run-workflow-confirmed">run-workflow</a> <span class="fs-settle">settled in <a href="#the-plugin-entry-and-its-jobs">The plugin entry and its jobs ›</a> <a href="#the-opencode-question-profile-and-records">The OpenCode question profile and records ›</a></span></div></div><div class="lrow" id="sp-req-11"><span class="id">11</span><span class="words">OpenCode runs no edition check: the edition-check hook is not shipped, and the install&#39;s removal of an earlier OpenCode Maister keeps two from loading together.</span><span class="go"></span><div class="labels">serves <a href="#user-story-install-confirmed">install</a> <a href="#user-story-update-confirmed">update</a> <span class="fs-settle">settled in <a href="#the-opencode-build">The OpenCode build ›</a> <a href="#the-install-script">The install script ›</a></span></div></div><div class="lrow" id="sp-req-12"><span class="id">12</span><span class="words">Every host-aware script learns its host from <code>SHIPPED_HOST</code>. Every host list, map and binary branch gains an explicit <code>opencode</code> entry, and a missing one fails loudly. Scripts find the plugin from their own location and the project from the session&#39;s working directory, never from a <code>CLAUDE_*</code> variable, on OpenCode.</span><span class="go"></span><div class="labels">serves <a href="#user-story-run-workflow-confirmed">run-workflow</a> <span class="fs-settle">settled in <a href="#engine-host-sites">Engine host sites ›</a></span></div></div><div class="lrow" id="sp-req-13"><span class="id">13</span><span class="words">A run in OpenCode opens and updates its browser dashboard with its link in the start banner; no run panel ships, and <code>display.mjs</code> and <code>edition-check.mjs</code> are the hook scripts not carried over, and the guide&#39;s change list says why.</span><span class="go"></span><div class="labels"><span class="pill info">changed by the audit</span> serves <a href="#user-story-run-workflow-confirmed">run-workflow</a> <a href="#user-story-guide-confirmed">guide</a> <span class="fs-settle">settled in <a href="#the-opencode-build">The OpenCode build ›</a> <a href="#documentation">Documentation ›</a></span></div></div><div class="lrow" id="sp-req-14"><span class="id">14</span><span class="words">Research steps use OpenCode&#39;s <code>websearch</code> where available. When it is unavailable they say so in one line, gather from the project and fetchable pages, mark their findings as gathered without web search, and never fail the run.</span><span class="go"></span><div class="labels">serves <a href="#user-story-run-workflow-confirmed">run-workflow</a> <span class="fs-settle">settled in <a href="#build-rewrites">Build rewrites ›</a></span></div></div><div class="lrow" id="sp-req-15"><span class="id">15</span><span class="words"><code>make validate</code> builds the OpenCode version and fails on each construct brief step 15 lists. <code>make test</code> runs the engine suite against a scratch OpenCode build plus model-choice, plugin and install tests.</span><span class="go"></span><div class="labels">serves <a href="#user-story-install-confirmed">install</a> <a href="#user-story-update-confirmed">update</a> <span class="fs-settle">settled in <a href="#make-tests-and-ci">Make, tests and CI ›</a></span></div></div><div class="lrow" id="sp-req-16"><span class="id">16</span><span class="words"><code>docs/opencode.md</code> (English) covers what Maister on OpenCode is, the differences, prerequisites, build, install, update, remove, each workflow, models (a worked Qwen plus Claude example), troubleshooting and a change list of every converted part. The README, <code>docs/README.md</code>, <code>platforms/opencode/README.md</code>, <code>CONTRIBUTING.md</code>, <code>CLAUDE.md</code> and <code>.claude/rules/plugin-authoring.md</code> are updated.</span><span class="go"></span><div class="labels">serves <a href="#user-story-guide-confirmed">guide</a> <span class="fs-settle">settled in <a href="#documentation">Documentation ›</a></span></div></div><div class="lrow" id="sp-req-17"><span class="id">17</span><span class="words">Quick-plan and quick-bugfix draft their plan without editing anything, then ask approval with the question tool, as on Copilot.</span><span class="go"></span><div class="labels">serves <a href="#user-story-run-workflow-confirmed">run-workflow</a> <span class="fs-settle">settled in <a href="#build-rewrites">Build rewrites ›</a></span></div></div><div class="lrow" id="sp-req-18"><span class="id">18</span><span class="words">The guard, reminder, hand-over and answer-record logic becomes exported pure functions. Both the existing hook scripts (unchanged in behaviour) and the OpenCode plugin import them.</span><span class="go"></span><div class="labels">serves <a href="#user-story-guard-confirmed">guard</a> <a href="#user-story-reminders-confirmed">reminders</a> <a href="#user-story-run-workflow-confirmed">run-workflow</a> <span class="fs-settle">settled in <a href="#hook-logic-as-exported-functions">Hook logic as exported functions ›</a></span></div></div><div class="lrow" id="sp-req-19"><span class="id">19</span><span class="words">OpenCode-specific wording lives only in the OpenCode build&#39;s rewrites, the plugin&#39;s texts and the engine&#39;s printed output, and every source markdown file is left untouched.</span><span class="go"></span><div class="labels">serves <a href="#user-story-run-workflow-confirmed">run-workflow</a> <span class="fs-settle">settled in <a href="#build-rewrites">Build rewrites ›</a> <a href="#the-opencode-question-profile-and-records">The OpenCode question profile and records ›</a></span></div></div><div class="lrow" id="sp-req-20"><span class="id">20</span><span class="words">The plugin sets a Maister session id (<code>MAISTER_SESSION_ID</code>) in every shell the session starts, and on OpenCode the engine reads it where it reads <code>CLAUDE_CODE_SESSION_ID</code> elsewhere.</span><span class="go"></span><div class="labels">serves <a href="#user-story-reminders-confirmed">reminders</a> <span class="fs-settle">settled in <a href="#the-plugin-entry-and-its-jobs">The plugin entry and its jobs ›</a> <a href="#engine-host-sites">Engine host sites ›</a></span></div></div><div class="lrow" id="sp-req-21"><span class="id">21</span><span class="words">The build writes its own absolute path, with forward slashes, wherever the source&#39;s prose names the plugin-root variable, single-quoted wherever it runs as a command, so a build folder whose path holds a space works.</span><span class="go"></span><div class="labels"><span class="pill info">changed by the audit</span> serves <a href="#user-story-install-confirmed">install</a> <a href="#user-story-run-workflow-confirmed">run-workflow</a> <span class="fs-settle">settled in <a href="#build-rewrites">Build rewrites ›</a></span></div></div><div class="lrow" id="sp-req-22"><span class="id">22</span><span class="words">The Linux and Windows CI jobs build, validate and test the OpenCode version, and nothing publishes it.</span><span class="go"></span><div class="labels">serves <a href="#user-story-install-confirmed">install</a> <a href="#user-story-update-confirmed">update</a> <span class="fs-settle">settled in <a href="#make-tests-and-ci">Make, tests and CI ›</a></span></div></div><div class="lrow" id="sp-req-23"><span class="id">23</span><span class="words">Claude Code and Copilot behave exactly as before: Copilot&#39;s built markdown is byte-identical, and shared <code>.mjs</code> and <code>interface.json</code> differ only by OpenCode additions, with every existing test passing unchanged apart from the pinned <code>--host</code> refusal text.</span><span class="go"></span><div class="labels">serves <span class="pill">every story</span> <span class="fs-settle">settled in <a href="#engine-host-sites">Engine host sites ›</a> <a href="#make-tests-and-ci">Make, tests and CI ›</a></span></div></div></div>
+<h2 class="t-sect" id="user-stories">Stories <span class="doc-n">6</span></h2>
+<div class="sp-stories"><article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-install-confirmed">user-story-install</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor:</strong> you, in your Maister checkout.</li>
+<li><strong>Entry point:</strong> one build command, then one install step.</li>
+<li><strong>Action:</strong> build the OpenCode version and add it to OpenCode&#39;s global configuration; the install removes an earlier OpenCode Maister first.</li>
+<li><strong>State change:</strong> OpenCode&#39;s global configuration gains one Maister plugin entry; nothing is written to any project.</li>
+<li><strong>Visible afterwards:</strong> OpenCode, started in any project, lists <code>/maister-…</code> commands and skills, and Maister&#39;s agents are offered as subagents.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-1">1</a> <a href="#sp-req-2">2</a> <a href="#sp-req-3">3</a> <a href="#sp-req-11">11</a> <a href="#sp-req-15">15</a> <a href="#sp-req-21">21</a> <a href="#sp-req-22">22</a> <a href="#sp-req-23">23</a></div></article>
+<article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-run-workflow-confirmed">user-story-run-workflow</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor:</strong> you, in an OpenCode session.</li>
+<li><strong>Entry point:</strong> a <code>/maister-&lt;name&gt;</code> command with a task.</li>
+<li><strong>Action:</strong> the workflow runs end to end.</li>
+<li><strong>State change:</strong> the run is frozen under <code>.maister/tasks/</code>, its agents run as OpenCode subagents dispatched from the main session and waited for, every checkpoint is asked with the question tool and your answers are recorded with who answered.</li>
+<li><strong>Visible afterwards:</strong> the start banner and dashboard link, every checkpoint, the wrap-up — as in Claude Code.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-3">3</a> <a href="#sp-req-4">4</a> <a href="#sp-req-5">5</a> <a href="#sp-req-6">6</a> <a href="#sp-req-7">7</a> <a href="#sp-req-10">10</a> <a href="#sp-req-12">12</a> <a href="#sp-req-13">13</a> <a href="#sp-req-14">14</a> <a href="#sp-req-17">17</a> <a href="#sp-req-18">18</a> <a href="#sp-req-19">19</a> <a href="#sp-req-21">21</a> <a href="#sp-req-23">23</a></div></article>
+<article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-guard-confirmed">user-story-guard</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor:</strong> a Maister subagent.</li>
+<li><strong>Entry point:</strong> a shell call.</li>
+<li><strong>Action:</strong> a data-loss command (POSIX, PowerShell or cmd form).</li>
+<li><strong>State change:</strong> none; OpenCode refuses the call.</li>
+<li><strong>Visible afterwards:</strong> the guard&#39;s message naming the command and why; the main session and <code>maister-test-suite-runner</code> are not blocked.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-9">9</a> <a href="#sp-req-18">18</a> <a href="#sp-req-23">23</a></div></article>
+<article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-reminders-confirmed">user-story-reminders</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor:</strong> you, opening an OpenCode session or one that compacts.</li>
+<li><strong>Entry point:</strong> session start, compaction.</li>
+<li><strong>Action:</strong> the plugin places Maister&#39;s rules in the session&#39;s instructions and places them again after compaction, clearing the session&#39;s conventions marker.</li>
+<li><strong>State change:</strong> the session&#39;s instructions; the marker keyed by the plugin-set Maister session id is removed after compaction.</li>
+<li><strong>Visible afterwards:</strong> a resumed run still asks at each checkpoint, and the next step prints the conventions whole.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-8">8</a> <a href="#sp-req-18">18</a> <a href="#sp-req-20">20</a> <a href="#sp-req-23">23</a></div></article>
+<article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-update-confirmed">user-story-update</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor:</strong> you, after pulling a Maister change.</li>
+<li><strong>Entry point:</strong> the same build and install steps.</li>
+<li><strong>Action:</strong> rebuild and reinstall; restart OpenCode.</li>
+<li><strong>State change:</strong> the plugin entry points at the new build; removal is OpenCode&#39;s plugin removal or the install script&#39;s remove mode.</li>
+<li><strong>Visible afterwards:</strong> the new version in OpenCode; nothing left behind after removal.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-1">1</a> <a href="#sp-req-2">2</a> <a href="#sp-req-11">11</a> <a href="#sp-req-15">15</a> <a href="#sp-req-22">22</a> <a href="#sp-req-23">23</a></div></article>
+<article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-guide-confirmed">user-story-guide</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor:</strong> you.</li>
+<li><strong>Entry point:</strong> <code>docs/opencode.md</code>.</li>
+<li><strong>Action:</strong> read what differs from Claude Code and how to build, install, update, remove, start each workflow and choose models.</li>
+<li><strong>State change:</strong> none.</li>
+<li><strong>Visible afterwards:</strong> the guide, the README&#39;s OpenCode block, and the build&#39;s own README.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-3">3</a> <a href="#sp-req-13">13</a> <a href="#sp-req-16">16</a> <a href="#sp-req-23">23</a></div></article></div>
+<h2 class="t-sect" id="technical-approach">Technical Approach <span class="doc-n">12</span></h2>
+<div class="sp-folds"><details class="sp-fold" id="first-spike-against-opencode-232"><summary class="fold"><span class="caret">▸</span><span class="doc-w">First spike against OpenCode 2.3.2</span><span class="end">settles <a href="#sp-req-2">2</a></span></summary>
+<div class="foldbody">
+<p class="t-read doc-col">The first task group runs in a scratch project against the installed <code>opencode v2.3.2</code> with a throwaway plugin. It records each finding in <code>plugin.mjs</code>&#39;s header comment, which later groups build on:</p>
+<ul class="t-body">
+<li>whether <code>ctx.skill.transform</code>, <code>ctx.agent.transform</code> and <code>ctx.command.transform</code> registrations show up (<code>opencode debug agents</code>, the <code>/</code> menu), and whether a skill with <code>autoinvoke: true</code> and an &quot;Internal to Maister&quot; description loads by name from another skill;</li>
+<li>whether an agent registered with <code>model</code> (and a <code>#variant</code>, or the record&#39;s own variant field) runs on that model, and whether <code>hidden: true</code> keeps a copy out of the agent list while it stays dispatchable;</li>
+<li>whether <code>tool</code> <code>execute.before</code> on the question tool can replace its <code>input</code>, and what <code>execute.after</code> receives for an answer, a dismissal and an <code>opencode run</code> cancellation;</li>
+<li>the event or hook names for session instructions, compaction and the shell environment (<code>shell</code> <code>create.before</code> or its 2.3.2 equivalent);</li>
+<li>the plugin-entry spelling accepted in the global configuration&#39;s <code>plugin</code> list for a local file, whether <code>opencode plugin remove</code> removes it, and the configuration path <code>opencode debug paths</code> prints;</li>
+<li>whether <code>process.execPath</code> inside the plugin is the <code>opencode</code> executable that <code>models</code> runs on;</li>
+<li>whether a local <code>plugin.mjs</code> importing <code>@opencode/plugin</code> loads with no <code>node_modules</code> beside it;</li>
+<li>the input <code>permission.hook(&quot;evaluate&quot;)</code> receives for a subagent&#39;s shell call, with the agent id and the command field;</li>
+<li>the subagent tool&#39;s argument names.</li>
+</ul>
+<p class="t-read doc-col">If registration fails, the run stops and asks you. Any other negative finding takes the fallback named in Open Questions / Risks.</p>
+</div>
+</details><details class="sp-fold" id="the-opencode-build"><summary class="fold"><span class="caret">▸</span><span class="doc-w">The OpenCode build</span><span class="end">settles <a href="#sp-req-1">1</a> <a href="#sp-req-11">11</a> <a href="#sp-req-13">13</a></span></summary>
+<div class="foldbody">
+<p class="t-read doc-col"><code>node platforms/opencode/build.mjs [--out DIR] [--baseline FILE] [--require-baseline]</code>, default <code>dist/opencode</code>:</p>
+<ul class="t-body">
+<li><strong>Guards</strong>, as in <code>build.sh</code>. It never replaces the source, a folder inside or holding it, or a non-empty folder that is not an OpenCode build. It refuses a source file that already holds its placeholder.</li>
+<li><strong>Staging.</strong> It copies <code>plugins/maister/</code> into <code>&lt;out&gt;.building-&lt;pid&gt;</code> and works there. Only after every check passed does it rename <code>&lt;out&gt;</code> to <code>&lt;out&gt;.previous-&lt;pid&gt;</code>, rename the staging folder to <code>&lt;out&gt;</code>, then delete the previous folder. On a failure at the second rename it renames the previous folder back. A failure before the swap removes the staging folder and leaves the earlier build as it was.</li>
+<li><strong>Dropped:</strong> <code>hooks/hooks.json</code>, <code>hooks/display.mjs</code>, <code>hooks/edition-check.mjs</code>, <code>types/</code>, <code>tsconfig.json</code> and the source <code>interface.json</code>. The kept hook scripts ship for their exported functions.</li>
+<li><strong>CR strip</strong> on every <code>*.md</code> before the anchored rewrites.</li>
+<li><strong>Added:</strong> <code>plugin.mjs</code>, <code>jobs.mjs</code>, <code>install.mjs</code> and <code>README.md</code> from <code>platforms/opencode/</code>, and <code>registry.json</code> (see <em>Registry and registration</em>).</li>
+<li><strong>Manifest:</strong> <code>.claude-plugin/plugin.json</code> keeps name and version, with its description rewritten for OpenCode.</li>
+<li><strong>Asserts:</strong> <code>lib/host.mjs</code> reads <code>&#39;opencode&#39;</code>. The plugin entry imports only <code>@opencode/plugin</code> and relative modules. No kept hook script starts a process.</li>
+<li><strong>Interface:</strong> <code>tools/interface.mjs --root &lt;staging&gt;</code> writes the build&#39;s own <code>interface.json</code>, versioned against <code>--baseline</code> or the earlier build&#39;s.</li>
+<li><strong>Last line printed:</strong> <code>Install: node &lt;absolute out&gt;/install.mjs</code> (forward slashes, the path single-quoted as <em>Build rewrites</em>, Plugin root, says).</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="build-rewrites"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Build rewrites</span><span class="end">settles <a href="#sp-req-1">1</a> <a href="#sp-req-3">3</a> <a href="#sp-req-4">4</a> <a href="#sp-req-5">5</a> <a href="#sp-req-14">14</a> <a href="#sp-req-17">17</a> <a href="#sp-req-19">19</a> <a href="#sp-req-21">21</a></span></summary>
+<div class="foldbody">
+<p class="t-read doc-col">The build applies these to every shipped <code>*.md</code> and to the text of <code>hooks/skill-invocation-reminder.mjs</code> and <code>hooks/post-compact-reminder.mjs</code>. Each rule is anchored, and a construct one of them should have removed that survives stops the build with the file, line and construct:</p>
+<ul class="t-body">
+<li><strong>Names.</strong> Frontmatter <code>name:</code> of skills, agents and commands becomes <code>maister-&lt;name&gt;</code>. Every <code>/maister:&lt;name&gt;</code>, <code>maister:&lt;agent&gt;</code> and <code>maister:&lt;skill&gt;</code> becomes <code>maister-&lt;name&gt;</code>. A <code>maister:</code> form naming nothing the build ships stops it.</li>
+<li><strong>Tools.</strong> <code>AskUserQuestion</code> becomes the <code>question</code> tool. Skill tool becomes <code>skill</code> tool. Task tool becomes <code>subagent</code> tool, with <code>subagent_type</code> becoming the agent the call names. The Bash tool becomes <code>shell</code>, anchored to the tool name (&quot;Bash tool&quot;, &quot;via Bash&quot;, &quot;<code>Bash</code>&quot;); &quot;Git Bash&quot; (<code>workflow-engine/SKILL.md:144</code>) is left alone. <code>WebSearch</code>/<code>WebFetch</code> become <code>websearch</code>/<code>webfetch</code>. The <code>Explore</code> agent type becomes <code>explore</code>, and <code>general-purpose</code> becomes <code>general</code> (decision tool-renames).</li>
+<li><strong>Waiting.</strong> Each <code>run_in_background</code> instruction and the delegation rule say to wait for the agent&#39;s completion message, every agent of a wave included, before reading its output (decision wait-for-subagents).</li>
+<li><strong>Plan mode.</strong> The <code>EnterPlanMode</code>/<code>ExitPlanMode</code> lines in <code>quick-plan/SKILL.md</code> and <code>quick-bugfix/SKILL.md</code> become: draft the plan without editing anything, then ask approval with the question tool before implementing. This ports <code>build.sh</code> lines 244-267.</li>
+<li><strong>Instructions file.</strong> <code>CLAUDE.md</code> becomes <code>AGENTS.md</code>, and <code>.claude/CLAUDE.md</code> becomes <code>AGENTS.md</code>.</li>
+<li><strong>Plugin root.</strong> <code>${CLAUDE_PLUGIN_ROOT}</code> and <code>$CLAUDE_PLUGIN_ROOT</code> become the build&#39;s absolute path with forward slashes. Wherever that path runs as a command, the build writes it single-quoted, as the engine&#39;s briefs already do (<code>skill-invocation-reminder.mjs:24</code>, <code>ask-record.mjs:59</code>); a build folder with spaces is accepted. <code>&lt;plugin root&gt;</code> placeholders stay, resolved by the session rules&#39; plugin-root line as on the other hosts. Any other <code>CLAUDE_*</code> name in markdown stops the build.</li>
+<li><strong>Host variables in references.</strong> Three reference lines get anchored rewrites to the OpenCode facts <em>Engine host sites</em> settles: <code>workflow-engine/references/gates.md:586</code> names <code>MAISTER_SESSION_ID</code>, the id the plugin sets, in place of <code>CLAUDE_CODE_SESSION_ID</code>; <code>references/grammar.md:275</code> drops &quot;(or under <code>CLAUDE_CONFIG_DIR</code>)&quot; and adds OpenCode&#39;s configuration folder as a user home; <code>references/writing-state.md:209-212</code> says that on <code>opencode</code> the mode is always <code>inline</code> at depth 1. A <code>CLAUDE_*</code> name in markdown that survives these rewrites still stops the build.</li>
+<li><strong>Reminder text.</strong> In <code>skill-invocation-reminder.mjs</code>&#39;s delegation rule, &quot;on the model and effort the engine prints for it&quot; becomes &quot;dispatching the agent id the engine prints&quot;. Its gate rule&#39;s Claude Code permission-mode list &quot;(auto / acceptEdits / bypassPermissions)&quot; becomes OpenCode&#39;s wording for auto-approval (permissions set to <code>allow</code>).</li>
+<li><strong>Engine flags.</strong> <code>--host=claude</code> becomes <code>--host=opencode</code>. <code>--picker=rich</code> becomes <code>--picker=opencode</code>. The dispatch phrase &quot;give the call the model and effort it prints, leaving out a field printed as <code>omit</code>&quot; (and its variants naming <code>`model` and `effort`</code>) becomes &quot;dispatch the agent it names&quot;. Its survival check is &quot;<code>`model` and `effort`</code>&quot; or &quot;leaving out a field printed as <code>omit</code>&quot; in shipped markdown; other &quot;model and effort&quot; wording is left as is, since the session rules and the engine&#39;s printed lines say what to dispatch on OpenCode.</li>
+<li><strong>Install lines.</strong> The only <code>/plugin</code> lines in source markdown, <code>workflow-engine/SKILL.md:252-254</code>, are the 2.x fallback this spec drops on OpenCode. An anchored rewrite makes them say that a terminal-driver run tells the user to install Node.js 20 or newer. No <code>/plugin</code> form may survive.</li>
+<li><strong>Agents.</strong> Every <code>model:</code> line is dropped, so no agent carries a model.</li>
+<li><strong>Passages.</strong> Picker passages keep the <code>&lt;!-- rich-picker --&gt;</code> side and drop the plain one. <code>platforms/opencode/passages.json</code> lists the eight picker passages too: each one&#39;s row says either &quot;keep with rewrites&quot; or &quot;replace with the text in the row&quot;. Host passages are resolved by <code>platforms/opencode/passages.json</code> (file, ordinal, <code>claude-code</code> or <code>copilot</code>): question-shape passages keep <code>claude-code</code> and message-sharing and delegation passages keep <code>copilot</code>. A passage the table does not list, or a table row whose passage is gone, stops the build.</li>
+<li><strong>Previews.</strong> Prose in kept rich passages that tells the session to pass previews is rewritten, by its <code>passages.json</code> row, to the descriptions-only rule of requirement 6. The survival check is that no shipped markdown holds the word <code>preview</code> outside a passage whose row allows it.</li>
+<li><strong>Init.</strong> The fenced <code>subagents</code> block in <code>init/SKILL.md</code> (lines 152-200) is replaced whole by <code>platforms/opencode/init-subagents.yml</code> (see <em>Models on OpenCode</em>). A missing anchor stops the build.</li>
+<li><strong>Research.</strong> <code>agents/information-gatherer.md</code> and <code>agents/research-planner.md</code> gain the no-web-search line of requirement 14 beside their web tools.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="registry-and-registration"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Registry and registration</span><span class="end">settles <a href="#sp-req-3">3</a> <a href="#sp-req-5">5</a> <a href="#sp-req-7">7</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li><strong>Commands.</strong> The build generates <code>commands/&lt;skill&gt;.md</code> for each of the 16 skills without <code>user-invocable: false</code>: development, init, migration, mockup-studio, performance, product-design, quick-bugfix, quick-design, quick-dev, quick-plan, research, run, standards-discover, standards-update, update-branch, workflow-author. Each tells the session to load <code>maister-&lt;skill&gt;</code> with the <code>skill</code> tool and to pass the typed arguments as a block of their own, word for word (the person-text rule). A name that collides with a source command (work, reviews-code-risk, reviews-simplicity, reviews-spec, reviews-spec-audit) stops the build.</li>
+<li><strong><code>registry.json</code></strong> lists every skill (<code>id</code>, <code>name</code>, <code>description</code>, <code>internal</code>, <code>path</code>), agent (<code>id</code>, <code>description</code>, <code>path</code>) and command (<code>id</code>, <code>description</code>, <code>path</code>). The six internal skills (workflow-engine, orchestrator-framework, implementation-plan-executor, implementation-verifier, docs-manager, codebase-analyzer) carry <code>internal: true</code> and a description opening &quot;Internal to Maister — loaded by Maister&#39;s own skills, never started for a person&#39;s task&quot; (decision machinery-skills-hidden, as requirements.md settled it).</li>
+<li><strong>At load</strong>, the plugin reads <code>registry.json</code> and adds each record through the matching transform. Skills get <code>autoinvoke: true</code> and their file&#39;s body. Agents get <code>mode: subagent</code>, the body as <code>system</code>, the description, permissions that deny the <code>subagent</code> tool (no nesting, brief step 5), and no model. An agent whose frontmatter lists <code>skills:</code> (<code>docs-operator</code> preloads <code>docs-manager</code>) has each named skill&#39;s body appended to its <code>system</code> text; a preload naming no shipped skill stops the build.</li>
+<li><strong>Hidden copies.</strong> The plugin reads the same sources <code>frozenSubagents</code> reads: the project&#39;s <code>.maister/config.yml</code> (<code>subagents.mjs</code> <code>readConfigBlock</code>), every overlay under <code>.maister/workflows/</code> and its profiles, and the handed-in ladder the session&#39;s environment names; and the frozen <code>orchestrator.options.subagents</code> of every run under <code>.maister/tasks/</code> that has not ended. It takes every OpenCode model they name through the new <code>opencodeModelsOf(block)</code>, and for each Maister agent and each such model it registers a copy <code>maister-&lt;agent&gt;--&lt;slug&gt;</code> with <code>hidden: true</code> and <code>model</code> set. The slug is the model lowercased, with each run of characters outside <code>a-z0-9</code> turned into <code>-</code>, and comes from <code>opencodeCopyId(agent, model)</code>.</li>
+<li><strong>Collisions.</strong> An id that already exists from another source keeps OpenCode&#39;s own resolution, and the plugin writes one line naming it to OpenCode&#39;s log.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="the-plugin-entry-and-its-jobs"><summary class="fold"><span class="caret">▸</span><span class="doc-w">The plugin entry and its jobs</span><span class="end">settles <a href="#sp-req-8">8</a> <a href="#sp-req-9">9</a> <a href="#sp-req-10">10</a> <a href="#sp-req-20">20</a></span></summary>
+<div class="foldbody">
+<p class="t-read doc-col"><code>plugin.mjs</code> exports one <code>Plugin.define</code> from <code>@opencode/plugin</code> and maps each event to one function of <code>jobs.mjs</code>. Every job fails open except the guard:</p>
+<ul class="t-body">
+<li><strong>Session instructions.</strong> At session start the rules text from <code>skill-invocation-reminder.mjs</code>&#39;s exported function goes in as rewritten by the build. It names <code>/maister-*</code> commands, the <code>skill</code>, <code>subagent</code> and <code>question</code> tools and the absolute plugin root. <code>jobs.mjs</code> appends one OpenCode paragraph of its own to it, holding the wait rule (wait for each agent&#39;s completion message, every agent of a wave included, before reading its output) and the dismissal rule (a dismissed or cancelled question is asked again once; dismissed or cancelled again, the workflow stops and says it needs an interactive OpenCode session).</li>
+<li><strong>Compaction.</strong> After compaction the plugin places the rules and <code>post-compact-reminder.mjs</code>&#39;s reminder again. Where <code>.maister/tasks</code> exists it removes <code>.maister/display/sessions/&lt;session id&gt;.conventions</code> through the exported function.</li>
+<li><strong>Guard.</strong> On <code>permission.hook(&quot;evaluate&quot;)</code> for a shell action the plugin calls <code>judge({agent, command, host: &#39;opencode&#39;})</code>. A refusal returns <code>effect: &quot;deny&quot;</code> with the guard&#39;s message (<code>Destructive command blocked for agent &#39;&lt;agent&gt;&#39;: &lt;first 80 characters&gt;</code>). Only an evaluation the plugin recognises as a shell action by a <code>maister-</code> agent is judged; when such a call&#39;s command cannot be read it is denied, and every other evaluation passes untouched.</li>
+<li><strong>Shell environment.</strong> For every shell the session starts the plugin sets <code>MAISTER_SESSION_ID</code> (the OpenCode session id, only when it matches <code>SESSION_ID</code>) and <code>MAISTER_OPENCODE_BIN</code> (<code>process.execPath</code>, when the spike shows it is OpenCode&#39;s executable).</li>
+<li><strong>Question hand-over</strong> (<code>tool</code> <code>execute.before</code>, question tool, main session only). The plugin takes the newest <code>.ask.json</code> under the project root that is younger than 10 minutes and holds a call with the same number of questions and the same option labels per question as the input (trimmed, case-folded). It replaces the input with that one call, marks it used, and renames the record to <code>.ask.used.json</code> once each of its calls is used. A missing, stale or different record leaves the input as written.</li>
+<li><strong>Answer record</strong> (<code>tool</code> <code>execute.after</code> and failure). The plugin ties the result to a run as <code>record-question-outcome.mjs</code> does and writes <code>.ask.result.json</code> atomically. The outcome is <code>person</code> with <code>answers</code> mapped to the record&#39;s question and option ids and <code>typed</code> for free-form answers, or <code>none</code> for a dismissal, cancellation, empty answer or failure. OpenCode has no &quot;nobody there&quot; result, so <code>host</code> is never written. If the spike cannot read an answer from <code>execute.after</code>, the plugin writes no note; with no note, <code>answerEvidence</code> returns null and nothing is refused.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="the-install-script"><summary class="fold"><span class="caret">▸</span><span class="doc-w">The install script</span><span class="end">settles <a href="#sp-req-2">2</a> <a href="#sp-req-11">11</a></span></summary>
+<div class="foldbody">
+<p class="t-read doc-col"><code>node &lt;out&gt;/install.mjs [install|update|remove] [--config-dir=&lt;dir&gt;]</code>:</p>
+<ul class="t-body">
+<li><strong>Configuration directory:</strong> <code>--config-dir</code>, else the config path <code>opencode debug paths</code> prints, else <code>$XDG_CONFIG_HOME/opencode</code>, else <code>~/.config/opencode</code>.</li>
+<li><strong>Configuration file:</strong> <code>opencode.jsonc</code> if present, else <code>opencode.json</code>, created as <code>{ &quot;plugin&quot;: [&lt;entry&gt;] }</code> when absent.</li>
+<li><strong>Edits are text-level</strong> on the <code>plugin</code> array, so comments and formatting survive. The file is written through a temporary file and a rename. When the file&#39;s shape is not one the script can edit safely, it changes nothing and prints the exact entry to add by hand.</li>
+<li><strong>The entry</strong> points at <code>&lt;out&gt;/plugin.mjs</code>, in the spelling the spike settles.</li>
+<li><strong>Output:</strong> what it removed and added, then &quot;restart OpenCode&quot;. <code>remove</code> also prints that <code>opencode plugin remove &lt;entry&gt;</code> is the alternative when it works on a local entry (decision remove-fallback).</li>
+<li><strong>Never touches</strong> <code>~/.claude</code>, any project, or anything outside that one configuration file. It spawns only <code>opencode debug paths</code>, without a shell.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="engine-host-sites"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Engine host sites</span><span class="end">settles <a href="#sp-req-4">4</a> <a href="#sp-req-5">5</a> <a href="#sp-req-6">6</a> <a href="#sp-req-12">12</a> <a href="#sp-req-20">20</a> <a href="#sp-req-23">23</a></span></summary>
+<div class="foldbody">
+<p class="t-read doc-col">Each site gains an explicit <code>opencode</code> answer. Host-keyed maps lose their <code>?? claude</code> fallbacks for a lookup that throws on a host the table lacks, and a test walks <code>HOSTS</code> over every map.</p>
+<div class="scrollbox"><table class="doc-tbl">
+<thead><tr><th>Site</th><th>Today</th><th>OpenCode</th></tr></thead>
+<tbody>
+<tr><td><code>lib/host.mjs:7</code></td><td><code>&#39;claude&#39;</code>, rewritten to <code>&#39;copilot&#39;</code> by its build</td><td>rewritten to <code>&#39;opencode&#39;</code> by the OpenCode build; the comment names both builds</td></tr>
+<tr><td><code>graph.mjs:133</code> <code>HOSTS</code></td><td>claude, copilot</td><td>claude, copilot, opencode</td></tr>
+<tr><td><code>graph.mjs:3989</code> tune <code>provider</code></td><td>hard-coded list</td><td>derived from <code>HOSTS</code></td></tr>
+<tr><td><code>workflow.mjs:971</code>, <code>:2140</code> refusals, <code>:2137</code>, usage <code>:477</code>, <code>:495</code></td><td>&quot;claude or copilot&quot;</td><td>derived from <code>HOSTS</code>: &quot;claude, copilot or opencode&quot;; the pinned text in <code>tests/engine/dispatch-model.test.mjs:689</code> and <code>delegation.test.mjs:102</code> is updated</td></tr>
+<tr><td><code>workflow.mjs:595</code> <code>PICKERS</code>, <code>:1574-1577</code>, usage <code>:486-487</code>, doc <code>:94-95</code>, <code>:122</code></td><td>rich, plain</td><td>adds <code>opencode</code>; <code>--picker=opencode</code> is also allowed with <code>--ask --patch-file</code> (question sets), the other profiles unchanged. On a build whose <code>SHIPPED_HOST</code> is <code>opencode</code>, every form that takes <code>--picker</code> (<code>gate-brief --ask</code>, <code>--ask --note</code>, <code>--ask --patch-file</code> and <code>--json</code>; <code>area-brief --ask</code> and <code>--json</code>) defaults to <code>opencode</code>, so a prose call naming no picker (<code>gates.md:865</code>, <code>in-node-questions.md:225</code> and <code>:236</code>) gets the OpenCode call</td></tr>
+<tr><td><code>state.mjs:4008-4027</code> <code>seedDelegation</code>, <code>hostDepth</code>; <code>:4030</code> depth variable</td><td>nested unless copilot; variable read on any non-copilot host</td><td><code>inline</code>, depth 1, source <code>opencode default</code>, reason <code>OPENCODE_REASON</code> (OpenCode runs subagents one level below the main session); the depth variable read on claude only</td></tr>
+<tr><td><code>state.mjs:4042</code> <code>frozenOnCopilot</code>; new <code>frozenHost(delegation)</code></td><td>Copilot-only test</td><td><code>frozenHost</code> returns copilot, opencode or claude from the source; <code>frozenOnCopilot</code> kept</td></tr>
+<tr><td><code>runner.mjs:428-430</code></td><td>inline when frozen on Copilot</td><td>inline with the host&#39;s reason when frozen on Copilot or OpenCode</td></tr>
+<tr><td><code>brief.mjs:128-129</code> <code>runHost</code></td><td>copilot or claude</td><td><code>frozenHost</code></td></tr>
+<tr><td><code>node-brief.mjs:597</code> <code>ASK_FORM</code>, <code>:604</code> <code>FOLDED_QUESTION</code>, <code>:593</code>, <code>:625-627</code></td><td>claude, copilot</td><td><code>opencode: &#39;--ask --picker=opencode&#39;</code>, folded true</td></tr>
+<tr><td><code>node-brief.mjs:646</code> <code>foldedQuestion</code></td><td>plain picker and record on copilot</td><td>profile per host (rich, plain, opencode); record per host (copilot, opencode); OpenCode keeps <code>answerLines</code>, since its call carries no ids</td></tr>
+<tr><td><code>node-brief.mjs:945-949</code> <code>dispatchName</code></td><td><code>${shippedPluginName()}:&lt;agent&gt;</code> (<code>maister:spec-auditor</code>); the built-ins of <code>graph.mjs:140</code> <code>BUILT_IN_AGENTS</code> bare</td><td><code>maister-&lt;agent&gt;</code>, or <code>opencodeCopyId(agent, model)</code> for a set and available model; <code>explore</code> and <code>general</code> for the built-ins</td></tr>
+<tr><td><code>node-brief.mjs:691-700</code> <code>modelText</code> (every <code>agent:</code> step, delegate, explainer writer and question reader)</td><td><code>model …, effort …</code></td><td>the <code>agent &lt;id&gt;</code> form <code>dispatch-model</code> prints, with no effort</td></tr>
+<tr><td><code>node-brief.mjs:237-238</code> <code>SCHEMES</code>, <code>:737</code>, <code>:935</code>; <code>state.mjs:6206</code></td><td>&quot;Task tool&quot;, &quot;Skill tool&quot;</td><td>each host&#39;s tool words: &quot;subagent tool&quot; and &quot;skill tool&quot; on OpenCode</td></tr>
+<tr><td><code>node-brief.mjs</code>, a <code>skill:</code> step&#39;s printed name</td><td>the bare skill name (<code>skill:codebase-analyzer</code>)</td><td><code>maister-&lt;skill&gt;</code></td></tr>
+<tr><td><code>state.mjs:6194</code> <code>assertDelegates</code></td><td>compares the text after the last colon</td><td>compares names through <code>bareAgent</code>, built-ins case-folded, so a prefixed name, a copy id and <code>explore</code> each match their declared delegate</td></tr>
+<tr><td><code>mockup-studio/scripts/turn.mjs:413</code></td><td><code>/maister:mockup-studio</code></td><td>the command as each host spells it: <code>/maister-mockup-studio</code> on OpenCode</td></tr>
+<tr><td><code>node-brief.mjs:1066</code> <code>askWithLine</code></td><td>Copilot only</td><td>Copilot and OpenCode, each in its tool&#39;s words</td></tr>
+<tr><td><code>ask-record.mjs:35-38</code> <code>QUESTION_LINE</code>, <code>:75</code>, <code>:84</code>, <code>:111</code></td><td>Copilot only</td><td>OpenCode line (pass the call whole; a dismissed question is asked again; cancelled twice, stop for an interactive session); recorded and retired on OpenCode</td></tr>
+<tr><td><code>state.mjs:1665</code>, <code>:5238</code> answer evidence</td><td>Copilot only</td><td>Copilot and OpenCode</td></tr>
+<tr><td><code>checkpoint.mjs:1128-1141</code> <code>callOf</code>, <code>:1180</code> revise note</td><td>rich call</td><td>new <code>questionCallOf</code> (no preview, <code>multiple</code>, no Other)</td></tr>
+<tr><td><code>gate-brief.mjs:255</code>, <code>:554</code>, <code>:890</code>, <code>:919-922</code></td><td>rich, plain</td><td>third profile <code>opencode</code></td></tr>
+<tr><td><code>area-brief.mjs:127-133</code>, <code>:142</code>; <code>decision-areas.mjs:664</code>; <code>question-set.mjs:~410-436</code></td><td>rich, plain</td><td><code>opencode</code> form: one question per set entry, <code>multiple</code> for <code>multi_select</code>, ids kept in the record</td></tr>
+<tr><td><code>subagents.mjs:161-184</code> <code>SHIPPED</code></td><td>per-host tier maps for claude and copilot</td><td>adds <code>opencode</code> entries (reviewers and spec auditor <code>deep</code>, implementer ceiling <code>deep</code>, docs operator and standards scanner <code>inherit</code>) and no model cell</td></tr>
+<tr><td><code>subagents.mjs:196</code> <code>CELL_KEYS</code>, <code>:372-385</code></td><td>claude, copilot, effort, premium</td><td>adds <code>opencode</code>, validated as <code>provider/model[#variant]</code> or <code>inherit</code></td></tr>
+<tr><td><code>subagents.mjs:742</code>, <code>:789</code></td><td>built-in on the session&#39;s model on Copilot; pins skipped on Copilot</td><td>built-in <code>explore</code> uses OpenCode&#39;s own setting; a pin applies only when <code>inherit</code> or <code>provider/model</code></td></tr>
+<tr><td><code>subagents.mjs:831</code> <code>bareAgent</code></td><td>strips <code>plugin:</code></td><td>on OpenCode also strips <code>maister-</code> and a <code>--&lt;slug&gt;</code> suffix</td></tr>
+<tr><td><code>dispatch-model.mjs:100-110</code></td><td><code>model …, effort …</code></td><td>on OpenCode: <code>&lt;agent&gt;: agent &lt;id&gt;, model &lt;provider/model[#variant]|session&gt; — source: &lt;level&gt;</code>; no effort</td></tr>
+<tr><td><code>resume-check.mjs:110-116</code> <code>INSTALL_2X</code>, <code>:146</code>, <code>:160</code></td><td>claude, copilot</td><td>the 2.x refusal on OpenCode names finishing on Claude Code or Copilot with Maister 2.x, with both install lines; the too-old-Node message on OpenCode offers no 2.x fallback</td></tr>
+<tr><td><code>items.mjs:64</code> <code>HOST_LABELS</code></td><td>Copilot</td><td><code>opencode: &#39;OpenCode&#39;</code></td></tr>
+<tr><td><code>run-context.mjs:329</code></td><td>index dropped when <code>CLAUDE.md</code> imports it, except on Copilot</td><td>per-host table; OpenCode lists the index, as Copilot does</td></tr>
+<tr><td><code>display-files.mjs:90</code></td><td><code>CLAUDE_CODE_SESSION_ID</code></td><td>through <code>host-env.mjs</code>: <code>MAISTER_SESSION_ID</code> on OpenCode</td></tr>
+<tr><td><code>graph.mjs:1062-1071</code> <code>projectRoot</code>, <code>claudeConfigDir</code>; <code>:1086</code> <code>userHomes</code></td><td><code>CLAUDE_PROJECT_DIR</code>, <code>CLAUDE_CONFIG_DIR</code></td><td>through <code>host-env.mjs</code>: on OpenCode the working directory and the default <code>~/.claude</code>; <code>userHomes</code> adds OpenCode&#39;s configuration folder on OpenCode only</td></tr>
+<tr><td><code>workflow.mjs:715</code>, <code>:1076</code></td><td><code>CLAUDE_PROJECT_DIR || cwd</code></td><td><code>projectRoot()</code></td></tr>
+<tr><td><code>runner.mjs:975</code></td><td><code>CLAUDE_PID</code></td><td>through <code>host-env.mjs</code>: none on OpenCode</td></tr>
+<tr><td><code>lib/editions.mjs:84</code>, <code>:90</code></td><td>Claude Code only</td><td>unchanged (null on OpenCode)</td></tr>
+<tr><td><code>hooks/block-destructive-commands.mjs:41</code></td><td>prefix <code>maister:</code></td><td>the exported <code>judge</code> takes the host: <code>maister:</code> on Claude Code and Copilot, <code>maister-</code> plus copies and the Windows forms on OpenCode</td></tr>
+</tbody></table></div>
+<p class="t-read doc-col">On Claude Code and Copilot every entry of <code>host-env.mjs</code> names exactly what is read today.</p>
+</div>
+</details><details class="sp-fold" id="the-opencode-question-profile-and-records"><summary class="fold"><span class="caret">▸</span><span class="doc-w">The OpenCode question profile and records</span><span class="end">settles <a href="#sp-req-6">6</a> <a href="#sp-req-10">10</a> <a href="#sp-req-19">19</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li><code>gate-brief</code>, <code>area-brief</code> and the question-set <code>--ask</code> under <code>--picker=opencode</code> print the question tool&#39;s arguments as requirement 6 shapes them, below the OpenCode <code>question:</code> line, with the <code>answer</code> lines the rich profile prints.</li>
+<li>Under <code>--picker=opencode</code> a question set prints consecutive calls of at most four questions each, in set order.</li>
+<li>On OpenCode <code>.ask.json</code> is <code>{calls: [{call, ids, options}, …]}</code>: per call, the tool&#39;s arguments, the question ids in order and the option ids per question. The hand-over replaces the input with the one <code>call</code> it matches. The answer record maps that call&#39;s labels back through its own <code>ids</code> and <code>options</code> into Copilot&#39;s note shape (<code>outcome</code>, <code>at</code>, <code>questions</code>, <code>answers</code>, <code>typed</code>), so <code>answerEvidence</code> and the state writer&#39;s refusal are reused unchanged.</li>
+<li>On OpenCode, <code>recordAsk</code> writes <code>{call, ids, options}</code> (one entry of <code>calls</code> per call), and the verb prints <code>askText(call)</code> below the OpenCode <code>question:</code> line. Only on this host do the record and the printed text differ.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="models-on-opencode"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Models on OpenCode</span><span class="end">settles <a href="#sp-req-7">7</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li><strong><code>init-subagents.yml</code></strong> writes the same <code>agents</code> and <code>workflows</code> structure without any model cell. Its tiers carry commented-out <code>opencode: &lt;provider&gt;/&lt;model&gt;[#&lt;variant&gt;]</code> lines, and its comments explain the session&#39;s model as the default, the three levels and the <code>#variant</code> reasoning level. No model name appears in it.</li>
+<li><strong>At the freeze on OpenCode</strong>, the engine runs <code>&lt;MAISTER_OPENCODE_BIN or opencode&gt; models</code> with no shell (15-second limit) and compares every OpenCode model the frozen block names with the list. It records the unlisted ones as <code>orchestrator.options.models_unavailable</code>: seeded at the freeze, dropped from patches like <code>subagents</code>, and added to <code>interface.json</code> additively. It prints one <code>warning:</code> line per unlisted model.</li>
+<li><strong><code>dispatch-model</code></strong> names the base agent for an unlisted model. Without <code>--state</code> it runs the same check on its own call. When the list cannot be read, it gives one warning and uses the models as set.</li>
+<li><strong>Test seam:</strong> the environment variable <code>MAISTER_OPENCODE_MODELS</code>, read on the OpenCode host only, names a file holding the list, one model per line.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="hook-logic-as-exported-functions"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Hook logic as exported functions</span><span class="end">settles <a href="#sp-req-8">8</a> <a href="#sp-req-9">9</a> <a href="#sp-req-18">18</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li>Each hook script keeps its text and behaviour and exports its pure parts: <ul class="t-body">
+<li><code>block-destructive-commands.mjs</code>: <code>judge</code>;</li>
+<li><code>skill-invocation-reminder.mjs</code>: <code>sessionRules(pluginRoot)</code>;</li>
+<li><code>post-compact-reminder.mjs</code>: <code>compactReminder(pluginRoot)</code> and <code>forgetConventions(project, session)</code>;</li>
+<li><code>hand-over-question.mjs</code>: <code>signature</code>, <code>freshRecords</code> and <code>handOver</code>, with a call-shape parameter for OpenCode&#39;s questions;</li>
+<li><code>record-question-outcome.mjs</code>: <code>noteOf</code>, <code>typedOf</code>, <code>tiedRuns</code> and <code>writeNote</code>, with an OpenCode result reader.</li>
+</ul></li>
+<li>Each script runs its stdin entry only when its real path equals the real path of <code>process.argv[1]</code>, through a helper added to <code>lib/stdin.mjs</code>.</li>
+<li><code>tests/engine/hooks.test.mjs</code> and <code>make smoke</code> stay unchanged and pass.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="make-tests-and-ci"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Make, tests and CI</span><span class="end">settles <a href="#sp-req-1">1</a> <a href="#sp-req-15">15</a> <a href="#sp-req-22">22</a> <a href="#sp-req-23">23</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li><strong>Makefile.</strong> <ul class="t-body">
+<li><code>OPENCODE_VARIANT ?= dist/opencode</code>.</li>
+<li><code>build</code> runs <code>node platforms/opencode/build.mjs --out &quot;$(OPENCODE_VARIANT)&quot;</code> after Copilot&#39;s build, so its install line prints last.</li>
+<li><code>validate</code> builds it, then runs <code>node tests/opencode-lint.mjs --variant=…</code> and the five <code>--variant=</code> lints on it.</li>
+<li><code>test</code> builds a scratch OpenCode copy beside Copilot&#39;s and exports <code>MAISTER_TEST_OPENCODE_VARIANT</code>.</li>
+<li><code>clean</code> removes both builds.</li>
+</ul></li>
+<li><strong><code>tests/opencode-lint.mjs</code></strong> fails on each of these: <ul class="t-body">
+<li>a Claude-only tool name (<code>AskUserQuestion</code>, Task tool, <code>subagent_type</code>, <code>WebSearch</code>, <code>WebFetch</code>, <code>EnterPlanMode</code>, <code>ExitPlanMode</code>, Skill tool, Bash tool, <code>Explore</code> or <code>general-purpose</code> agent types);</li>
+<li>a <code>maister:</code> form in shipped markdown, <code>registry.json</code> or the generated commands (shipped <code>.mjs</code> files keep <code>maister:</code> on purpose: <code>block-destructive-commands.mjs:41</code>, <code>run-context.mjs:146</code>), an unprefixed frontmatter name, or a <code>maister-&lt;name&gt;</code> or <code>/maister-&lt;name&gt;</code> naming nothing registered;</li>
+<li>a <code>model:</code> line in an agent, or a model name in <code>registry.json</code> or init&#39;s block;</li>
+<li><code>CLAUDE_PLUGIN_ROOT</code>, <code>CLAUDE_PROJECT_DIR</code> or <code>CLAUDE_CONFIG_DIR</code> in markdown, <code>plugin.mjs</code>, <code>jobs.mjs</code>, <code>install.mjs</code> or the README;</li>
+<li>a <code>SHIPPED_HOST</code> other than <code>opencode</code>;</li>
+<li>a <code>*.sh</code> file, <code>hooks.json</code>, <code>display.mjs</code>, <code>child_process</code> in a hook script, <code>plugin.mjs</code> or <code>jobs.mjs</code>, or an import other than <code>@opencode/plugin</code> and relative ones in <code>plugin.mjs</code>;</li>
+<li>a picker or host marker, or <code>--picker=rich|plain</code>;</li>
+<li>an agent without the containment, scratch-file and search-scope sentences, which the lint reads from the Makefile&#39;s <code>CONTAINMENT</code>, <code>SCRATCH</code> and <code>SEARCH</code> so one copy is kept;</li>
+<li>a citation of this repository&#39;s <code>docs/</code>.</li>
+</ul></li>
+<li><strong><code>tests/helpers.mjs</code>.</strong> <code>variantRoot(kind = &#39;copilot&#39;)</code> keeps Copilot&#39;s behaviour. <code>variantRoot(&#39;opencode&#39;)</code> reads <code>MAISTER_TEST_OPENCODE_VARIANT</code>, checks for <code>registry.json</code>, or builds into a temp folder with <code>node platforms/opencode/build.mjs</code>.</li>
+<li><strong>CI (<code>.github/workflows/test.yml</code>).</strong> The Linux job gets the OpenCode build through <code>make build</code>, <code>make validate</code> and <code>make test</code>. The Windows job adds one step that builds with <code>node platforms/opencode/build.mjs --out &quot;$(cygpath -m &quot;$RUNNER_TEMP&quot;)/opencode-variant/opencode&quot;</code> and exports <code>MAISTER_TEST_OPENCODE_VARIANT</code>, plus one step that runs <code>node tests/opencode-lint.mjs</code> on it. The publish job and <code>release.yml</code> are untouched.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="documentation"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Documentation</span><span class="end">settles <a href="#sp-req-13">13</a> <a href="#sp-req-16">16</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li><strong><code>docs/opencode.md</code></strong> follows <code>docs/copilot.md</code>&#39;s sections: <ul class="t-body">
+<li>what it is and how it differs from Claude Code: <code>/maister-&lt;name&gt;</code>, no in-app panel (the dashboard instead), agents dispatched from the main session and waited for, no option previews, every agent on the session&#39;s model;</li>
+<li>requirements: OpenCode V2 and Node.js 20;</li>
+<li>build, install, update and remove, with the remove-mode fallback;</li>
+<li>first run and starting each workflow, with a list of every command;</li>
+<li>answering questions, including dismissal and <code>opencode run</code>;</li>
+<li>models: the session default, the three levels in <code>provider/model[#variant]</code> form, a worked example with the session on Qwen and the reviews and spec audit on a Claude model, and what an unavailable model does;</li>
+<li>the guard and its Windows forms;</li>
+<li>research without web search;</li>
+<li>troubleshooting: a cancelled question, no web search, a guard refusal, a missing copy after a configuration edit;</li>
+<li>a change list naming every converted part: build rewrites, registration, plugin jobs, engine host sites and dropped files.</li>
+</ul></li>
+<li><strong><code>README.md</code>.</strong> An OpenCode <code>&lt;details&gt;</code> install block beside Copilot&#39;s, an OpenCode column in &quot;Claude Code and GitHub Copilot CLI&quot; (retitled for three hosts), and a docs-list line.</li>
+<li><strong><code>docs/README.md</code>.</strong> A row for the guide.</li>
+<li><strong><code>docs/configuration.md</code>.</strong> The <code>opencode</code> cell (<code>provider/model[#variant]</code> or <code>inherit</code>) beside the <code>claude</code> and <code>copilot</code> cells (lines 218-248), linking to <code>docs/opencode.md</code> § models.</li>
+<li><strong><code>platforms/opencode/README.md</code>.</strong> Shipped inside the build: install, update, remove, the first command, and where the documentation lives. It cites no repository <code>docs/</code> path.</li>
+<li><strong><code>CONTRIBUTING.md</code>.</strong> The OpenCode build, its lint and its tests in the change loop.</li>
+<li><strong><code>CLAUDE.md</code>.</strong> The layout (<code>platforms/opencode/</code>, <code>dist/opencode/</code>), the commands table (build, validate and test cover both builds), and a non-obvious-behaviour entry for the OpenCode build&#39;s rewrites and plugin. The gate-rule sentence stays untouched.</li>
+<li><strong><code>.claude/rules/plugin-authoring.md</code>.</strong> An &quot;OpenCode build compatibility&quot; section: the rewrites, <code>passages.json</code> for every new host passage, the lint, and source that reads correctly after the renames.</li>
+</ul>
+</div>
+</details></div>
+<h2 class="t-sect" id="success-criteria">Success Criteria</h2>
+<ul class="t-body">
+<li>After <code>make build</code> and the printed install command, OpenCode 2.3.2 started in any project lists every <code>/maister-…</code> command (21) and the skills, and offers Maister&#39;s agents as subagents. The configuration holds exactly one Maister entry, and nothing is written to the project.</li>
+<li><code>/maister-development</code> with a task freezes a run with host <code>opencode</code> and inline delegation, prints its banner and dashboard link, dispatches and waits for its agents, asks every checkpoint with the question tool and records <code>person</code> answers. A dismissed question is asked again, and <code>opencode run</code> stops at the first checkpoint.</li>
+<li>Every built-in workflow and every command runs end to end in OpenCode, asking each checkpoint with OpenCode&#39;s question tool.</li>
+<li>A Maister subagent&#39;s <code>git reset --hard</code>, <code>rm -rf</code>, <code>Remove-Item -Recurse -Force</code> and <code>rmdir /s /q</code> are each refused with the guard&#39;s message, while <code>maister-test-suite-runner</code> and the main session pass.</li>
+<li>With no <code>opencode</code> cells every agent runs on the session&#39;s model. A tier, agent or step model takes effect in that precedence, and an unlisted model gives one warning and runs on the session&#39;s model.</li>
+<li><code>make build</code>, <code>make validate</code> and <code>make test</code> pass with the OpenCode build covered, and the Linux and Windows CI jobs pass.</li>
+<li>The Copilot build&#39;s markdown is byte-identical to the base commit&#39;s. Every existing test passes, with only the pinned <code>--host</code> refusal text updated, and <code>make smoke</code> passes.</li>
+<li>Running the install twice changes nothing, and remove leaves no Maister entry behind.</li>
+<li><code>docs/opencode.md</code>, the README, <code>docs/README.md</code>, <code>platforms/opencode/README.md</code>, <code>CONTRIBUTING.md</code>, <code>CLAUDE.md</code> and the authoring rules describe the OpenCode build and how to build, install, use, update and remove it.</li>
+</ul>
+<h2 class="t-sect" id="assumptions">Assumptions</h2>
+<ul class="t-body">
+<li>Stated assumption: the engine&#39;s existing Copilot inline-delegation path (<code>state.mjs</code> seedDelegation, <code>runner.mjs</code>) is reused for OpenCode by giving <code>opencode</code> the same inline answer — settled by the scope answer &quot;inline delegation as on Copilot&quot;.</li>
+<li>Stated assumption: the Copilot test variant mechanism (<code>MAISTER_TEST_VARIANT</code>, <code>variantRoot</code>) is generalized or duplicated for an OpenCode variant — settled by brief step 15.</li>
+<li>Confirmed: no visual assets; the change has no user interface.</li>
+</ul>
+<h2 class="t-sect" id="reusable-components">Reusable Components</h2>
+<h3 class="t-row bf-h3" id="existing-code-to-leverage">Existing Code to Leverage</h3>
+<div class="scrollbox"><table class="doc-tbl">
+<thead><tr><th>What</th><th>Where</th><th>How it is used</th></tr></thead>
+<tbody>
+<tr><td>Copilot generator steps that do not depend on the host</td><td><code>platforms/copilot-cli/build.sh</code> (output guards 42-79, baseline 81-104, CRLF strip 115-122, dropped files 136-138, plan-mode rewrite 244-267, <code>Explore</code> rewrite 269-289, <code>SHIPPED_HOST</code> rewrite 327-337, picker and host-passage renderers 460-511, lib asserts 527-534, interface regeneration 536-546)</td><td>Ported to Node in <code>platforms/opencode/build.mjs</code> with the same rules and refusal style; <code>build.sh</code> itself is not edited</td></tr>
+<tr><td>Interface generator</td><td><code>tools/interface.mjs</code> (<code>--root</code>, <code>--baseline</code>, <code>--check</code>; tolerates a tree without <code>hooks/hooks.json</code>)</td><td>Called by the OpenCode build to write <code>dist/opencode/interface.json</code>, unchanged</td></tr>
+<tr><td>Host marker</td><td><code>plugins/maister/lib/host.mjs</code></td><td>The OpenCode build rewrites its one line to <code>&#39;opencode&#39;</code>; only its comment changes in source</td></tr>
+<tr><td>Host list</td><td><code>skills/workflow-engine/scripts/lib/graph.mjs:133</code> <code>HOSTS</code></td><td>Gains <code>opencode</code>; the per-host <code>delegates</code> validation (<code>graph.mjs:2556-2560</code>) picks it up with no further edit</td></tr>
+<tr><td>Rich checkpoint call and answer lines</td><td><code>lib/checkpoint.mjs:1128-1143</code> (<code>callOf</code>, <code>answerLines</code>)</td><td>The OpenCode call is <code>callOf</code> without previews and with <code>multiple</code>; <code>answerLines</code> maps labels to ids unchanged</td></tr>
+<tr><td>Inline delegation</td><td><code>lib/state.mjs:4008-4045</code> (<code>seedDelegation</code>, <code>hostDepth</code>, <code>COPILOT_REASON</code>), <code>lib/runner.mjs:428-430</code></td><td>The same inline answer, with an OpenCode reason and depth 1</td></tr>
+<tr><td>Answer evidence and record</td><td><code>lib/ask-record.mjs</code> (<code>recordAsk</code>, <code>retireNote</code>, <code>printedAsk</code>), <code>lib/state.mjs:1665</code>, <code>:5238</code> (<code>answerEvidence</code>)</td><td>Turned on for the <code>opencode</code> host; the <code>.ask.result.json</code> note keeps Copilot&#39;s shape, so the state writer&#39;s checks are reused</td></tr>
+<tr><td>Model resolution</td><td><code>lib/subagents.mjs</code> (<code>SHIPPED</code>, <code>resolveAgent</code>, <code>readConfigBlock</code>, <code>frozenSubagents</code>), <code>lib/dispatch-model.mjs</code></td><td>One more cell key and host branch; the precedence code is reused as it stands</td></tr>
+<tr><td>Run paths and state scan</td><td><code>plugins/maister/lib/run-dirs.mjs</code> (<code>runPlace</code>, <code>projectRootOf</code>), <code>lib/state-scan.mjs</code>, engine <code>lib/state-read.mjs</code> (<code>parse</code>)</td><td>The plugin&#39;s hand-over, answer record and copy registration import them instead of duplicating them</td></tr>
+<tr><td>Hook logic</td><td><code>hooks/block-destructive-commands.mjs</code> (<code>DESTRUCTIVE</code>, whitelist), <code>hooks/hand-over-question.mjs</code> (freshness, used-once rename, newest run), <code>hooks/record-question-outcome.mjs</code> (<code>noteOf</code>, <code>typedOf</code>, run tying, atomic note write), <code>hooks/skill-invocation-reminder.mjs</code>, <code>hooks/post-compact-reminder.mjs</code></td><td>Exported as pure functions and imported by <code>platforms/opencode/jobs.mjs</code></td></tr>
+<tr><td>Absolute path in <code>reference --at</code></td><td><code>lib/reference.mjs:159-170</code> (<code>locate</code> accepts an absolute path inside the plugin)</td><td>Needs no change for build-written absolute paths; an OpenCode variant test covers it</td></tr>
+<tr><td>Variant-taking lints</td><td><code>tests/frontmatter-lint.mjs</code>, <code>browser-tool-lint.mjs</code>, <code>dispatch-command-lint.mjs</code>, <code>plugin-path-lint.mjs</code>, <code>person-text-lint.mjs</code> (<code>--variant=</code>)</td><td>Run on <code>dist/opencode</code> as they are</td></tr>
+<tr><td>Test helpers</td><td><code>tests/helpers.mjs</code> (<code>variantRoot</code>, <code>verb</code>, <code>isolated</code>, <code>bashPath</code>)</td><td><code>variantRoot</code> is generalized to an OpenCode variant</td></tr>
+<tr><td>Template documents</td><td><code>docs/copilot.md</code>, <code>platforms/copilot-cli/README.md</code>, <code>tests/engine/copilot-build.test.mjs</code>, <code>copilot-autopilot.test.mjs</code></td><td>Section and test models for their OpenCode counterparts</td></tr>
+</tbody></table></div>
+<h3 class="t-row bf-h3" id="new-components-required">New Components Required</h3>
+<div class="scrollbox"><table class="doc-tbl">
+<thead><tr><th>What</th><th>Why existing code cannot be reused</th></tr></thead>
+<tbody>
+<tr><td><code>platforms/opencode/build.mjs</code></td><td><code>build.sh</code> needs bash, <code>sed -i</code>, awk and find, and it writes the <code>maister:</code> namespace forms that the OpenCode build must turn into <code>maister-</code> names. The brief requires Node with no bash and leaves <code>build.sh</code> untouched.</td></tr>
+<tr><td><code>platforms/opencode/plugin.mjs</code> (entry) and <code>platforms/opencode/jobs.mjs</code></td><td>No in-process plugin exists. The hooks are stdin/stdout scripts. <code>jobs.mjs</code> holds the event handlers as plain functions, testable without <code>@opencode/plugin</code>, and the entry only wires them to OpenCode&#39;s events.</td></tr>
+<tr><td><code>platforms/opencode/install.mjs</code></td><td><code>opencode plugin add</code> takes only npm or git specifiers (checked against 2.3.2), so a local build needs its own install, update and remove.</td></tr>
+<tr><td><code>platforms/opencode/passages.json</code> (host-passage table) and <code>platforms/opencode/init-subagents.yml</code> (init&#39;s OpenCode block)</td><td>OpenCode needs per-passage choices and its own init block without editing source markdown (decision opencode-prose-place).</td></tr>
+<tr><td><code>platforms/opencode/README.md</code></td><td>Shipped inside the build. A shipped file may not cite this repository&#39;s <code>docs/</code>.</td></tr>
+<tr><td><code>plugins/maister/lib/host-env.mjs</code></td><td>One table of the environment names each host reads (project dir, config dir, session id, subagent depth, process id). On OpenCode it answers the <code>MAISTER_</code> names or none, so no engine module reads a <code>CLAUDE_*</code> variable there.</td></tr>
+<tr><td><code>tests/opencode-lint.mjs</code></td><td>The OpenCode validate checks must run on Windows CI without <code>make</code>.</td></tr>
+<tr><td>Tests <code>tests/engine/opencode-*.test.mjs</code></td><td>No test covers an OpenCode variant, an in-process plugin, the <code>opencode</code> profile, the install or OpenCode model choice.</td></tr>
+<tr><td><code>docs/opencode.md</code></td><td>No OpenCode guide exists.</td></tr>
+</tbody></table></div>
+<h2 class="t-sect" id="implementation-guidance">Implementation Guidance</h2>
+<h3 class="t-row bf-h3" id="testing-approach">Testing Approach</h3>
+<ul class="t-body">
+<li>2-8 focused tests per implementation step group; test verification runs only the new tests, not the entire suite.</li>
+<li><strong>Spike group:</strong> records findings and needs no automated tests.</li>
+<li><strong>Engine host sites:</strong> a table test walks <code>HOSTS</code> over every host-keyed map. It is joined by tests on an OpenCode-host freeze (inline, depth 1, reason), <code>runHost</code>, the <code>opencode</code> profile call (no preview, <code>multiple</code>, no Other), the <code>.ask.json</code> record and its evidence, the 2.x and too-old-Node lines, the label, and the session id read from <code>MAISTER_SESSION_ID</code> with <code>CLAUDE_*</code> ignored. One test each covers the dispatch rows: <code>dispatchName</code> (prefixed name, copy id, <code>explore</code> and <code>general</code>), <code>modelText</code> (the <code>agent &lt;id&gt;</code> form, no effort), the tool words, a <code>skill:</code> step&#39;s printed name, <code>assertDelegates</code> (a prefixed name, a copy id and <code>explore</code> accepted) and <code>turn.mjs</code>&#39;s command spelling. One test shows every <code>--picker</code>-taking form defaulting to <code>opencode</code> on an OpenCode build.</li>
+<li><strong>Models:</strong> <ul class="t-body">
+<li>nothing set gives the base agent and no model;</li>
+<li>tier, agent and step settings take effect in that precedence, naming copies;</li>
+<li>an unlisted model gives one warning at the freeze and the base agent;</li>
+<li>effort is never printed;</li>
+<li>an invalid cell is refused;</li>
+<li><code>explore</code> stays on OpenCode&#39;s own setting.</li>
+</ul></li>
+<li><strong>Hook exports:</strong> each pure function equals its script&#39;s behaviour. <code>hooks.test.mjs</code> and <code>make smoke</code> pass unchanged.</li>
+<li><strong>Build (<code>opencode-build.test.mjs</code>):</strong> <ul class="t-body">
+<li>names prefixed, with 16 plus 5 commands;</li>
+<li>internal skills marked and given no command;</li>
+<li>rewrites applied, the absolute root written, and no model lines;</li>
+<li>the init block and <code>registry.json</code>;</li>
+<li>a refused unknown construct leaving the earlier build intact;</li>
+<li>refused unsafe output paths;</li>
+<li>a build into a folder whose path holds a space, with a rewritten command run from it under bash, PowerShell and cmd;</li>
+<li>CRLF input.</li>
+</ul></li>
+<li><strong>Plugin jobs (<code>opencode-plugin.test.mjs</code>):</strong> <ul class="t-body">
+<li>the guard on each POSIX, PowerShell and cmd form for a <code>maister-</code> subagent and its copy;</li>
+<li>the guard allowing <code>maister-test-suite-runner</code>, its copy, the main session and non-Maister agents;</li>
+<li>reminders at start and after compaction, with the marker removed;</li>
+<li>shell environment values;</li>
+<li>the hand-over acting only on a fresh matching record, once;</li>
+<li>answer notes for a person&#39;s answer, a dismissal and a cancellation;</li>
+<li>registration records with hidden copies, including a copy for a model named only in an overlay;</li>
+<li>an agent&#39;s preloaded skill appended to its <code>system</code> text (<code>docs-operator</code> with <code>docs-manager</code>).</li>
+</ul></li>
+<li><strong>Install (<code>opencode-install.test.mjs</code>):</strong> <ul class="t-body">
+<li>installing twice changes nothing;</li>
+<li>a previous Maister entry is replaced;</li>
+<li>comments and other entries survive;</li>
+<li>a fake <code>~/.claude/skills/maister</code> is untouched;</li>
+<li>remove leaves no entry;</li>
+<li>an entry whose folder no longer exists is left in place, with its text and the manual removal line printed;</li>
+<li>an unsafe file shape stops with the manual line.</li>
+</ul></li>
+<li><strong>Before and after:</strong> a one-off verification compares the Copilot build of the base commit with the new one (markdown byte-identical).</li>
+<li><strong>By hand:</strong> runtime checks in a scratch project with OpenCode 2.3.2 — install; <code>/maister-development</code> end to end; every other <code>/maister-&lt;workflow&gt;</code> through its first checkpoint; each quick command and each review command started once; the guard, compaction and <code>opencode run</code>.</li>
+</ul>
+<h3 class="t-row bf-h3" id="standards-compliance">Standards Compliance</h3>
+<p class="t-read doc-col">The project has no <code>.maister/docs/</code> index; the applicable rules are this repository&#39;s <code>CLAUDE.md</code> hard rules and <code>.claude/rules/plugin-authoring.md</code>:</p>
+<ul class="t-body">
+<li>the generated build is never committed;</li>
+<li>zero-dependency Node hooks with no bash or jq;</li>
+<li><code>SKILL.md</code> names stay uppercase;</li>
+<li>no inventories kept by hand;</li>
+<li>the gate rule is kept byte-identical, with lint counts unchanged;</li>
+<li>the containment, scratch-file and search-scope sentences are kept in every agent;</li>
+<li>code reads <code>SHIPPED_HOST</code>, never the plugin&#39;s name;</li>
+<li>artifacts stay anchored to the task directory;</li>
+<li><code>.gitattributes</code> forces LF on the new <code>.mjs</code> and <code>.json</code> files;</li>
+<li>an engine change arrives with a test under <code>tests/engine/</code>;</li>
+<li><code>plugins/maister/interface.json</code> is regenerated and committed with the change.</li>
+</ul>
+</div>
+<footer class="fs-foot t-meta">Source: <span class="fam-link" data-kind="source" data-href="spec.md"><code>spec.md</code></span></footer>
+</main>
+</div>
+<script>
+/*
+ * The family's script. It defines one global, MAISTER_FAMILY, and starts by itself only on a page
+ * whose <body> carries data-fam-name, which a drawn document page and a filled explainer do. A page
+ * is complete with no script: this only draws the bar (the run's title, the page's name, the "Pages"
+ * control and the light and dark switch), adds the dark side when the system is set to dark, marks
+ * the contents entry of the section being read and shows that entry's third-level headings alone,
+ * rewrites each <time> to the reader's local time and opens every fold for printing. It reads the
+ * run's data once by a script element, the way the dashboard reads it: when the data lists the run's
+ * pages, the title links to the dashboard, the menu lists the pages and the spans naming a sibling
+ * page or file become links; when it does not, each link to a sibling file becomes plain text. On
+ * the implementation plan's page it also hides the "Progress as recorded" line and reloads the page
+ * once the run's progress has moved. Anywhere else it starts nothing until its caller calls
+ * MAISTER_FAMILY.bar(options). It fetches nothing, keeps nothing and makes no network call.
+ */
+var MAISTER_FAMILY = (function () {
+  'use strict';
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /** The dark side when the system is set to dark; the page is light otherwise, and nothing is stored. */
+  function setSide(root) {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) root.classList.add('dark');
+  }
+
+  /** The bar drawn so far, whether the first call has set the side, and whether the pages menu is open. */
+  var drawn = { bar: null, sided: false, open: false, close: null, anchor: null, listening: false };
+
+  function part(doc, tag, cls, text) {
+    var el = doc.createElement(tag);
+    el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  /** Whether the run's data lists its pages, which is how a page tells its siblings are there. */
+  function hasPages(data) {
+    return !!(data && Object.prototype.toString.call(data.pages) === '[object Array]');
+  }
+
+  /**
+   * The pages menu's lines from the data's `pages`, written entries only, in their order: the
+   * dashboard; each phase's title as a group label over its document rows; the group
+   * "Explainers"; the group "Mockups". A line is `{group}` or `{name, href, current}`, `current`
+   * on the row whose address is `page`.
+   */
+  function menuOf(data, page) {
+    var lines = [];
+    if (!hasPages(data)) return lines;
+    var titles = {};
+    var phases = data.phases || [];
+    for (var i = 0; i < phases.length; i++) {
+      if (phases[i] && phases[i].id !== undefined) titles[phases[i].id] = phases[i].name || phases[i].id;
+    }
+    var label = null;
+    for (var j = 0; j < data.pages.length; j++) {
+      var entry = data.pages[j];
+      if (!entry || !entry.written || typeof entry.href !== 'string') continue;
+      var group = null;
+      if (entry.kind === 'explainer') group = 'Explainers';
+      else if (entry.kind === 'mockups') group = 'Mockups';
+      else if (entry.kind !== 'dashboard') group = titles[entry.phase] || entry.phase || '';
+      if (group !== null && group !== label) lines.push({ group: group });
+      label = group;
+      lines.push({ name: entry.name || entry.href, href: entry.href, current: entry.href === page });
+    }
+    return lines;
+  }
+
+  /** The prefix that turns an address from the run directory into one from this page: the dashboard's folder. */
+  function prefixOf(home) {
+    if (typeof home !== 'string' || home === '') return '';
+    var at = home.lastIndexOf('/');
+    return at === -1 ? '' : home.slice(0, at + 1);
+  }
+
+  /** Whether `node` is `el` or sits inside it. */
+  function inside(node, el) {
+    for (var at = node; at; at = at.parentNode) {
+      if (at === el) return true;
+    }
+    return false;
+  }
+
+  /**
+   * The "Pages" control and its menu, closed unless it was open before this draw. The menu takes
+   * the keys its role names: opened by the control, or by the down arrow on it, it puts the focus
+   * on its first row, and on its last when the up arrow opened it; the arrows move between the
+   * rows and go round the ends, Home and End go to the first and the last row, Space follows a row
+   * as Enter does, Tab closes the menu and moves on, and Escape closes it with the focus back on
+   * the control, as closing it by the control does; a click anywhere outside the control and the menu
+   * closes it and leaves the focus where the click put it.
+   */
+  function pagesControl(doc, lines, prefix) {
+    var anchor = part(doc, 'div', 'fam-anchor');
+    var button = part(doc, 'button', 'fam-pages', 'Pages ');
+    button.setAttribute('type', 'button');
+    button.setAttribute('aria-haspopup', 'true');
+    button.appendChild(part(doc, 'span', 'fam-caret', '▾'));
+    var menu = part(doc, 'div', 'fam-menu');
+    menu.setAttribute('role', 'menu');
+    var rows = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (line.group !== undefined) {
+        menu.appendChild(part(doc, 'div', 'fam-group', line.group));
+        continue;
+      }
+      var row = part(doc, 'a', line.current ? 'fam-row fam-cur' : 'fam-row', line.name);
+      row.setAttribute('href', prefix + line.href);
+      row.setAttribute('role', 'menuitem');
+      row.setAttribute('tabindex', '-1');
+      if (line.current) {
+        row.setAttribute('aria-current', 'page');
+        row.appendChild(part(doc, 'span', 'fam-end', 'this page'));
+      }
+      rows.push(row);
+      menu.appendChild(row);
+    }
+    function show(open) {
+      drawn.open = open;
+      menu.hidden = !open;
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    /** The focus on the row at `at`, counted round the ends. */
+    function reach(at) {
+      if (rows.length) rows[(at + rows.length) % rows.length].focus();
+    }
+    drawn.close = function () {
+      if (drawn.open) show(false);
+    };
+    drawn.anchor = anchor;
+    show(drawn.open);
+    button.addEventListener('click', function () {
+      show(!drawn.open);
+      if (drawn.open) reach(0);
+      else button.focus();
+    });
+    anchor.addEventListener('keydown', function (event) {
+      var key = event ? event.key : '';
+      var open = drawn.open;
+      var on = rows.indexOf(doc.activeElement);
+      if (key === 'Tab') {
+        if (open) show(false);
+        return;
+      }
+      if (key === 'Escape' && open) {
+        show(false);
+        button.focus();
+      } else if (key === 'ArrowDown' || key === 'ArrowUp') {
+        var step = key === 'ArrowDown' ? 1 : -1;
+        if (!open) show(true);
+        reach(on === -1 ? (step === 1 ? 0 : -1) : on + step);
+      } else if (key === 'Home' && open) reach(0);
+      else if (key === 'End' && open) reach(-1);
+      else if ((key === ' ' || key === 'Spacebar') && on !== -1) rows[on].click();
+      else return;
+      // The key was the menu's: the page does not scroll by it, and nothing around the bar takes it too.
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    anchor.appendChild(button);
+    anchor.appendChild(menu);
+    return anchor;
+  }
+
+  /**
+   * What in the bar holds the focus, to hand it back once the bar is drawn again: the element's
+   * class, its address when it is a link, and how far the menu is scrolled; null when the focus
+   * is anywhere else.
+   */
+  function heldIn(doc, el) {
+    var at = doc.activeElement;
+    if (!el || !at || at === el || !inside(at, el)) return null;
+    var cls = String(at.className).split(' ')[0];
+    if (!cls) return null;
+    var menu = el.querySelector('.fam-menu');
+    return { cls: cls, href: at.getAttribute('href'), top: menu ? menu.scrollTop : 0 };
+  }
+
+  /**
+   * The focus handed back after a draw, the page left where it is scrolled: to the same menu row
+   * by its address, and to the menu's first row when that row is no longer listed; to the title,
+   * the control or the switch when one of them held it.
+   */
+  function handBack(el, held) {
+    var menu = el.querySelector('.fam-menu');
+    if (menu && held.top) menu.scrollTop = held.top;
+    var same = el.querySelectorAll('.' + held.cls);
+    var to = same[0] || null;
+    for (var i = 0; i < same.length; i++) {
+      if (same[i].getAttribute('href') === held.href) to = same[i];
+    }
+    if (to) to.focus({ preventScroll: true });
+  }
+
+  /**
+   * The bar at the top of the page: the run's title, the page's name, the "Pages" control and the
+   * light and dark switch. `options` are `data` (the run's data, or null), `name` (the page's
+   * name), `title` (the run's title, else the data's), `page` and `home` (the page's address and
+   * the dashboard's: `page` from the run directory, `home` from this page) and `theme` (false
+   * draws no switch). Once `data` lists the run's pages the title links to `home`, when there is
+   * one, and the menu lists the pages; before that the title is text and the control is absent.
+   * Called again it draws the bar again in place, the menu as open as it was and the focus where
+   * it was: on the same row of the menu, or on its first row when that row is gone. The first
+   * call sets the dark side by the system's setting; the switch changes the page while it is open
+   * and stores nothing. Inside another page's frame the bar is the "Pages" control only.
+   */
+  function bar(options) {
+    var opts = options || {};
+    var doc = document;
+    var root = doc.body;
+    if (!drawn.sided) {
+      drawn.sided = true;
+      setSide(root);
+    }
+    var data = opts.data || null;
+    var listed = hasPages(data);
+    var framed = window.self !== window.top;
+    if (framed && !listed) return null;
+    var title = opts.title || (data && data.task && data.task.title) || opts.name || '';
+    var el = drawn.bar;
+    if (!el) {
+      el = part(doc, 'div', 'fam-bar');
+      root.insertBefore(el, root.firstChild);
+      drawn.bar = el;
+    }
+    if (!drawn.listening) {
+      drawn.listening = true;
+      // A click anywhere outside the control and its menu closes the menu; the focus stays where the click put it.
+      window.addEventListener('click', function (event) {
+        if (drawn.open && drawn.close && !(event && inside(event.target, drawn.anchor))) drawn.close();
+      });
+    }
+    var held = heldIn(doc, el);
+    el.className = framed ? 'fam-bar fam-slim' : 'fam-bar';
+    el.textContent = '';
+    var prefix = prefixOf(opts.home);
+    if (framed) {
+      el.appendChild(pagesControl(doc, menuOf(data, opts.page), prefix));
+      el.appendChild(part(doc, 'span', 'fam-grow'));
+      if (held) handBack(el, held);
+      return el;
+    }
+    var home = listed && typeof opts.home === 'string' && opts.home !== '';
+    var run = part(doc, home ? 'a' : 'span', 'fam-run', title);
+    if (home) run.setAttribute('href', opts.home);
+    el.appendChild(run);
+    if (opts.name && opts.name !== title) {
+      el.appendChild(part(doc, 'span', 'fam-sep', '›'));
+      el.appendChild(part(doc, 'span', 'fam-here', opts.name));
+    }
+    if (listed) el.appendChild(pagesControl(doc, menuOf(data, opts.page), prefix));
+    el.appendChild(part(doc, 'span', 'fam-grow'));
+    if (opts.theme !== false) {
+      var flip = part(doc, 'button', 'fam-switch', '\u25D0');
+      flip.setAttribute('type', 'button');
+      flip.setAttribute('aria-label', 'Light or dark');
+      flip.setAttribute('title', 'Light or dark');
+      flip.addEventListener('click', function () {
+        root.classList.toggle('dark');
+      });
+      el.appendChild(flip);
+    }
+    if (held) handBack(el, held);
+    return el;
+  }
+
+  function two(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  /** Each <time datetime> as the reader's local "D Mon, HH:MM", without the zone. */
+  function localTimes(doc) {
+    var times = doc.querySelectorAll('time[datetime]');
+    for (var i = 0; i < times.length; i++) {
+      var at = new Date(times[i].getAttribute('datetime'));
+      if (isNaN(at.getTime())) continue;
+      times[i].textContent = at.getDate() + ' ' + MONTHS[at.getMonth()] + ', ' + two(at.getHours()) + ':' + two(at.getMinutes());
+    }
+  }
+
+  /**
+   * The contents entry of the section being read is marked, and only its third-level headings
+   * show; with no script every entry shows its own.
+   */
+  function markContents(doc) {
+    var toc = doc.querySelector('.fs-toc');
+    if (!toc) return;
+    var rows = toc.querySelectorAll('a.row[data-section]');
+    var subs = toc.querySelectorAll('a.row[data-under]');
+    var heads = [];
+    for (var i = 0; i < rows.length; i++) {
+      var head = doc.getElementById(rows[i].getAttribute('data-section'));
+      if (head) heads.push({ row: rows[i], head: head, id: rows[i].getAttribute('data-section') });
+    }
+    if (!heads.length) return;
+    var current = null;
+    function update() {
+      var at = heads[0];
+      for (var j = 0; j < heads.length; j++) {
+        if (heads[j].head.getBoundingClientRect().top <= 80) at = heads[j];
+      }
+      if (at === current) return;
+      current = at;
+      for (var k = 0; k < heads.length; k++) heads[k].row.classList.toggle('cur', heads[k] === at);
+      for (var m = 0; m < subs.length; m++) subs[m].hidden = subs[m].getAttribute('data-under') !== at.id;
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  }
+
+  /** Every fold opened for printing, and closed again after, as each was. */
+  function foldsForPrint(doc) {
+    var opened = [];
+    window.addEventListener('beforeprint', function () {
+      var folds = doc.querySelectorAll('details:not([open])');
+      for (var i = 0; i < folds.length; i++) {
+        folds[i].open = true;
+        opened.push(folds[i]);
+      }
+    });
+    window.addEventListener('afterprint', function () {
+      while (opened.length) opened.pop().open = false;
+    });
+  }
+
+  /**
+   * The progress a plan's page is drawn with, from the run's data: the implementation phase's count
+   * of groups done and the last wave started, as "<done>:<wave>"; null when no phase carries one.
+   */
+  function progressOf(data) {
+    var phases = data && data.phases;
+    if (!phases || !phases.length) return null;
+    for (var i = 0; i < phases.length; i++) {
+      var p = phases[i] && phases[i].progress;
+      if (!p || typeof p.groups_done !== 'number') continue;
+      var last = 0;
+      var waves = p.waves || [];
+      for (var j = 0; j < waves.length; j++) {
+        if (waves[j] && waves[j].started !== null && waves[j].wave > last) last = waves[j].wave;
+      }
+      return p.groups_done + ':' + last;
+    }
+    return null;
+  }
+
+  /** The run's data read once, by a script element for <root>/dashboard-data.js; `done` gets it, or null. */
+  function readData(doc, root, done) {
+    var tag = doc.createElement('script');
+    tag.src = root + '/dashboard-data.js?t=' + Date.now();
+    tag.onload = function () {
+      tag.remove();
+      done(window.MAISTER_DATA || null);
+    };
+    tag.onerror = function () {
+      tag.remove();
+      done(null);
+    };
+    doc.body.appendChild(tag);
+  }
+
+  /**
+   * On the plan's page: the "Progress as recorded" line hidden, the run's data read every five
+   * seconds, and the page reloaded when the progress there no longer matches the page's own, since
+   * the engine has by then drawn the page again.
+   */
+  function followProgress(doc) {
+    var drawn = doc.body.getAttribute('data-fam-progress');
+    if (drawn === null) return;
+    var lines = doc.querySelectorAll('.pl-asof');
+    for (var i = 0; i < lines.length; i++) lines[i].hidden = true;
+    var root = doc.body.getAttribute('data-fam-root') || '.';
+    setInterval(function () {
+      readData(doc, root, function (data) {
+        var now = progressOf(data);
+        if (now !== null && now !== drawn) window.location.reload();
+      });
+    }, 5000);
+  }
+
+  /**
+   * Whether an address leads to a sibling file: a relative path, neither an in-page anchor nor
+   * an address with a scheme (a web address among them), nor one from the root of a host.
+   */
+  function isSibling(href) {
+    if (typeof href !== 'string') return false;
+    var value = href.replace(/^\s+|\s+$/g, '');
+    if (value === '' || value.charAt(0) === '#' || value.charAt(0) === '/' || value.charAt(0) === '\\') return false;
+    return !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(value);
+  }
+
+  /** One element put in place of another, the old one's children moved into it. */
+  function swap(old, el) {
+    while (old.firstChild) el.appendChild(old.firstChild);
+    old.parentNode.replaceChild(el, old);
+  }
+
+  /** A span carrying a link turned into the link, in a new tab with the new-tab mark. */
+  function linkSpan(doc, span) {
+    var a = part(doc, 'a', span.className);
+    a.setAttribute('href', span.getAttribute('data-href'));
+    a.setAttribute('target', '_blank');
+    a.setAttribute('rel', 'noopener');
+    swap(span, a);
+    a.appendChild(doc.createTextNode(' '));
+    a.appendChild(part(doc, 'span', 'fam-nt', '↗'));
+  }
+
+  /** The spans of the given kinds turned into links. */
+  function linkSpans(doc, kinds) {
+    var spans = doc.querySelectorAll('span.fam-link[data-href]');
+    for (var i = 0; i < spans.length; i++) {
+      if (kinds.indexOf(spans[i].getAttribute('data-kind')) !== -1) linkSpan(doc, spans[i]);
+    }
+  }
+
+  /** Each link to a sibling file turned into its own text, for a page that cannot tell its siblings are there. */
+  function plainSiblings(doc) {
+    var links = doc.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      if (isSibling(links[i].getAttribute('href'))) swap(links[i], part(doc, 'span', 'fs-plain'));
+    }
+  }
+
+  function start() {
+    var doc = document;
+    var body = doc.body;
+    var root = body.getAttribute('data-fam-root');
+    var facts = {
+      data: null,
+      name: body.getAttribute('data-fam-name'),
+      title: body.getAttribute('data-fam-title'),
+      page: body.getAttribute('data-fam-page'),
+      home: root === null ? null : root + '/dashboard.html',
+    };
+    bar(facts);
+    linkSpans(doc, ['web']);
+    localTimes(doc);
+    markContents(doc);
+    foldsForPrint(doc);
+    followProgress(doc);
+    function arrived(data) {
+      if (!hasPages(data)) {
+        plainSiblings(doc);
+        return;
+      }
+      facts.data = data;
+      bar(facts);
+      linkSpans(doc, ['page', 'file', 'source']);
+    }
+    if (root === null) arrived(null);
+    else readData(doc, root, arrived);
+  }
+
+  if (typeof document !== 'undefined' && document.body && document.body.hasAttribute('data-fam-name')) start();
+
+  return { start: start, bar: bar, progressOf: progressOf, menuOf: menuOf, isSibling: isSibling };
+})();
+</script>
+</body>
+</html>

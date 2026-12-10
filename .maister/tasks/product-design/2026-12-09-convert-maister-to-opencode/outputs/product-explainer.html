@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maister on OpenCode V2 — what we are building, what we decided, and why</title>
+<!-- family:styles --><style>
+/* family:bar */
+/* The family's look: one token set, light and dark, under the root class .fam. Light is the only
+   side drawn without a class; the page's script adds .dark when the system is set to dark.
+   No colour, size or shape outside this file. */
+.fam {
+  --bg:#fbfaff; --surface:#ffffff; --surface-2:#f3f0fa; --surface-hover:#fcfbff; --border:#e6e1f2;
+  --text:#24212c; --dim:#645e73; --faint:#8e879e;
+  --accent:#7036d6; --accent-soft:#efe8fc; --on-accent:#fbfaff;
+  --ok:#0f7a37; --ok-soft:#ecfdf3; --warn:#805818; --warn-soft:#fbf3df;
+  --crit:#934638; --crit-soft:#fbede9; --info:#2563eb; --info-soft:#eff6ff;
+  --stage:#ececee;
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+  --pop:0 12px 32px -6px rgba(36,33,44,.16), 0 2px 6px rgba(36,33,44,.06);
+  background:var(--bg); color:var(--text);
+  font:13px/18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  text-align:left;
+}
+.fam.dark {
+  --bg:#131118; --surface:#1b1823; --surface-2:#25212f; --surface-hover:#211d2a; --border:#342e42;
+  --text:#ece9f3; --dim:#a9a2b9; --faint:#7b748c;
+  --accent:#a98df5; --accent-soft:#2c2348; --on-accent:#131118;
+  --ok:#5fd08a; --ok-soft:#12291c; --warn:#e0b45c; --warn-soft:#2e2410;
+  --crit:#f0998a; --crit-soft:#34191a; --info:#7aa7f7; --info-soft:#17233b;
+  --stage:#0c0c0e;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.4);
+  --pop:0 12px 32px -6px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.4);
+}
+/* The bar: the run's title, the page's name, the "Pages" control with its menu and the light and
+   dark switch, at the top of the page; inside another page's frame the control alone; never printed. */
+.fam .fam-bar { position:relative; display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 14px; background:var(--surface); border-bottom:1px solid var(--border); color:var(--text); }
+.fam .fam-bar.fam-slim { min-height:36px; padding:4px 12px; }
+.fam .fam-run { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:650; color:var(--text); text-decoration:none; }
+.fam a.fam-run { color:var(--accent); }
+.fam .fam-sep { flex:none; color:var(--faint); }
+.fam .fam-here { flex:none; font-weight:600; white-space:nowrap; }
+.fam .fam-grow { flex:1 1 auto; }
+.fam .fam-anchor { position:relative; display:inline-flex; flex:none; }
+.fam .fam-pages { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text); font:inherit; font-size:12px; line-height:16px; white-space:nowrap; cursor:pointer; }
+.fam .fam-pages[aria-expanded="true"] { background:var(--surface-2); }
+.fam .fam-caret { color:var(--faint); font-size:10px; }
+.fam .fam-menu { position:absolute; top:32px; left:0; z-index:20; min-width:240px; max-height:70vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--pop); padding:6px; }
+.fam .fam-menu[hidden] { display:none; }
+.fam .fam-group { padding:8px 8px 2px; font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; }
+.fam .fam-row { display:flex; align-items:center; gap:8px; min-height:30px; padding:4px 8px; border-radius:7px; color:var(--text); font-size:13px; line-height:18px; text-decoration:none; }
+.fam .fam-row:hover { background:var(--surface-hover); }
+.fam .fam-row.fam-cur { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+.fam .fam-end { margin-left:auto; padding-left:16px; color:var(--dim); font-size:11.5px; font-weight:400; }
+.fam .fam-nt { font-size:11px; }
+.fam .fam-switch { flex:none; display:inline-flex; width:28px; height:28px; align-items:center; justify-content:center; padding:0; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--dim); font:inherit; cursor:pointer; }
+.fam .fam-switch:focus-visible, .fam .fam-pages:focus-visible, .fam .fam-run:focus-visible, .fam .fam-row:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (max-width:900px) {
+  .fam .fam-bar { gap:8px; padding-left:12px; padding-right:12px; }
+  .fam .fam-sep, .fam .fam-here { display:none; }
+  .fam .fam-anchor { position:static; }
+  .fam .fam-menu { top:100%; left:0; right:0; min-width:0; max-height:none; border-width:0 0 1px; border-radius:0; box-shadow:none; padding:4px 8px 8px; }
+  .fam .fam-group { padding:8px 8px 4px; }
+  .fam .fam-row { min-height:44px; }
+}
+@media print {
+  .fam .fam-bar { display:none; }
+}
+/* /family:bar */
+.fam, .fam * { box-sizing:border-box; }
+.fam a { color:var(--accent); text-decoration:none; }
+.fam p { margin:0 0 8px; }
+.fam ul { margin:0; padding-left:18px; } .fam li { margin:2px 0; }
+.fam code, .fam kbd, .fam pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+.fam code { font-size:12px; background:var(--surface-2); padding:1px 5px; border-radius:5px; overflow-wrap:anywhere; }
+.fam kbd { font-size:11px; background:var(--surface-2); color:var(--dim); padding:0 5px; border-radius:5px; line-height:16px; display:inline-block; }
+
+/* type scale */
+.fam .t-title { font-size:20px; line-height:28px; font-weight:700; margin:0; }
+.fam .t-sect { font-size:15px; line-height:22px; font-weight:650; margin:0; }
+.fam .t-read { font-size:14px; line-height:21px; }
+.fam .t-row { font-size:13px; line-height:18px; }
+.fam .t-body { font-size:12.5px; line-height:19px; }
+.fam .t-label { font-size:12px; line-height:16px; }
+.fam .t-meta { font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .over { font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; }
+.fam .dim { color:var(--dim); } .fam .faintmark { color:var(--faint); }
+
+/* controls */
+.fam .ctl { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text); font-size:12px; line-height:16px; white-space:nowrap; }
+.fam .ctl.plain { border-color:transparent; color:var(--dim); }
+.fam .ctl.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
+.fam .ctl:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.fam .caret { color:var(--faint); font-size:10px; }
+.fam .seg { display:inline-flex; padding:2px; border-radius:9px; background:var(--surface-2); gap:2px; }
+.fam .seg span { padding:3px 9px; border-radius:6px; font-size:12px; line-height:16px; color:var(--dim); }
+.fam .seg span.on { background:var(--surface); color:var(--text); box-shadow:var(--shadow); }
+.fam .switch { display:inline-flex; width:28px; height:28px; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:7px; color:var(--dim); background:var(--surface); }
+
+/* menus, lists, rows */
+.fam .menu { background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--pop); padding:6px; min-width:210px; }
+.fam .menu .over { padding:8px 8px 2px; }
+.fam .row { display:flex; align-items:center; gap:8px; min-height:30px; padding:0 8px; border-radius:7px; color:var(--text); }
+.fam .row.cur { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+.fam .row:hover { background:var(--surface-hover); }
+.fam .row .end { margin-left:auto; color:var(--dim); font-size:11.5px; }
+.fam .row.tall { min-height:44px; }
+.fam .side { background:var(--bg); border-right:1px solid var(--border); padding:10px 8px; }
+.fam .side .over { padding:10px 8px 4px; }
+
+/* cards, pills, marks */
+.fam .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow); padding:12px 14px; }
+.fam .card.flat { box-shadow:none; }
+.fam .pill { display:inline-flex; align-items:center; gap:4px; padding:1px 7px; border-radius:5px; font-size:11.5px; line-height:16px; background:var(--surface-2); color:var(--dim); white-space:nowrap; }
+.fam .pill.ok { background:var(--ok-soft); color:var(--ok); } .fam .pill.warn { background:var(--warn-soft); color:var(--warn); }
+.fam .pill.crit { background:var(--crit-soft); color:var(--crit); } .fam .pill.info { background:var(--info-soft); color:var(--info); }
+.fam .pill.acc { background:var(--accent-soft); color:var(--accent); }
+.fam .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--faint); flex:none; }
+.fam .dot.ok { background:var(--ok); } .fam .dot.run { background:var(--accent); } .fam .dot.warn { background:var(--warn); } .fam .dot.crit { background:var(--crit); } .fam .dot.skip { background:transparent; border:1.5px dashed var(--faint); } .fam .dot.todo { background:transparent; border:1.5px solid var(--faint); }
+.fam .strip { display:flex; gap:5px; align-items:center; }
+.fam .strip i { display:block; width:18px; height:6px; border-radius:3px; background:var(--surface-2); }
+.fam .strip i.ok { background:var(--ok); } .fam .strip i.run { background:var(--accent); } .fam .strip i.skip { background:transparent; border:1px dashed var(--faint); }
+
+/* tables and diagrams */
+.fam table { width:100%; border-collapse:collapse; font-size:12.5px; line-height:19px; }
+.fam th { text-align:left; font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; padding:6px 10px; border-bottom:1px solid var(--border); }
+.fam td { padding:6px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+.fam .scrollbox { overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+.fam pre.diagram { margin:0; padding:10px 12px; font-size:11.5px; line-height:16px; background:var(--surface-2); border-radius:7px; overflow-x:auto; color:var(--text); }
+
+/* layout parts */
+.fam .dl-about code { flex:none; }
+.fam .pad { padding:14px 16px; }
+.fam .stack > * + * { margin-top:10px; }
+.fam .cols2 { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:start; }
+.fam .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.fam .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.fam .pinned { display:flex; align-items:center; gap:8px; padding:6px 14px; background:var(--surface); border-top:1px solid var(--border); border-bottom:1px solid var(--border); font-weight:650; }
+.fam .why { font-size:12px; line-height:17px; color:var(--dim); border-left:3px solid var(--accent-soft); padding:2px 0 2px 10px; margin-top:10px; }
+
+/* The document frame: the contents beside the text, the sections as written. */
+.fam .doc-split { display:grid; grid-template-columns:232px minmax(0,1fr); }
+.fam .doc-flow > * + * { margin-top:12px; }
+.fam .doc-flow > p { margin-bottom:0; }
+.fam .doc-flow > .t-sect { margin-top:20px; }
+.fam .doc-flow .over { margin-bottom:4px; }
+.fam .doc-tiles { display:flex; flex-wrap:wrap; gap:6px 24px; font-size:11.5px; line-height:16px; }
+.fam .doc-tiles a, .fam .doc-tiles span { color:var(--dim); display:block; }
+.fam .doc-tiles b { display:block; font-size:20px; line-height:28px; color:var(--accent); font-weight:700; }
+.fam .doc-n { flex:none; min-width:16px; color:var(--dim); font-weight:400; font-variant-numeric:tabular-nums; }
+.fam .doc-w { flex:1 1 auto; min-width:0; }
+.fam .doc-t { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fam .doc-up { flex:none; margin-left:auto; font-size:12px; line-height:16px; font-weight:400; white-space:nowrap; }
+.fam .doc-col { max-width:520px; }
+.fam .doc-sub { margin-top:12px; }
+.fam .doc-more { padding-left:18px; }
+.fam .doc-note { margin:8px 0 0; }
+.fam .doc-hint { margin:12px 8px 0; }
+.fam .doc-tbl { min-width:640px; }
+.fam .doc-tbl th:first-child, .fam .doc-tbl td:first-child { position:sticky; left:0; background:var(--surface); box-shadow:1px 0 0 var(--border); }
+.fam .doc-tbl tr:last-child td { border-bottom:0; }
+.fam .row { padding-top:4px; padding-bottom:4px; }
+.fam .pinned.doc-pin { padding-left:16px; padding-right:16px; }
+.fam .grid2.doc-one, .fam .grid3.doc-one { grid-template-columns:minmax(0,1fr); }
+/* a fold: its row is the heading it folds */
+.fam .fold { display:flex; align-items:center; gap:8px; min-height:34px; padding:4px 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); }
+.fam .fold .caret { flex:none; }
+.fam .fold .end { margin-left:auto; color:var(--dim); font-size:11.5px; white-space:nowrap; }
+.fam .fold.open, .fam details[open] > .fold { border-bottom-left-radius:0; border-bottom-right-radius:0; background:var(--surface-2); }
+.fam .foldbody { border:1px solid var(--border); border-top:0; border-radius:0 0 7px 7px; background:var(--surface); padding:10px 12px; }
+/* a view that lists things: an id or a mark at the left, the words, then a line of small labels */
+.fam .lrows { border:1px solid var(--border); border-radius:10px; background:var(--surface); overflow:hidden; }
+.fam .lrow { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:2px 10px; padding:8px 12px; border-bottom:1px solid var(--border); align-items:start; }
+.fam .lrow:last-child { border-bottom:0; }
+.fam .lrow > .id { color:var(--dim); font-variant-numeric:tabular-nums; min-width:22px; }
+.fam .lrow > .words { min-width:0; }
+.fam .lrow > .go { color:var(--faint); }
+.fam .lrow > .labels { grid-column:2 / -1; display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .lrow:hover { background:var(--surface-hover); }
+.fam .lrow.cur { background:var(--accent-soft); }
+.fam .lrows > .more { padding:8px 12px; color:var(--dim); font-size:11.5px; line-height:16px; }
+/* a lead band and a progress bar */
+.fam .band { border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:10px; background:var(--surface); padding:12px 14px; }
+.fam .band.ok { border-left-color:var(--ok); } .fam .band.warn { border-left-color:var(--warn); } .fam .band.crit { border-left-color:var(--crit); }
+.fam .meter { display:flex; height:6px; border-radius:3px; overflow:hidden; background:var(--surface-2); }
+.fam .meter i { display:block; height:6px; } .fam .meter i.ok { background:var(--ok); } .fam .meter i.run { background:var(--accent); } .fam .meter i.crit { background:var(--crit); }
+
+/* inline code stays whole where it fits and breaks only where it would overflow its column or the page; a fenced block keeps its lines */
+.fam code { white-space:normal; overflow-wrap:anywhere; }
+.fam pre code { white-space:pre; overflow-wrap:normal; }
+/* a row the script hides stays hidden, whatever display the row has */
+.fam .row[hidden] { display:none; }
+/* things to click: the new-tab mark, a focus ring, a chevron on a row that opens */
+.fam .fs-nt { font-size:11px; }
+.fam :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:5px; }
+.fam .fs-chev { flex:none; width:7px; height:7px; border-right:1.5px solid var(--dim); border-bottom:1.5px solid var(--dim); transform:rotate(45deg); margin:0 4px 4px; }
+.fam .fs-chev.up { transform:rotate(-135deg); margin:4px 4px 0; }
+.fam .fs-plain { color:var(--text); }
+/* small layout parts */
+.fam .fs-hd { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+.fam .fs-r { margin-left:auto; }
+.fam .fs-foot { padding:12px 16px; border-top:1px solid var(--border); }
+.fam .fs-lead > * + * { margin-top:8px; }
+.fam .fs-lead p { margin-bottom:0; }
+.fam .fs-lead .strip { flex-wrap:wrap; }
+.fam .fs-sub { padding-left:28px; min-height:26px; color:var(--dim); }
+.fam .fs-tocfold { margin:0 0 4px; }
+.fam .lrow > .fs-under { grid-column:1 / -1; margin-top:6px; padding:10px 12px; border:1px solid var(--border); border-radius:7px; background:var(--bg); }
+.fam .lrow > .fs-under > * + * { margin-top:8px; }
+.fam .lrow > .fs-under p { margin-bottom:0; }
+.fam .lrow.fs-open { background:var(--surface-2); }
+.fam .fs-settle { margin-left:auto; }
+/* the dashboard: phase rows, document rows, the lists of the right column */
+.fam .db-about { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:8px 16px; border-bottom:1px solid var(--border); background:var(--surface); }
+.fam .db-about .db-desc { flex:1 1 320px; min-width:0; }
+.fam .db-band { margin:16px 16px 0; }
+.fam .db-cols { padding:16px; }
+.fam .db-rows { margin:8px -6px 0; }
+.fam .db-prow { display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 8px; border-radius:7px; color:var(--text); }
+.fam .db-prow + .db-prow, .fam .db-body + .db-prow { border-top:1px solid var(--border); border-top-left-radius:0; border-top-right-radius:0; }
+.fam .db-prow:hover { background:var(--surface-2); }
+.fam .db-prow.open { background:var(--surface-2); border-bottom-left-radius:0; border-bottom-right-radius:0; }
+.fam .db-prow:focus-visible { outline-offset:-2px; border-radius:7px; }
+.fam .db-pw { flex:1 1 auto; min-width:0; }
+.fam .db-pw b { display:block; font-weight:600; }
+.fam .db-pw .t-meta { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fam .db-prow.dim b { font-weight:400; color:var(--dim); }
+.fam .db-tags { display:flex; flex:none; align-items:center; gap:6px; color:var(--dim); font-size:11.5px; }
+.fam .db-time { width:34px; text-align:right; }
+.fam .db-body { padding:10px 12px 14px 28px; background:var(--surface-2); border-radius:0 0 7px 7px; }
+.fam .db-body > * + * { margin-top:6px; }
+.fam .db-body p { margin-bottom:0; }
+.fam .db-body .over { margin-top:10px; }
+.fam .db-line { padding:3px 0; }
+.fam .db-grp { font-size:11.5px; line-height:16px; font-weight:600; color:var(--dim); margin-top:8px; }
+.fam .db-drow { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; min-height:32px; padding:4px 0; border-top:1px solid var(--border); }
+.fam .db-drow:first-of-type { border-top:0; }
+.fam .db-drow .end { margin-left:auto; color:var(--dim); font-size:11.5px; }
+.fam .db-kv { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+.fam .db-links { display:flex; flex-wrap:wrap; gap:6px 16px; }
+.fam .db-foot { padding:8px 16px; border-top:1px solid var(--border); text-align:center; }
+/* The dashboard page: its heading for a reader of the page's outline, the description as a fold,
+   the phase rows as one target each, the folds of the right column, who settled a decision and the
+   verification card's severities. */
+.fam .db-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.fam .db-empty { padding:60px 16px; text-align:center; }
+.fam .db-descfold { flex:1 1 320px; min-width:0; }
+.fam .db-descfold > summary { list-style:none; cursor:pointer; }
+.fam .db-descfold > summary::-webkit-details-marker { display:none; }
+.fam .db-desc { white-space:pre-line; }
+.fam .db-descfold:not([open]) > .db-desc { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.fam .db-updated.db-stale { color:var(--warn); }
+.fam .db-question { white-space:pre-line; max-width:720px; }
+.fam .db-answer { margin-top:4px; }
+.fam .db-outcome { max-width:760px; font-weight:600; }
+.fam .db-pct { margin-left:6px; }
+.fam .strip i.warn { background:var(--warn); } .fam .strip i.crit { background:var(--crit); }
+.fam .db-prow[role="button"] { cursor:pointer; }
+.fam .db-tools { display:inline-flex; gap:2px; }
+.fam .db-tools .ctl { height:24px; padding:0 6px; background:transparent; cursor:pointer; font:inherit; font-size:11.5px; }
+.fam .db-fold > summary { list-style:none; cursor:pointer; }
+.fam .db-fold > summary::-webkit-details-marker { display:none; }
+.fam .db-fold[open] > summary .caret { display:inline-block; transform:rotate(90deg); }
+.fam .db-fold { margin-top:8px; }
+.fam .db-folds > .db-fold { margin-top:4px; }
+.fam .db-files { padding:0 16px 16px; }
+.fam .db-files .db-fold { margin-top:0; }
+.fam .db-files .card.flat, .fam .db-fold.card { padding:0; }
+.fam .src { display:inline-flex; align-items:center; margin-left:6px; padding:1px 7px; border-radius:5px; font-size:11.5px; line-height:16px; background:var(--surface-2); color:var(--dim); white-space:nowrap; }
+.fam .src.operator { background:var(--accent-soft); color:var(--accent); }
+.fam .src.host { background:var(--warn-soft); color:var(--warn); }
+.fam .src.audit { background:var(--info-soft); color:var(--info); }
+.fam .src.config { background:var(--info-soft); color:var(--info); }
+.fam .src.approved { background:var(--ok-soft); color:var(--ok); }
+.fam .src.held { background:var(--warn-soft); color:var(--warn); }
+.fam .src.cls { background:transparent; border:1px solid var(--border); }
+.fam .sev { display:inline-block; margin-right:7px; padding:1px 7px; border-radius:5px; font-size:11px; line-height:16px; font-weight:600; background:var(--surface-2); color:var(--dim); }
+.fam .sev.critical, .fam .sev.high { background:var(--crit-soft); color:var(--crit); }
+.fam .sev.warning, .fam .sev.medium { background:var(--warn-soft); color:var(--warn); }
+.fam .sev.info, .fam .sev.low { background:var(--info-soft); color:var(--info); }
+.fam .sev.resolved { background:var(--ok-soft); color:var(--ok); }
+.fam .issue.fixed { color:var(--dim); }
+.fam .fixedtag { color:var(--ok); font-size:11.5px; font-weight:600; }
+/* the plan: the waves view */
+.fam .wv { display:grid; }
+.fam .wv-row { display:grid; grid-template-columns:150px minmax(0,1fr); gap:6px 12px; padding:8px 0 8px 12px; border-left:2px solid var(--border); margin-left:4px; align-items:start; }
+.fam .wv-row.ok { border-left-color:var(--ok); } .fam .wv-row.run { border-left-color:var(--accent); }
+.fam .wv-lab { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-weight:650; padding-top:6px; }
+.fam .wv-lane { display:flex; flex-wrap:wrap; gap:8px; }
+.fam .wv-g { flex:1 1 180px; display:block; border:1px solid var(--border); border-radius:7px; background:var(--surface); padding:6px 10px; color:var(--text); box-shadow:var(--shadow); }
+.fam .wv-g.run { border-color:var(--accent); background:var(--accent-soft); }
+.fam .wv-g.ok { background:var(--surface-2); box-shadow:none; }
+.fam .wv-g.back { border-color:var(--warn); background:var(--warn-soft); }
+.fam .wv-g:hover { border-color:var(--accent); }
+.fam .wv-t { display:block; font-weight:600; } .fam .wv-t .id { color:var(--accent); }
+.fam .wv-m { display:block; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .wv-leg { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+.fam .wv-leg span { display:inline-flex; align-items:center; gap:5px; }
+/* the plan: an open task group (a state strip, one line of facts, steps beside files and criteria) */
+.fam .tg-card { border:1px solid var(--border); border-radius:10px; background:var(--surface); box-shadow:var(--shadow); overflow:hidden; }
+.fam .tg-card.run { border-color:var(--accent); } .fam .tg-card.back { border-color:var(--warn); }
+.fam .tg-strip { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; background:var(--surface-2); padding:6px 14px; }
+.fam .tg-card.run .tg-strip { background:var(--accent-soft); } .fam .tg-card.run .tg-strip .over { color:var(--accent); }
+.fam .tg-card.back .tg-strip { background:var(--warn-soft); } .fam .tg-card.back .tg-strip .over { color:var(--warn); }
+.fam .tg-card.ok .tg-strip { background:var(--ok-soft); } .fam .tg-card.ok .tg-strip .over { color:var(--ok); }
+.fam .tg-body { padding:12px 14px; } .fam .tg-body > * + * { margin-top:10px; }
+.fam .tg-body .foldbody { margin-top:0; }
+.fam .tg-meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .tg-why { border-left:3px solid var(--warn); background:var(--warn-soft); padding:8px 10px; border-radius:0 7px 7px 0; }
+.fam .tg-two { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:20px; }
+.fam .tg-facts { display:grid; gap:10px; align-content:start; border-left:1px solid var(--border); padding-left:16px; }
+.fam .tg-files { list-style:none; padding:0; } .fam .tg-files li { padding:1px 0; }
+.fam .tg-steps { list-style:none; padding:0; margin:0; }
+.fam .tg-steps li { display:flex; align-items:flex-start; gap:8px; padding:3px 0; margin:0; }
+.fam .tg-mk { flex:none; display:inline-flex; gap:6px; color:var(--dim); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.fam .tg-mk .tg-box { color:var(--faint); } .fam .tg-mk .tg-box.ok { color:var(--ok); }
+.fam .tg-tx { flex:1 1 auto; min-width:0; }
+.fam .tg-tx .t-meta { display:block; }
+.fam .tg-steps li.skipped .tg-what { text-decoration:line-through; color:var(--dim); }
+.fam .tg-list > * + * { margin-top:8px; }
+.fam .fold.tg-closed .tg-w { flex:1 1 auto; min-width:0; }
+/* The implementation plan's page: a closed group, its files beyond the first five and its notes open in place. */
+.fam .tg-fold > summary, .fam .tg-more > summary, .fam .tg-notes > summary { list-style:none; cursor:pointer; }
+.fam .tg-fold > summary::-webkit-details-marker, .fam .tg-more > summary::-webkit-details-marker, .fam .tg-notes > summary::-webkit-details-marker { display:none; }
+.fam .tg-fold[open] > summary { margin-bottom:6px; }
+.fam .tg-more > summary { color:var(--accent); }
+.fam .pl-lead > * + * { margin-top:6px; }
+.fam .db-time { width:auto; min-width:34px; white-space:nowrap; }
+
+/* The common document page: only what the family does not hold. */
+.fam .bf-h3 { margin-top:16px; }
+.fam .bf-diagram { white-space:pre; }
+
+/* The specification's page: only what the family does not hold. */
+.fam .sp-pair { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; }
+.fam .sp-pair.sp-one { grid-template-columns:minmax(0,1fr); }
+.fam .sp-covers a.lrow { color:var(--text); }
+.fam .sp-link { color:var(--accent); font-weight:600; margin-right:4px; }
+.fam .sp-act { display:block; margin-top:2px; }
+.fam .sp-shead { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; }
+.fam .sp-card > * + * { margin-top:8px; }
+.fam .sp-stories > * + * { margin-top:10px; }
+.fam .sp-served { display:flex; flex-wrap:wrap; gap:2px 8px; padding-top:8px; border-top:1px solid var(--border); }
+.fam .sp-folds > * + * { margin-top:4px; }
+.fam .sp-fold > summary { list-style:none; cursor:pointer; }
+.fam .sp-fold > summary::-webkit-details-marker { display:none; }
+.fam .sp-fold > summary a { color:var(--accent); margin-left:4px; }
+.fam .sp-goal p { margin:0; }
+.fam .sp-reqrows .go { min-width:10px; }
+.fam .lrow > details.fs-under > summary { list-style:none; cursor:pointer; }
+.fam .lrow > details.fs-under > summary::-webkit-details-marker { display:none; }
+.fam .lrow > details.fs-under[open] > summary { margin-bottom:8px; }
+
+/* A drawn page: the page itself, its headings, the contents and the parts of a converted document. */
+body.fam { margin:0; min-height:100vh; }
+.fam h1, .fam h2, .fam h3, .fam h4, .fam h5, .fam h6 { margin:0; }
+.fam .doc-main { min-width:0; }
+.fam .fs-toc { position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto; }
+.fam .fs-toc a.row { color:var(--text); }
+.fam .fs-toc a.row.fs-sub { color:var(--dim); }
+.fam .fs-tocfold { display:none; }
+.fam .fs-tocfold > summary { list-style:none; cursor:pointer; }
+.fam .fs-tocfold > summary::-webkit-details-marker { display:none; }
+.fam .fs-tocfold > .foldbody a.row { color:var(--text); }
+.fam .doc-flow ul, .fam .doc-flow ol { margin:0; padding-left:18px; }
+.fam .doc-flow li > ul, .fam .doc-flow li > ol { margin-top:2px; }
+.fam .md-tasks { list-style:none; padding-left:0; }
+.fam .md-box { color:var(--faint); margin-right:6px; } .fam .md-box.ok { color:var(--ok); }
+.fam blockquote { margin:0; }
+.fam hr { border:0; border-top:1px solid var(--border); margin:16px 0; }
+.fam img { max-width:100%; height:auto; }
+.fam td img { display:block; }
+
+/* The design decisions' page: the ledger's pair of columns, a record's label column, the rounds. */
+.fam .dd-pair { display:grid; grid-template-columns:200px minmax(0,1fr); gap:0 12px; }
+.fam .dd-ledger a.lrow { color:var(--text); }
+.fam .dd-rec { display:grid; grid-template-columns:128px minmax(0,1fr); gap:8px 12px; align-items:start; margin-top:10px; }
+.fam .dd-rec > .over { margin-bottom:0; padding-top:2px; }
+.fam .dd-labels { display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; margin-top:4px; }
+.fam .dd-gap { margin-top:10px; }
+.fam .dd-alt > * + * { margin-top:4px; }
+.fam .dd-alt + .dd-alt { margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
+.fam .dd-h3 { margin-top:16px; }
+.fam .dd-round { padding:6px 10px; border-left:3px solid var(--border); }
+.fam .dd-round + .dd-round { margin-top:6px; }
+.fam .dd-round.dd-ineffect { border-left-color:var(--ok); background:var(--ok-soft); border-radius:0 7px 7px 0; }
+.fam .dd-tag { margin-top:12px; }
+.fam .dd-sketch { color:var(--accent); }
+.fam .dd-pic { margin-top:6px; }
+.fam .dd-folds > summary { list-style:none; cursor:pointer; }
+.fam .dd-folds > summary::-webkit-details-marker { display:none; }
+
+@media (max-width:900px) {
+  .fam .doc-split { grid-template-columns:minmax(0,1fr); }
+  .fam .fs-toc { display:none; }
+  .fam .fs-tocfold { display:block; }
+  .fam .pinned { min-height:44px; }
+  .fam .fold { min-height:44px; }
+  .fam .row { min-height:44px; }
+  .fam .cols2 { grid-template-columns:minmax(0,1fr); }
+  .fam .grid2 { grid-template-columns:minmax(0,1fr); }
+  .fam .sp-pair { grid-template-columns:minmax(0,1fr); }
+  .fam .dd-pair { grid-template-columns:minmax(0,1fr); }
+  .fam .dd-rec { grid-template-columns:minmax(0,1fr); gap:2px 0; }
+  .fam .dd-rec > .over { margin-top:8px; }
+  .fam .lrow > .labels { grid-column:1 / -1; }
+  .fam .db-band { margin:12px 12px 0; }
+  .fam .db-cols { padding:12px; }
+  .fam .db-tags .db-time { display:none; }
+  .fam .db-pw .t-meta { white-space:normal; }
+  .fam .wv-row { grid-template-columns:minmax(0,1fr); }
+  .fam .wv-lab { padding-top:0; }
+  .fam .wv-g { flex-basis:100%; }
+  .fam .tg-two { grid-template-columns:minmax(0,1fr); }
+  .fam .tg-facts { border-left:0; padding-left:0; border-top:1px solid var(--border); padding-top:10px; }
+  .fam .fold.tg-closed { flex-wrap:wrap; }
+  .fam .fold.tg-closed .end { flex:1 1 100%; margin-left:26px; white-space:normal; }
+  .fam .db-prow { flex-wrap:wrap; row-gap:4px; }
+  .fam .db-pw { flex:1 1 calc(100% - 60px); }
+  .fam .db-tags { order:3; flex:1 1 100%; padding-left:18px; }
+}
+
+/* Printed: the light tokens, no bar and no contents, every fold open, no link address, and a table
+   or a preformatted block kept on one page where it fits on one. */
+@media print {
+  .fam.dark {
+    --bg:#fbfaff; --surface:#ffffff; --surface-2:#f3f0fa; --surface-hover:#fcfbff; --border:#e6e1f2;
+    --text:#24212c; --dim:#645e73; --faint:#8e879e;
+    --accent:#7036d6; --accent-soft:#efe8fc; --on-accent:#fbfaff;
+    --ok:#0f7a37; --ok-soft:#ecfdf3; --warn:#805818; --warn-soft:#fbf3df;
+    --crit:#934638; --crit-soft:#fbede9; --info:#2563eb; --info-soft:#eff6ff;
+    --stage:#ececee;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+    --pop:0 12px 32px -6px rgba(36,33,44,.16), 0 2px 6px rgba(36,33,44,.06);
+  }
+  .fam .fs-toc, .fam .fs-tocfold { display:none; }
+  .fam .doc-split { grid-template-columns:minmax(0,1fr); }
+  .fam details::details-content { content-visibility:visible; display:block; }
+  .fam a[href]::after { content:none; }
+  .fam .scrollbox, .fam pre.diagram { overflow:visible; }
+  .fam .doc-tbl { min-width:0; }
+  .fam table, .fam pre, .fam .scrollbox, .fam img { break-inside:avoid; }
+  .fam h1, .fam h2, .fam h3, .fam h4 { break-after:avoid; }
+  .fam .card { box-shadow:none; }
+  .fam .tg-fold > summary { display:none; }
+}
+</style><!-- /family:styles -->
+<style>
+.fam main, .fam > header.answer { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+.fam header.answer { padding-top: 28px; padding-bottom: 8px; }
+.fam header.answer .kicker { color: var(--dim); font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 6px; }
+.fam header.answer h1 { font-size: 1.65rem; line-height: 1.3; margin: 0 0 18px; color: var(--text); }
+.fam .hero { display: grid; grid-template-columns: minmax(180px, 260px) 1fr; gap: 16px; align-items: stretch; }
+.fam .big { background: var(--accent-soft); border: 1px solid var(--border); border-radius: 12px; padding: 18px; box-shadow: var(--shadow); }
+.fam .big .num { font-size: 3.4rem; font-weight: 700; line-height: 1; color: var(--accent); }
+.fam .big .what { margin-top: 8px; color: var(--text); font-size: .92rem; }
+.fam .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.fam .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow); }
+.fam .tile .v { font-size: 1.6rem; font-weight: 700; color: var(--text); }
+.fam .tile .l { font-size: .84rem; color: var(--dim); margin-top: 2px; }
+.fam a.evidence { display: inline-block; margin: 12px 14px 0 0; font-size: .86rem; color: var(--accent); text-decoration: none; }
+.fam a.evidence:hover { text-decoration: underline; }
+.fam main section { margin: 34px 0; padding-top: 6px; border-top: 1px solid var(--border); }
+.fam main section > h2 { font-size: 1.25rem; margin: 14px 0 6px; color: var(--text); }
+.fam main section > p.lede { color: var(--dim); margin: 0 0 14px; max-width: 760px; }
+.fam .diagram { background: var(--stage); border: 1px solid var(--border); border-radius: 12px; padding: 12px; overflow-x: auto; }
+.fam .diagram svg { display: block; width: 100%; min-width: 720px; height: auto; }
+.fam .diagram .box { fill: var(--surface); stroke: var(--border); }
+.fam .diagram .box-new { fill: var(--accent-soft); stroke: var(--accent); }
+.fam .diagram .box-quiet { fill: var(--surface-2); stroke: var(--border); }
+.fam .diagram text { fill: var(--text); font-size: 13px; }
+.fam .diagram text.sub { fill: var(--dim); font-size: 11.5px; }
+.fam .diagram text.tag { fill: var(--accent); font-size: 11.5px; font-weight: 600; }
+.fam .diagram .arrow { stroke: var(--faint); stroke-width: 1.6; fill: none; }
+.fam .diagram .head { fill: var(--faint); }
+.fam .bars { display: grid; gap: 10px; max-width: 760px; }
+.fam .bar-row { display: grid; grid-template-columns: 190px 1fr; gap: 10px; align-items: center; }
+.fam .bar-row .name { font-size: .9rem; color: var(--text); }
+.fam .bar-track { display: flex; align-items: center; gap: 8px; }
+.fam .bar { height: 18px; border-radius: 4px; background: var(--accent); }
+.fam .bar-val { font-size: .9rem; color: var(--text); font-weight: 600; white-space: nowrap; }
+.fam .seams { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; max-width: 760px; }
+.fam .seams li { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: .9rem; }
+.fam .scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.fam table.map, .fam table.opts { border-collapse: collapse; width: 100%; min-width: 640px; font-size: .9rem; }
+.fam table.map th, .fam table.map td, .fam table.opts th, .fam table.opts td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.fam table.map thead th, .fam table.opts thead th { background: var(--surface-2); color: var(--dim); font-weight: 600; }
+.fam table.map tbody tr:hover, .fam table.opts tbody tr:hover { background: var(--surface-hover); }
+.fam table.opts th.chosen { background: var(--accent-soft); color: var(--accent); }
+.fam table.opts td.chosen { background: var(--accent-soft); color: var(--text); font-weight: 600; }
+.fam table.opts td.chosen::before { content: "\2713  Chosen \00B7  "; color: var(--accent); font-weight: 700; }
+.fam table.map td a, .fam table.opts td a { color: var(--accent); }
+.fam .ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.fam .rung { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow); font-size: .9rem; }
+.fam .rung.base { background: var(--accent-soft); border-color: var(--accent); }
+.fam .rung .over { display: block; margin-bottom: 4px; }
+.fam .fallback { margin-top: 12px; max-width: 760px; border: 1px solid var(--border); border-left: 3px solid var(--warn); border-radius: 10px; background: var(--warn-soft); padding: 10px 14px; font-size: .9rem; color: var(--text); }
+.fam .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+.fam .cards + .cards, .fam .ladder + .cards { margin-top: 14px; }
+.fam .cards .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.fam .cards .card h3 { font-size: 1rem; margin: 8px 0 6px; color: var(--text); }
+.fam .cards .card p { margin: 0 0 8px; font-size: .9rem; color: var(--text); }
+.fam .case { background: var(--surface-2); border-left: 3px solid var(--accent); border-radius: 6px; padding: 8px 10px; font-size: .86rem; color: var(--text); }
+.fam .case b { color: var(--dim); font-weight: 600; }
+.fam .cards .card a.evidence { margin-top: auto; padding-top: 10px; }
+.fam .badge { display: inline-block; font-size: .74rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; align-self: flex-start; }
+.fam .badge.decided { background: var(--ok-soft); color: var(--ok); }
+.fam .badge.deferred { background: var(--info-soft); color: var(--info); }
+.fam .badge.open { background: var(--warn-soft); color: var(--warn); }
+.fam .badge.cost { background: var(--surface-2); color: var(--dim); }
+.fam .badge.settled { background: var(--accent-soft); color: var(--accent); }
+.fam h3.group { font-size: 1rem; color: var(--dim); margin: 22px 0 10px; }
+.fam code { font-size: .86em; }
+@media (max-width: 760px) {
+  .fam .ladder { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 680px) {
+  .fam .hero { grid-template-columns: 1fr; }
+  .fam .bar-row { grid-template-columns: 1fr; gap: 4px; }
+  .fam header.answer h1 { font-size: 1.35rem; }
+}
+</style>
+</head>
+<body class="fam" data-fam-name="Explainer" data-fam-title="Convert the Maister plugin to run fully in OpenCode" data-fam-page="outputs/product-explainer.html" data-fam-root="..">
+
+<header class="answer">
+  <p class="kicker">Product explainer · Maister on OpenCode V2</p>
+  <h1>We are building OpenCode V2 as Maister's third generated host: installed once from your checkout as one plugin, every agent on your session's model by default, Claude Code and Copilot unchanged.</h1>
+  <div class="hero">
+    <div class="big">
+      <div class="num">103</div>
+      <div class="what">Node scripts in the one source, <code>plugins/maister/</code>, all written for Claude Code — the source the OpenCode version is generated from.</div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><div class="v">22</div><div class="l">skills in the one source</div></div>
+      <div class="tile"><div class="v">29</div><div class="l">agents in the one source</div></div>
+      <div class="tile"><div class="v">5</div><div class="l">commands in the one source</div></div>
+      <div class="tile"><div class="v">65</div><div class="l">of the Node scripts are the workflow engine</div></div>
+      <div class="tile"><div class="v">548</div><div class="l">lines in Copilot's <code>build.sh</code> — the pattern a third host follows</div></div>
+    </div>
+  </div>
+  <a class="evidence" href="product-brief.html#tldr">Evidence: product brief § TL;DR →</a>
+  <a class="evidence" href="../analysis/scope.md#what-exists-today">Evidence: scope § What exists today →</a>
+</header>
+
+<main>
+
+<section id="why">
+  <h2>Why: Maister is bound to Claude Code</h2>
+  <p class="lede">Maister's skills, agents, checkpoints, hooks and scripts are bound to Claude Code's tool names, lifecycle events and environment variables, so none of it loads in OpenCode V2 — which names each differently and lacks a session-start hook, an in-app module and nested subagents by default.</p>
+  <div class="bars" role="img" aria-label="Claude Code tool names written in the plugin's prose, as the scope counts them">
+    <div class="bar-row"><div class="name"><code>AskUserQuestion</code></div><div class="bar-track"><div class="bar" style="width:56%"></div><span class="bar-val">≈ 42</span></div></div>
+    <div class="bar-row"><div class="name">the <code>Explore</code> agent type</div><div class="bar-track"><div class="bar" style="width:60%"></div><span class="bar-val">≈ 45</span></div></div>
+    <div class="bar-row"><div class="name">Task/Skill tool</div><div class="bar-track"><div class="bar" style="width:100%"></div><span class="bar-val">≈ 75</span></div></div>
+  </div>
+  <ul class="seams">
+    <li><b>The manifest</b>, and four hooks plus two Copilot-only question hooks, each with a <code>HOOK_SHAPE</code> output switch</li>
+    <li><code>CLAUDE_PLUGIN_ROOT</code>, <code>CLAUDE_PROJECT_DIR</code> and <code>CLAUDE_CONFIG_DIR</code>, read by hooks and the engine</li>
+    <li>Per-host maps in the engine: <code>SHIPPED_HOST</code>, <code>HOSTS</code>, <code>HOST_LABELS</code>, the question form, the model tiers, the install line</li>
+  </ul>
+  <a class="evidence" href="product-brief.html#core">Evidence: product brief § Core →</a>
+  <a class="evidence" href="../analysis/scope.md#what-exists-today">Evidence: scope § What exists today →</a>
+</section>
+
+<section id="mechanism">
+  <h2>What we are building: one source, one more generated variant</h2>
+  <p class="lede">A new build script beside Copilot's writes the OpenCode version into an ignored folder; you add that folder to OpenCode once, and one plugin carries every Maister skill, agent, command and hook job.</p>
+  <div class="diagram">
+    <svg viewBox="0 0 960 440" role="img" aria-label="The chosen direction: the one source builds the unchanged Copilot version and a new OpenCode version, which is added to OpenCode once as one plugin">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="box" x="20" y="150" width="190" height="64" rx="10"/>
+      <text x="40" y="178">plugins/maister/</text>
+      <text class="sub" x="40" y="198">the one source</text>
+
+      <rect class="box-quiet" x="270" y="40" width="250" height="64" rx="10"/>
+      <text x="290" y="68">platforms/copilot-cli/build.sh</text>
+      <text class="sub" x="290" y="88">Copilot's build</text>
+      <rect class="box-quiet" x="580" y="40" width="200" height="64" rx="10"/>
+      <text x="600" y="68">dist/copilot/</text>
+      <text class="sub" x="600" y="88">unchanged</text>
+
+      <rect class="box-new" x="270" y="150" width="250" height="64" rx="10"/>
+      <text x="290" y="178">platforms/opencode/ build</text>
+      <text class="tag" x="290" y="198">new</text>
+      <rect class="box-new" x="580" y="150" width="200" height="64" rx="10"/>
+      <text x="600" y="178">dist/opencode/</text>
+      <text class="sub" x="600" y="198">new, ignored by git</text>
+
+      <path class="arrow" d="M210,170 C240,170 240,72 268,72" marker-end="url(#ah)"/>
+      <path class="arrow" d="M210,182 L268,182" marker-end="url(#ah)"/>
+      <path class="arrow" d="M520,72 L578,72" marker-end="url(#ah)"/>
+      <path class="arrow" d="M520,182 L578,182" marker-end="url(#ah)"/>
+
+      <path class="arrow" d="M680,214 L680,250" marker-end="url(#ah)"/>
+      <text class="sub" x="696" y="240">opencode plugin add &lt;checkout&gt;/dist/opencode   (once)</text>
+
+      <rect class="box" x="20" y="256" width="920" height="168" rx="12"/>
+      <text x="40" y="284" font-weight="600">OpenCode session</text>
+      <text class="sub" x="40" y="304">/maister-&lt;name&gt; commands · maister-&lt;name&gt; skills and subagents</text>
+
+      <rect class="box-quiet" x="40" y="318" width="430" height="92" rx="8"/>
+      <text class="tag" x="56" y="340">one plugin</text>
+      <text x="56" y="360">session instructions (set again after compaction)</text>
+      <text x="56" y="378">permission guard for subagents</text>
+      <text x="56" y="396">question hand-over + outcome record</text>
+
+      <rect class="box-quiet" x="490" y="318" width="430" height="92" rx="8"/>
+      <text class="tag" x="506" y="340">runs</text>
+      <text x="506" y="360">inline delegation · question tool at every checkpoint</text>
+      <text x="506" y="378">session's model by default, or the model you set</text>
+      <text x="506" y="396">browser dashboard</text>
+    </svg>
+  </div>
+  <a class="evidence" href="../analysis/design-decisions.html#the-chosen-direction">Evidence: design decisions § The chosen direction →</a>
+  <a class="evidence" href="product-brief.html#7-models">Evidence: product brief § Models →</a>
+</section>
+
+<section id="models">
+  <h2>Models: the session's by default, any provider's when you set one</h2>
+  <p class="lede">The OpenCode build names no model itself, so with nothing set every agent runs on your session's model — a Qwen-only setup included. When you choose to, <code>.maister/config.yml</code> sets models in OpenCode's own spelling, <code>provider/model</code> with an optional <code>#variant</code>, and providers may be mixed freely.</p>
+  <div class="ladder">
+    <div class="rung base"><span class="over">Nothing set</span>Every agent runs on your session's model, whatever provider it uses.</div>
+    <div class="rung"><span class="over">Per tier</span>A model for light, standard or deep, which every agent of that tier then runs on.</div>
+    <div class="rung"><span class="over">Per agent</span>A model for one agent, by its name, which wins over its tier.</div>
+    <div class="rung"><span class="over">Per workflow step</span>A model for an agent in one step, as the configuration already allows on the other hosts.</div>
+  </div>
+  <div class="fallback"><b>A set model OpenCode does not list</b> for your configured providers is warned about once, by name, and that agent runs on the session's model instead. Nothing in a run asks OpenCode for a model you did not set and the session did not choose.</div>
+  <div class="cards">
+    <article class="card">
+      <span class="badge decided">Worked case</span>
+      <h3>Qwen and Claude mixed in one run</h3>
+      <div class="case"><b>Case:</b> the session runs on Qwen, and <code>.maister/config.yml</code> puts the reviews and the spec audit on a Claude model — or the reverse. Spelled as OpenCode spells it, for example <code>qwen/qwen3-coder</code> or <code>anthropic/claude-opus-5-5#high</code>. Anything left unset stays on the session's model.</div>
+      <a class="evidence" href="product-brief.html#7-models">Evidence: product brief § Models →</a>
+    </article>
+    <article class="card">
+      <span class="badge decided">What the build and init write</span>
+      <p>No agent carries a model line and every agent call leaves the model to the session. <code>/maister-init</code> writes the OpenCode model settings commented out, with the session's model in effect, so a new project starts provider-neutral and shows where a model goes.</p>
+      <div class="case"><b>Case:</b> <code>make validate</code> fails an OpenCode build holding a model name the build itself writes; models you set in a project's configuration are yours and never checked by it.</div>
+      <a class="evidence" href="../analysis/feature-spec.html#7-models">Evidence: feature specification § Models →</a>
+      <a class="evidence" href="product-brief.html#15-checks-that-hold-the-opencode-version">Evidence: product brief § Checks that hold the OpenCode version →</a>
+    </article>
+  </div>
+</section>
+
+<section id="seams">
+  <h2>How each Claude Code part is answered in OpenCode</h2>
+  <p class="lede">Every part bound to Claude Code gets an OpenCode counterpart; the in-app run panel is the one not shipped, and the browser dashboard stands in for it.</p>
+  <div class="scroll">
+    <table class="map">
+      <thead><tr><th>On Claude Code</th><th>On OpenCode</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td><code>/maister:&lt;name&gt;</code> commands, <code>maister:</code> namespace</td><td>One <code>maister-</code> prefix on every skill, agent and command — <code>/maister-development</code>, <code>maister-spec-auditor</code></td><td><a href="product-brief.html#3-names-of-skills-agents-and-commands">brief § Names</a></td></tr>
+        <tr><td>Session-start and after-compaction reminders</td><td>The plugin places Maister's rules in the session's instructions, and again after a compaction, clearing the conventions marker</td><td><a href="product-brief.html#8-session-reminders-and-compaction">brief § Reminders</a></td></tr>
+        <tr><td>Destructive-command guard for subagents</td><td>A permission hook refuses a Maister subagent's data-loss command with the guard's message</td><td><a href="product-brief.html#9-destructive-command-guard">brief § Guard</a></td></tr>
+        <tr><td>The question picker, with previews</td><td>OpenCode's question tool; no previews, More details writes out the full context</td><td><a href="product-brief.html#6-checkpoints-and-questions-inside-a-step">brief § Checkpoints</a></td></tr>
+        <tr><td>Nested subagents</td><td>Inline: the main session dispatches every agent and waits for each, as on Copilot</td><td><a href="product-brief.html#5-delegation-and-waiting-for-agents">brief § Delegation</a></td></tr>
+        <tr><td>Model tiers with named models</td><td>The session's model by default; any provider's model per tier, per agent or per workflow step in <code>.maister/config.yml</code>; no model named by the build</td><td><a href="product-brief.html#7-models">brief § Models</a></td></tr>
+        <tr><td><code>CLAUDE_PLUGIN_ROOT</code>, <code>CLAUDE_PROJECT_DIR</code>, <code>CLAUDE_CONFIG_DIR</code></td><td>The build's own location and the session's working directory</td><td><a href="product-brief.html#12-scripts-that-know-their-host">brief § Scripts</a></td></tr>
+        <tr><td><code>CLAUDE.md</code></td><td><code>AGENTS.md</code></td><td><a href="product-brief.html#4-starting-and-resuming-a-workflow">brief § Starting</a></td></tr>
+        <tr><td>The in-app run panel</td><td>Not shipped: the browser dashboard, its link in the start banner</td><td><a href="product-brief.html#13-the-dashboard">brief § Dashboard</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <a class="evidence" href="product-brief.html#what-changes-per-step">Evidence: product brief § What changes, per step →</a>
+</section>
+
+<section id="options">
+  <h2>What was chosen in each area, and what was passed over</h2>
+  <p class="lede">Each of the five areas was decided by your answer; the alternatives were weighed in full in the alternatives document.</p>
+  <div class="scroll">
+    <table class="opts">
+      <thead><tr><th>Area</th><th class="chosen">Chosen</th><th>Alternatives considered</th></tr></thead>
+      <tbody>
+        <tr><td><b>Build</b></td><td class="chosen">A third build script beside Copilot's</td><td>A shared transform; deriving from the Copilot build</td></tr>
+        <tr><td><b>Install</b></td><td class="chosen">One OpenCode plugin package, added once</td><td>Copying files into the global folder; pointing the global config at the build</td></tr>
+        <tr><td><b>Hooks</b></td><td class="chosen">One OpenCode plugin does every hook job</td><td>Reminders in a rules file; reminders injected into every model call</td></tr>
+        <tr><td><b>Delegation</b></td><td class="chosen">The session dispatches everything itself, as on Copilot</td><td>A raised nesting depth, always or on opt-in</td></tr>
+        <tr><td><b>Vocabulary</b></td><td class="chosen">One <code>maister-</code> prefix on every skill, agent and command; the session's model by default, with any provider's model settable per tier, agent or step</td><td>Anthropic tier models; flat commands with build-time models; at the second pass, the prefix on skills and agents only with commands kept as <code>/maister/&lt;name&gt;</code>, and no prefix at all</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <a class="evidence" href="../analysis/design-decisions.html#alternatives-considered">Evidence: design decisions § Alternatives considered →</a>
+  <a class="evidence" href="../analysis/alternatives.html#explored-alternatives">Evidence: alternatives § Explored alternatives →</a>
+</section>
+
+<section id="decisions">
+  <h2>What we decided, with a case for each</h2>
+  <div class="cards">
+    <article class="card">
+      <span class="badge decided">Decided</span>
+      <h3>Build — a third build script beside Copilot's</h3>
+      <p><code>platforms/opencode/</code> generates the OpenCode version from <code>plugins/maister/</code> into an ignored <code>dist/opencode/</code>; Copilot's build is untouched.</p>
+      <div class="case"><b>Case:</b> <code>make build</code> builds the OpenCode version beside the Copilot one. A source construct it cannot rewrite stops the build with a message naming the file and the construct — it never writes a half-converted tree.</div>
+      <a class="evidence" href="../analysis/design-decisions.html#dd-area-build">Evidence: design decisions § Build →</a>
+    </article>
+    <article class="card">
+      <span class="badge decided">Decided</span>
+      <h3>Install — one OpenCode plugin package, added once</h3>
+      <p>Installed once from your checkout's build; updating is pull, rebuild, restart; removing is OpenCode's plugin removal.</p>
+      <div class="case"><b>Case:</b> you run the build, and its last line prints the one install step with the build's absolute path. Nothing is copied into OpenCode's folders or written to any project, and installing twice changes nothing.</div>
+      <a class="evidence" href="../analysis/design-decisions.html#dd-area-install">Evidence: design decisions § Install →</a>
+    </article>
+    <article class="card">
+      <span class="badge decided">Decided</span>
+      <h3>Hooks — one OpenCode plugin does every hook job</h3>
+      <p>Reminders and the edition warning as persistent session instructions, set again after compaction; the guard as a permission hook for Maister's subagents; the question hand-over and the record of who answered around the question tool.</p>
+      <div class="case"><b>Case:</b> a Maister subagent tries <code>git reset --hard</code>; OpenCode refuses the call with the guard's message naming why. The main session and the test-suite runner are not blocked.</div>
+      <a class="evidence" href="../analysis/design-decisions.html#dd-area-hooks">Evidence: design decisions § Hooks →</a>
+    </article>
+    <article class="card">
+      <span class="badge decided">Decided</span>
+      <h3>Delegation — inline, as on Copilot</h3>
+      <p>The session dispatches every agent itself and waits for each, within OpenCode's default single subagent level; no agent dispatches another.</p>
+      <div class="case"><b>Case:</b> a parallel wave is dispatched from the main session, and the step waits for every agent of the wave before it goes on; it never reads an agent's output before its completion.</div>
+      <a class="evidence" href="../analysis/design-decisions.html#dd-area-delegation">Evidence: design decisions § Delegation →</a>
+    </article>
+    <article class="card">
+      <span class="badge decided">Decided</span>
+      <h3>Vocabulary — one <code>maister-</code> prefix</h3>
+      <p>OpenCode gives a plugin's skills and agents no namespace, so every skill, agent and command the build writes carries the prefix; checkpoints are asked with OpenCode's question tool.</p>
+      <div class="case"><b>Case:</b> <code>/maister-research</code> loads <code>maister-research</code>, and no Maister name can shadow, or be shadowed by, a skill or agent of yours or OpenCode's own <code>/init</code>.</div>
+      <a class="evidence" href="../analysis/design-decisions.html#dd-area-vocabulary">Evidence: design decisions § Vocabulary →</a>
+    </article>
+    <article class="card">
+      <span class="badge decided">Decided</span>
+      <h3>Models — the session's by default, yours to set</h3>
+      <p>The build names no model anywhere, so every agent runs on your session's model unless you set one per tier, per agent or per step in <code>.maister/config.yml</code>, from any provider.</p>
+      <div class="case"><b>Case:</b> the session on Qwen with the reviews and the spec audit on a Claude model; a set model OpenCode does not list falls back to the session's model with one warning.</div>
+      <a class="evidence" href="product-brief.html#7-models">Evidence: product brief § Models →</a>
+    </article>
+  </div>
+
+  <h3 class="group">Settled against an installed OpenCode</h3>
+  <div class="cards">
+    <article class="card">
+      <span class="badge settled">Settled</span>
+      <p>The plugin uses only modules OpenCode supplies; checkpoints use the question tool's shape without previews; the guard reads the permission hook's agent and action — settled against the installed OpenCode 2.3.2.</p>
+      <a class="evidence" href="product-brief.html#key-decisions">Evidence: product brief § Key Decisions →</a>
+    </article>
+  </div>
+
+  <h3 class="group">What these choices cost</h3>
+  <div class="cards">
+    <article class="card">
+      <span class="badge cost">Trade-off</span>
+      <p>The implementation and verification loops run in the main session, so its context fills faster on long runs than on Claude Code.</p>
+      <a class="evidence" href="../analysis/design-decisions.html#trade-offs-accepted">Evidence: design decisions § Trade-offs accepted →</a>
+    </article>
+    <article class="card">
+      <span class="badge cost">Trade-off</span>
+      <p>Light agents run on your session's model by default, which costs more than Claude Code's cheaper tier until you set one.</p>
+      <a class="evidence" href="../analysis/design-decisions.html#trade-offs-accepted">Evidence: design decisions § Trade-offs accepted →</a>
+    </article>
+    <article class="card">
+      <span class="badge cost">Trade-off</span>
+      <p>Checkpoints show no option previews, and rewrite rules both builds share are kept in two scripts.</p>
+      <a class="evidence" href="../analysis/design-decisions.html#trade-offs-accepted">Evidence: design decisions § Trade-offs accepted →</a>
+    </article>
+  </div>
+
+  <h3 class="group">Deferred ideas</h3>
+  <div class="cards">
+    <article class="card">
+      <span class="badge deferred">Deferred</span>
+      <h3>A shared rewrite transform for every host</h3>
+      <div class="case"><b>When:</b> worth doing if a fourth host is added.</div>
+      <a class="evidence" href="../analysis/alternatives.html#deferred-ideas">Evidence: alternatives § Deferred Ideas →</a>
+    </article>
+    <article class="card">
+      <span class="badge deferred">Deferred</span>
+      <h3>Opt-in nested delegation for OpenCode</h3>
+      <div class="case"><b>When:</b> once OpenCode's subagent depth setting is no longer experimental.</div>
+      <a class="evidence" href="../analysis/alternatives.html#deferred-ideas">Evidence: alternatives § Deferred Ideas →</a>
+    </article>
+    <article class="card">
+      <span class="badge deferred">Deferred</span>
+      <h3>A lint listing the rewrite rules both build scripts carry</h3>
+      <div class="case"><b>Why:</b> so a convention taught to one build script is not missed in the other.</div>
+      <a class="evidence" href="../analysis/alternatives.html#deferred-ideas">Evidence: alternatives § Deferred Ideas →</a>
+    </article>
+  </div>
+
+  <h3 class="group">Still open</h3>
+  <div class="cards">
+    <article class="card">
+      <span class="badge open">Open</span>
+      <p>Two behaviours the specification chose without asking are still open for you: a non-interactive OpenCode run stops at its first checkpoint, and a research step goes on without web search when it is unavailable.</p>
+      <a class="evidence" href="product-brief.html#open-questions--risks">Evidence: product brief § Open Questions / Risks →</a>
+    </article>
+    <article class="card">
+      <span class="badge open">Open</span>
+      <p>The local install step's exact spelling, and that every kind of file registers from a plugin, are confirmed by the development run before it builds on them.</p>
+      <a class="evidence" href="product-brief.html#open-questions--risks">Evidence: product brief § Open Questions / Risks →</a>
+    </article>
+  </div>
+</section>
+
+</main>
+
+<!-- family:bar --><script>
+/*
+ * The family's script. It defines one global, MAISTER_FAMILY, and starts by itself only on a page
+ * whose <body> carries data-fam-name, which a drawn document page and a filled explainer do. A page
+ * is complete with no script: this only draws the bar (the run's title, the page's name, the "Pages"
+ * control and the light and dark switch), adds the dark side when the system is set to dark, marks
+ * the contents entry of the section being read and shows that entry's third-level headings alone,
+ * rewrites each <time> to the reader's local time and opens every fold for printing. It reads the
+ * run's data once by a script element, the way the dashboard reads it: when the data lists the run's
+ * pages, the title links to the dashboard, the menu lists the pages and the spans naming a sibling
+ * page or file become links; when it does not, each link to a sibling file becomes plain text. On
+ * the implementation plan's page it also hides the "Progress as recorded" line and reloads the page
+ * once the run's progress has moved. Anywhere else it starts nothing until its caller calls
+ * MAISTER_FAMILY.bar(options). It fetches nothing, keeps nothing and makes no network call.
+ */
+var MAISTER_FAMILY = (function () {
+  'use strict';
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /** The dark side when the system is set to dark; the page is light otherwise, and nothing is stored. */
+  function setSide(root) {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) root.classList.add('dark');
+  }
+
+  /** The bar drawn so far, whether the first call has set the side, and whether the pages menu is open. */
+  var drawn = { bar: null, sided: false, open: false, close: null, anchor: null, listening: false };
+
+  function part(doc, tag, cls, text) {
+    var el = doc.createElement(tag);
+    el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  /** Whether the run's data lists its pages, which is how a page tells its siblings are there. */
+  function hasPages(data) {
+    return !!(data && Object.prototype.toString.call(data.pages) === '[object Array]');
+  }
+
+  /**
+   * The pages menu's lines from the data's `pages`, written entries only, in their order: the
+   * dashboard; each phase's title as a group label over its document rows; the group
+   * "Explainers"; the group "Mockups". A line is `{group}` or `{name, href, current}`, `current`
+   * on the row whose address is `page`.
+   */
+  function menuOf(data, page) {
+    var lines = [];
+    if (!hasPages(data)) return lines;
+    var titles = {};
+    var phases = data.phases || [];
+    for (var i = 0; i < phases.length; i++) {
+      if (phases[i] && phases[i].id !== undefined) titles[phases[i].id] = phases[i].name || phases[i].id;
+    }
+    var label = null;
+    for (var j = 0; j < data.pages.length; j++) {
+      var entry = data.pages[j];
+      if (!entry || !entry.written || typeof entry.href !== 'string') continue;
+      var group = null;
+      if (entry.kind === 'explainer') group = 'Explainers';
+      else if (entry.kind === 'mockups') group = 'Mockups';
+      else if (entry.kind !== 'dashboard') group = titles[entry.phase] || entry.phase || '';
+      if (group !== null && group !== label) lines.push({ group: group });
+      label = group;
+      lines.push({ name: entry.name || entry.href, href: entry.href, current: entry.href === page });
+    }
+    return lines;
+  }
+
+  /** The prefix that turns an address from the run directory into one from this page: the dashboard's folder. */
+  function prefixOf(home) {
+    if (typeof home !== 'string' || home === '') return '';
+    var at = home.lastIndexOf('/');
+    return at === -1 ? '' : home.slice(0, at + 1);
+  }
+
+  /** Whether `node` is `el` or sits inside it. */
+  function inside(node, el) {
+    for (var at = node; at; at = at.parentNode) {
+      if (at === el) return true;
+    }
+    return false;
+  }
+
+  /**
+   * The "Pages" control and its menu, closed unless it was open before this draw. The menu takes
+   * the keys its role names: opened by the control, or by the down arrow on it, it puts the focus
+   * on its first row, and on its last when the up arrow opened it; the arrows move between the
+   * rows and go round the ends, Home and End go to the first and the last row, Space follows a row
+   * as Enter does, Tab closes the menu and moves on, and Escape closes it with the focus back on
+   * the control, as closing it by the control does; a click anywhere outside the control and the menu
+   * closes it and leaves the focus where the click put it.
+   */
+  function pagesControl(doc, lines, prefix) {
+    var anchor = part(doc, 'div', 'fam-anchor');
+    var button = part(doc, 'button', 'fam-pages', 'Pages ');
+    button.setAttribute('type', 'button');
+    button.setAttribute('aria-haspopup', 'true');
+    button.appendChild(part(doc, 'span', 'fam-caret', '▾'));
+    var menu = part(doc, 'div', 'fam-menu');
+    menu.setAttribute('role', 'menu');
+    var rows = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (line.group !== undefined) {
+        menu.appendChild(part(doc, 'div', 'fam-group', line.group));
+        continue;
+      }
+      var row = part(doc, 'a', line.current ? 'fam-row fam-cur' : 'fam-row', line.name);
+      row.setAttribute('href', prefix + line.href);
+      row.setAttribute('role', 'menuitem');
+      row.setAttribute('tabindex', '-1');
+      if (line.current) {
+        row.setAttribute('aria-current', 'page');
+        row.appendChild(part(doc, 'span', 'fam-end', 'this page'));
+      }
+      rows.push(row);
+      menu.appendChild(row);
+    }
+    function show(open) {
+      drawn.open = open;
+      menu.hidden = !open;
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    /** The focus on the row at `at`, counted round the ends. */
+    function reach(at) {
+      if (rows.length) rows[(at + rows.length) % rows.length].focus();
+    }
+    drawn.close = function () {
+      if (drawn.open) show(false);
+    };
+    drawn.anchor = anchor;
+    show(drawn.open);
+    button.addEventListener('click', function () {
+      show(!drawn.open);
+      if (drawn.open) reach(0);
+      else button.focus();
+    });
+    anchor.addEventListener('keydown', function (event) {
+      var key = event ? event.key : '';
+      var open = drawn.open;
+      var on = rows.indexOf(doc.activeElement);
+      if (key === 'Tab') {
+        if (open) show(false);
+        return;
+      }
+      if (key === 'Escape' && open) {
+        show(false);
+        button.focus();
+      } else if (key === 'ArrowDown' || key === 'ArrowUp') {
+        var step = key === 'ArrowDown' ? 1 : -1;
+        if (!open) show(true);
+        reach(on === -1 ? (step === 1 ? 0 : -1) : on + step);
+      } else if (key === 'Home' && open) reach(0);
+      else if (key === 'End' && open) reach(-1);
+      else if ((key === ' ' || key === 'Spacebar') && on !== -1) rows[on].click();
+      else return;
+      // The key was the menu's: the page does not scroll by it, and nothing around the bar takes it too.
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    anchor.appendChild(button);
+    anchor.appendChild(menu);
+    return anchor;
+  }
+
+  /**
+   * What in the bar holds the focus, to hand it back once the bar is drawn again: the element's
+   * class, its address when it is a link, and how far the menu is scrolled; null when the focus
+   * is anywhere else.
+   */
+  function heldIn(doc, el) {
+    var at = doc.activeElement;
+    if (!el || !at || at === el || !inside(at, el)) return null;
+    var cls = String(at.className).split(' ')[0];
+    if (!cls) return null;
+    var menu = el.querySelector('.fam-menu');
+    return { cls: cls, href: at.getAttribute('href'), top: menu ? menu.scrollTop : 0 };
+  }
+
+  /**
+   * The focus handed back after a draw, the page left where it is scrolled: to the same menu row
+   * by its address, and to the menu's first row when that row is no longer listed; to the title,
+   * the control or the switch when one of them held it.
+   */
+  function handBack(el, held) {
+    var menu = el.querySelector('.fam-menu');
+    if (menu && held.top) menu.scrollTop = held.top;
+    var same = el.querySelectorAll('.' + held.cls);
+    var to = same[0] || null;
+    for (var i = 0; i < same.length; i++) {
+      if (same[i].getAttribute('href') === held.href) to = same[i];
+    }
+    if (to) to.focus({ preventScroll: true });
+  }
+
+  /**
+   * The bar at the top of the page: the run's title, the page's name, the "Pages" control and the
+   * light and dark switch. `options` are `data` (the run's data, or null), `name` (the page's
+   * name), `title` (the run's title, else the data's), `page` and `home` (the page's address and
+   * the dashboard's: `page` from the run directory, `home` from this page) and `theme` (false
+   * draws no switch). Once `data` lists the run's pages the title links to `home`, when there is
+   * one, and the menu lists the pages; before that the title is text and the control is absent.
+   * Called again it draws the bar again in place, the menu as open as it was and the focus where
+   * it was: on the same row of the menu, or on its first row when that row is gone. The first
+   * call sets the dark side by the system's setting; the switch changes the page while it is open
+   * and stores nothing. Inside another page's frame the bar is the "Pages" control only.
+   */
+  function bar(options) {
+    var opts = options || {};
+    var doc = document;
+    var root = doc.body;
+    if (!drawn.sided) {
+      drawn.sided = true;
+      setSide(root);
+    }
+    var data = opts.data || null;
+    var listed = hasPages(data);
+    var framed = window.self !== window.top;
+    if (framed && !listed) return null;
+    var title = opts.title || (data && data.task && data.task.title) || opts.name || '';
+    var el = drawn.bar;
+    if (!el) {
+      el = part(doc, 'div', 'fam-bar');
+      root.insertBefore(el, root.firstChild);
+      drawn.bar = el;
+    }
+    if (!drawn.listening) {
+      drawn.listening = true;
+      // A click anywhere outside the control and its menu closes the menu; the focus stays where the click put it.
+      window.addEventListener('click', function (event) {
+        if (drawn.open && drawn.close && !(event && inside(event.target, drawn.anchor))) drawn.close();
+      });
+    }
+    var held = heldIn(doc, el);
+    el.className = framed ? 'fam-bar fam-slim' : 'fam-bar';
+    el.textContent = '';
+    var prefix = prefixOf(opts.home);
+    if (framed) {
+      el.appendChild(pagesControl(doc, menuOf(data, opts.page), prefix));
+      el.appendChild(part(doc, 'span', 'fam-grow'));
+      if (held) handBack(el, held);
+      return el;
+    }
+    var home = listed && typeof opts.home === 'string' && opts.home !== '';
+    var run = part(doc, home ? 'a' : 'span', 'fam-run', title);
+    if (home) run.setAttribute('href', opts.home);
+    el.appendChild(run);
+    if (opts.name && opts.name !== title) {
+      el.appendChild(part(doc, 'span', 'fam-sep', '›'));
+      el.appendChild(part(doc, 'span', 'fam-here', opts.name));
+    }
+    if (listed) el.appendChild(pagesControl(doc, menuOf(data, opts.page), prefix));
+    el.appendChild(part(doc, 'span', 'fam-grow'));
+    if (opts.theme !== false) {
+      var flip = part(doc, 'button', 'fam-switch', '\u25D0');
+      flip.setAttribute('type', 'button');
+      flip.setAttribute('aria-label', 'Light or dark');
+      flip.setAttribute('title', 'Light or dark');
+      flip.addEventListener('click', function () {
+        root.classList.toggle('dark');
+      });
+      el.appendChild(flip);
+    }
+    if (held) handBack(el, held);
+    return el;
+  }
+
+  function two(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  /** Each <time datetime> as the reader's local "D Mon, HH:MM", without the zone. */
+  function localTimes(doc) {
+    var times = doc.querySelectorAll('time[datetime]');
+    for (var i = 0; i < times.length; i++) {
+      var at = new Date(times[i].getAttribute('datetime'));
+      if (isNaN(at.getTime())) continue;
+      times[i].textContent = at.getDate() + ' ' + MONTHS[at.getMonth()] + ', ' + two(at.getHours()) + ':' + two(at.getMinutes());
+    }
+  }
+
+  /**
+   * The contents entry of the section being read is marked, and only its third-level headings
+   * show; with no script every entry shows its own.
+   */
+  function markContents(doc) {
+    var toc = doc.querySelector('.fs-toc');
+    if (!toc) return;
+    var rows = toc.querySelectorAll('a.row[data-section]');
+    var subs = toc.querySelectorAll('a.row[data-under]');
+    var heads = [];
+    for (var i = 0; i < rows.length; i++) {
+      var head = doc.getElementById(rows[i].getAttribute('data-section'));
+      if (head) heads.push({ row: rows[i], head: head, id: rows[i].getAttribute('data-section') });
+    }
+    if (!heads.length) return;
+    var current = null;
+    function update() {
+      var at = heads[0];
+      for (var j = 0; j < heads.length; j++) {
+        if (heads[j].head.getBoundingClientRect().top <= 80) at = heads[j];
+      }
+      if (at === current) return;
+      current = at;
+      for (var k = 0; k < heads.length; k++) heads[k].row.classList.toggle('cur', heads[k] === at);
+      for (var m = 0; m < subs.length; m++) subs[m].hidden = subs[m].getAttribute('data-under') !== at.id;
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  }
+
+  /** Every fold opened for printing, and closed again after, as each was. */
+  function foldsForPrint(doc) {
+    var opened = [];
+    window.addEventListener('beforeprint', function () {
+      var folds = doc.querySelectorAll('details:not([open])');
+      for (var i = 0; i < folds.length; i++) {
+        folds[i].open = true;
+        opened.push(folds[i]);
+      }
+    });
+    window.addEventListener('afterprint', function () {
+      while (opened.length) opened.pop().open = false;
+    });
+  }
+
+  /**
+   * The progress a plan's page is drawn with, from the run's data: the implementation phase's count
+   * of groups done and the last wave started, as "<done>:<wave>"; null when no phase carries one.
+   */
+  function progressOf(data) {
+    var phases = data && data.phases;
+    if (!phases || !phases.length) return null;
+    for (var i = 0; i < phases.length; i++) {
+      var p = phases[i] && phases[i].progress;
+      if (!p || typeof p.groups_done !== 'number') continue;
+      var last = 0;
+      var waves = p.waves || [];
+      for (var j = 0; j < waves.length; j++) {
+        if (waves[j] && waves[j].started !== null && waves[j].wave > last) last = waves[j].wave;
+      }
+      return p.groups_done + ':' + last;
+    }
+    return null;
+  }
+
+  /** The run's data read once, by a script element for <root>/dashboard-data.js; `done` gets it, or null. */
+  function readData(doc, root, done) {
+    var tag = doc.createElement('script');
+    tag.src = root + '/dashboard-data.js?t=' + Date.now();
+    tag.onload = function () {
+      tag.remove();
+      done(window.MAISTER_DATA || null);
+    };
+    tag.onerror = function () {
+      tag.remove();
+      done(null);
+    };
+    doc.body.appendChild(tag);
+  }
+
+  /**
+   * On the plan's page: the "Progress as recorded" line hidden, the run's data read every five
+   * seconds, and the page reloaded when the progress there no longer matches the page's own, since
+   * the engine has by then drawn the page again.
+   */
+  function followProgress(doc) {
+    var drawn = doc.body.getAttribute('data-fam-progress');
+    if (drawn === null) return;
+    var lines = doc.querySelectorAll('.pl-asof');
+    for (var i = 0; i < lines.length; i++) lines[i].hidden = true;
+    var root = doc.body.getAttribute('data-fam-root') || '.';
+    setInterval(function () {
+      readData(doc, root, function (data) {
+        var now = progressOf(data);
+        if (now !== null && now !== drawn) window.location.reload();
+      });
+    }, 5000);
+  }
+
+  /**
+   * Whether an address leads to a sibling file: a relative path, neither an in-page anchor nor
+   * an address with a scheme (a web address among them), nor one from the root of a host.
+   */
+  function isSibling(href) {
+    if (typeof href !== 'string') return false;
+    var value = href.replace(/^\s+|\s+$/g, '');
+    if (value === '' || value.charAt(0) === '#' || value.charAt(0) === '/' || value.charAt(0) === '\\') return false;
+    return !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(value);
+  }
+
+  /** One element put in place of another, the old one's children moved into it. */
+  function swap(old, el) {
+    while (old.firstChild) el.appendChild(old.firstChild);
+    old.parentNode.replaceChild(el, old);
+  }
+
+  /** A span carrying a link turned into the link, in a new tab with the new-tab mark. */
+  function linkSpan(doc, span) {
+    var a = part(doc, 'a', span.className);
+    a.setAttribute('href', span.getAttribute('data-href'));
+    a.setAttribute('target', '_blank');
+    a.setAttribute('rel', 'noopener');
+    swap(span, a);
+    a.appendChild(doc.createTextNode(' '));
+    a.appendChild(part(doc, 'span', 'fam-nt', '↗'));
+  }
+
+  /** The spans of the given kinds turned into links. */
+  function linkSpans(doc, kinds) {
+    var spans = doc.querySelectorAll('span.fam-link[data-href]');
+    for (var i = 0; i < spans.length; i++) {
+      if (kinds.indexOf(spans[i].getAttribute('data-kind')) !== -1) linkSpan(doc, spans[i]);
+    }
+  }
+
+  /** Each link to a sibling file turned into its own text, for a page that cannot tell its siblings are there. */
+  function plainSiblings(doc) {
+    var links = doc.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      if (isSibling(links[i].getAttribute('href'))) swap(links[i], part(doc, 'span', 'fs-plain'));
+    }
+  }
+
+  function start() {
+    var doc = document;
+    var body = doc.body;
+    var root = body.getAttribute('data-fam-root');
+    var facts = {
+      data: null,
+      name: body.getAttribute('data-fam-name'),
+      title: body.getAttribute('data-fam-title'),
+      page: body.getAttribute('data-fam-page'),
+      home: root === null ? null : root + '/dashboard.html',
+    };
+    bar(facts);
+    linkSpans(doc, ['web']);
+    localTimes(doc);
+    markContents(doc);
+    foldsForPrint(doc);
+    followProgress(doc);
+    function arrived(data) {
+      if (!hasPages(data)) {
+        plainSiblings(doc);
+        return;
+      }
+      facts.data = data;
+      bar(facts);
+      linkSpans(doc, ['page', 'file', 'source']);
+    }
+    if (root === null) arrived(null);
+    else readData(doc, root, arrived);
+  }
+
+  if (typeof document !== 'undefined' && document.body && document.body.hasAttribute('data-fam-name')) start();
+
+  return { start: start, bar: bar, progressOf: progressOf, menuOf: menuOf, isSibling: isSibling };
+})();
+</script><!-- /family:bar --></body>
+</html>

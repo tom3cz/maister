@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implementation Plan: Maister on OpenCode V2</title>
+<style>
+/* family:bar */
+/* The family's look: one token set, light and dark, under the root class .fam. Light is the only
+   side drawn without a class; the page's script adds .dark when the system is set to dark.
+   No colour, size or shape outside this file. */
+.fam {
+  --bg:#fbfaff; --surface:#ffffff; --surface-2:#f3f0fa; --surface-hover:#fcfbff; --border:#e6e1f2;
+  --text:#24212c; --dim:#645e73; --faint:#8e879e;
+  --accent:#7036d6; --accent-soft:#efe8fc; --on-accent:#fbfaff;
+  --ok:#0f7a37; --ok-soft:#ecfdf3; --warn:#805818; --warn-soft:#fbf3df;
+  --crit:#934638; --crit-soft:#fbede9; --info:#2563eb; --info-soft:#eff6ff;
+  --stage:#ececee;
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+  --pop:0 12px 32px -6px rgba(36,33,44,.16), 0 2px 6px rgba(36,33,44,.06);
+  background:var(--bg); color:var(--text);
+  font:13px/18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  text-align:left;
+}
+.fam.dark {
+  --bg:#131118; --surface:#1b1823; --surface-2:#25212f; --surface-hover:#211d2a; --border:#342e42;
+  --text:#ece9f3; --dim:#a9a2b9; --faint:#7b748c;
+  --accent:#a98df5; --accent-soft:#2c2348; --on-accent:#131118;
+  --ok:#5fd08a; --ok-soft:#12291c; --warn:#e0b45c; --warn-soft:#2e2410;
+  --crit:#f0998a; --crit-soft:#34191a; --info:#7aa7f7; --info-soft:#17233b;
+  --stage:#0c0c0e;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.4);
+  --pop:0 12px 32px -6px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.4);
+}
+/* The bar: the run's title, the page's name, the "Pages" control with its menu and the light and
+   dark switch, at the top of the page; inside another page's frame the control alone; never printed. */
+.fam .fam-bar { position:relative; display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 14px; background:var(--surface); border-bottom:1px solid var(--border); color:var(--text); }
+.fam .fam-bar.fam-slim { min-height:36px; padding:4px 12px; }
+.fam .fam-run { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:650; color:var(--text); text-decoration:none; }
+.fam a.fam-run { color:var(--accent); }
+.fam .fam-sep { flex:none; color:var(--faint); }
+.fam .fam-here { flex:none; font-weight:600; white-space:nowrap; }
+.fam .fam-grow { flex:1 1 auto; }
+.fam .fam-anchor { position:relative; display:inline-flex; flex:none; }
+.fam .fam-pages { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text); font:inherit; font-size:12px; line-height:16px; white-space:nowrap; cursor:pointer; }
+.fam .fam-pages[aria-expanded="true"] { background:var(--surface-2); }
+.fam .fam-caret { color:var(--faint); font-size:10px; }
+.fam .fam-menu { position:absolute; top:32px; left:0; z-index:20; min-width:240px; max-height:70vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--pop); padding:6px; }
+.fam .fam-menu[hidden] { display:none; }
+.fam .fam-group { padding:8px 8px 2px; font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; }
+.fam .fam-row { display:flex; align-items:center; gap:8px; min-height:30px; padding:4px 8px; border-radius:7px; color:var(--text); font-size:13px; line-height:18px; text-decoration:none; }
+.fam .fam-row:hover { background:var(--surface-hover); }
+.fam .fam-row.fam-cur { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+.fam .fam-end { margin-left:auto; padding-left:16px; color:var(--dim); font-size:11.5px; font-weight:400; }
+.fam .fam-nt { font-size:11px; }
+.fam .fam-switch { flex:none; display:inline-flex; width:28px; height:28px; align-items:center; justify-content:center; padding:0; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--dim); font:inherit; cursor:pointer; }
+.fam .fam-switch:focus-visible, .fam .fam-pages:focus-visible, .fam .fam-run:focus-visible, .fam .fam-row:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (max-width:900px) {
+  .fam .fam-bar { gap:8px; padding-left:12px; padding-right:12px; }
+  .fam .fam-sep, .fam .fam-here { display:none; }
+  .fam .fam-anchor { position:static; }
+  .fam .fam-menu { top:100%; left:0; right:0; min-width:0; max-height:none; border-width:0 0 1px; border-radius:0; box-shadow:none; padding:4px 8px 8px; }
+  .fam .fam-group { padding:8px 8px 4px; }
+  .fam .fam-row { min-height:44px; }
+}
+@media print {
+  .fam .fam-bar { display:none; }
+}
+/* /family:bar */
+.fam, .fam * { box-sizing:border-box; }
+.fam a { color:var(--accent); text-decoration:none; }
+.fam p { margin:0 0 8px; }
+.fam ul { margin:0; padding-left:18px; } .fam li { margin:2px 0; }
+.fam code, .fam kbd, .fam pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+.fam code { font-size:12px; background:var(--surface-2); padding:1px 5px; border-radius:5px; overflow-wrap:anywhere; }
+.fam kbd { font-size:11px; background:var(--surface-2); color:var(--dim); padding:0 5px; border-radius:5px; line-height:16px; display:inline-block; }
+
+/* type scale */
+.fam .t-title { font-size:20px; line-height:28px; font-weight:700; margin:0; }
+.fam .t-sect { font-size:15px; line-height:22px; font-weight:650; margin:0; }
+.fam .t-read { font-size:14px; line-height:21px; }
+.fam .t-row { font-size:13px; line-height:18px; }
+.fam .t-body { font-size:12.5px; line-height:19px; }
+.fam .t-label { font-size:12px; line-height:16px; }
+.fam .t-meta { font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .over { font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; }
+.fam .dim { color:var(--dim); } .fam .faintmark { color:var(--faint); }
+
+/* controls */
+.fam .ctl { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text); font-size:12px; line-height:16px; white-space:nowrap; }
+.fam .ctl.plain { border-color:transparent; color:var(--dim); }
+.fam .ctl.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
+.fam .ctl:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.fam .caret { color:var(--faint); font-size:10px; }
+.fam .seg { display:inline-flex; padding:2px; border-radius:9px; background:var(--surface-2); gap:2px; }
+.fam .seg span { padding:3px 9px; border-radius:6px; font-size:12px; line-height:16px; color:var(--dim); }
+.fam .seg span.on { background:var(--surface); color:var(--text); box-shadow:var(--shadow); }
+.fam .switch { display:inline-flex; width:28px; height:28px; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:7px; color:var(--dim); background:var(--surface); }
+
+/* menus, lists, rows */
+.fam .menu { background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--pop); padding:6px; min-width:210px; }
+.fam .menu .over { padding:8px 8px 2px; }
+.fam .row { display:flex; align-items:center; gap:8px; min-height:30px; padding:0 8px; border-radius:7px; color:var(--text); }
+.fam .row.cur { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+.fam .row:hover { background:var(--surface-hover); }
+.fam .row .end { margin-left:auto; color:var(--dim); font-size:11.5px; }
+.fam .row.tall { min-height:44px; }
+.fam .side { background:var(--bg); border-right:1px solid var(--border); padding:10px 8px; }
+.fam .side .over { padding:10px 8px 4px; }
+
+/* cards, pills, marks */
+.fam .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow); padding:12px 14px; }
+.fam .card.flat { box-shadow:none; }
+.fam .pill { display:inline-flex; align-items:center; gap:4px; padding:1px 7px; border-radius:5px; font-size:11.5px; line-height:16px; background:var(--surface-2); color:var(--dim); white-space:nowrap; }
+.fam .pill.ok { background:var(--ok-soft); color:var(--ok); } .fam .pill.warn { background:var(--warn-soft); color:var(--warn); }
+.fam .pill.crit { background:var(--crit-soft); color:var(--crit); } .fam .pill.info { background:var(--info-soft); color:var(--info); }
+.fam .pill.acc { background:var(--accent-soft); color:var(--accent); }
+.fam .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--faint); flex:none; }
+.fam .dot.ok { background:var(--ok); } .fam .dot.run { background:var(--accent); } .fam .dot.warn { background:var(--warn); } .fam .dot.crit { background:var(--crit); } .fam .dot.skip { background:transparent; border:1.5px dashed var(--faint); } .fam .dot.todo { background:transparent; border:1.5px solid var(--faint); }
+.fam .strip { display:flex; gap:5px; align-items:center; }
+.fam .strip i { display:block; width:18px; height:6px; border-radius:3px; background:var(--surface-2); }
+.fam .strip i.ok { background:var(--ok); } .fam .strip i.run { background:var(--accent); } .fam .strip i.skip { background:transparent; border:1px dashed var(--faint); }
+
+/* tables and diagrams */
+.fam table { width:100%; border-collapse:collapse; font-size:12.5px; line-height:19px; }
+.fam th { text-align:left; font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; padding:6px 10px; border-bottom:1px solid var(--border); }
+.fam td { padding:6px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+.fam .scrollbox { overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+.fam pre.diagram { margin:0; padding:10px 12px; font-size:11.5px; line-height:16px; background:var(--surface-2); border-radius:7px; overflow-x:auto; color:var(--text); }
+
+/* layout parts */
+.fam .dl-about code { flex:none; }
+.fam .pad { padding:14px 16px; }
+.fam .stack > * + * { margin-top:10px; }
+.fam .cols2 { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:start; }
+.fam .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.fam .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.fam .pinned { display:flex; align-items:center; gap:8px; padding:6px 14px; background:var(--surface); border-top:1px solid var(--border); border-bottom:1px solid var(--border); font-weight:650; }
+.fam .why { font-size:12px; line-height:17px; color:var(--dim); border-left:3px solid var(--accent-soft); padding:2px 0 2px 10px; margin-top:10px; }
+
+/* The document frame: the contents beside the text, the sections as written. */
+.fam .doc-split { display:grid; grid-template-columns:232px minmax(0,1fr); }
+.fam .doc-flow > * + * { margin-top:12px; }
+.fam .doc-flow > p { margin-bottom:0; }
+.fam .doc-flow > .t-sect { margin-top:20px; }
+.fam .doc-flow .over { margin-bottom:4px; }
+.fam .doc-tiles { display:flex; flex-wrap:wrap; gap:6px 24px; font-size:11.5px; line-height:16px; }
+.fam .doc-tiles a, .fam .doc-tiles span { color:var(--dim); display:block; }
+.fam .doc-tiles b { display:block; font-size:20px; line-height:28px; color:var(--accent); font-weight:700; }
+.fam .doc-n { flex:none; min-width:16px; color:var(--dim); font-weight:400; font-variant-numeric:tabular-nums; }
+.fam .doc-w { flex:1 1 auto; min-width:0; }
+.fam .doc-t { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fam .doc-up { flex:none; margin-left:auto; font-size:12px; line-height:16px; font-weight:400; white-space:nowrap; }
+.fam .doc-col { max-width:520px; }
+.fam .doc-sub { margin-top:12px; }
+.fam .doc-more { padding-left:18px; }
+.fam .doc-note { margin:8px 0 0; }
+.fam .doc-hint { margin:12px 8px 0; }
+.fam .doc-tbl { min-width:640px; }
+.fam .doc-tbl th:first-child, .fam .doc-tbl td:first-child { position:sticky; left:0; background:var(--surface); box-shadow:1px 0 0 var(--border); }
+.fam .doc-tbl tr:last-child td { border-bottom:0; }
+.fam .row { padding-top:4px; padding-bottom:4px; }
+.fam .pinned.doc-pin { padding-left:16px; padding-right:16px; }
+.fam .grid2.doc-one, .fam .grid3.doc-one { grid-template-columns:minmax(0,1fr); }
+/* a fold: its row is the heading it folds */
+.fam .fold { display:flex; align-items:center; gap:8px; min-height:34px; padding:4px 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); }
+.fam .fold .caret { flex:none; }
+.fam .fold .end { margin-left:auto; color:var(--dim); font-size:11.5px; white-space:nowrap; }
+.fam .fold.open, .fam details[open] > .fold { border-bottom-left-radius:0; border-bottom-right-radius:0; background:var(--surface-2); }
+.fam .foldbody { border:1px solid var(--border); border-top:0; border-radius:0 0 7px 7px; background:var(--surface); padding:10px 12px; }
+/* a view that lists things: an id or a mark at the left, the words, then a line of small labels */
+.fam .lrows { border:1px solid var(--border); border-radius:10px; background:var(--surface); overflow:hidden; }
+.fam .lrow { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:2px 10px; padding:8px 12px; border-bottom:1px solid var(--border); align-items:start; }
+.fam .lrow:last-child { border-bottom:0; }
+.fam .lrow > .id { color:var(--dim); font-variant-numeric:tabular-nums; min-width:22px; }
+.fam .lrow > .words { min-width:0; }
+.fam .lrow > .go { color:var(--faint); }
+.fam .lrow > .labels { grid-column:2 / -1; display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .lrow:hover { background:var(--surface-hover); }
+.fam .lrow.cur { background:var(--accent-soft); }
+.fam .lrows > .more { padding:8px 12px; color:var(--dim); font-size:11.5px; line-height:16px; }
+/* a lead band and a progress bar */
+.fam .band { border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:10px; background:var(--surface); padding:12px 14px; }
+.fam .band.ok { border-left-color:var(--ok); } .fam .band.warn { border-left-color:var(--warn); } .fam .band.crit { border-left-color:var(--crit); }
+.fam .meter { display:flex; height:6px; border-radius:3px; overflow:hidden; background:var(--surface-2); }
+.fam .meter i { display:block; height:6px; } .fam .meter i.ok { background:var(--ok); } .fam .meter i.run { background:var(--accent); } .fam .meter i.crit { background:var(--crit); }
+
+/* inline code stays whole where it fits and breaks only where it would overflow its column or the page; a fenced block keeps its lines */
+.fam code { white-space:normal; overflow-wrap:anywhere; }
+.fam pre code { white-space:pre; overflow-wrap:normal; }
+/* a row the script hides stays hidden, whatever display the row has */
+.fam .row[hidden] { display:none; }
+/* things to click: the new-tab mark, a focus ring, a chevron on a row that opens */
+.fam .fs-nt { font-size:11px; }
+.fam :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:5px; }
+.fam .fs-chev { flex:none; width:7px; height:7px; border-right:1.5px solid var(--dim); border-bottom:1.5px solid var(--dim); transform:rotate(45deg); margin:0 4px 4px; }
+.fam .fs-chev.up { transform:rotate(-135deg); margin:4px 4px 0; }
+.fam .fs-plain { color:var(--text); }
+/* small layout parts */
+.fam .fs-hd { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+.fam .fs-r { margin-left:auto; }
+.fam .fs-foot { padding:12px 16px; border-top:1px solid var(--border); }
+.fam .fs-lead > * + * { margin-top:8px; }
+.fam .fs-lead p { margin-bottom:0; }
+.fam .fs-lead .strip { flex-wrap:wrap; }
+.fam .fs-sub { padding-left:28px; min-height:26px; color:var(--dim); }
+.fam .fs-tocfold { margin:0 0 4px; }
+.fam .lrow > .fs-under { grid-column:1 / -1; margin-top:6px; padding:10px 12px; border:1px solid var(--border); border-radius:7px; background:var(--bg); }
+.fam .lrow > .fs-under > * + * { margin-top:8px; }
+.fam .lrow > .fs-under p { margin-bottom:0; }
+.fam .lrow.fs-open { background:var(--surface-2); }
+.fam .fs-settle { margin-left:auto; }
+/* the dashboard: phase rows, document rows, the lists of the right column */
+.fam .db-about { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:8px 16px; border-bottom:1px solid var(--border); background:var(--surface); }
+.fam .db-about .db-desc { flex:1 1 320px; min-width:0; }
+.fam .db-band { margin:16px 16px 0; }
+.fam .db-cols { padding:16px; }
+.fam .db-rows { margin:8px -6px 0; }
+.fam .db-prow { display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 8px; border-radius:7px; color:var(--text); }
+.fam .db-prow + .db-prow, .fam .db-body + .db-prow { border-top:1px solid var(--border); border-top-left-radius:0; border-top-right-radius:0; }
+.fam .db-prow:hover { background:var(--surface-2); }
+.fam .db-prow.open { background:var(--surface-2); border-bottom-left-radius:0; border-bottom-right-radius:0; }
+.fam .db-prow:focus-visible { outline-offset:-2px; border-radius:7px; }
+.fam .db-pw { flex:1 1 auto; min-width:0; }
+.fam .db-pw b { display:block; font-weight:600; }
+.fam .db-pw .t-meta { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fam .db-prow.dim b { font-weight:400; color:var(--dim); }
+.fam .db-tags { display:flex; flex:none; align-items:center; gap:6px; color:var(--dim); font-size:11.5px; }
+.fam .db-time { width:34px; text-align:right; }
+.fam .db-body { padding:10px 12px 14px 28px; background:var(--surface-2); border-radius:0 0 7px 7px; }
+.fam .db-body > * + * { margin-top:6px; }
+.fam .db-body p { margin-bottom:0; }
+.fam .db-body .over { margin-top:10px; }
+.fam .db-line { padding:3px 0; }
+.fam .db-grp { font-size:11.5px; line-height:16px; font-weight:600; color:var(--dim); margin-top:8px; }
+.fam .db-drow { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; min-height:32px; padding:4px 0; border-top:1px solid var(--border); }
+.fam .db-drow:first-of-type { border-top:0; }
+.fam .db-drow .end { margin-left:auto; color:var(--dim); font-size:11.5px; }
+.fam .db-kv { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+.fam .db-links { display:flex; flex-wrap:wrap; gap:6px 16px; }
+.fam .db-foot { padding:8px 16px; border-top:1px solid var(--border); text-align:center; }
+/* The dashboard page: its heading for a reader of the page's outline, the description as a fold,
+   the phase rows as one target each, the folds of the right column, who settled a decision and the
+   verification card's severities. */
+.fam .db-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.fam .db-empty { padding:60px 16px; text-align:center; }
+.fam .db-descfold { flex:1 1 320px; min-width:0; }
+.fam .db-descfold > summary { list-style:none; cursor:pointer; }
+.fam .db-descfold > summary::-webkit-details-marker { display:none; }
+.fam .db-desc { white-space:pre-line; }
+.fam .db-descfold:not([open]) > .db-desc { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.fam .db-updated.db-stale { color:var(--warn); }
+.fam .db-question { white-space:pre-line; max-width:720px; }
+.fam .db-answer { margin-top:4px; }
+.fam .db-outcome { max-width:760px; font-weight:600; }
+.fam .db-pct { margin-left:6px; }
+.fam .strip i.warn { background:var(--warn); } .fam .strip i.crit { background:var(--crit); }
+.fam .db-prow[role="button"] { cursor:pointer; }
+.fam .db-tools { display:inline-flex; gap:2px; }
+.fam .db-tools .ctl { height:24px; padding:0 6px; background:transparent; cursor:pointer; font:inherit; font-size:11.5px; }
+.fam .db-fold > summary { list-style:none; cursor:pointer; }
+.fam .db-fold > summary::-webkit-details-marker { display:none; }
+.fam .db-fold[open] > summary .caret { display:inline-block; transform:rotate(90deg); }
+.fam .db-fold { margin-top:8px; }
+.fam .db-folds > .db-fold { margin-top:4px; }
+.fam .db-files { padding:0 16px 16px; }
+.fam .db-files .db-fold { margin-top:0; }
+.fam .db-files .card.flat, .fam .db-fold.card { padding:0; }
+.fam .src { display:inline-flex; align-items:center; margin-left:6px; padding:1px 7px; border-radius:5px; font-size:11.5px; line-height:16px; background:var(--surface-2); color:var(--dim); white-space:nowrap; }
+.fam .src.operator { background:var(--accent-soft); color:var(--accent); }
+.fam .src.host { background:var(--warn-soft); color:var(--warn); }
+.fam .src.audit { background:var(--info-soft); color:var(--info); }
+.fam .src.config { background:var(--info-soft); color:var(--info); }
+.fam .src.approved { background:var(--ok-soft); color:var(--ok); }
+.fam .src.held { background:var(--warn-soft); color:var(--warn); }
+.fam .src.cls { background:transparent; border:1px solid var(--border); }
+.fam .sev { display:inline-block; margin-right:7px; padding:1px 7px; border-radius:5px; font-size:11px; line-height:16px; font-weight:600; background:var(--surface-2); color:var(--dim); }
+.fam .sev.critical, .fam .sev.high { background:var(--crit-soft); color:var(--crit); }
+.fam .sev.warning, .fam .sev.medium { background:var(--warn-soft); color:var(--warn); }
+.fam .sev.info, .fam .sev.low { background:var(--info-soft); color:var(--info); }
+.fam .sev.resolved { background:var(--ok-soft); color:var(--ok); }
+.fam .issue.fixed { color:var(--dim); }
+.fam .fixedtag { color:var(--ok); font-size:11.5px; font-weight:600; }
+/* the plan: the waves view */
+.fam .wv { display:grid; }
+.fam .wv-row { display:grid; grid-template-columns:150px minmax(0,1fr); gap:6px 12px; padding:8px 0 8px 12px; border-left:2px solid var(--border); margin-left:4px; align-items:start; }
+.fam .wv-row.ok { border-left-color:var(--ok); } .fam .wv-row.run { border-left-color:var(--accent); }
+.fam .wv-lab { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-weight:650; padding-top:6px; }
+.fam .wv-lane { display:flex; flex-wrap:wrap; gap:8px; }
+.fam .wv-g { flex:1 1 180px; display:block; border:1px solid var(--border); border-radius:7px; background:var(--surface); padding:6px 10px; color:var(--text); box-shadow:var(--shadow); }
+.fam .wv-g.run { border-color:var(--accent); background:var(--accent-soft); }
+.fam .wv-g.ok { background:var(--surface-2); box-shadow:none; }
+.fam .wv-g.back { border-color:var(--warn); background:var(--warn-soft); }
+.fam .wv-g:hover { border-color:var(--accent); }
+.fam .wv-t { display:block; font-weight:600; } .fam .wv-t .id { color:var(--accent); }
+.fam .wv-m { display:block; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .wv-leg { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+.fam .wv-leg span { display:inline-flex; align-items:center; gap:5px; }
+/* the plan: an open task group (a state strip, one line of facts, steps beside files and criteria) */
+.fam .tg-card { border:1px solid var(--border); border-radius:10px; background:var(--surface); box-shadow:var(--shadow); overflow:hidden; }
+.fam .tg-card.run { border-color:var(--accent); } .fam .tg-card.back { border-color:var(--warn); }
+.fam .tg-strip { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; background:var(--surface-2); padding:6px 14px; }
+.fam .tg-card.run .tg-strip { background:var(--accent-soft); } .fam .tg-card.run .tg-strip .over { color:var(--accent); }
+.fam .tg-card.back .tg-strip { background:var(--warn-soft); } .fam .tg-card.back .tg-strip .over { color:var(--warn); }
+.fam .tg-card.ok .tg-strip { background:var(--ok-soft); } .fam .tg-card.ok .tg-strip .over { color:var(--ok); }
+.fam .tg-body { padding:12px 14px; } .fam .tg-body > * + * { margin-top:10px; }
+.fam .tg-body .foldbody { margin-top:0; }
+.fam .tg-meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .tg-why { border-left:3px solid var(--warn); background:var(--warn-soft); padding:8px 10px; border-radius:0 7px 7px 0; }
+.fam .tg-two { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:20px; }
+.fam .tg-facts { display:grid; gap:10px; align-content:start; border-left:1px solid var(--border); padding-left:16px; }
+.fam .tg-files { list-style:none; padding:0; } .fam .tg-files li { padding:1px 0; }
+.fam .tg-steps { list-style:none; padding:0; margin:0; }
+.fam .tg-steps li { display:flex; align-items:flex-start; gap:8px; padding:3px 0; margin:0; }
+.fam .tg-mk { flex:none; display:inline-flex; gap:6px; color:var(--dim); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.fam .tg-mk .tg-box { color:var(--faint); } .fam .tg-mk .tg-box.ok { color:var(--ok); }
+.fam .tg-tx { flex:1 1 auto; min-width:0; }
+.fam .tg-tx .t-meta { display:block; }
+.fam .tg-steps li.skipped .tg-what { text-decoration:line-through; color:var(--dim); }
+.fam .tg-list > * + * { margin-top:8px; }
+.fam .fold.tg-closed .tg-w { flex:1 1 auto; min-width:0; }
+/* The implementation plan's page: a closed group, its files beyond the first five and its notes open in place. */
+.fam .tg-fold > summary, .fam .tg-more > summary, .fam .tg-notes > summary { list-style:none; cursor:pointer; }
+.fam .tg-fold > summary::-webkit-details-marker, .fam .tg-more > summary::-webkit-details-marker, .fam .tg-notes > summary::-webkit-details-marker { display:none; }
+.fam .tg-fold[open] > summary { margin-bottom:6px; }
+.fam .tg-more > summary { color:var(--accent); }
+.fam .pl-lead > * + * { margin-top:6px; }
+.fam .db-time { width:auto; min-width:34px; white-space:nowrap; }
+
+/* The common document page: only what the family does not hold. */
+.fam .bf-h3 { margin-top:16px; }
+.fam .bf-diagram { white-space:pre; }
+
+/* The specification's page: only what the family does not hold. */
+.fam .sp-pair { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; }
+.fam .sp-pair.sp-one { grid-template-columns:minmax(0,1fr); }
+.fam .sp-covers a.lrow { color:var(--text); }
+.fam .sp-link { color:var(--accent); font-weight:600; margin-right:4px; }
+.fam .sp-act { display:block; margin-top:2px; }
+.fam .sp-shead { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; }
+.fam .sp-card > * + * { margin-top:8px; }
+.fam .sp-stories > * + * { margin-top:10px; }
+.fam .sp-served { display:flex; flex-wrap:wrap; gap:2px 8px; padding-top:8px; border-top:1px solid var(--border); }
+.fam .sp-folds > * + * { margin-top:4px; }
+.fam .sp-fold > summary { list-style:none; cursor:pointer; }
+.fam .sp-fold > summary::-webkit-details-marker { display:none; }
+.fam .sp-fold > summary a { color:var(--accent); margin-left:4px; }
+.fam .sp-goal p { margin:0; }
+.fam .sp-reqrows .go { min-width:10px; }
+.fam .lrow > details.fs-under > summary { list-style:none; cursor:pointer; }
+.fam .lrow > details.fs-under > summary::-webkit-details-marker { display:none; }
+.fam .lrow > details.fs-under[open] > summary { margin-bottom:8px; }
+
+/* A drawn page: the page itself, its headings, the contents and the parts of a converted document. */
+body.fam { margin:0; min-height:100vh; }
+.fam h1, .fam h2, .fam h3, .fam h4, .fam h5, .fam h6 { margin:0; }
+.fam .doc-main { min-width:0; }
+.fam .fs-toc { position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto; }
+.fam .fs-toc a.row { color:var(--text); }
+.fam .fs-toc a.row.fs-sub { color:var(--dim); }
+.fam .fs-tocfold { display:none; }
+.fam .fs-tocfold > summary { list-style:none; cursor:pointer; }
+.fam .fs-tocfold > summary::-webkit-details-marker { display:none; }
+.fam .fs-tocfold > .foldbody a.row { color:var(--text); }
+.fam .doc-flow ul, .fam .doc-flow ol { margin:0; padding-left:18px; }
+.fam .doc-flow li > ul, .fam .doc-flow li > ol { margin-top:2px; }
+.fam .md-tasks { list-style:none; padding-left:0; }
+.fam .md-box { color:var(--faint); margin-right:6px; } .fam .md-box.ok { color:var(--ok); }
+.fam blockquote { margin:0; }
+.fam hr { border:0; border-top:1px solid var(--border); margin:16px 0; }
+.fam img { max-width:100%; height:auto; }
+.fam td img { display:block; }
+
+/* The design decisions' page: the ledger's pair of columns, a record's label column, the rounds. */
+.fam .dd-pair { display:grid; grid-template-columns:200px minmax(0,1fr); gap:0 12px; }
+.fam .dd-ledger a.lrow { color:var(--text); }
+.fam .dd-rec { display:grid; grid-template-columns:128px minmax(0,1fr); gap:8px 12px; align-items:start; margin-top:10px; }
+.fam .dd-rec > .over { margin-bottom:0; padding-top:2px; }
+.fam .dd-labels { display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; margin-top:4px; }
+.fam .dd-gap { margin-top:10px; }
+.fam .dd-alt > * + * { margin-top:4px; }
+.fam .dd-alt + .dd-alt { margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
+.fam .dd-h3 { margin-top:16px; }
+.fam .dd-round { padding:6px 10px; border-left:3px solid var(--border); }
+.fam .dd-round + .dd-round { margin-top:6px; }
+.fam .dd-round.dd-ineffect { border-left-color:var(--ok); background:var(--ok-soft); border-radius:0 7px 7px 0; }
+.fam .dd-tag { margin-top:12px; }
+.fam .dd-sketch { color:var(--accent); }
+.fam .dd-pic { margin-top:6px; }
+.fam .dd-folds > summary { list-style:none; cursor:pointer; }
+.fam .dd-folds > summary::-webkit-details-marker { display:none; }
+
+@media (max-width:900px) {
+  .fam .doc-split { grid-template-columns:minmax(0,1fr); }
+  .fam .fs-toc { display:none; }
+  .fam .fs-tocfold { display:block; }
+  .fam .pinned { min-height:44px; }
+  .fam .fold { min-height:44px; }
+  .fam .row { min-height:44px; }
+  .fam .cols2 { grid-template-columns:minmax(0,1fr); }
+  .fam .grid2 { grid-template-columns:minmax(0,1fr); }
+  .fam .sp-pair { grid-template-columns:minmax(0,1fr); }
+  .fam .dd-pair { grid-template-columns:minmax(0,1fr); }
+  .fam .dd-rec { grid-template-columns:minmax(0,1fr); gap:2px 0; }
+  .fam .dd-rec > .over { margin-top:8px; }
+  .fam .lrow > .labels { grid-column:1 / -1; }
+  .fam .db-band { margin:12px 12px 0; }
+  .fam .db-cols { padding:12px; }
+  .fam .db-tags .db-time { display:none; }
+  .fam .db-pw .t-meta { white-space:normal; }
+  .fam .wv-row { grid-template-columns:minmax(0,1fr); }
+  .fam .wv-lab { padding-top:0; }
+  .fam .wv-g { flex-basis:100%; }
+  .fam .tg-two { grid-template-columns:minmax(0,1fr); }
+  .fam .tg-facts { border-left:0; padding-left:0; border-top:1px solid var(--border); padding-top:10px; }
+  .fam .fold.tg-closed { flex-wrap:wrap; }
+  .fam .fold.tg-closed .end { flex:1 1 100%; margin-left:26px; white-space:normal; }
+  .fam .db-prow { flex-wrap:wrap; row-gap:4px; }
+  .fam .db-pw { flex:1 1 calc(100% - 60px); }
+  .fam .db-tags { order:3; flex:1 1 100%; padding-left:18px; }
+}
+
+/* Printed: the light tokens, no bar and no contents, every fold open, no link address, and a table
+   or a preformatted block kept on one page where it fits on one. */
+@media print {
+  .fam.dark {
+    --bg:#fbfaff; --surface:#ffffff; --surface-2:#f3f0fa; --surface-hover:#fcfbff; --border:#e6e1f2;
+    --text:#24212c; --dim:#645e73; --faint:#8e879e;
+    --accent:#7036d6; --accent-soft:#efe8fc; --on-accent:#fbfaff;
+    --ok:#0f7a37; --ok-soft:#ecfdf3; --warn:#805818; --warn-soft:#fbf3df;
+    --crit:#934638; --crit-soft:#fbede9; --info:#2563eb; --info-soft:#eff6ff;
+    --stage:#ececee;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+    --pop:0 12px 32px -6px rgba(36,33,44,.16), 0 2px 6px rgba(36,33,44,.06);
+  }
+  .fam .fs-toc, .fam .fs-tocfold { display:none; }
+  .fam .doc-split { grid-template-columns:minmax(0,1fr); }
+  .fam details::details-content { content-visibility:visible; display:block; }
+  .fam a[href]::after { content:none; }
+  .fam .scrollbox, .fam pre.diagram { overflow:visible; }
+  .fam .doc-tbl { min-width:0; }
+  .fam table, .fam pre, .fam .scrollbox, .fam img { break-inside:avoid; }
+  .fam h1, .fam h2, .fam h3, .fam h4 { break-after:avoid; }
+  .fam .card { box-shadow:none; }
+  .fam .tg-fold > summary { display:none; }
+}
+</style>
+</head>
+<body class="fam" data-fam-name="Implementation plan" data-fam-title="Port the Maister plugin to OpenCode V2" data-fam-page="implementation/implementation-plan.html" data-fam-root=".." data-fam-progress="0:0">
+<div class="doc-split">
+<nav class="side fs-toc" aria-label="Contents">
+<div class="over">Contents</div>
+<a class="row" href="#tldr" data-section="tldr"><span class="doc-w">TL;DR</span></a>
+<a class="row" href="#pl-waves" data-section="pl-waves"><span class="doc-w">Waves</span><span class="end">10</span></a>
+<a class="row" href="#implementation-steps" data-section="implementation-steps"><span class="doc-w">Task groups</span><span class="end">13</span></a>
+<a class="row fs-sub" href="#task-group-1-opencode-232-spike" data-under="implementation-steps"><span class="doc-w">1 OpenCode 2.3.2 spike</span></a>
+<a class="row fs-sub" href="#task-group-2-engine-host-foundation-and-environment" data-under="implementation-steps"><span class="doc-w">2 Engine host foundation and environment</span></a>
+<a class="row fs-sub" href="#task-group-3-models-on-opencode" data-under="implementation-steps"><span class="doc-w">3 Models on OpenCode</span></a>
+<a class="row fs-sub" href="#task-group-4-delegation-and-dispatch-names" data-under="implementation-steps"><span class="doc-w">4 Delegation and dispatch names</span></a>
+<a class="row fs-sub" href="#task-group-5-the-opencode-question-profile-and-records" data-under="implementation-steps"><span class="doc-w">5 The OpenCode question profile and records</span></a>
+<a class="row fs-sub" href="#task-group-6-hook-logic-as-exported-functions" data-under="implementation-steps"><span class="doc-w">6 Hook logic as exported functions</span></a>
+<a class="row fs-sub" href="#task-group-7-opencode-build-core-registry-and-commands" data-under="implementation-steps"><span class="doc-w">7 OpenCode build core, registry and commands</span></a>
+<a class="row fs-sub" href="#task-group-8-build-prose-rewrites-passages-and-survival-checks" data-under="implementation-steps"><span class="doc-w">8 Build prose rewrites, passages and survival checks</span></a>
+<a class="row fs-sub" href="#task-group-9-plugin-entry-and-its-jobs" data-under="implementation-steps"><span class="doc-w">9 Plugin entry and its jobs</span></a>
+<a class="row fs-sub" href="#task-group-10-install-script" data-under="implementation-steps"><span class="doc-w">10 Install script</span></a>
+<a class="row fs-sub" href="#task-group-11-make-opencode-lint-and-ci" data-under="implementation-steps"><span class="doc-w">11 Make, OpenCode lint and CI</span></a>
+<a class="row fs-sub" href="#task-group-12-documentation" data-under="implementation-steps"><span class="doc-w">12 Documentation</span></a>
+<a class="row fs-sub" href="#task-group-13-test-review--gap-analysis" data-under="implementation-steps"><span class="doc-w">13 Test Review &amp; Gap Analysis</span></a>
+<a class="row" href="#overview" data-section="overview"><span class="doc-w">Overview</span></a>
+<a class="row" href="#execution-order" data-section="execution-order"><span class="doc-w">Execution Order</span></a>
+<a class="row" href="#standards-compliance" data-section="standards-compliance"><span class="doc-w">Standards Compliance</span></a>
+<a class="row" href="#notes" data-section="notes"><span class="doc-w">Notes</span></a>
+</nav>
+<main class="doc-main">
+<div class="pad doc-flow">
+<header>
+<div class="over">Implementation plan</div>
+<h1 class="t-title" id="implementation-plan-maister-on-opencode-v2">Implementation Plan: Maister on OpenCode V2</h1>
+<div class="t-meta">Written by the phase Implementation planning · <time datetime="2026-12-10T15:04:59Z">10 Dec, 15:04 UTC</time></div>
+</header>
+<details class="fs-tocfold">
+<summary class="fold"><span class="caret">▸</span><span class="doc-w">Contents</span><span class="end">7 headings</span></summary>
+<div class="foldbody">
+<a class="row" href="#tldr"><span class="doc-w">TL;DR</span></a>
+<a class="row" href="#pl-waves"><span class="doc-w">Waves</span><span class="end">10</span></a>
+<a class="row" href="#implementation-steps"><span class="doc-w">Task groups</span><span class="end">13</span></a>
+<a class="row fs-sub" href="#task-group-1-opencode-232-spike"><span class="doc-w">1 OpenCode 2.3.2 spike</span></a>
+<a class="row fs-sub" href="#task-group-2-engine-host-foundation-and-environment"><span class="doc-w">2 Engine host foundation and environment</span></a>
+<a class="row fs-sub" href="#task-group-3-models-on-opencode"><span class="doc-w">3 Models on OpenCode</span></a>
+<a class="row fs-sub" href="#task-group-4-delegation-and-dispatch-names"><span class="doc-w">4 Delegation and dispatch names</span></a>
+<a class="row fs-sub" href="#task-group-5-the-opencode-question-profile-and-records"><span class="doc-w">5 The OpenCode question profile and records</span></a>
+<a class="row fs-sub" href="#task-group-6-hook-logic-as-exported-functions"><span class="doc-w">6 Hook logic as exported functions</span></a>
+<a class="row fs-sub" href="#task-group-7-opencode-build-core-registry-and-commands"><span class="doc-w">7 OpenCode build core, registry and commands</span></a>
+<a class="row fs-sub" href="#task-group-8-build-prose-rewrites-passages-and-survival-checks"><span class="doc-w">8 Build prose rewrites, passages and survival checks</span></a>
+<a class="row fs-sub" href="#task-group-9-plugin-entry-and-its-jobs"><span class="doc-w">9 Plugin entry and its jobs</span></a>
+<a class="row fs-sub" href="#task-group-10-install-script"><span class="doc-w">10 Install script</span></a>
+<a class="row fs-sub" href="#task-group-11-make-opencode-lint-and-ci"><span class="doc-w">11 Make, OpenCode lint and CI</span></a>
+<a class="row fs-sub" href="#task-group-12-documentation"><span class="doc-w">12 Documentation</span></a>
+<a class="row fs-sub" href="#task-group-13-test-review--gap-analysis"><span class="doc-w">13 Test Review &amp; Gap Analysis</span></a>
+<a class="row" href="#overview"><span class="doc-w">Overview</span></a>
+<a class="row" href="#execution-order"><span class="doc-w">Execution Order</span></a>
+<a class="row" href="#standards-compliance"><span class="doc-w">Standards Compliance</span></a>
+<a class="row" href="#notes"><span class="doc-w">Notes</span></a>
+</div>
+</details>
+<section class="card flat fs-sum">
+<h2 class="over" id="tldr">TL;DR</h2>
+<ul class="t-body">
+<li>13 task groups and 95 steps. The work opens with a spike on the installed OpenCode 2.3.2. If registering from a plugin fails there, the run stops and asks you before anything else is built.</li>
+<li>The engine is taught the <code>opencode</code> host in four groups that run one after another, because they share the same files: host foundation, models, delegation and dispatch names, then the question profile. The hook-logic exports come next.</li>
+<li>The OpenCode build core (group 7) can run alongside engine groups 3-6. After it come the build rewrites, the plugin jobs, the install script (which can run alongside 8-9), then Make/lint/CI, the documentation and a closing test review.</li>
+<li>Every open audit finding (1, 3-11) is a named step in the group it touches. Finding 2 (cmd quoting) is left open: group 8 stops and asks for that choice before it writes the quoting.</li>
+</ul>
+<h2 class="over doc-sub" id="key-decisions">Key Decisions</h2>
+<ul class="t-body">
+<li>Every group depends on the spike, directly or through another group — the spec makes the run stop and ask if plugin registration fails, and the hook names, plugin-entry spelling and question result shape later groups use come from the spike.</li>
+<li>The engine host sites are split into four groups that run in order (2 foundation, 3 models, 4 delegation and dispatch, 5 questions) — they share <code>state.mjs</code>, <code>node-brief.mjs</code> and <code>workflow.mjs</code>, so running them together would collide. Models come before dispatch names because <code>dispatchName</code> uses <code>opencodeCopyId</code>.</li>
+<li>Engine tests on the <code>opencode</code> host do not wait for the build — group 2 adds a test helper that copies <code>plugins/maister/</code> into a temp folder with <code>lib/host.mjs</code> set to <code>&#39;opencode&#39;</code>. Tests that need the full build use <code>variantRoot(&#39;opencode&#39;)</code> from group 7.</li>
+<li>The build is split into core (group 7: guards, staging, names, registry, commands, interface) and prose rewrites (group 8). Both edit <code>build.mjs</code>, so they run in order. The core touches no engine file, so it runs alongside groups 3-6.</li>
+<li>Group 7 creates <code>jobs.mjs</code> and <code>install.mjs</code> as header-only modules — the build copies all four entry files and stops on a missing one; groups 9 and 10 fill them in.</li>
+<li>The plugin jobs (group 9) are tested against a built variant — <code>jobs.mjs</code> imports the tree&#39;s <code>lib/</code> modules by relative path, and those paths only resolve inside a build.</li>
+<li>Audit findings are placed where the audit puts their fix: 1 → group 8; 3 → groups 8 and 9; 4 → groups 5, 6 and 9; 5 → group 7; 6 → group 11; 7 → group 8; 8 → group 10; 9 → group 5; 10 → groups 8 and 11; 11 → group 3.</li>
+<li>The Copilot before-and-after comparison is a step in the final group — requirement 23 needs Copilot&#39;s built markdown byte-identical to the base commit <code>2e432e7</code>.</li>
+</ul>
+<h2 class="over doc-sub" id="open-questions--risks">Open Questions / Risks</h2>
+<ul class="t-body">
+<li>You have not yet chosen how the Windows cmd case is handled when the build folder&#39;s path holds a space (audit finding 2), so the plugin-root quoting cannot be finished. The quoting is one function, <code>quoteRoot</code>, with the quote character and cmd behaviour in one table entry. The cmd part of the space-in-path build test reads the same entry, so it can follow either option the audit lists: single quotes with cmd tested on a folder without a space and a guide note, or double quotes with refusal of a build path holding cmd-special characters → group 8 stops and asks for the choice if none is recorded, and groups 9 (session quoting sentence) and 12 (guide note) follow it.</li>
+<li>If OpenCode 2.3.2 cannot register skills, agents and commands from a plugin, nothing after the spike can be built as specified → group 1 stops the run and asks you before any other route is planned.</li>
+<li>If OpenCode ignores a changed question input before the call, you may be asked the session&#39;s retyped question instead of the engine&#39;s → group 1 records the behaviour, the hand-over fails open, and the answer record still runs.</li>
+<li>Four engine groups and the hook-export group run one after another on the deep tier, so they take most of the run&#39;s time → only the build core (group 7) and the install script (group 10) can run alongside them.</li>
+<li>The plan holds about 79 focused tests plus up to 10 in the review — well above the usual 16-34, because eleven groups each ship 2-8 tests for a change that spans the engine, a build, a plugin and an installer.</li>
+<li>A slip in the about 30 shared engine edits would change Claude Code or Copilot behaviour → group 13 compares the Copilot build with the base commit, and verification runs the full suite and <code>make smoke</code>.</li>
+<li>The by-hand runtime checks on OpenCode 2.3.2 (install, <code>/maister-development</code> end to end, every other workflow through its first checkpoint, the guard, compaction, <code>opencode run</code>) are not a task group → verification runs them.</li>
+</ul>
+</section>
+<div class="doc-tiles"><a href="#implementation-steps"><b>13</b>groups</a><span><b>95</b>steps</span><a href="#pl-waves"><b>10</b>waves</a><span><b>59</b>files touched</span></div>
+<div class="band pl-lead">
+<div class="over">The plan</div>
+<div class="t-sect">13 groups in 10 waves · 95 steps</div>
+<div class="t-meta">3 waves run groups side by side · no group started</div>
+</div>
+<h2 class="t-sect" id="pl-waves">Waves <span class="doc-n">10</span></h2>
+<p class="t-meta">Every wave is worked out from each group&#39;s dependencies and files; the groups of one row run side by side.</p>
+<div class="wv"><div class="wv-row todo"><div class="wv-lab"><span class="dot todo"></span><span>Wave 1</span></div><div class="wv-lane"><a class="wv-g todo" href="#task-group-1-opencode-232-spike"><span class="wv-t"><span class="id">1</span> OpenCode 2.3.2 spike</span><span class="wv-m">8 steps · to run</span></a></div></div>
+<div class="wv-row todo"><div class="wv-lab"><span class="dot todo"></span><span>Wave 2</span></div><div class="wv-lane"><a class="wv-g todo" href="#task-group-2-engine-host-foundation-and-environment"><span class="wv-t"><span class="id">2</span> Engine host foundation and environment</span><span class="wv-m">8 steps · after 1 · to run</span></a></div></div>
+<div class="wv-row todo"><div class="wv-lab"><span class="dot todo"></span><span>Wave 3</span><span class="pill">2 side by side</span></div><div class="wv-lane"><a class="wv-g todo" href="#task-group-3-models-on-opencode"><span class="wv-t"><span class="id">3</span> Models on OpenCode</span><span class="wv-m">8 steps · after 2 · to run</span></a><a class="wv-g todo" href="#task-group-7-opencode-build-core-registry-and-commands"><span class="wv-t"><span class="id">7</span> OpenCode build core, registry and commands</span><span class="wv-m">9 steps · after 1, 2 · to run</span></a></div></div>
+<div class="wv-row todo"><div class="wv-lab"><span class="dot todo"></span><span>Wave 4</span><span class="pill">2 side by side</span></div><div class="wv-lane"><a class="wv-g todo" href="#task-group-4-delegation-and-dispatch-names"><span class="wv-t"><span class="id">4</span> Delegation and dispatch names</span><span class="wv-m">8 steps · after 3 · to run</span></a><a class="wv-g todo" href="#task-group-10-install-script"><span class="wv-t"><span class="id">10</span> Install script</span><span class="wv-m">6 steps · after 1, 7 · to run</span></a></div></div>
+<div class="wv-row todo"><div class="wv-lab"><span class="dot todo"></span><span>Wave 5</span></div><div class="wv-lane"><a class="wv-g todo" href="#task-group-5-the-opencode-question-profile-and-records"><span class="wv-t"><span class="id">5</span> The OpenCode question profile and records</span><span class="wv-m">9 steps · after 4 · to run</span></a></div></div>
+<div class="wv-row todo"><div class="wv-lab"><span class="dot todo"></span><span>Wave 6</span></div><div class="wv-lane"><a class="wv-g todo" href="#task-group-6-hook-logic-as-exported-functions"><span class="wv-t"><span class="id">6</span> Hook logic as exported functions</span><span class="wv-m">7 steps · after 1, 5 · to run</span></a></div></div>
+<div class="wv-row todo"><div class="wv-lab"><span class="dot todo"></span><span>Wave 7</span></div><div class="wv-lane"><a class="wv-g todo" href="#task-group-8-build-prose-rewrites-passages-and-survival-checks"><span class="wv-t"><span class="id">8</span> Build prose rewrites, passages and survival checks</span><span class="wv-m">8 steps · after 6, 7 · to run</span></a></div></div>
+<div class="wv-row todo"><div class="wv-lab"><span class="dot todo"></span><span>Wave 8</span></div><div class="wv-lane"><a class="wv-g todo" href="#task-group-9-plugin-entry-and-its-jobs"><span class="wv-t"><span class="id">9</span> Plugin entry and its jobs</span><span class="wv-m">7 steps · after 3, 5, 6, 8 · to run</span></a></div></div>
+<div class="wv-row todo"><div class="wv-lab"><span class="dot todo"></span><span>Wave 9</span><span class="pill">2 side by side</span></div><div class="wv-lane"><a class="wv-g todo" href="#task-group-11-make-opencode-lint-and-ci"><span class="wv-t"><span class="id">11</span> Make, OpenCode lint and CI</span><span class="wv-m">6 steps · after 5, 8, 9, 10 · to run</span></a><a class="wv-g todo" href="#task-group-12-documentation"><span class="wv-t"><span class="id">12</span> Documentation</span><span class="wv-m">6 steps · after 9, 10 · to run</span></a></div></div>
+<div class="wv-row todo"><div class="wv-lab"><span class="dot todo"></span><span>Wave 10</span></div><div class="wv-lane"><a class="wv-g todo" href="#task-group-13-test-review--gap-analysis"><span class="wv-t"><span class="id">13</span> Test Review &amp; Gap Analysis</span><span class="wv-m">5 steps · after 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 · to run</span></a></div></div></div>
+<div class="t-meta wv-leg"><span><span class="dot ok"></span>done</span><span><span class="dot run"></span>running</span><span><span class="dot todo"></span>to run</span><span><span class="dot skip"></span>skipped</span><span><span class="dot warn"></span>sent back</span></div>
+<h2 class="t-sect" id="implementation-steps">Task groups <span class="doc-n">13</span></h2>
+<div class="tg-list">
+<article class="tg-card todo">
+<div class="tg-strip"><span class="over">Group 1 · wave 1 · to run</span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-1-opencode-232-spike">OpenCode 2.3.2 spike</h3>
+<div class="tg-meta"><span class="pill">deep</span><span>after nothing</span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-2">2</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-3">3</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-5">5</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-8">8</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-9">9</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-10">10</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-20">20</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 8</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>1.1</span></span><span class="tg-tx">Write the probe list as a throwaway plugin in a scratch folder made by <code>node plugins/maister/skills/workflow-engine/scripts/workflow.mjs scratch-dir --for=opencode-spike</code>, with one probe for each spike item in the spec&#39;s <em>First spike against OpenCode 2.3.2</em>, plus finding 2&#39;s added item: which shell OpenCode&#39;s shell tool runs on Windows (Git Bash, PowerShell or cmd)</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>1.2</span></span><span class="tg-tx">Registration probe: register one skill, one agent and one command through <code>ctx.skill.transform</code>, <code>ctx.agent.transform</code> and <code>ctx.command.transform</code>. Check them with <code>opencode debug agents</code> and the <code>/</code> menu. Check that a skill with <code>autoinvoke: true</code> and an &quot;Internal to Maister&quot; description loads by name from another skill</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>1.3</span></span><span class="tg-tx">Agent probe: an agent registered with <code>model</code> (with a <code>#variant</code>, or the record&#39;s own variant field) runs on that model; a <code>hidden: true</code> copy stays out of the agent list and can still be dispatched; permissions can deny the <code>subagent</code> tool; record the <code>subagent</code> tool&#39;s argument names</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>1.4</span></span><span class="tg-tx">Question tool probe: whether <code>tool</code> <code>execute.before</code> can replace the question tool&#39;s <code>input</code>. Record the exact <code>execute.after</code> payload for an answer, a dismissal and an <code>opencode run</code> cancellation, and for a call holding several questions</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>1.5</span></span><span class="tg-tx">Session probe: the event or hook names for session instructions, compaction and the shell environment (<code>shell</code> <code>create.before</code> or its 2.3.2 equivalent); the input <code>permission.hook(&quot;evaluate&quot;)</code> receives for a subagent&#39;s shell call (agent id field, command field); which shell the shell tool runs on Windows</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>1.6</span></span><span class="tg-tx">Install probe: the plugin-entry spelling a local file takes in the global configuration&#39;s <code>plugin</code> list; whether <code>opencode plugin remove</code> removes it; the configuration path <code>opencode debug paths</code> prints; whether <code>process.execPath</code> inside the plugin is the <code>opencode</code> executable <code>models</code> runs on; whether a local <code>plugin.mjs</code> importing <code>@opencode/plugin</code> loads with no <code>node_modules</code> beside it</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>1.7</span></span><span class="tg-tx">Write <code>platforms/opencode/plugin.mjs</code> with a header comment recording each finding: exact event and hook names, entry spelling, question result shapes, the evaluate input and the Windows shell. For each negative finding, name the fallback the spec&#39;s Open Questions / Risks gives (the hand-over fails open; no answer note when no answer can be read)</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>1.8</span></span><span class="tg-tx">Ensure the spike is complete</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 1</div><ul class="tg-files"><li><code>platforms/opencode/plugin.mjs</code></li></ul></div><div><div class="over">Acceptance criteria 3</div><ul class="t-body">
+<li>The header of <code>platforms/opencode/plugin.mjs</code> records a result for every spike item in the spec, plus the Windows shell item</li>
+<li>Registration is proven, or the run has stopped with a decision returned</li>
+<li>The question tool&#39;s answer, dismissal and cancellation shapes are written down exactly, for group 6&#39;s OpenCode result reader</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> deep — unproven runtime behaviour every later group builds on</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 8</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box" data-mark="open">☐</span>1.0 Complete the OpenCode 2.3.2 spike</li>
+</ul>
+<p class="t-read doc-col"><strong>1.1</strong></p>
+<ul class="t-body">
+<li>These are recorded runtime probes, not automated tests — the spec&#39;s Testing Approach says the spike needs none</li>
+</ul>
+<p class="t-read doc-col"><strong>1.2</strong></p>
+<ul class="t-body">
+<li>If registration fails: stop this group and return a decision a person has to make, naming what failed. Configuration folder entries were ruled out (decision registration-by-plugin), so the run asks you before choosing another route</li>
+</ul>
+<p class="t-read doc-col"><strong>1.8</strong></p>
+<ul class="t-body">
+<li>Re-run the registration probe once against the recorded entry spelling</li>
+<li>Every item in 1.1 has a recorded result</li>
+</ul>
+</div></details>
+</div>
+</article>
+<article class="tg-card todo">
+<div class="tg-strip"><span class="over">Group 2 · wave 2 · to run</span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-2-engine-host-foundation-and-environment">Engine host foundation and environment</h3>
+<div class="tg-meta"><span class="pill">deep</span><span>after <a href="#task-group-1-opencode-232-spike">1</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-4">4</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-12">12</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-20">20</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-23">23</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 8</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>2.1</span></span><span class="tg-tx">Write 8 focused tests in <code>tests/engine/opencode-host.test.mjs</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>2.2</span></span><span class="tg-tx">Create <code>plugins/maister/lib/host-env.mjs</code>: one table of the environment names each host reads (project dir, config dir, session id, subagent depth, process id), plus <code>byHost(table, host)</code>, which throws on a missing host. The claude and copilot entries name exactly what is read today; opencode names <code>MAISTER_SESSION_ID</code> or none</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>2.3</span></span><span class="tg-tx"><code>lib/host.mjs</code>: the comment names both builds (value unchanged). <code>graph.mjs:133</code> <code>HOSTS</code> gains <code>opencode</code>; the tune <code>provider</code> list at <code>:3989</code> is derived from <code>HOSTS</code>. <code>projectRoot</code> and <code>claudeConfigDir</code> (<code>:1062-1071</code>) read through <code>host-env.mjs</code>; <code>userHomes</code> (<code>:1086</code>) adds OpenCode&#39;s configuration folder on opencode only</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>2.4</span></span><span class="tg-tx"><code>workflow.mjs</code>: the refusals (<code>:971</code>, <code>:2137</code>, <code>:2140</code>) and usage lines (<code>:477</code>, <code>:495</code>) are derived from <code>HOSTS</code>; <code>:715</code> and <code>:1076</code> use <code>projectRoot()</code>. Update only the pinned refusal text in <code>tests/engine/dispatch-model.test.mjs:689</code> and <code>tests/engine/delegation.test.mjs:102</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>2.5</span></span><span class="tg-tx"><code>display-files.mjs:90</code> and <code>runner.mjs:975</code> read through <code>host-env.mjs</code> (no process id on opencode); <code>items.mjs:64</code> gains <code>opencode: &#39;OpenCode&#39;</code>; <code>run-context.mjs:329</code> becomes a per-host table in which opencode lists the index, as Copilot does</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>2.6</span></span><span class="tg-tx"><code>resume-check.mjs:110-116</code>, <code>:146</code>, <code>:160</code>: <code>INSTALL_2X</code> gains an opencode entry naming both install lines, and the <code>?? INSTALL_2X.claude</code> fallbacks become <code>byHost</code>. <code>lib/editions.mjs</code> stays unchanged</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>2.7</span></span><span class="tg-tx">Regenerate <code>plugins/maister/interface.json</code> with <code>node tools/interface.mjs --root plugins/maister</code> and check that the diff is additive only</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>2.8</span></span><span class="tg-tx">Ensure the host foundation tests pass</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 14</div><ul class="tg-files"><li><code>plugins/maister/lib/host.mjs</code></li><li><code>plugins/maister/lib/host-env.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/graph.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/workflow.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/runner.mjs</code></li><li><details class="tg-more"><summary><span class="caret">▸</span> 9 more</summary><ul class="tg-files"><li><code>plugins/maister/skills/workflow-engine/scripts/lib/display-files.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/items.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/run-context.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/resume-check.mjs</code></li><li><code>plugins/maister/interface.json</code></li><li><code>tests/helpers.mjs</code></li><li><code>tests/engine/opencode-host.test.mjs</code></li><li><code>tests/engine/dispatch-model.test.mjs</code></li><li><code>tests/engine/delegation.test.mjs</code></li></ul></details></li></ul></div><div><div class="over">Acceptance criteria 3</div><ul class="t-body">
+<li>The 8 tests pass</li>
+<li>On the opencode host no engine module this group touches reads a <code>CLAUDE_*</code> variable</li>
+<li>Claude Code and Copilot read exactly the environment names they read before</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> deep — cross-cutting edits to engine code that Claude Code and Copilot share</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 8</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box" data-mark="open">☐</span>2.0 Complete the engine host foundation</li>
+</ul>
+<p class="t-read doc-col"><strong>2.1</strong></p>
+<ul class="t-body">
+<li><code>HOSTS</code> holds claude, copilot and opencode</li>
+<li>A table test walks <code>HOSTS</code> over every host-keyed map this group touches (<code>host-env.mjs</code>, <code>INSTALL_2X</code>, <code>HOST_LABELS</code>, the run-context index table). Groups 3-5 add their own maps to this table</li>
+<li><code>byHost</code> throws on a host its table lacks, naming the host</li>
+<li>The <code>--host</code> refusal reads &quot;claude, copilot or opencode&quot;</li>
+<li>On an opencode tree, the session id is read from <code>MAISTER_SESSION_ID</code> and <code>CLAUDE_CODE_SESSION_ID</code> is ignored; <code>CLAUDE_PROJECT_DIR</code> and <code>CLAUDE_PID</code> are ignored too</li>
+<li>The 2.x refusal on opencode names finishing on Claude Code or Copilot with Maister 2.x; the too-old-Node message offers no 2.x fallback</li>
+<li><code>HOST_LABELS.opencode</code> is <code>OpenCode</code>; on opencode the run context lists the index</li>
+<li>Add the <code>hostTree(&#39;opencode&#39;)</code> helper to <code>tests/helpers.mjs</code>: a temp copy of <code>plugins/maister/</code> with <code>lib/host.mjs</code> set to <code>&#39;opencode&#39;</code></li>
+</ul>
+<p class="t-read doc-col"><strong>2.8</strong></p>
+<ul class="t-body">
+<li>Run ONLY <code>tests/engine/opencode-host.test.mjs</code> and the two edited pinned tests</li>
+<li>Do NOT run the entire test suite</li>
+</ul>
+</div></details>
+</div>
+</article>
+<article class="tg-card todo">
+<div class="tg-strip"><span class="over">Group 3 · wave 3 · to run</span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-3-models-on-opencode">Models on OpenCode</h3>
+<div class="tg-meta"><span class="pill">deep</span><span>after <a href="#task-group-2-engine-host-foundation-and-environment">2</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-7">7</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-23">23</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 8</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>3.1</span></span><span class="tg-tx">Write 8 focused tests in <code>tests/engine/opencode-models.test.mjs</code>, using the <code>MAISTER_OPENCODE_MODELS</code> seam</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>3.2</span></span><span class="tg-tx"><code>subagents.mjs:161-184</code> <code>SHIPPED</code>: add opencode entries (reviewers and spec auditor <code>deep</code>, implementer ceiling <code>deep</code>, docs operator and standards scanner <code>inherit</code>) with no model cell. <code>CELL_KEYS</code> (<code>:196</code>) and the validation (<code>:372-385</code>) accept <code>opencode</code> as <code>provider/model[#variant]</code> or <code>inherit</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>3.3</span></span><span class="tg-tx">Add <code>opencodeCopyId(agent, model)</code> (slug: the model lowercased, each run of characters outside <code>a-z0-9</code> turned into <code>-</code>) and <code>opencodeModelsOf(block)</code>. Audit finding 11: the cell validation refuses a configuration naming two OpenCode models with the same slug, naming both</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>3.4</span></span><span class="tg-tx"><code>subagents.mjs:742</code>, <code>:789</code>: on opencode the built-in <code>explore</code> uses OpenCode&#39;s own setting, with one note; a pin applies only when it is <code>inherit</code> or <code>provider/model</code>. <code>bareAgent</code> (<code>:831</code>) also strips <code>maister-</code> and a <code>--&lt;slug&gt;</code> suffix on opencode</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>3.5</span></span><span class="tg-tx"><code>dispatch-model.mjs:100-110</code>: on opencode it prints <code>&lt;agent&gt;: agent &lt;id&gt;, model &lt;provider/model[#variant]|session&gt; — source: &lt;level&gt;</code>, with no effort. It names the base agent for an unlisted model. Without <code>--state</code> it runs the availability check itself; when the list cannot be read it gives one warning and uses the models as set</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>3.6</span></span><span class="tg-tx">At the freeze on opencode, <code>state.mjs</code> runs <code>&lt;MAISTER_OPENCODE_BIN or opencode&gt; models</code> through <code>execFile</code> with no shell and a 15-second limit. It seeds <code>orchestrator.options.models_unavailable</code>, drops it from patches as <code>subagents</code> is dropped, and prints one <code>warning:</code> line per unlisted model. Declare the key in <code>interface-shapes.mjs</code> and regenerate <code>plugins/maister/interface.json</code> (additive)</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>3.7</span></span><span class="tg-tx">Add <code>SHIPPED</code> and <code>CELL_KEYS</code> to the host-map table in <code>tests/engine/opencode-host.test.mjs</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>3.8</span></span><span class="tg-tx">Ensure the model tests pass</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 8</div><ul class="tg-files"><li><code>plugins/maister/skills/workflow-engine/scripts/lib/subagents.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/dispatch-model.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/state.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/workflow.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/interface-shapes.mjs</code></li><li><details class="tg-more"><summary><span class="caret">▸</span> 3 more</summary><ul class="tg-files"><li><code>plugins/maister/interface.json</code></li><li><code>tests/engine/opencode-models.test.mjs</code></li><li><code>tests/engine/opencode-host.test.mjs</code></li></ul></details></li></ul></div><div><div class="over">Acceptance criteria 3</div><ul class="t-body">
+<li>The 8 tests pass</li>
+<li>A Claude Code or Copilot <code>subagents</code> block resolves exactly as before</li>
+<li><code>interface.json</code> changes only by the added key</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> deep — a state schema addition at the freeze and a subprocess call with no shell</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 8</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box" data-mark="open">☐</span>3.0 Complete model choice on OpenCode</li>
+</ul>
+<p class="t-read doc-col"><strong>3.1</strong></p>
+<ul class="t-body">
+<li>Nothing set: the base agent and no model</li>
+<li>Tier, agent and step settings apply in that precedence, naming copies <code>maister-&lt;agent&gt;--&lt;slug&gt;</code></li>
+<li>An unlisted model gives one warning at the freeze, is recorded in <code>orchestrator.options.models_unavailable</code>, and dispatches the base agent</li>
+<li>Effort is never printed</li>
+<li>An invalid cell is refused (a Claude alias, a Copilot id with no provider, whitespace)</li>
+<li><code>explore</code> stays on OpenCode&#39;s own setting and gets the <code>agent.explore.model</code> note</li>
+<li>Audit finding 11: two configured models with the same slug are refused, and the message names both</li>
+</ul>
+<p class="t-read doc-col"><strong>3.8</strong></p>
+<ul class="t-body">
+<li>Run ONLY <code>opencode-models.test.mjs</code> and <code>opencode-host.test.mjs</code></li>
+</ul>
+</div></details>
+</div>
+</article>
+<article class="tg-card todo">
+<div class="tg-strip"><span class="over">Group 4 · wave 4 · to run</span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-4-delegation-and-dispatch-names">Delegation and dispatch names</h3>
+<div class="tg-meta"><span class="pill">deep</span><span>after <a href="#task-group-3-models-on-opencode">3</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-4">4</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-5">5</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-12">12</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-19">19</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-23">23</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 8</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>4.1</span></span><span class="tg-tx">Write 8 focused tests in <code>tests/engine/opencode-delegation.test.mjs</code> on a <code>hostTree(&#39;opencode&#39;)</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>4.2</span></span><span class="tg-tx"><code>state.mjs:4008-4031</code> <code>seedDelegation</code> and <code>hostDepth</code>: opencode is <code>inline</code>, depth 1, source <code>opencode default</code>, reason <code>OPENCODE_REASON</code>; the depth variable is read on claude only, through <code>host-env.mjs</code>. Add <code>frozenHost(delegation)</code> beside the existing <code>frozenOnCopilot</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>4.3</span></span><span class="tg-tx"><code>runner.mjs:428-430</code>: inline with the host&#39;s reason when frozen on Copilot or OpenCode. <code>brief.mjs:128-129</code> <code>runHost</code> uses <code>frozenHost</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>4.4</span></span><span class="tg-tx"><code>node-brief.mjs:945-949</code> <code>dispatchName</code> prints <code>maister-&lt;agent&gt;</code>, or <code>opencodeCopyId(agent, model)</code> for a set and available model; the built-ins of <code>graph.mjs:140</code> print as <code>explore</code> and <code>general</code>. <code>modelText</code> (<code>:691-700</code>) prints the <code>dispatch-model</code> opencode form</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>4.5</span></span><span class="tg-tx">Tool words per host: <code>node-brief.mjs:237-238</code> <code>SCHEMES</code>, <code>:737</code>, <code>:935</code> and <code>state.mjs:6206</code> print &quot;subagent tool&quot; and &quot;skill tool&quot; on opencode. A <code>skill:</code> step&#39;s printed name is <code>maister-&lt;skill&gt;</code> there</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>4.6</span></span><span class="tg-tx"><code>state.mjs:6194</code> <code>assertDelegates</code> compares names through <code>bareAgent</code>, with built-ins case-folded. <code>mockup-studio/scripts/turn.mjs:413</code> prints the command as each host spells it</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>4.7</span></span><span class="tg-tx">Add the tool-word table and the delegation reason table to the host-map table test</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>4.8</span></span><span class="tg-tx">Ensure the delegation tests pass</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 7</div><ul class="tg-files"><li><code>plugins/maister/skills/workflow-engine/scripts/lib/state.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/runner.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/brief.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/node-brief.mjs</code></li><li><code>plugins/maister/skills/mockup-studio/scripts/turn.mjs</code></li><li><details class="tg-more"><summary><span class="caret">▸</span> 2 more</summary><ul class="tg-files"><li><code>tests/engine/opencode-delegation.test.mjs</code></li><li><code>tests/engine/opencode-host.test.mjs</code></li></ul></details></li></ul></div><div><div class="over">Acceptance criteria 2</div><ul class="t-body">
+<li>The 8 tests pass</li>
+<li>On Claude Code and Copilot, dispatch names, tool words and delegation mode print exactly as before</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> deep — delegation mode and the delegate check are shared across every host</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 8</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box" data-mark="open">☐</span>4.0 Complete delegation and dispatch names on OpenCode</li>
+</ul>
+<p class="t-read doc-col"><strong>4.1</strong></p>
+<ul class="t-body">
+<li>The freeze is inline at depth 1, source <code>opencode default</code>, with <code>OPENCODE_REASON</code></li>
+<li><code>runHost</code> returns opencode through <code>frozenHost</code>; the runner goes inline</li>
+<li><code>dispatchName</code>: <code>maister-&lt;agent&gt;</code>, a copy id for a set and available model, <code>explore</code> and <code>general</code> for the built-ins</li>
+<li><code>modelText</code> prints the <code>agent &lt;id&gt;</code> form with no effort</li>
+<li>The tool words are &quot;subagent tool&quot; and &quot;skill tool&quot;; a <code>skill:</code> step prints <code>maister-&lt;skill&gt;</code></li>
+<li><code>assertDelegates</code> accepts a prefixed name, a copy id and <code>explore</code></li>
+<li><code>turn.mjs</code> prints <code>/maister-mockup-studio</code></li>
+</ul>
+<p class="t-read doc-col"><strong>4.8</strong></p>
+<ul class="t-body">
+<li>Run ONLY <code>opencode-delegation.test.mjs</code> and <code>opencode-host.test.mjs</code></li>
+</ul>
+</div></details>
+</div>
+</article>
+<article class="tg-card todo">
+<div class="tg-strip"><span class="over">Group 5 · wave 5 · to run</span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-5-the-opencode-question-profile-and-records">The OpenCode question profile and records</h3>
+<div class="tg-meta"><span class="pill">deep</span><span>after <a href="#task-group-4-delegation-and-dispatch-names">4</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-6">6</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-10">10</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-19">19</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-23">23</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 9</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>5.1</span></span><span class="tg-tx">Write 8 focused tests in <code>tests/engine/opencode-questions.test.mjs</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>5.2</span></span><span class="tg-tx"><code>checkpoint.mjs:1128-1141</code>: add <code>questionCallOf</code> beside <code>callOf</code> (no preview, <code>multiple</code>, no Other); the revise note at <code>:1180</code> takes the profile</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>5.3</span></span><span class="tg-tx"><code>workflow.mjs</code> <code>PICKERS</code> (<code>:595</code>, <code>:1574-1577</code>, usage <code>:486-487</code>, doc <code>:94-95</code>, <code>:122</code>) gains <code>opencode</code>, allowed with <code>--ask --patch-file</code> too. On a tree whose <code>SHIPPED_HOST</code> is <code>opencode</code>, every form that takes <code>--picker</code> defaults to <code>opencode</code>, so a prose call naming no picker (<code>gates.md:865</code>, <code>in-node-questions.md:225</code>, <code>:236</code>) gets the OpenCode call</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>5.4</span></span><span class="tg-tx">Audit finding 9: <code>workflow.mjs:1695-1720</code> <code>printRichAsk</code>/<code>printCall</code> get an opencode branch. It prints the OpenCode <code>question:</code> line, <code>answerLines</code> with <code>noteCall</code> on <code>--picker=opencode</code>, and <code>questionCallOf</code>, and writes the record through <code>recordAsk</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>5.5</span></span><span class="tg-tx"><code>gate-brief.mjs:255</code>, <code>:554</code>, <code>:890</code>, <code>:919-922</code> gain a third profile, <code>opencode</code>. <code>area-brief.mjs:127-133</code>, <code>:142</code>, <code>decision-areas.mjs:664</code> and <code>question-set.mjs:~410-436</code> gain the <code>opencode</code> form: one question per set entry, <code>multiple</code> for <code>multi_select</code>, ids kept in the record, consecutive calls of at most four in set order</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>5.6</span></span><span class="tg-tx"><code>node-brief.mjs</code>: <code>ASK_FORM</code> (<code>:597</code>) gains <code>opencode: &#39;--ask --picker=opencode&#39;</code>; <code>FOLDED_QUESTION</code> (<code>:604</code>) is true for opencode; <code>:593</code>, <code>:625-627</code> and <code>:666</code> use <code>byHost</code> instead of <code>?? ASK_FORM.claude</code>; <code>foldedQuestion</code> (<code>:646</code>) picks its profile and record per host; <code>askWithLine</code> (<code>:1066</code>) runs on Copilot and OpenCode, each in its tool&#39;s words</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>5.7</span></span><span class="tg-tx"><code>ask-record.mjs</code>: <code>QUESTION_LINE</code> gains opencode (pass the call whole; a dismissed question is asked again; cancelled twice, stop and ask for an interactive session). <code>:75</code>, <code>:84</code> and <code>:111</code> record and retire on opencode. <code>recordAsk</code> writes <code>{calls: [{call, ids, options}]}</code>, and the verb prints <code>askText(call)</code> under the OpenCode <code>question:</code> line. Audit finding 4: each call entry carries a <code>used</code> mark, written atomically</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>5.8</span></span><span class="tg-tx"><code>state.mjs:1665</code> and <code>:5238</code>: answer evidence on Copilot and OpenCode. Declare any new request keys in <code>interface-shapes.mjs</code>, regenerate <code>interface.json</code> (additive), and add <code>ASK_FORM</code>, <code>FOLDED_QUESTION</code> and <code>QUESTION_LINE</code> to the host-map table test</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>5.9</span></span><span class="tg-tx">Ensure the question tests pass</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 13</div><ul class="tg-files"><li><code>plugins/maister/skills/workflow-engine/scripts/lib/checkpoint.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/workflow.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/gate-brief.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/area-brief.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/decision-areas.mjs</code></li><li><details class="tg-more"><summary><span class="caret">▸</span> 8 more</summary><ul class="tg-files"><li><code>plugins/maister/skills/workflow-engine/scripts/lib/question-set.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/node-brief.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/ask-record.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/state.mjs</code></li><li><code>plugins/maister/skills/workflow-engine/scripts/lib/interface-shapes.mjs</code></li><li><code>plugins/maister/interface.json</code></li><li><code>tests/engine/opencode-questions.test.mjs</code></li><li><code>tests/engine/opencode-host.test.mjs</code></li></ul></details></li></ul></div><div><div class="over">Acceptance criteria 3</div><ul class="t-body">
+<li>The 8 tests pass</li>
+<li>The <code>rich</code> and <code>plain</code> profiles print exactly as before</li>
+<li>No <code>?? claude</code> fallback is left in the host-keyed lookups this group touches</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> deep — the record of who answered guards the state writer&#39;s refusal</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 9</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box" data-mark="open">☐</span>5.0 Complete the opencode question profile</li>
+</ul>
+<p class="t-read doc-col"><strong>5.1</strong></p>
+<ul class="t-body">
+<li><code>questionCallOf</code>: no preview, <code>multiple</code>, no Other, recommended option first with &quot;(Recommended)&quot;</li>
+<li>Every <code>--picker</code>-taking form (<code>gate-brief --ask</code>, <code>--ask --note</code>, <code>--ask --patch-file</code>, <code>--json</code>; <code>area-brief --ask</code>, <code>--json</code>) defaults to <code>opencode</code> on an opencode tree</li>
+<li>A question set of six prints two consecutive calls (4 + 2), in set order</li>
+<li><code>.ask.json</code> is <code>{calls: [{call, ids, options}]}</code>, and each call&#39;s <code>used</code> mark is written atomically</li>
+<li>Answer evidence is read on opencode</li>
+<li>Audit finding 9: <code>printRichAsk</code> on opencode prints the OpenCode <code>question:</code> line, <code>answerLines</code> with <code>noteCall</code> on <code>--picker=opencode</code>, <code>questionCallOf</code>, and writes the record</li>
+<li><code>foldedQuestion</code> and <code>askWithLine</code> take their opencode form</li>
+</ul>
+<p class="t-read doc-col"><strong>5.9</strong></p>
+<ul class="t-body">
+<li>Run ONLY <code>opencode-questions.test.mjs</code> and <code>opencode-host.test.mjs</code></li>
+</ul>
+</div></details>
+</div>
+</article>
+<article class="tg-card todo">
+<div class="tg-strip"><span class="over">Group 6 · wave 6 · to run</span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-6-hook-logic-as-exported-functions">Hook logic as exported functions</h3>
+<div class="tg-meta"><span class="pill">deep</span><span>after <a href="#task-group-1-opencode-232-spike">1</a> <a href="#task-group-5-the-opencode-question-profile-and-records">5</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-8">8</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-9">9</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-10">10</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-18">18</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-23">23</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 7</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>6.1</span></span><span class="tg-tx">Write 8 focused tests in <code>tests/engine/hook-exports.test.mjs</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>6.2</span></span><span class="tg-tx"><code>lib/stdin.mjs</code>: add a main-module helper that compares the real path of the module with the real path of <code>process.argv[1]</code>; each hook script runs its stdin entry only through it</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>6.3</span></span><span class="tg-tx"><code>block-destructive-commands.mjs</code>: export <code>judge({agent, command, host})</code>. Claude Code and Copilot keep the <code>maister:</code> prefix and today&#39;s forms. On opencode the prefix is <code>maister-</code>, the bare name strips a <code>--&lt;slug&gt;</code> suffix, and the PowerShell and cmd forms of requirement 9 are added. The whitelist is unchanged</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>6.4</span></span><span class="tg-tx"><code>skill-invocation-reminder.mjs</code> exports <code>sessionRules(pluginRoot)</code>; <code>post-compact-reminder.mjs</code> exports <code>compactReminder(pluginRoot)</code> and <code>forgetConventions(project, session)</code>. Each reminder text stays in its own file, so the gate-rule lint counts (8 full, 10 tail) are unchanged</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>6.5</span></span><span class="tg-tx"><code>hand-over-question.mjs</code> exports <code>signature</code>, <code>freshRecords</code> and <code>handOver</code>, with a call-shape parameter for OpenCode&#39;s calls. Audit finding 4: the <code>used: true</code> mark goes on the call&#39;s entry in <code>.ask.json</code>, written atomically; calls with the same signature match in set order, first unused first; the record is renamed to <code>.ask.used.json</code> once every call is used</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>6.6</span></span><span class="tg-tx"><code>record-question-outcome.mjs</code> exports <code>noteOf</code>, <code>typedOf</code>, <code>tiedRuns</code> and <code>writeNote</code>, plus an OpenCode result reader for the shapes group 1 recorded. Audit finding 4: on opencode, a call&#39;s note merges with a current note tied to the same <code>.ask.json</code> (<code>questions</code>, <code>answers</code> and <code>typed</code> unioned). The outcome stays <code>person</code> only while every answered call was a person&#39;s; one dismissal, cancellation or failure makes it <code>none</code>. After a hand-over, the record matches its call by question text</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>6.7</span></span><span class="tg-tx">Ensure the hook tests pass</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 7</div><ul class="tg-files"><li><code>plugins/maister/lib/stdin.mjs</code></li><li><code>plugins/maister/hooks/block-destructive-commands.mjs</code></li><li><code>plugins/maister/hooks/skill-invocation-reminder.mjs</code></li><li><code>plugins/maister/hooks/post-compact-reminder.mjs</code></li><li><code>plugins/maister/hooks/hand-over-question.mjs</code></li><li><details class="tg-more"><summary><span class="caret">▸</span> 2 more</summary><ul class="tg-files"><li><code>plugins/maister/hooks/record-question-outcome.mjs</code></li><li><code>tests/engine/hook-exports.test.mjs</code></li></ul></details></li></ul></div><div><div class="over">Acceptance criteria 3</div><ul class="t-body">
+<li>The 8 tests pass; <code>hooks.test.mjs</code> and the bash shell smoke pass unchanged</li>
+<li>No hook script changes its stdin behaviour on Claude Code or Copilot</li>
+<li>The gate-rule lint still counts 8 full copies and 10 tails</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> deep — the guard is a safety boundary, and the shell smoke runs these scripts from paths holding a space</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 7</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box" data-mark="open">☐</span>6.0 Complete the hook exports</li>
+</ul>
+<p class="t-read doc-col"><strong>6.1</strong></p>
+<ul class="t-body">
+<li><code>judge</code> with host claude or copilot matches the script on <code>maister:</code> agents and does not refuse the Windows forms</li>
+<li><code>judge</code> with host opencode refuses <code>maister-</code> agents and their copies, judged as the base agent, on the POSIX forms, on <code>Remove-Item</code> and its aliases with recurse and force switches in any order or prefix, and on <code>rd</code>/<code>rmdir /s</code> and <code>del</code>/<code>erase /s</code> with <code>/q</code> or <code>/f</code>, also inside <code>cmd /c</code> and <code>powershell -Command</code></li>
+<li><code>judge</code> lets <code>maister-test-suite-runner</code> and its copy through</li>
+<li><code>sessionRules</code> and <code>compactReminder</code> equal the scripts&#39; output; <code>forgetConventions</code> removes the marker</li>
+<li><code>handOver</code> acts only on a fresh matching record, and only once. Audit finding 4: calls with the same signature match in set order, first unused first</li>
+<li>Audit finding 4: two pages both answered give a merged <code>person</code> note covering both; page 1 dismissed and page 2 answered give <code>none</code></li>
+</ul>
+<p class="t-read doc-col"><strong>6.7</strong></p>
+<ul class="t-body">
+<li>Run ONLY <code>hook-exports.test.mjs</code>, plus the unchanged <code>tests/engine/hooks.test.mjs</code> and <code>node tests/shell-smoke.mjs --shell=bash</code>, which the spec requires to pass unchanged</li>
+</ul>
+</div></details>
+</div>
+</article>
+<article class="tg-card todo">
+<div class="tg-strip"><span class="over">Group 7 · wave 3 · to run</span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-7-opencode-build-core-registry-and-commands">OpenCode build core, registry and commands</h3>
+<div class="tg-meta"><span class="pill">standard</span><span>after <a href="#task-group-1-opencode-232-spike">1</a> <a href="#task-group-2-engine-host-foundation-and-environment">2</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-1">1</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-2">2</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-3">3</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-11">11</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-13">13</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 9</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>7.1</span></span><span class="tg-tx">Write 8 focused tests in <code>tests/engine/opencode-build.test.mjs</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>7.2</span></span><span class="tg-tx"><code>platforms/opencode/build.mjs</code> CLI (<code>--out</code>, <code>--baseline</code>, <code>--require-baseline</code>) and guards, ported from <code>build.sh</code> 42-104. It never replaces the source, a folder inside or holding it, or a non-empty folder that is not an OpenCode build, and it refuses a source file that already holds its placeholder</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>7.3</span></span><span class="tg-tx">Staging: copy to <code>&lt;out&gt;.building-&lt;pid&gt;</code>; after every check passes, rename <code>&lt;out&gt;</code> to <code>&lt;out&gt;.previous-&lt;pid&gt;</code>, rename staging to <code>&lt;out&gt;</code>, then delete the previous folder. Roll back on a failed second rename; on an earlier failure, remove staging. Audit finding 5: every absolute path the build writes (markdown, <code>registry.json</code>, the last printed line) is the final <code>&lt;out&gt;</code>, never the staging folder</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>7.4</span></span><span class="tg-tx">Drop <code>hooks/hooks.json</code>, <code>hooks/display.mjs</code>, <code>hooks/edition-check.mjs</code>, <code>types/</code>, <code>tsconfig.json</code> and the source <code>interface.json</code>. Strip CR from every <code>*.md</code>. Copy <code>plugin.mjs</code>, <code>jobs.mjs</code>, <code>install.mjs</code> and <code>README.md</code> from <code>platforms/opencode/</code>; a missing one stops the build. Create <code>jobs.mjs</code> and <code>install.mjs</code> as header-only modules, filled in by groups 9 and 10. Write <code>platforms/opencode/README.md</code>: install, update, remove, the first command, and where the documentation lives, citing no repository <code>docs/</code> path</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>7.5</span></span><span class="tg-tx">The manifest description is rewritten for OpenCode; <code>SHIPPED_HOST</code> is rewritten to <code>&#39;opencode&#39;</code> and asserted. Further asserts: <code>plugin.mjs</code> imports only <code>@opencode/plugin</code> and relative modules, and no kept hook script starts a process</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>7.6</span></span><span class="tg-tx">Names: frontmatter <code>name:</code> becomes <code>maister-&lt;name&gt;</code>; <code>/maister:&lt;name&gt;</code>, <code>maister:&lt;agent&gt;</code> and <code>maister:&lt;skill&gt;</code> become <code>maister-&lt;name&gt;</code>; a <code>maister:</code> form naming nothing shipped stops the build. Generate <code>commands/&lt;skill&gt;.md</code> for the 16 user-startable skills (load <code>maister-&lt;skill&gt;</code> with the <code>skill</code> tool; the typed arguments go as a block of their own, word for word); a collision with a source command stops the build. Write <code>registry.json</code> with the internal description, and check that every agent&#39;s <code>skills:</code> preload names a shipped skill</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>7.7</span></span><span class="tg-tx">Interface: <code>node tools/interface.mjs --root &lt;staging&gt;</code> with the baseline; the last printed line is <code>Install: node &lt;absolute out&gt;/install.mjs</code> with forward slashes. Group 8&#39;s <code>quoteRoot</code> quotes it</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>7.8</span></span><span class="tg-tx"><code>tests/helpers.mjs</code>: <code>variantRoot(kind = &#39;copilot&#39;)</code> keeps Copilot&#39;s behaviour; <code>variantRoot(&#39;opencode&#39;)</code> reads <code>MAISTER_TEST_OPENCODE_VARIANT</code>, checks for <code>registry.json</code>, or else builds into a temp folder</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>7.9</span></span><span class="tg-tx">Ensure the build core tests pass</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 6</div><ul class="tg-files"><li><code>platforms/opencode/build.mjs</code></li><li><code>platforms/opencode/jobs.mjs</code></li><li><code>platforms/opencode/install.mjs</code></li><li><code>platforms/opencode/README.md</code></li><li><code>tests/helpers.mjs</code></li><li><details class="tg-more"><summary><span class="caret">▸</span> 1 more</summary><ul class="tg-files"><li><code>tests/engine/opencode-build.test.mjs</code></li></ul></details></li></ul></div><div><div class="over">Acceptance criteria 3</div><ul class="t-body">
+<li>The 8 tests pass</li>
+<li><code>node platforms/opencode/build.mjs</code> builds into <code>dist/opencode/</code> with Node and no bash; <code>platforms/copilot-cli/build.sh</code> is untouched</li>
+<li>A failed build never leaves a half-converted tree</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> standard — new behaviour in one layer, porting <code>build.sh</code>&#39;s rules</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 9</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box" data-mark="open">☐</span>7.0 Complete the build core</li>
+</ul>
+<p class="t-read doc-col"><strong>7.1</strong></p>
+<ul class="t-body">
+<li>Names are prefixed; there are 16 generated commands plus the 5 source commands</li>
+<li>The six internal skills are marked <code>internal</code> and get no command</li>
+<li><code>registry.json</code> holds its fields; the dropped files are absent; <code>lib/host.mjs</code> reads <code>&#39;opencode&#39;</code>; the manifest keeps its name and version</li>
+<li>Unsafe output paths are refused</li>
+<li>A refused unknown construct leaves the earlier build intact</li>
+<li>Audit finding 5: no shipped file holds <code>.building-</code>, and every absolute path written is the final output folder</li>
+<li>CRLF input is built correctly</li>
+<li>A preload naming no shipped skill, and a command-name collision, each stop the build</li>
+</ul>
+<p class="t-read doc-col"><strong>7.9</strong></p>
+<ul class="t-body">
+<li>Run ONLY <code>opencode-build.test.mjs</code></li>
+</ul>
+</div></details>
+</div>
+</article>
+<article class="tg-card todo">
+<div class="tg-strip"><span class="over">Group 8 · wave 7 · to run</span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-8-build-prose-rewrites-passages-and-survival-checks">Build prose rewrites, passages and survival checks</h3>
+<div class="tg-meta"><span class="pill">deep</span><span>after <a href="#task-group-6-hook-logic-as-exported-functions">6</a> <a href="#task-group-7-opencode-build-core-registry-and-commands">7</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-1">1</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-4">4</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-5">5</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-6">6</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-7">7</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-14">14</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-17">17</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-19">19</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-21">21</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 8</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>8.1</span></span><span class="tg-tx">Append 8 focused tests to <code>tests/engine/opencode-build.test.mjs</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>8.2</span></span><span class="tg-tx">Anchored rewrites with survival checks naming file, line and construct: Tools (<code>question</code>, <code>skill</code>, <code>subagent</code>, <code>shell</code>, <code>websearch</code>/<code>webfetch</code>, <code>explore</code>, <code>general</code>; &quot;Git Bash&quot; left alone), Waiting (decision wait-for-subagents), Plan mode in <code>quick-plan/SKILL.md</code> and <code>quick-bugfix/SKILL.md</code> (ported from <code>build.sh</code> 244-267), and Instructions file (<code>CLAUDE.md</code> and <code>.claude/CLAUDE.md</code> become <code>AGENTS.md</code>)</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>8.3</span></span><span class="tg-tx">Plugin root, following audit finding 3: <code>${CLAUDE_PLUGIN_ROOT}</code> and <code>$CLAUDE_PLUGIN_ROOT</code> become the final absolute <code>&lt;out&gt;</code> with forward slashes. A path is quoted only when the root holds whitespace, and only where it is the argument to <code>node</code> in a code span or a fenced line; the quotes wrap the whole path token, up to the next whitespace or closing backtick, never the root alone. Everywhere else the path is written bare. One function, <code>quoteRoot</code>, holds the quote character and cmd behaviour in one table entry</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>8.4</span></span><span class="tg-tx">Host variables in references (<code>gates.md:586</code>, <code>grammar.md:275</code>, <code>writing-state.md:209-212</code>); any other <code>CLAUDE_*</code> name in markdown stops the build. Reminder text in <code>skill-invocation-reminder.mjs</code>: the delegation phrase and the permission-mode list. Engine flags: <code>--host=claude</code> becomes <code>--host=opencode</code>, <code>--picker=rich</code> becomes <code>--picker=opencode</code>, and the dispatch phrase gets one anchored rule per wording (the eleven sites the audit&#39;s recommendation 5 lists), with its survival check. Install lines at <code>workflow-engine/SKILL.md:252-254</code>; no <code>/plugin</code> form may survive</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>8.5</span></span><span class="tg-tx">Drop every agent <code>model:</code> line. Add the no-web-search line of requirement 14 to <code>agents/information-gatherer.md</code> and <code>agents/research-planner.md</code>. Write <code>platforms/opencode/init-subagents.yml</code> (the same <code>agents</code> and <code>workflows</code> structure, commented-out <code>opencode: &lt;provider&gt;/&lt;model&gt;[#&lt;variant&gt;]</code> tier lines, no model name), and replace the fenced block at <code>init/SKILL.md:152-200</code> with it; a missing anchor stops the build</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>8.6</span></span><span class="tg-tx">Write <code>platforms/opencode/passages.json</code>, following audit finding 7: the fifteen rich picker passages in eight files, keyed by file and ordinal, each &quot;keep with rewrites&quot; or &quot;replace with the text in the row&quot;. Host passages: question-shape passages keep <code>claude-code</code>; message-sharing and delegation passages keep <code>copilot</code>. Following audit finding 1, it also lists as line rows, each with its rewrite, the unmarked lines that tell the session to write or pass a preview: <code>product-design/references/interaction-patterns.md:84</code>, <code>:154</code> and <code>:183</code>. A line row whose anchor is gone stops the build</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>8.7</span></span><span class="tg-tx">Preview survival check, following audit finding 1: it covers the kept rich passages only, and no kept passage may hold <code>preview</code> unless its row allows it. Text describing the <code>rich</code> profile, workflow-author&#39;s <code>preview</code> command and mockup-studio&#39;s preview turn stays as written</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>8.8</span></span><span class="tg-tx">Ensure the rewrite tests pass</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 4</div><ul class="tg-files"><li><code>platforms/opencode/build.mjs</code></li><li><code>platforms/opencode/passages.json</code></li><li><code>platforms/opencode/init-subagents.yml</code></li><li><code>tests/engine/opencode-build.test.mjs</code></li></ul></div><div><div class="over">Acceptance criteria 3</div><ul class="t-body">
+<li>The 8 tests pass</li>
+<li><code>node platforms/opencode/build.mjs</code> finishes on the current source; no source markdown file is edited</li>
+<li>The quoting follows the recorded choice on audit finding 2, or the group has stopped with that decision returned</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> deep — about forty anchored rewrites whose survival checks are brittle against source wording</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 8</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box" data-mark="open">☐</span>8.0 Complete the build rewrites</li>
+</ul>
+<p class="t-read doc-col"><strong>8.1</strong></p>
+<ul class="t-body">
+<li>Tool, waiting, plan-mode and instructions-file rewrites hold; &quot;Git Bash&quot; survives</li>
+<li>The three reference lines name the OpenCode facts; the reminder text and engine flags are rewritten; the 2.x install fallback lines are rewritten; no agent keeps a <code>model:</code> line</li>
+<li>Audit finding 7: the fifteen rich picker passages in eight files each have a row; an unlisted passage stops the build, and so does a row whose passage is gone</li>
+<li>Audit finding 1: workflow-author&#39;s <code>preview &lt;name&gt;</code> survives, and an unlisted &quot;pass every preview&quot; line inside a kept passage stops the build</li>
+<li>The init block is replaced; the research lines are added</li>
+<li>Audit finding 3: a root holding whitespace is quoted as one token, <code>&#39;&lt;root&gt;/skills/…&#39;</code>; a root without whitespace is written unquoted; a path that is not a <code>node</code> argument is written bare</li>
+<li>Space-in-path build: a rewritten command is run from a build folder whose path holds a space, under bash, PowerShell and cmd. Audit finding 10: each shell&#39;s check runs where that shell exists, and is skipped otherwise with one printed line. The cmd part reads the same quoting entry as <code>quoteRoot</code>, so it follows whichever option of audit finding 2 you choose</li>
+</ul>
+<p class="t-read doc-col"><strong>8.3</strong></p>
+<ul class="t-body">
+<li>Before writing that entry, read the choice on audit finding 2 recorded in the run. If none is recorded, stop the group and return a decision a person has to make, naming the audit&#39;s two options</li>
+</ul>
+<p class="t-read doc-col"><strong>8.8</strong></p>
+<ul class="t-body">
+<li>Run ONLY <code>opencode-build.test.mjs</code></li>
+</ul>
+</div></details>
+</div>
+</article>
+<article class="tg-card todo">
+<div class="tg-strip"><span class="over">Group 9 · wave 8 · to run</span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-9-plugin-entry-and-its-jobs">Plugin entry and its jobs</h3>
+<div class="tg-meta"><span class="pill">deep</span><span>after <a href="#task-group-3-models-on-opencode">3</a> <a href="#task-group-5-the-opencode-question-profile-and-records">5</a> <a href="#task-group-6-hook-logic-as-exported-functions">6</a> <a href="#task-group-8-build-prose-rewrites-passages-and-survival-checks">8</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-3">3</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-5">5</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-6">6</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-7">7</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-8">8</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-9">9</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-10">10</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-20">20</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 7</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>9.1</span></span><span class="tg-tx">Write 8 focused tests in <code>tests/engine/opencode-plugin.test.mjs</code>, run against <code>variantRoot(&#39;opencode&#39;)</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>9.2</span></span><span class="tg-tx"><code>jobs.mjs</code> registration: read <code>registry.json</code>. Skills get <code>autoinvoke: true</code> and their body. Agents get <code>mode: subagent</code>, their body as <code>system</code>, their description, permissions denying the <code>subagent</code> tool, no model, and their preloaded skills appended. Hidden copies are taken from <code>.maister/config.yml</code>, every overlay and its profiles, the handed-in ladder and the frozen <code>subagents</code> of unfinished runs, through <code>opencodeModelsOf</code> and <code>opencodeCopyId</code>. A colliding id gets one log line</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>9.3</span></span><span class="tg-tx">Session instructions and compaction: <code>sessionRules</code> plus one OpenCode paragraph. It holds the wait rule, the dismissal rule, and, following audit finding 3, the sentence &quot;when the plugin root holds whitespace, quote every path under it as one single-quoted word&quot;, using the quote character group 8 settled. After compaction, <code>compactReminder</code>, then <code>forgetConventions</code> where <code>.maister/tasks</code> exists</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>9.4</span></span><span class="tg-tx">Guard job: a shell evaluation by a <code>maister-</code> agent calls <code>judge({agent, command, host: &#39;opencode&#39;})</code>; a refusal returns <code>effect: &quot;deny&quot;</code> with the guard&#39;s message; an unreadable command is denied; every other evaluation passes untouched</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>9.5</span></span><span class="tg-tx">Shell environment job; hand-over job (question tool <code>execute.before</code>, main session only, through <code>handOver</code>); answer-record job (<code>execute.after</code> and failure, through the merging <code>noteOf</code> and <code>writeNote</code>). No note is written when group 1 found no readable answer</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>9.6</span></span><span class="tg-tx"><code>plugin.mjs</code>: one <code>Plugin.define</code> from <code>@opencode/plugin</code> mapping each event group 1 recorded to one job. Every job fails open except the guard</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>9.7</span></span><span class="tg-tx">Ensure the plugin tests pass</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 3</div><ul class="tg-files"><li><code>platforms/opencode/plugin.mjs</code></li><li><code>platforms/opencode/jobs.mjs</code></li><li><code>tests/engine/opencode-plugin.test.mjs</code></li></ul></div><div><div class="over">Acceptance criteria 3</div><ul class="t-body">
+<li>The 8 tests pass</li>
+<li><code>plugin.mjs</code> imports only <code>@opencode/plugin</code> and relative modules; neither it nor <code>jobs.mjs</code> uses <code>child_process</code></li>
+<li>Every job except the guard fails open</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> deep — the guard and the answer record are safety boundaries running in-process in OpenCode</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 7</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box" data-mark="open">☐</span>9.0 Complete the plugin entry and jobs</li>
+</ul>
+<p class="t-read doc-col"><strong>9.1</strong></p>
+<ul class="t-body">
+<li>The guard refuses each POSIX, PowerShell and cmd form for a <code>maister-</code> subagent and its copy, and denies a <code>maister-</code> shell call whose command cannot be read</li>
+<li>The guard lets <code>maister-test-suite-runner</code>, its copy, the main session and non-Maister agents through</li>
+<li>Reminders are placed at start and after compaction, and the marker is removed; the OpenCode paragraph holds the wait rule, the dismissal rule and audit finding 3&#39;s quoting sentence</li>
+<li>Shell environment: <code>MAISTER_SESSION_ID</code> is set only when the id matches <code>SESSION_ID</code>; <code>MAISTER_OPENCODE_BIN</code> is set</li>
+<li>The hand-over acts only on a fresh matching record, once</li>
+<li>Answer notes are written for a person&#39;s answer, a dismissal and a cancellation. Audit finding 4: two pages answered are covered; page 1 dismissed with page 2 answered gives <code>none</code></li>
+<li>Registration records include hidden copies, among them a copy for a model named only in an overlay; a colliding id is logged</li>
+<li><code>docs-operator</code>&#39;s <code>system</code> text holds <code>docs-manager</code>&#39;s body</li>
+</ul>
+<p class="t-read doc-col"><strong>9.7</strong></p>
+<ul class="t-body">
+<li>Run ONLY <code>opencode-plugin.test.mjs</code></li>
+</ul>
+</div></details>
+</div>
+</article>
+<article class="tg-card todo">
+<div class="tg-strip"><span class="over">Group 10 · wave 4 · to run</span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-10-install-script">Install script</h3>
+<div class="tg-meta"><span class="pill">standard</span><span>after <a href="#task-group-1-opencode-232-spike">1</a> <a href="#task-group-7-opencode-build-core-registry-and-commands">7</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-2">2</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-11">11</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 6</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>10.1</span></span><span class="tg-tx">Write 7 focused tests in <code>tests/engine/opencode-install.test.mjs</code> with <code>--config-dir</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>10.2</span></span><span class="tg-tx">Modes <code>install</code> (the default), <code>update</code> and <code>remove</code>. Configuration directory: <code>--config-dir</code>, else <code>opencode debug paths</code> (<code>execFile</code>, no shell), else <code>$XDG_CONFIG_HOME/opencode</code>, else <code>~/.config/opencode</code>. Use <code>opencode.jsonc</code> if present, else <code>opencode.json</code>, created as <code>{ &quot;plugin&quot;: [&lt;entry&gt;] }</code> when absent</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>10.3</span></span><span class="tg-tx">An earlier OpenCode Maister is any entry pointing into a folder whose <code>.claude-plugin/plugin.json</code> is named <code>maister</code> and whose <code>lib/host.mjs</code> reads <code>opencode</code>. Following audit finding 8: the new entry takes the place of the first earlier entry, the other earlier entries are removed, and an entry already equal to the new one is left untouched</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>10.4</span></span><span class="tg-tx">Text-level edit of the <code>plugin</code> array, so comments and formatting survive; write through a temporary file and a rename. An unsafe shape changes nothing and prints the exact entry to add by hand. The entry uses the spelling group 1 recorded</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>10.5</span></span><span class="tg-tx">Output: what was removed and added, then &quot;restart OpenCode&quot;. <code>remove</code> also names <code>opencode plugin remove &lt;entry&gt;</code> as the alternative when group 1 found it works. Never touch <code>~/.claude</code>, a project, or anything else</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>10.6</span></span><span class="tg-tx">Ensure the install tests pass</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 2</div><ul class="tg-files"><li><code>platforms/opencode/install.mjs</code></li><li><code>tests/engine/opencode-install.test.mjs</code></li></ul></div><div><div class="over">Acceptance criteria 2</div><ul class="t-body">
+<li>The 7 tests pass</li>
+<li>The script spawns only <code>opencode debug paths</code>, without a shell</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> standard — edits one user configuration file through a temporary file</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 6</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box" data-mark="open">☐</span>10.0 Complete the install script</li>
+</ul>
+<p class="t-read doc-col"><strong>10.1</strong></p>
+<ul class="t-body">
+<li>Audit finding 8: installing twice is byte-identical, including when another plugin&#39;s entry follows Maister&#39;s</li>
+<li>An earlier Maister entry is replaced in place</li>
+<li>Comments and other entries survive</li>
+<li>A fake <code>~/.claude/skills/maister</code> is untouched</li>
+<li>Remove leaves no Maister entry</li>
+<li>An entry whose folder is gone is left in place, and its text and the manual removal line are printed</li>
+<li>An unsafe file shape changes nothing and prints the manual line</li>
+</ul>
+<p class="t-read doc-col"><strong>10.6</strong></p>
+<ul class="t-body">
+<li>Run ONLY <code>opencode-install.test.mjs</code></li>
+</ul>
+</div></details>
+</div>
+</article>
+<article class="tg-card todo">
+<div class="tg-strip"><span class="over">Group 11 · wave 9 · to run</span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-11-make-opencode-lint-and-ci">Make, OpenCode lint and CI</h3>
+<div class="tg-meta"><span class="pill">standard</span><span>after <a href="#task-group-5-the-opencode-question-profile-and-records">5</a> <a href="#task-group-8-build-prose-rewrites-passages-and-survival-checks">8</a> <a href="#task-group-9-plugin-entry-and-its-jobs">9</a> <a href="#task-group-10-install-script">10</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-1">1</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-15">15</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-22">22</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-23">23</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 6</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>11.1</span></span><span class="tg-tx">Write 5 focused tests in <code>tests/engine/opencode-lint.test.mjs</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>11.2</span></span><span class="tg-tx"><code>tests/opencode-lint.mjs --variant=&lt;dir&gt;</code> with every check listed in the spec. Audit finding 6: the Claude-only tool-name check and the picker/host-marker check cover only shipped markdown, <code>registry.json</code>, the generated commands and the two rewritten reminder scripts. The containment, scratch-file and search-scope sentences are read from the Makefile&#39;s <code>CONTAINMENT</code>, <code>SCRATCH</code> and <code>SEARCH</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>11.3</span></span><span class="tg-tx">Makefile: <code>OPENCODE_VARIANT ?= dist/opencode</code>. <code>build</code> runs <code>node platforms/opencode/build.mjs --out &quot;$(OPENCODE_VARIANT)&quot;</code> after Copilot&#39;s build, so its install line prints last. <code>validate</code> builds it, then runs <code>tests/opencode-lint.mjs</code> and the five <code>--variant=</code> lints on it. <code>test</code> builds a scratch OpenCode copy beside Copilot&#39;s and exports <code>MAISTER_TEST_OPENCODE_VARIANT</code>. <code>clean</code> removes both builds</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>11.4</span></span><span class="tg-tx"><code>.github/workflows/test.yml</code>: the Linux job gets the OpenCode build through <code>make build</code>, <code>make validate</code> and <code>make test</code>. The Windows job gets a build step with <code>cygpath -m &quot;$RUNNER_TEMP&quot;</code> that exports <code>MAISTER_TEST_OPENCODE_VARIANT</code>, and a lint step. Audit finding 10: the Windows job runs the space-in-path build test&#39;s bash, PowerShell and cmd checks. The publish job and <code>release.yml</code> are untouched</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>11.5</span></span><span class="tg-tx">Run <code>make build</code> (on Windows without make, the Makefile&#39;s node commands) and commit the regenerated <code>plugins/maister/interface.json</code>; check its diff from the base commit is additive only</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>11.6</span></span><span class="tg-tx">Ensure the lint tests pass</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 5</div><ul class="tg-files"><li><code>Makefile</code></li><li><code>tests/opencode-lint.mjs</code></li><li><code>tests/engine/opencode-lint.test.mjs</code></li><li><code>.github/workflows/test.yml</code></li><li><code>plugins/maister/interface.json</code></li></ul></div><div><div class="over">Acceptance criteria 2</div><ul class="t-body">
+<li>The 5 tests pass and <code>make validate</code> passes with the OpenCode build covered</li>
+<li>Nothing publishes the OpenCode build</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> standard — wiring that mirrors the Copilot build&#39;s make, lint and CI steps</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 6</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box" data-mark="open">☐</span>11.0 Complete Make, lint and CI</li>
+</ul>
+<p class="t-read doc-col"><strong>11.1</strong></p>
+<ul class="t-body">
+<li>The lint passes on a fresh build</li>
+<li>It fails on each planted construct: a Claude tool name in shipped markdown, <code>maister:</code> in <code>registry.json</code>, a <code>model:</code> line in an agent, <code>CLAUDE_PLUGIN_ROOT</code> in markdown, another <code>SHIPPED_HOST</code>, <code>child_process</code> in <code>jobs.mjs</code>, <code>--picker=rich</code> in markdown, a missing containment sentence, a <code>docs/</code> citation</li>
+<li>Audit finding 6: it does not fail on engine <code>.mjs</code> that keeps &quot;Task tool&quot;, <code>general-purpose</code>, <code>--picker=rich</code> or <code>rich-picker</code> on purpose</li>
+</ul>
+<p class="t-read doc-col"><strong>11.6</strong></p>
+<ul class="t-body">
+<li>Run ONLY <code>opencode-lint.test.mjs</code>, then <code>make validate</code> once</li>
+</ul>
+</div></details>
+</div>
+</article>
+<article class="tg-card todo">
+<div class="tg-strip"><span class="over">Group 12 · wave 9 · to run</span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-12-documentation">Documentation</h3>
+<div class="tg-meta"><span class="pill">standard</span><span>after <a href="#task-group-9-plugin-entry-and-its-jobs">9</a> <a href="#task-group-10-install-script">10</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-13">13</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-16">16</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 6</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>12.1</span></span><span class="tg-tx">Write 3 focused tests in <code>tests/engine/opencode-docs.test.mjs</code></span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>12.2</span></span><span class="tg-tx"><code>docs/opencode.md</code>, following <code>docs/copilot.md</code>&#39;s sections:</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>12.3</span></span><span class="tg-tx"><code>README.md</code>: an OpenCode <code>&lt;details&gt;</code> install block, the host comparison retitled for three hosts with an OpenCode column, and a docs-list line. <code>docs/README.md</code>: a row for the guide. <code>docs/configuration.md</code> (<code>:218-248</code>): the <code>opencode</code> cell, linking to the guide&#39;s models section</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>12.4</span></span><span class="tg-tx">Finish <code>platforms/opencode/README.md</code> (no repository <code>docs/</code> path). <code>CONTRIBUTING.md</code>: the OpenCode build, its lint and its tests in the change loop</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>12.5</span></span><span class="tg-tx"><code>CLAUDE.md</code>: the layout (<code>platforms/opencode/</code>, <code>dist/opencode/</code>), the commands table, and a non-obvious-behaviour entry for the OpenCode build and plugin; the gate-rule sentence stays untouched. <code>.claude/rules/plugin-authoring.md</code>: an &quot;OpenCode build compatibility&quot; section (the rewrites, a <code>passages.json</code> row for every new host passage, the lint, source that reads correctly after the renames)</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>12.6</span></span><span class="tg-tx">Ensure the docs tests pass</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 9</div><ul class="tg-files"><li><code>docs/opencode.md</code></li><li><code>README.md</code></li><li><code>docs/README.md</code></li><li><code>docs/configuration.md</code></li><li><code>platforms/opencode/README.md</code></li><li><details class="tg-more"><summary><span class="caret">▸</span> 4 more</summary><ul class="tg-files"><li><code>CONTRIBUTING.md</code></li><li><code>CLAUDE.md</code></li><li><code>.claude/rules/plugin-authoring.md</code></li><li><code>tests/engine/opencode-docs.test.mjs</code></li></ul></details></li></ul></div><div><div class="over">Acceptance criteria 3</div><ul class="t-body">
+<li>The 3 tests pass</li>
+<li>The gate-rule lint counts are unchanged</li>
+<li>The guide covers every item of requirement 16</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> standard — a new English guide whose change list must match what was built</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 6</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box" data-mark="open">☐</span>12.0 Complete the documentation</li>
+</ul>
+<p class="t-read doc-col"><strong>12.1</strong></p>
+<ul class="t-body">
+<li><code>docs/opencode.md</code> lists every command the build generates (21)</li>
+<li>It holds each required section</li>
+<li>Its change list names <code>display.mjs</code> and <code>edition-check.mjs</code> as not carried over</li>
+</ul>
+<p class="t-read doc-col"><strong>12.2</strong></p>
+<ul class="t-body">
+<li>what Maister on OpenCode is and how it differs from Claude Code</li>
+<li>requirements: OpenCode V2 and Node.js 20</li>
+<li>build, install, update and remove, with the remove-mode fallback</li>
+<li>the first run and every command</li>
+<li>answering questions, including a dismissal and <code>opencode run</code></li>
+<li>models: the worked example with the session on Qwen and the reviews and spec audit on a Claude model, and what an unavailable model does</li>
+<li>the guard and its Windows forms</li>
+<li>research without web search</li>
+<li>troubleshooting</li>
+<li>the change list of every converted part, saying why <code>display.mjs</code> and <code>edition-check.mjs</code> are not carried over</li>
+<li>the build-folder-with-a-space note, written to the choice recorded on audit finding 2</li>
+</ul>
+<p class="t-read doc-col"><strong>12.6</strong></p>
+<ul class="t-body">
+<li>Run ONLY <code>opencode-docs.test.mjs</code> and <code>node tests/group-list-lint.mjs</code>, which covers <code>docs/</code></li>
+</ul>
+</div></details>
+</div>
+</article>
+<article class="tg-card todo">
+<div class="tg-strip"><span class="over">Group 13 · wave 10 · to run</span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-13-test-review--gap-analysis">Test Review &amp; Gap Analysis</h3>
+<div class="tg-meta"><span class="pill">standard</span><span>after <a href="#task-group-1-opencode-232-spike">1</a> <a href="#task-group-2-engine-host-foundation-and-environment">2</a> <a href="#task-group-3-models-on-opencode">3</a> <a href="#task-group-4-delegation-and-dispatch-names">4</a> <a href="#task-group-5-the-opencode-question-profile-and-records">5</a> <a href="#task-group-6-hook-logic-as-exported-functions">6</a> <a href="#task-group-7-opencode-build-core-registry-and-commands">7</a> <a href="#task-group-8-build-prose-rewrites-passages-and-survival-checks">8</a> <a href="#task-group-9-plugin-entry-and-its-jobs">9</a> <a href="#task-group-10-install-script">10</a> <a href="#task-group-11-make-opencode-lint-and-ci">11</a> <a href="#task-group-12-documentation">12</a></span><span>serves requirements none</span></div>
+<div class="tg-two"><div><div class="over">Steps 5</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>13.1</span></span><span class="tg-tx">Review the tests from groups 2-12 (about 79)</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>13.2</span></span><span class="tg-tx">Analyse gaps for this feature only. Check every host site in the spec&#39;s <em>Engine host sites</em> table, and every <code>?? claude</code> or <code>=== &#39;copilot&#39;</code> branch site, against the host-map table test and the group tests</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>13.3</span></span><span class="tg-tx">Write up to 10 additional strategic tests</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>13.4</span></span><span class="tg-tx">Copilot before and after: build the Copilot variant from base commit <code>2e432e7</code> and from the working tree, and check that the markdown is byte-identical. Shared <code>.mjs</code> and <code>interface.json</code> may differ only by OpenCode additions</span></li><li><span class="tg-mk"><span class="tg-box" data-mark="open">☐</span><span>13.5</span></span><span class="tg-tx">Run the feature-specific tests only (expect about 79-89 in total)</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 8</div><ul class="tg-files"><li><code>tests/engine/opencode-host.test.mjs</code></li><li><code>tests/engine/opencode-models.test.mjs</code></li><li><code>tests/engine/opencode-delegation.test.mjs</code></li><li><code>tests/engine/opencode-questions.test.mjs</code></li><li><code>tests/engine/hook-exports.test.mjs</code></li><li><details class="tg-more"><summary><span class="caret">▸</span> 3 more</summary><ul class="tg-files"><li><code>tests/engine/opencode-build.test.mjs</code></li><li><code>tests/engine/opencode-plugin.test.mjs</code></li><li><code>tests/engine/opencode-install.test.mjs</code></li></ul></details></li></ul></div><div><div class="over">Acceptance criteria 3</div><ul class="t-body">
+<li>All feature tests pass (about 79-89 in total)</li>
+<li>No more than 10 tests added</li>
+<li>The Copilot build&#39;s markdown is byte-identical to the base commit&#39;s</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> standard — reviewing tests across many layers</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box" data-mark="open">☐</span>13.0 Review and fill critical gaps</li>
+</ul>
+</div></details>
+</div>
+</article>
+</div>
+<h2 class="t-sect" id="overview">Overview</h2>
+<p class="t-read doc-col">Total Steps: 95
+Task Groups: 13
+Expected Tests: about 79 across groups 2-12 (2-8 each), plus up to 10 in group 13 — at most 98</p>
+<h2 class="t-sect" id="execution-order">Execution Order</h2>
+<ol class="t-body">
+<li>OpenCode 2.3.2 spike (8 steps)</li>
+<li>Engine host foundation and environment (8 steps, depends on 1)</li>
+<li>Models on OpenCode (8 steps, depends on 2)</li>
+<li>Delegation and dispatch names (8 steps, depends on 3)</li>
+<li>The OpenCode question profile and records (9 steps, depends on 4)</li>
+<li>Hook logic as exported functions (7 steps, depends on 1, 5)</li>
+<li>OpenCode build core, registry and commands (9 steps, depends on 1, 2; runs alongside 3-6)</li>
+<li>Build prose rewrites, passages and survival checks (8 steps, depends on 6, 7)</li>
+<li>Plugin entry and its jobs (7 steps, depends on 3, 5, 6, 8)</li>
+<li>Install script (6 steps, depends on 1, 7; runs alongside 8-9)</li>
+<li>Make, OpenCode lint and CI (6 steps, depends on 5, 8, 9, 10)</li>
+<li>Documentation (6 steps, depends on 9, 10; runs alongside 11)</li>
+<li>Test Review &amp; Gap Analysis (5 steps, depends on 1-12)</li>
+</ol>
+<h2 class="t-sect" id="standards-compliance">Standards Compliance</h2>
+<p class="t-read doc-col">No Maister standards found. The project has no <code>.maister/docs/</code> index. Every group follows this repository&#39;s <code>CLAUDE.md</code> hard rules and <code>.claude/rules/plugin-authoring.md</code>, as the spec&#39;s Standards Compliance lists them:</p>
+<ul class="t-body">
+<li>Group 1 (Spike): none matched</li>
+<li>Group 2 (Host foundation): none matched</li>
+<li>Group 3 (Models): none matched</li>
+<li>Group 4 (Delegation and dispatch): none matched</li>
+<li>Group 5 (Question profile): none matched</li>
+<li>Group 6 (Hook exports): none matched</li>
+<li>Group 7 (Build core): none matched</li>
+<li>Group 8 (Build rewrites): none matched</li>
+<li>Group 9 (Plugin jobs): none matched</li>
+<li>Group 10 (Install): none matched</li>
+<li>Group 11 (Make, lint, CI): none matched</li>
+<li>Group 12 (Documentation): none matched</li>
+<li>Group 13 (Test review): none matched</li>
+</ul>
+<h2 class="t-sect" id="notes">Notes</h2>
+<ul class="t-body">
+<li>Test-Driven: each group starts with 2-8 tests; the spike records runtime probes instead</li>
+<li>Run Incrementally: only the new tests after each group</li>
+<li>Mark Progress: check off steps as they are completed</li>
+<li>Reuse First: <code>build.sh</code>&#39;s host-neutral steps (ported, never edited), <code>tools/interface.mjs</code>, <code>checkpoint.mjs</code> <code>callOf</code>, the Copilot inline-delegation path, <code>ask-record.mjs</code>, <code>subagents.mjs</code> resolution, <code>lib/run-dirs.mjs</code>, <code>lib/state-scan.mjs</code> and the <code>--variant</code> lints</li>
+<li>Never commit <code>dist/opencode/</code>; commit <code>plugins/maister/interface.json</code> whenever <code>make build</code> changes it</li>
+<li>On Windows without <code>make</code>, use the node commands the Makefile&#39;s recipes run</li>
+</ul>
+</div>
+<footer class="fs-foot t-meta">Source: <span class="fam-link" data-kind="source" data-href="implementation-plan.md"><code>implementation-plan.md</code></span></footer>
+</main>
+</div>
+<script>
+/*
+ * The family's script. It defines one global, MAISTER_FAMILY, and starts by itself only on a page
+ * whose <body> carries data-fam-name, which a drawn document page and a filled explainer do. A page
+ * is complete with no script: this only draws the bar (the run's title, the page's name, the "Pages"
+ * control and the light and dark switch), adds the dark side when the system is set to dark, marks
+ * the contents entry of the section being read and shows that entry's third-level headings alone,
+ * rewrites each <time> to the reader's local time and opens every fold for printing. It reads the
+ * run's data once by a script element, the way the dashboard reads it: when the data lists the run's
+ * pages, the title links to the dashboard, the menu lists the pages and the spans naming a sibling
+ * page or file become links; when it does not, each link to a sibling file becomes plain text. On
+ * the implementation plan's page it also hides the "Progress as recorded" line and reloads the page
+ * once the run's progress has moved. Anywhere else it starts nothing until its caller calls
+ * MAISTER_FAMILY.bar(options). It fetches nothing, keeps nothing and makes no network call.
+ */
+var MAISTER_FAMILY = (function () {
+  'use strict';
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /** The dark side when the system is set to dark; the page is light otherwise, and nothing is stored. */
+  function setSide(root) {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) root.classList.add('dark');
+  }
+
+  /** The bar drawn so far, whether the first call has set the side, and whether the pages menu is open. */
+  var drawn = { bar: null, sided: false, open: false, close: null, anchor: null, listening: false };
+
+  function part(doc, tag, cls, text) {
+    var el = doc.createElement(tag);
+    el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  /** Whether the run's data lists its pages, which is how a page tells its siblings are there. */
+  function hasPages(data) {
+    return !!(data && Object.prototype.toString.call(data.pages) === '[object Array]');
+  }
+
+  /**
+   * The pages menu's lines from the data's `pages`, written entries only, in their order: the
+   * dashboard; each phase's title as a group label over its document rows; the group
+   * "Explainers"; the group "Mockups". A line is `{group}` or `{name, href, current}`, `current`
+   * on the row whose address is `page`.
+   */
+  function menuOf(data, page) {
+    var lines = [];
+    if (!hasPages(data)) return lines;
+    var titles = {};
+    var phases = data.phases || [];
+    for (var i = 0; i < phases.length; i++) {
+      if (phases[i] && phases[i].id !== undefined) titles[phases[i].id] = phases[i].name || phases[i].id;
+    }
+    var label = null;
+    for (var j = 0; j < data.pages.length; j++) {
+      var entry = data.pages[j];
+      if (!entry || !entry.written || typeof entry.href !== 'string') continue;
+      var group = null;
+      if (entry.kind === 'explainer') group = 'Explainers';
+      else if (entry.kind === 'mockups') group = 'Mockups';
+      else if (entry.kind !== 'dashboard') group = titles[entry.phase] || entry.phase || '';
+      if (group !== null && group !== label) lines.push({ group: group });
+      label = group;
+      lines.push({ name: entry.name || entry.href, href: entry.href, current: entry.href === page });
+    }
+    return lines;
+  }
+
+  /** The prefix that turns an address from the run directory into one from this page: the dashboard's folder. */
+  function prefixOf(home) {
+    if (typeof home !== 'string' || home === '') return '';
+    var at = home.lastIndexOf('/');
+    return at === -1 ? '' : home.slice(0, at + 1);
+  }
+
+  /** Whether `node` is `el` or sits inside it. */
+  function inside(node, el) {
+    for (var at = node; at; at = at.parentNode) {
+      if (at === el) return true;
+    }
+    return false;
+  }
+
+  /**
+   * The "Pages" control and its menu, closed unless it was open before this draw. The menu takes
+   * the keys its role names: opened by the control, or by the down arrow on it, it puts the focus
+   * on its first row, and on its last when the up arrow opened it; the arrows move between the
+   * rows and go round the ends, Home and End go to the first and the last row, Space follows a row
+   * as Enter does, Tab closes the menu and moves on, and Escape closes it with the focus back on
+   * the control, as closing it by the control does; a click anywhere outside the control and the menu
+   * closes it and leaves the focus where the click put it.
+   */
+  function pagesControl(doc, lines, prefix) {
+    var anchor = part(doc, 'div', 'fam-anchor');
+    var button = part(doc, 'button', 'fam-pages', 'Pages ');
+    button.setAttribute('type', 'button');
+    button.setAttribute('aria-haspopup', 'true');
+    button.appendChild(part(doc, 'span', 'fam-caret', '▾'));
+    var menu = part(doc, 'div', 'fam-menu');
+    menu.setAttribute('role', 'menu');
+    var rows = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (line.group !== undefined) {
+        menu.appendChild(part(doc, 'div', 'fam-group', line.group));
+        continue;
+      }
+      var row = part(doc, 'a', line.current ? 'fam-row fam-cur' : 'fam-row', line.name);
+      row.setAttribute('href', prefix + line.href);
+      row.setAttribute('role', 'menuitem');
+      row.setAttribute('tabindex', '-1');
+      if (line.current) {
+        row.setAttribute('aria-current', 'page');
+        row.appendChild(part(doc, 'span', 'fam-end', 'this page'));
+      }
+      rows.push(row);
+      menu.appendChild(row);
+    }
+    function show(open) {
+      drawn.open = open;
+      menu.hidden = !open;
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    /** The focus on the row at `at`, counted round the ends. */
+    function reach(at) {
+      if (rows.length) rows[(at + rows.length) % rows.length].focus();
+    }
+    drawn.close = function () {
+      if (drawn.open) show(false);
+    };
+    drawn.anchor = anchor;
+    show(drawn.open);
+    button.addEventListener('click', function () {
+      show(!drawn.open);
+      if (drawn.open) reach(0);
+      else button.focus();
+    });
+    anchor.addEventListener('keydown', function (event) {
+      var key = event ? event.key : '';
+      var open = drawn.open;
+      var on = rows.indexOf(doc.activeElement);
+      if (key === 'Tab') {
+        if (open) show(false);
+        return;
+      }
+      if (key === 'Escape' && open) {
+        show(false);
+        button.focus();
+      } else if (key === 'ArrowDown' || key === 'ArrowUp') {
+        var step = key === 'ArrowDown' ? 1 : -1;
+        if (!open) show(true);
+        reach(on === -1 ? (step === 1 ? 0 : -1) : on + step);
+      } else if (key === 'Home' && open) reach(0);
+      else if (key === 'End' && open) reach(-1);
+      else if ((key === ' ' || key === 'Spacebar') && on !== -1) rows[on].click();
+      else return;
+      // The key was the menu's: the page does not scroll by it, and nothing around the bar takes it too.
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    anchor.appendChild(button);
+    anchor.appendChild(menu);
+    return anchor;
+  }
+
+  /**
+   * What in the bar holds the focus, to hand it back once the bar is drawn again: the element's
+   * class, its address when it is a link, and how far the menu is scrolled; null when the focus
+   * is anywhere else.
+   */
+  function heldIn(doc, el) {
+    var at = doc.activeElement;
+    if (!el || !at || at === el || !inside(at, el)) return null;
+    var cls = String(at.className).split(' ')[0];
+    if (!cls) return null;
+    var menu = el.querySelector('.fam-menu');
+    return { cls: cls, href: at.getAttribute('href'), top: menu ? menu.scrollTop : 0 };
+  }
+
+  /**
+   * The focus handed back after a draw, the page left where it is scrolled: to the same menu row
+   * by its address, and to the menu's first row when that row is no longer listed; to the title,
+   * the control or the switch when one of them held it.
+   */
+  function handBack(el, held) {
+    var menu = el.querySelector('.fam-menu');
+    if (menu && held.top) menu.scrollTop = held.top;
+    var same = el.querySelectorAll('.' + held.cls);
+    var to = same[0] || null;
+    for (var i = 0; i < same.length; i++) {
+      if (same[i].getAttribute('href') === held.href) to = same[i];
+    }
+    if (to) to.focus({ preventScroll: true });
+  }
+
+  /**
+   * The bar at the top of the page: the run's title, the page's name, the "Pages" control and the
+   * light and dark switch. `options` are `data` (the run's data, or null), `name` (the page's
+   * name), `title` (the run's title, else the data's), `page` and `home` (the page's address and
+   * the dashboard's: `page` from the run directory, `home` from this page) and `theme` (false
+   * draws no switch). Once `data` lists the run's pages the title links to `home`, when there is
+   * one, and the menu lists the pages; before that the title is text and the control is absent.
+   * Called again it draws the bar again in place, the menu as open as it was and the focus where
+   * it was: on the same row of the menu, or on its first row when that row is gone. The first
+   * call sets the dark side by the system's setting; the switch changes the page while it is open
+   * and stores nothing. Inside another page's frame the bar is the "Pages" control only.
+   */
+  function bar(options) {
+    var opts = options || {};
+    var doc = document;
+    var root = doc.body;
+    if (!drawn.sided) {
+      drawn.sided = true;
+      setSide(root);
+    }
+    var data = opts.data || null;
+    var listed = hasPages(data);
+    var framed = window.self !== window.top;
+    if (framed && !listed) return null;
+    var title = opts.title || (data && data.task && data.task.title) || opts.name || '';
+    var el = drawn.bar;
+    if (!el) {
+      el = part(doc, 'div', 'fam-bar');
+      root.insertBefore(el, root.firstChild);
+      drawn.bar = el;
+    }
+    if (!drawn.listening) {
+      drawn.listening = true;
+      // A click anywhere outside the control and its menu closes the menu; the focus stays where the click put it.
+      window.addEventListener('click', function (event) {
+        if (drawn.open && drawn.close && !(event && inside(event.target, drawn.anchor))) drawn.close();
+      });
+    }
+    var held = heldIn(doc, el);
+    el.className = framed ? 'fam-bar fam-slim' : 'fam-bar';
+    el.textContent = '';
+    var prefix = prefixOf(opts.home);
+    if (framed) {
+      el.appendChild(pagesControl(doc, menuOf(data, opts.page), prefix));
+      el.appendChild(part(doc, 'span', 'fam-grow'));
+      if (held) handBack(el, held);
+      return el;
+    }
+    var home = listed && typeof opts.home === 'string' && opts.home !== '';
+    var run = part(doc, home ? 'a' : 'span', 'fam-run', title);
+    if (home) run.setAttribute('href', opts.home);
+    el.appendChild(run);
+    if (opts.name && opts.name !== title) {
+      el.appendChild(part(doc, 'span', 'fam-sep', '›'));
+      el.appendChild(part(doc, 'span', 'fam-here', opts.name));
+    }
+    if (listed) el.appendChild(pagesControl(doc, menuOf(data, opts.page), prefix));
+    el.appendChild(part(doc, 'span', 'fam-grow'));
+    if (opts.theme !== false) {
+      var flip = part(doc, 'button', 'fam-switch', '\u25D0');
+      flip.setAttribute('type', 'button');
+      flip.setAttribute('aria-label', 'Light or dark');
+      flip.setAttribute('title', 'Light or dark');
+      flip.addEventListener('click', function () {
+        root.classList.toggle('dark');
+      });
+      el.appendChild(flip);
+    }
+    if (held) handBack(el, held);
+    return el;
+  }
+
+  function two(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  /** Each <time datetime> as the reader's local "D Mon, HH:MM", without the zone. */
+  function localTimes(doc) {
+    var times = doc.querySelectorAll('time[datetime]');
+    for (var i = 0; i < times.length; i++) {
+      var at = new Date(times[i].getAttribute('datetime'));
+      if (isNaN(at.getTime())) continue;
+      times[i].textContent = at.getDate() + ' ' + MONTHS[at.getMonth()] + ', ' + two(at.getHours()) + ':' + two(at.getMinutes());
+    }
+  }
+
+  /**
+   * The contents entry of the section being read is marked, and only its third-level headings
+   * show; with no script every entry shows its own.
+   */
+  function markContents(doc) {
+    var toc = doc.querySelector('.fs-toc');
+    if (!toc) return;
+    var rows = toc.querySelectorAll('a.row[data-section]');
+    var subs = toc.querySelectorAll('a.row[data-under]');
+    var heads = [];
+    for (var i = 0; i < rows.length; i++) {
+      var head = doc.getElementById(rows[i].getAttribute('data-section'));
+      if (head) heads.push({ row: rows[i], head: head, id: rows[i].getAttribute('data-section') });
+    }
+    if (!heads.length) return;
+    var current = null;
+    function update() {
+      var at = heads[0];
+      for (var j = 0; j < heads.length; j++) {
+        if (heads[j].head.getBoundingClientRect().top <= 80) at = heads[j];
+      }
+      if (at === current) return;
+      current = at;
+      for (var k = 0; k < heads.length; k++) heads[k].row.classList.toggle('cur', heads[k] === at);
+      for (var m = 0; m < subs.length; m++) subs[m].hidden = subs[m].getAttribute('data-under') !== at.id;
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  }
+
+  /** Every fold opened for printing, and closed again after, as each was. */
+  function foldsForPrint(doc) {
+    var opened = [];
+    window.addEventListener('beforeprint', function () {
+      var folds = doc.querySelectorAll('details:not([open])');
+      for (var i = 0; i < folds.length; i++) {
+        folds[i].open = true;
+        opened.push(folds[i]);
+      }
+    });
+    window.addEventListener('afterprint', function () {
+      while (opened.length) opened.pop().open = false;
+    });
+  }
+
+  /**
+   * The progress a plan's page is drawn with, from the run's data: the implementation phase's count
+   * of groups done and the last wave started, as "<done>:<wave>"; null when no phase carries one.
+   */
+  function progressOf(data) {
+    var phases = data && data.phases;
+    if (!phases || !phases.length) return null;
+    for (var i = 0; i < phases.length; i++) {
+      var p = phases[i] && phases[i].progress;
+      if (!p || typeof p.groups_done !== 'number') continue;
+      var last = 0;
+      var waves = p.waves || [];
+      for (var j = 0; j < waves.length; j++) {
+        if (waves[j] && waves[j].started !== null && waves[j].wave > last) last = waves[j].wave;
+      }
+      return p.groups_done + ':' + last;
+    }
+    return null;
+  }
+
+  /** The run's data read once, by a script element for <root>/dashboard-data.js; `done` gets it, or null. */
+  function readData(doc, root, done) {
+    var tag = doc.createElement('script');
+    tag.src = root + '/dashboard-data.js?t=' + Date.now();
+    tag.onload = function () {
+      tag.remove();
+      done(window.MAISTER_DATA || null);
+    };
+    tag.onerror = function () {
+      tag.remove();
+      done(null);
+    };
+    doc.body.appendChild(tag);
+  }
+
+  /**
+   * On the plan's page: the "Progress as recorded" line hidden, the run's data read every five
+   * seconds, and the page reloaded when the progress there no longer matches the page's own, since
+   * the engine has by then drawn the page again.
+   */
+  function followProgress(doc) {
+    var drawn = doc.body.getAttribute('data-fam-progress');
+    if (drawn === null) return;
+    var lines = doc.querySelectorAll('.pl-asof');
+    for (var i = 0; i < lines.length; i++) lines[i].hidden = true;
+    var root = doc.body.getAttribute('data-fam-root') || '.';
+    setInterval(function () {
+      readData(doc, root, function (data) {
+        var now = progressOf(data);
+        if (now !== null && now !== drawn) window.location.reload();
+      });
+    }, 5000);
+  }
+
+  /**
+   * Whether an address leads to a sibling file: a relative path, neither an in-page anchor nor
+   * an address with a scheme (a web address among them), nor one from the root of a host.
+   */
+  function isSibling(href) {
+    if (typeof href !== 'string') return false;
+    var value = href.replace(/^\s+|\s+$/g, '');
+    if (value === '' || value.charAt(0) === '#' || value.charAt(0) === '/' || value.charAt(0) === '\\') return false;
+    return !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(value);
+  }
+
+  /** One element put in place of another, the old one's children moved into it. */
+  function swap(old, el) {
+    while (old.firstChild) el.appendChild(old.firstChild);
+    old.parentNode.replaceChild(el, old);
+  }
+
+  /** A span carrying a link turned into the link, in a new tab with the new-tab mark. */
+  function linkSpan(doc, span) {
+    var a = part(doc, 'a', span.className);
+    a.setAttribute('href', span.getAttribute('data-href'));
+    a.setAttribute('target', '_blank');
+    a.setAttribute('rel', 'noopener');
+    swap(span, a);
+    a.appendChild(doc.createTextNode(' '));
+    a.appendChild(part(doc, 'span', 'fam-nt', '↗'));
+  }
+
+  /** The spans of the given kinds turned into links. */
+  function linkSpans(doc, kinds) {
+    var spans = doc.querySelectorAll('span.fam-link[data-href]');
+    for (var i = 0; i < spans.length; i++) {
+      if (kinds.indexOf(spans[i].getAttribute('data-kind')) !== -1) linkSpan(doc, spans[i]);
+    }
+  }
+
+  /** Each link to a sibling file turned into its own text, for a page that cannot tell its siblings are there. */
+  function plainSiblings(doc) {
+    var links = doc.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      if (isSibling(links[i].getAttribute('href'))) swap(links[i], part(doc, 'span', 'fs-plain'));
+    }
+  }
+
+  function start() {
+    var doc = document;
+    var body = doc.body;
+    var root = body.getAttribute('data-fam-root');
+    var facts = {
+      data: null,
+      name: body.getAttribute('data-fam-name'),
+      title: body.getAttribute('data-fam-title'),
+      page: body.getAttribute('data-fam-page'),
+      home: root === null ? null : root + '/dashboard.html',
+    };
+    bar(facts);
+    linkSpans(doc, ['web']);
+    localTimes(doc);
+    markContents(doc);
+    foldsForPrint(doc);
+    followProgress(doc);
+    function arrived(data) {
+      if (!hasPages(data)) {
+        plainSiblings(doc);
+        return;
+      }
+      facts.data = data;
+      bar(facts);
+      linkSpans(doc, ['page', 'file', 'source']);
+    }
+    if (root === null) arrived(null);
+    else readData(doc, root, arrived);
+  }
+
+  if (typeof document !== 'undefined' && document.body && document.body.hasAttribute('data-fam-name')) start();
+
+  return { start: start, bar: bar, progressOf: progressOf, menuOf: menuOf, isSibling: isSibling };
+})();
+</script>
+</body>
+</html>

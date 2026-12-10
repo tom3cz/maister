@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alternatives: Maister on OpenCode V2</title>
+<style>
+/* family:bar */
+/* The family's look: one token set, light and dark, under the root class .fam. Light is the only
+   side drawn without a class; the page's script adds .dark when the system is set to dark.
+   No colour, size or shape outside this file. */
+.fam {
+  --bg:#fbfaff; --surface:#ffffff; --surface-2:#f3f0fa; --surface-hover:#fcfbff; --border:#e6e1f2;
+  --text:#24212c; --dim:#645e73; --faint:#8e879e;
+  --accent:#7036d6; --accent-soft:#efe8fc; --on-accent:#fbfaff;
+  --ok:#0f7a37; --ok-soft:#ecfdf3; --warn:#805818; --warn-soft:#fbf3df;
+  --crit:#934638; --crit-soft:#fbede9; --info:#2563eb; --info-soft:#eff6ff;
+  --stage:#ececee;
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+  --pop:0 12px 32px -6px rgba(36,33,44,.16), 0 2px 6px rgba(36,33,44,.06);
+  background:var(--bg); color:var(--text);
+  font:13px/18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  text-align:left;
+}
+.fam.dark {
+  --bg:#131118; --surface:#1b1823; --surface-2:#25212f; --surface-hover:#211d2a; --border:#342e42;
+  --text:#ece9f3; --dim:#a9a2b9; --faint:#7b748c;
+  --accent:#a98df5; --accent-soft:#2c2348; --on-accent:#131118;
+  --ok:#5fd08a; --ok-soft:#12291c; --warn:#e0b45c; --warn-soft:#2e2410;
+  --crit:#f0998a; --crit-soft:#34191a; --info:#7aa7f7; --info-soft:#17233b;
+  --stage:#0c0c0e;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.4);
+  --pop:0 12px 32px -6px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.4);
+}
+/* The bar: the run's title, the page's name, the "Pages" control with its menu and the light and
+   dark switch, at the top of the page; inside another page's frame the control alone; never printed. */
+.fam .fam-bar { position:relative; display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 14px; background:var(--surface); border-bottom:1px solid var(--border); color:var(--text); }
+.fam .fam-bar.fam-slim { min-height:36px; padding:4px 12px; }
+.fam .fam-run { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:650; color:var(--text); text-decoration:none; }
+.fam a.fam-run { color:var(--accent); }
+.fam .fam-sep { flex:none; color:var(--faint); }
+.fam .fam-here { flex:none; font-weight:600; white-space:nowrap; }
+.fam .fam-grow { flex:1 1 auto; }
+.fam .fam-anchor { position:relative; display:inline-flex; flex:none; }
+.fam .fam-pages { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text); font:inherit; font-size:12px; line-height:16px; white-space:nowrap; cursor:pointer; }
+.fam .fam-pages[aria-expanded="true"] { background:var(--surface-2); }
+.fam .fam-caret { color:var(--faint); font-size:10px; }
+.fam .fam-menu { position:absolute; top:32px; left:0; z-index:20; min-width:240px; max-height:70vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--pop); padding:6px; }
+.fam .fam-menu[hidden] { display:none; }
+.fam .fam-group { padding:8px 8px 2px; font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; }
+.fam .fam-row { display:flex; align-items:center; gap:8px; min-height:30px; padding:4px 8px; border-radius:7px; color:var(--text); font-size:13px; line-height:18px; text-decoration:none; }
+.fam .fam-row:hover { background:var(--surface-hover); }
+.fam .fam-row.fam-cur { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+.fam .fam-end { margin-left:auto; padding-left:16px; color:var(--dim); font-size:11.5px; font-weight:400; }
+.fam .fam-nt { font-size:11px; }
+.fam .fam-switch { flex:none; display:inline-flex; width:28px; height:28px; align-items:center; justify-content:center; padding:0; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--dim); font:inherit; cursor:pointer; }
+.fam .fam-switch:focus-visible, .fam .fam-pages:focus-visible, .fam .fam-run:focus-visible, .fam .fam-row:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (max-width:900px) {
+  .fam .fam-bar { gap:8px; padding-left:12px; padding-right:12px; }
+  .fam .fam-sep, .fam .fam-here { display:none; }
+  .fam .fam-anchor { position:static; }
+  .fam .fam-menu { top:100%; left:0; right:0; min-width:0; max-height:none; border-width:0 0 1px; border-radius:0; box-shadow:none; padding:4px 8px 8px; }
+  .fam .fam-group { padding:8px 8px 4px; }
+  .fam .fam-row { min-height:44px; }
+}
+@media print {
+  .fam .fam-bar { display:none; }
+}
+/* /family:bar */
+.fam, .fam * { box-sizing:border-box; }
+.fam a { color:var(--accent); text-decoration:none; }
+.fam p { margin:0 0 8px; }
+.fam ul { margin:0; padding-left:18px; } .fam li { margin:2px 0; }
+.fam code, .fam kbd, .fam pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+.fam code { font-size:12px; background:var(--surface-2); padding:1px 5px; border-radius:5px; overflow-wrap:anywhere; }
+.fam kbd { font-size:11px; background:var(--surface-2); color:var(--dim); padding:0 5px; border-radius:5px; line-height:16px; display:inline-block; }
+
+/* type scale */
+.fam .t-title { font-size:20px; line-height:28px; font-weight:700; margin:0; }
+.fam .t-sect { font-size:15px; line-height:22px; font-weight:650; margin:0; }
+.fam .t-read { font-size:14px; line-height:21px; }
+.fam .t-row { font-size:13px; line-height:18px; }
+.fam .t-body { font-size:12.5px; line-height:19px; }
+.fam .t-label { font-size:12px; line-height:16px; }
+.fam .t-meta { font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .over { font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; }
+.fam .dim { color:var(--dim); } .fam .faintmark { color:var(--faint); }
+
+/* controls */
+.fam .ctl { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text); font-size:12px; line-height:16px; white-space:nowrap; }
+.fam .ctl.plain { border-color:transparent; color:var(--dim); }
+.fam .ctl.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
+.fam .ctl:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.fam .caret { color:var(--faint); font-size:10px; }
+.fam .seg { display:inline-flex; padding:2px; border-radius:9px; background:var(--surface-2); gap:2px; }
+.fam .seg span { padding:3px 9px; border-radius:6px; font-size:12px; line-height:16px; color:var(--dim); }
+.fam .seg span.on { background:var(--surface); color:var(--text); box-shadow:var(--shadow); }
+.fam .switch { display:inline-flex; width:28px; height:28px; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:7px; color:var(--dim); background:var(--surface); }
+
+/* menus, lists, rows */
+.fam .menu { background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--pop); padding:6px; min-width:210px; }
+.fam .menu .over { padding:8px 8px 2px; }
+.fam .row { display:flex; align-items:center; gap:8px; min-height:30px; padding:0 8px; border-radius:7px; color:var(--text); }
+.fam .row.cur { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+.fam .row:hover { background:var(--surface-hover); }
+.fam .row .end { margin-left:auto; color:var(--dim); font-size:11.5px; }
+.fam .row.tall { min-height:44px; }
+.fam .side { background:var(--bg); border-right:1px solid var(--border); padding:10px 8px; }
+.fam .side .over { padding:10px 8px 4px; }
+
+/* cards, pills, marks */
+.fam .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow); padding:12px 14px; }
+.fam .card.flat { box-shadow:none; }
+.fam .pill { display:inline-flex; align-items:center; gap:4px; padding:1px 7px; border-radius:5px; font-size:11.5px; line-height:16px; background:var(--surface-2); color:var(--dim); white-space:nowrap; }
+.fam .pill.ok { background:var(--ok-soft); color:var(--ok); } .fam .pill.warn { background:var(--warn-soft); color:var(--warn); }
+.fam .pill.crit { background:var(--crit-soft); color:var(--crit); } .fam .pill.info { background:var(--info-soft); color:var(--info); }
+.fam .pill.acc { background:var(--accent-soft); color:var(--accent); }
+.fam .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--faint); flex:none; }
+.fam .dot.ok { background:var(--ok); } .fam .dot.run { background:var(--accent); } .fam .dot.warn { background:var(--warn); } .fam .dot.crit { background:var(--crit); } .fam .dot.skip { background:transparent; border:1.5px dashed var(--faint); } .fam .dot.todo { background:transparent; border:1.5px solid var(--faint); }
+.fam .strip { display:flex; gap:5px; align-items:center; }
+.fam .strip i { display:block; width:18px; height:6px; border-radius:3px; background:var(--surface-2); }
+.fam .strip i.ok { background:var(--ok); } .fam .strip i.run { background:var(--accent); } .fam .strip i.skip { background:transparent; border:1px dashed var(--faint); }
+
+/* tables and diagrams */
+.fam table { width:100%; border-collapse:collapse; font-size:12.5px; line-height:19px; }
+.fam th { text-align:left; font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; padding:6px 10px; border-bottom:1px solid var(--border); }
+.fam td { padding:6px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+.fam .scrollbox { overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+.fam pre.diagram { margin:0; padding:10px 12px; font-size:11.5px; line-height:16px; background:var(--surface-2); border-radius:7px; overflow-x:auto; color:var(--text); }
+
+/* layout parts */
+.fam .dl-about code { flex:none; }
+.fam .pad { padding:14px 16px; }
+.fam .stack > * + * { margin-top:10px; }
+.fam .cols2 { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:start; }
+.fam .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.fam .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.fam .pinned { display:flex; align-items:center; gap:8px; padding:6px 14px; background:var(--surface); border-top:1px solid var(--border); border-bottom:1px solid var(--border); font-weight:650; }
+.fam .why { font-size:12px; line-height:17px; color:var(--dim); border-left:3px solid var(--accent-soft); padding:2px 0 2px 10px; margin-top:10px; }
+
+/* The document frame: the contents beside the text, the sections as written. */
+.fam .doc-split { display:grid; grid-template-columns:232px minmax(0,1fr); }
+.fam .doc-flow > * + * { margin-top:12px; }
+.fam .doc-flow > p { margin-bottom:0; }
+.fam .doc-flow > .t-sect { margin-top:20px; }
+.fam .doc-flow .over { margin-bottom:4px; }
+.fam .doc-tiles { display:flex; flex-wrap:wrap; gap:6px 24px; font-size:11.5px; line-height:16px; }
+.fam .doc-tiles a, .fam .doc-tiles span { color:var(--dim); display:block; }
+.fam .doc-tiles b { display:block; font-size:20px; line-height:28px; color:var(--accent); font-weight:700; }
+.fam .doc-n { flex:none; min-width:16px; color:var(--dim); font-weight:400; font-variant-numeric:tabular-nums; }
+.fam .doc-w { flex:1 1 auto; min-width:0; }
+.fam .doc-t { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fam .doc-up { flex:none; margin-left:auto; font-size:12px; line-height:16px; font-weight:400; white-space:nowrap; }
+.fam .doc-col { max-width:520px; }
+.fam .doc-sub { margin-top:12px; }
+.fam .doc-more { padding-left:18px; }
+.fam .doc-note { margin:8px 0 0; }
+.fam .doc-hint { margin:12px 8px 0; }
+.fam .doc-tbl { min-width:640px; }
+.fam .doc-tbl th:first-child, .fam .doc-tbl td:first-child { position:sticky; left:0; background:var(--surface); box-shadow:1px 0 0 var(--border); }
+.fam .doc-tbl tr:last-child td { border-bottom:0; }
+.fam .row { padding-top:4px; padding-bottom:4px; }
+.fam .pinned.doc-pin { padding-left:16px; padding-right:16px; }
+.fam .grid2.doc-one, .fam .grid3.doc-one { grid-template-columns:minmax(0,1fr); }
+/* a fold: its row is the heading it folds */
+.fam .fold { display:flex; align-items:center; gap:8px; min-height:34px; padding:4px 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); }
+.fam .fold .caret { flex:none; }
+.fam .fold .end { margin-left:auto; color:var(--dim); font-size:11.5px; white-space:nowrap; }
+.fam .fold.open, .fam details[open] > .fold { border-bottom-left-radius:0; border-bottom-right-radius:0; background:var(--surface-2); }
+.fam .foldbody { border:1px solid var(--border); border-top:0; border-radius:0 0 7px 7px; background:var(--surface); padding:10px 12px; }
+/* a view that lists things: an id or a mark at the left, the words, then a line of small labels */
+.fam .lrows { border:1px solid var(--border); border-radius:10px; background:var(--surface); overflow:hidden; }
+.fam .lrow { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:2px 10px; padding:8px 12px; border-bottom:1px solid var(--border); align-items:start; }
+.fam .lrow:last-child { border-bottom:0; }
+.fam .lrow > .id { color:var(--dim); font-variant-numeric:tabular-nums; min-width:22px; }
+.fam .lrow > .words { min-width:0; }
+.fam .lrow > .go { color:var(--faint); }
+.fam .lrow > .labels { grid-column:2 / -1; display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .lrow:hover { background:var(--surface-hover); }
+.fam .lrow.cur { background:var(--accent-soft); }
+.fam .lrows > .more { padding:8px 12px; color:var(--dim); font-size:11.5px; line-height:16px; }
+/* a lead band and a progress bar */
+.fam .band { border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:10px; background:var(--surface); padding:12px 14px; }
+.fam .band.ok { border-left-color:var(--ok); } .fam .band.warn { border-left-color:var(--warn); } .fam .band.crit { border-left-color:var(--crit); }
+.fam .meter { display:flex; height:6px; border-radius:3px; overflow:hidden; background:var(--surface-2); }
+.fam .meter i { display:block; height:6px; } .fam .meter i.ok { background:var(--ok); } .fam .meter i.run { background:var(--accent); } .fam .meter i.crit { background:var(--crit); }
+
+/* inline code stays whole where it fits and breaks only where it would overflow its column or the page; a fenced block keeps its lines */
+.fam code { white-space:normal; overflow-wrap:anywhere; }
+.fam pre code { white-space:pre; overflow-wrap:normal; }
+/* a row the script hides stays hidden, whatever display the row has */
+.fam .row[hidden] { display:none; }
+/* things to click: the new-tab mark, a focus ring, a chevron on a row that opens */
+.fam .fs-nt { font-size:11px; }
+.fam :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:5px; }
+.fam .fs-chev { flex:none; width:7px; height:7px; border-right:1.5px solid var(--dim); border-bottom:1.5px solid var(--dim); transform:rotate(45deg); margin:0 4px 4px; }
+.fam .fs-chev.up { transform:rotate(-135deg); margin:4px 4px 0; }
+.fam .fs-plain { color:var(--text); }
+/* small layout parts */
+.fam .fs-hd { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+.fam .fs-r { margin-left:auto; }
+.fam .fs-foot { padding:12px 16px; border-top:1px solid var(--border); }
+.fam .fs-lead > * + * { margin-top:8px; }
+.fam .fs-lead p { margin-bottom:0; }
+.fam .fs-lead .strip { flex-wrap:wrap; }
+.fam .fs-sub { padding-left:28px; min-height:26px; color:var(--dim); }
+.fam .fs-tocfold { margin:0 0 4px; }
+.fam .lrow > .fs-under { grid-column:1 / -1; margin-top:6px; padding:10px 12px; border:1px solid var(--border); border-radius:7px; background:var(--bg); }
+.fam .lrow > .fs-under > * + * { margin-top:8px; }
+.fam .lrow > .fs-under p { margin-bottom:0; }
+.fam .lrow.fs-open { background:var(--surface-2); }
+.fam .fs-settle { margin-left:auto; }
+/* the dashboard: phase rows, document rows, the lists of the right column */
+.fam .db-about { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:8px 16px; border-bottom:1px solid var(--border); background:var(--surface); }
+.fam .db-about .db-desc { flex:1 1 320px; min-width:0; }
+.fam .db-band { margin:16px 16px 0; }
+.fam .db-cols { padding:16px; }
+.fam .db-rows { margin:8px -6px 0; }
+.fam .db-prow { display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 8px; border-radius:7px; color:var(--text); }
+.fam .db-prow + .db-prow, .fam .db-body + .db-prow { border-top:1px solid var(--border); border-top-left-radius:0; border-top-right-radius:0; }
+.fam .db-prow:hover { background:var(--surface-2); }
+.fam .db-prow.open { background:var(--surface-2); border-bottom-left-radius:0; border-bottom-right-radius:0; }
+.fam .db-prow:focus-visible { outline-offset:-2px; border-radius:7px; }
+.fam .db-pw { flex:1 1 auto; min-width:0; }
+.fam .db-pw b { display:block; font-weight:600; }
+.fam .db-pw .t-meta { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fam .db-prow.dim b { font-weight:400; color:var(--dim); }
+.fam .db-tags { display:flex; flex:none; align-items:center; gap:6px; color:var(--dim); font-size:11.5px; }
+.fam .db-time { width:34px; text-align:right; }
+.fam .db-body { padding:10px 12px 14px 28px; background:var(--surface-2); border-radius:0 0 7px 7px; }
+.fam .db-body > * + * { margin-top:6px; }
+.fam .db-body p { margin-bottom:0; }
+.fam .db-body .over { margin-top:10px; }
+.fam .db-line { padding:3px 0; }
+.fam .db-grp { font-size:11.5px; line-height:16px; font-weight:600; color:var(--dim); margin-top:8px; }
+.fam .db-drow { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; min-height:32px; padding:4px 0; border-top:1px solid var(--border); }
+.fam .db-drow:first-of-type { border-top:0; }
+.fam .db-drow .end { margin-left:auto; color:var(--dim); font-size:11.5px; }
+.fam .db-kv { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+.fam .db-links { display:flex; flex-wrap:wrap; gap:6px 16px; }
+.fam .db-foot { padding:8px 16px; border-top:1px solid var(--border); text-align:center; }
+/* The dashboard page: its heading for a reader of the page's outline, the description as a fold,
+   the phase rows as one target each, the folds of the right column, who settled a decision and the
+   verification card's severities. */
+.fam .db-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.fam .db-empty { padding:60px 16px; text-align:center; }
+.fam .db-descfold { flex:1 1 320px; min-width:0; }
+.fam .db-descfold > summary { list-style:none; cursor:pointer; }
+.fam .db-descfold > summary::-webkit-details-marker { display:none; }
+.fam .db-desc { white-space:pre-line; }
+.fam .db-descfold:not([open]) > .db-desc { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.fam .db-updated.db-stale { color:var(--warn); }
+.fam .db-question { white-space:pre-line; max-width:720px; }
+.fam .db-answer { margin-top:4px; }
+.fam .db-outcome { max-width:760px; font-weight:600; }
+.fam .db-pct { margin-left:6px; }
+.fam .strip i.warn { background:var(--warn); } .fam .strip i.crit { background:var(--crit); }
+.fam .db-prow[role="button"] { cursor:pointer; }
+.fam .db-tools { display:inline-flex; gap:2px; }
+.fam .db-tools .ctl { height:24px; padding:0 6px; background:transparent; cursor:pointer; font:inherit; font-size:11.5px; }
+.fam .db-fold > summary { list-style:none; cursor:pointer; }
+.fam .db-fold > summary::-webkit-details-marker { display:none; }
+.fam .db-fold[open] > summary .caret { display:inline-block; transform:rotate(90deg); }
+.fam .db-fold { margin-top:8px; }
+.fam .db-folds > .db-fold { margin-top:4px; }
+.fam .db-files { padding:0 16px 16px; }
+.fam .db-files .db-fold { margin-top:0; }
+.fam .db-files .card.flat, .fam .db-fold.card { padding:0; }
+.fam .src { display:inline-flex; align-items:center; margin-left:6px; padding:1px 7px; border-radius:5px; font-size:11.5px; line-height:16px; background:var(--surface-2); color:var(--dim); white-space:nowrap; }
+.fam .src.operator { background:var(--accent-soft); color:var(--accent); }
+.fam .src.host { background:var(--warn-soft); color:var(--warn); }
+.fam .src.audit { background:var(--info-soft); color:var(--info); }
+.fam .src.config { background:var(--info-soft); color:var(--info); }
+.fam .src.approved { background:var(--ok-soft); color:var(--ok); }
+.fam .src.held { background:var(--warn-soft); color:var(--warn); }
+.fam .src.cls { background:transparent; border:1px solid var(--border); }
+.fam .sev { display:inline-block; margin-right:7px; padding:1px 7px; border-radius:5px; font-size:11px; line-height:16px; font-weight:600; background:var(--surface-2); color:var(--dim); }
+.fam .sev.critical, .fam .sev.high { background:var(--crit-soft); color:var(--crit); }
+.fam .sev.warning, .fam .sev.medium { background:var(--warn-soft); color:var(--warn); }
+.fam .sev.info, .fam .sev.low { background:var(--info-soft); color:var(--info); }
+.fam .sev.resolved { background:var(--ok-soft); color:var(--ok); }
+.fam .issue.fixed { color:var(--dim); }
+.fam .fixedtag { color:var(--ok); font-size:11.5px; font-weight:600; }
+/* the plan: the waves view */
+.fam .wv { display:grid; }
+.fam .wv-row { display:grid; grid-template-columns:150px minmax(0,1fr); gap:6px 12px; padding:8px 0 8px 12px; border-left:2px solid var(--border); margin-left:4px; align-items:start; }
+.fam .wv-row.ok { border-left-color:var(--ok); } .fam .wv-row.run { border-left-color:var(--accent); }
+.fam .wv-lab { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-weight:650; padding-top:6px; }
+.fam .wv-lane { display:flex; flex-wrap:wrap; gap:8px; }
+.fam .wv-g { flex:1 1 180px; display:block; border:1px solid var(--border); border-radius:7px; background:var(--surface); padding:6px 10px; color:var(--text); box-shadow:var(--shadow); }
+.fam .wv-g.run { border-color:var(--accent); background:var(--accent-soft); }
+.fam .wv-g.ok { background:var(--surface-2); box-shadow:none; }
+.fam .wv-g.back { border-color:var(--warn); background:var(--warn-soft); }
+.fam .wv-g:hover { border-color:var(--accent); }
+.fam .wv-t { display:block; font-weight:600; } .fam .wv-t .id { color:var(--accent); }
+.fam .wv-m { display:block; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .wv-leg { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+.fam .wv-leg span { display:inline-flex; align-items:center; gap:5px; }
+/* the plan: an open task group (a state strip, one line of facts, steps beside files and criteria) */
+.fam .tg-card { border:1px solid var(--border); border-radius:10px; background:var(--surface); box-shadow:var(--shadow); overflow:hidden; }
+.fam .tg-card.run { border-color:var(--accent); } .fam .tg-card.back { border-color:var(--warn); }
+.fam .tg-strip { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; background:var(--surface-2); padding:6px 14px; }
+.fam .tg-card.run .tg-strip { background:var(--accent-soft); } .fam .tg-card.run .tg-strip .over { color:var(--accent); }
+.fam .tg-card.back .tg-strip { background:var(--warn-soft); } .fam .tg-card.back .tg-strip .over { color:var(--warn); }
+.fam .tg-card.ok .tg-strip { background:var(--ok-soft); } .fam .tg-card.ok .tg-strip .over { color:var(--ok); }
+.fam .tg-body { padding:12px 14px; } .fam .tg-body > * + * { margin-top:10px; }
+.fam .tg-body .foldbody { margin-top:0; }
+.fam .tg-meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .tg-why { border-left:3px solid var(--warn); background:var(--warn-soft); padding:8px 10px; border-radius:0 7px 7px 0; }
+.fam .tg-two { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:20px; }
+.fam .tg-facts { display:grid; gap:10px; align-content:start; border-left:1px solid var(--border); padding-left:16px; }
+.fam .tg-files { list-style:none; padding:0; } .fam .tg-files li { padding:1px 0; }
+.fam .tg-steps { list-style:none; padding:0; margin:0; }
+.fam .tg-steps li { display:flex; align-items:flex-start; gap:8px; padding:3px 0; margin:0; }
+.fam .tg-mk { flex:none; display:inline-flex; gap:6px; color:var(--dim); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.fam .tg-mk .tg-box { color:var(--faint); } .fam .tg-mk .tg-box.ok { color:var(--ok); }
+.fam .tg-tx { flex:1 1 auto; min-width:0; }
+.fam .tg-tx .t-meta { display:block; }
+.fam .tg-steps li.skipped .tg-what { text-decoration:line-through; color:var(--dim); }
+.fam .tg-list > * + * { margin-top:8px; }
+.fam .fold.tg-closed .tg-w { flex:1 1 auto; min-width:0; }
+/* The implementation plan's page: a closed group, its files beyond the first five and its notes open in place. */
+.fam .tg-fold > summary, .fam .tg-more > summary, .fam .tg-notes > summary { list-style:none; cursor:pointer; }
+.fam .tg-fold > summary::-webkit-details-marker, .fam .tg-more > summary::-webkit-details-marker, .fam .tg-notes > summary::-webkit-details-marker { display:none; }
+.fam .tg-fold[open] > summary { margin-bottom:6px; }
+.fam .tg-more > summary { color:var(--accent); }
+.fam .pl-lead > * + * { margin-top:6px; }
+.fam .db-time { width:auto; min-width:34px; white-space:nowrap; }
+
+/* The common document page: only what the family does not hold. */
+.fam .bf-h3 { margin-top:16px; }
+.fam .bf-diagram { white-space:pre; }
+
+/* The specification's page: only what the family does not hold. */
+.fam .sp-pair { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; }
+.fam .sp-pair.sp-one { grid-template-columns:minmax(0,1fr); }
+.fam .sp-covers a.lrow { color:var(--text); }
+.fam .sp-link { color:var(--accent); font-weight:600; margin-right:4px; }
+.fam .sp-act { display:block; margin-top:2px; }
+.fam .sp-shead { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; }
+.fam .sp-card > * + * { margin-top:8px; }
+.fam .sp-stories > * + * { margin-top:10px; }
+.fam .sp-served { display:flex; flex-wrap:wrap; gap:2px 8px; padding-top:8px; border-top:1px solid var(--border); }
+.fam .sp-folds > * + * { margin-top:4px; }
+.fam .sp-fold > summary { list-style:none; cursor:pointer; }
+.fam .sp-fold > summary::-webkit-details-marker { display:none; }
+.fam .sp-fold > summary a { color:var(--accent); margin-left:4px; }
+.fam .sp-goal p { margin:0; }
+.fam .sp-reqrows .go { min-width:10px; }
+.fam .lrow > details.fs-under > summary { list-style:none; cursor:pointer; }
+.fam .lrow > details.fs-under > summary::-webkit-details-marker { display:none; }
+.fam .lrow > details.fs-under[open] > summary { margin-bottom:8px; }
+
+/* A drawn page: the page itself, its headings, the contents and the parts of a converted document. */
+body.fam { margin:0; min-height:100vh; }
+.fam h1, .fam h2, .fam h3, .fam h4, .fam h5, .fam h6 { margin:0; }
+.fam .doc-main { min-width:0; }
+.fam .fs-toc { position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto; }
+.fam .fs-toc a.row { color:var(--text); }
+.fam .fs-toc a.row.fs-sub { color:var(--dim); }
+.fam .fs-tocfold { display:none; }
+.fam .fs-tocfold > summary { list-style:none; cursor:pointer; }
+.fam .fs-tocfold > summary::-webkit-details-marker { display:none; }
+.fam .fs-tocfold > .foldbody a.row { color:var(--text); }
+.fam .doc-flow ul, .fam .doc-flow ol { margin:0; padding-left:18px; }
+.fam .doc-flow li > ul, .fam .doc-flow li > ol { margin-top:2px; }
+.fam .md-tasks { list-style:none; padding-left:0; }
+.fam .md-box { color:var(--faint); margin-right:6px; } .fam .md-box.ok { color:var(--ok); }
+.fam blockquote { margin:0; }
+.fam hr { border:0; border-top:1px solid var(--border); margin:16px 0; }
+.fam img { max-width:100%; height:auto; }
+.fam td img { display:block; }
+
+/* The design decisions' page: the ledger's pair of columns, a record's label column, the rounds. */
+.fam .dd-pair { display:grid; grid-template-columns:200px minmax(0,1fr); gap:0 12px; }
+.fam .dd-ledger a.lrow { color:var(--text); }
+.fam .dd-rec { display:grid; grid-template-columns:128px minmax(0,1fr); gap:8px 12px; align-items:start; margin-top:10px; }
+.fam .dd-rec > .over { margin-bottom:0; padding-top:2px; }
+.fam .dd-labels { display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; margin-top:4px; }
+.fam .dd-gap { margin-top:10px; }
+.fam .dd-alt > * + * { margin-top:4px; }
+.fam .dd-alt + .dd-alt { margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
+.fam .dd-h3 { margin-top:16px; }
+.fam .dd-round { padding:6px 10px; border-left:3px solid var(--border); }
+.fam .dd-round + .dd-round { margin-top:6px; }
+.fam .dd-round.dd-ineffect { border-left-color:var(--ok); background:var(--ok-soft); border-radius:0 7px 7px 0; }
+.fam .dd-tag { margin-top:12px; }
+.fam .dd-sketch { color:var(--accent); }
+.fam .dd-pic { margin-top:6px; }
+.fam .dd-folds > summary { list-style:none; cursor:pointer; }
+.fam .dd-folds > summary::-webkit-details-marker { display:none; }
+
+@media (max-width:900px) {
+  .fam .doc-split { grid-template-columns:minmax(0,1fr); }
+  .fam .fs-toc { display:none; }
+  .fam .fs-tocfold { display:block; }
+  .fam .pinned { min-height:44px; }
+  .fam .fold { min-height:44px; }
+  .fam .row { min-height:44px; }
+  .fam .cols2 { grid-template-columns:minmax(0,1fr); }
+  .fam .grid2 { grid-template-columns:minmax(0,1fr); }
+  .fam .sp-pair { grid-template-columns:minmax(0,1fr); }
+  .fam .dd-pair { grid-template-columns:minmax(0,1fr); }
+  .fam .dd-rec { grid-template-columns:minmax(0,1fr); gap:2px 0; }
+  .fam .dd-rec > .over { margin-top:8px; }
+  .fam .lrow > .labels { grid-column:1 / -1; }
+  .fam .db-band { margin:12px 12px 0; }
+  .fam .db-cols { padding:12px; }
+  .fam .db-tags .db-time { display:none; }
+  .fam .db-pw .t-meta { white-space:normal; }
+  .fam .wv-row { grid-template-columns:minmax(0,1fr); }
+  .fam .wv-lab { padding-top:0; }
+  .fam .wv-g { flex-basis:100%; }
+  .fam .tg-two { grid-template-columns:minmax(0,1fr); }
+  .fam .tg-facts { border-left:0; padding-left:0; border-top:1px solid var(--border); padding-top:10px; }
+  .fam .fold.tg-closed { flex-wrap:wrap; }
+  .fam .fold.tg-closed .end { flex:1 1 100%; margin-left:26px; white-space:normal; }
+  .fam .db-prow { flex-wrap:wrap; row-gap:4px; }
+  .fam .db-pw { flex:1 1 calc(100% - 60px); }
+  .fam .db-tags { order:3; flex:1 1 100%; padding-left:18px; }
+}
+
+/* Printed: the light tokens, no bar and no contents, every fold open, no link address, and a table
+   or a preformatted block kept on one page where it fits on one. */
+@media print {
+  .fam.dark {
+    --bg:#fbfaff; --surface:#ffffff; --surface-2:#f3f0fa; --surface-hover:#fcfbff; --border:#e6e1f2;
+    --text:#24212c; --dim:#645e73; --faint:#8e879e;
+    --accent:#7036d6; --accent-soft:#efe8fc; --on-accent:#fbfaff;
+    --ok:#0f7a37; --ok-soft:#ecfdf3; --warn:#805818; --warn-soft:#fbf3df;
+    --crit:#934638; --crit-soft:#fbede9; --info:#2563eb; --info-soft:#eff6ff;
+    --stage:#ececee;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+    --pop:0 12px 32px -6px rgba(36,33,44,.16), 0 2px 6px rgba(36,33,44,.06);
+  }
+  .fam .fs-toc, .fam .fs-tocfold { display:none; }
+  .fam .doc-split { grid-template-columns:minmax(0,1fr); }
+  .fam details::details-content { content-visibility:visible; display:block; }
+  .fam a[href]::after { content:none; }
+  .fam .scrollbox, .fam pre.diagram { overflow:visible; }
+  .fam .doc-tbl { min-width:0; }
+  .fam table, .fam pre, .fam .scrollbox, .fam img { break-inside:avoid; }
+  .fam h1, .fam h2, .fam h3, .fam h4 { break-after:avoid; }
+  .fam .card { box-shadow:none; }
+  .fam .tg-fold > summary { display:none; }
+}
+</style>
+</head>
+<body class="fam" data-fam-name="Alternatives" data-fam-title="Convert the Maister plugin to run fully in OpenCode" data-fam-page="analysis/alternatives.html" data-fam-root="..">
+<div class="doc-split">
+<nav class="side fs-toc" aria-label="Contents">
+<div class="over">Contents</div>
+<a class="row" href="#tldr" data-section="tldr"><span class="doc-w">TL;DR</span></a>
+<a class="row" href="#problem-reframing" data-section="problem-reframing"><span class="doc-w">Problem Reframing</span><span class="end">2</span></a>
+<a class="row fs-sub" href="#research-question" data-under="problem-reframing"><span class="doc-w">Research question</span></a>
+<a class="row fs-sub" href="#how-might-we" data-under="problem-reframing"><span class="doc-w">How might we</span></a>
+<a class="row" href="#explored-alternatives" data-section="explored-alternatives"><span class="doc-w">Explored Alternatives</span><span class="end">5</span></a>
+<a class="row fs-sub" href="#decision-area-1-build" data-under="explored-alternatives"><span class="doc-w">Decision area 1: Build</span></a>
+<a class="row fs-sub" href="#decision-area-2-install" data-under="explored-alternatives"><span class="doc-w">Decision area 2: Install</span></a>
+<a class="row fs-sub" href="#decision-area-3-hooks" data-under="explored-alternatives"><span class="doc-w">Decision area 3: Hooks</span></a>
+<a class="row fs-sub" href="#decision-area-4-delegation" data-under="explored-alternatives"><span class="doc-w">Decision area 4: Delegation</span></a>
+<a class="row fs-sub" href="#decision-area-5-vocabulary" data-under="explored-alternatives"><span class="doc-w">Decision area 5: Vocabulary</span></a>
+<a class="row" href="#deferred-ideas" data-section="deferred-ideas"><span class="doc-w">Deferred Ideas</span></a>
+</nav>
+<main class="doc-main">
+<div class="pad doc-flow">
+<header>
+<div class="over">Alternatives</div>
+<h1 class="t-title" id="alternatives-maister-on-opencode-v2">Alternatives: Maister on OpenCode V2</h1>
+<div class="t-meta">Written by the phase Brainstorm alternatives · <time datetime="2026-12-09T14:29:26Z">9 Dec, 14:29 UTC</time></div>
+</header>
+<details class="fs-tocfold">
+<summary class="fold"><span class="caret">▸</span><span class="doc-w">Contents</span><span class="end">4 headings</span></summary>
+<div class="foldbody">
+<a class="row" href="#tldr"><span class="doc-w">TL;DR</span></a>
+<a class="row" href="#problem-reframing"><span class="doc-w">Problem Reframing</span><span class="end">2</span></a>
+<a class="row fs-sub" href="#research-question"><span class="doc-w">Research question</span></a>
+<a class="row fs-sub" href="#how-might-we"><span class="doc-w">How might we</span></a>
+<a class="row" href="#explored-alternatives"><span class="doc-w">Explored Alternatives</span><span class="end">5</span></a>
+<a class="row fs-sub" href="#decision-area-1-build"><span class="doc-w">Decision area 1: Build</span></a>
+<a class="row fs-sub" href="#decision-area-2-install"><span class="doc-w">Decision area 2: Install</span></a>
+<a class="row fs-sub" href="#decision-area-3-hooks"><span class="doc-w">Decision area 3: Hooks</span></a>
+<a class="row fs-sub" href="#decision-area-4-delegation"><span class="doc-w">Decision area 4: Delegation</span></a>
+<a class="row fs-sub" href="#decision-area-5-vocabulary"><span class="doc-w">Decision area 5: Vocabulary</span></a>
+<a class="row" href="#deferred-ideas"><span class="doc-w">Deferred Ideas</span></a>
+</div>
+</details>
+<section class="card flat fs-sum">
+<h2 class="over" id="tldr">TL;DR</h2>
+<ul class="t-body">
+<li>Build: a third build script beside Copilot&#39;s, which leaves the Copilot build untouched (recommended; a technical choice).</li>
+<li>Install: one OpenCode plugin package that you add once from your checkout&#39;s build. After that, updating is a rebuild and a restart (recommended).</li>
+<li>Hooks: one OpenCode plugin does every hook&#39;s job. It sets the reminders when a session starts and sets them again after compaction, refuses subagents&#39; data-loss commands, and hands over the question each checkpoint asks (recommended).</li>
+<li>Delegation: the session dispatches every agent itself and waits for each one, as the Copilot version does. OpenCode&#39;s default of one subagent level is enough (recommended).</li>
+<li>Vocabulary: commands are spelled <code>/maister/&lt;name&gt;</code>, checkpoints are asked with OpenCode&#39;s question tool, and every agent runs on the model of your session (recommended).</li>
+</ul>
+<h2 class="over doc-sub" id="key-decisions">Key Decisions</h2>
+<ul class="t-body">
+<li>The generated build is written outside the repository&#39;s tracked files and never committed. Settled by CLAUDE.md&#39;s hard rule for generated builds and by the scope answer that it is built from your checkout.</li>
+<li>Maister installs into OpenCode&#39;s global configuration, never into a project&#39;s <code>.opencode/</code> folder. Settled by user-story-install: nothing is written to a project until a workflow runs.</li>
+<li>Maister&#39;s tool names in prose become OpenCode&#39;s names: <code>AskUserQuestion</code> becomes <code>question</code>, the Task tool becomes <code>subagent</code>, Bash becomes <code>shell</code>, the Skill tool becomes <code>skill</code>, and the <code>Explore</code> agent type becomes <code>explore</code>. Settled by OpenCode V2&#39;s tools and agents pages (explore/opencode-v2.md).</li>
+<li><code>CLAUDE.md</code> in prose becomes <code>AGENTS.md</code>. Settled by OpenCode V2&#39;s rules page: <code>AGENTS.md</code> is the primary rules file.</li>
+<li>Scripts learn their host only from <code>SHIPPED_HOST</code> in <code>lib/host.mjs</code>. The OpenCode build sets it to <code>opencode</code>, and the engine&#39;s host list and per-host maps gain an <code>opencode</code> entry. Settled by the plugin-authoring rule &quot;code that must know its host reads <code>SHIPPED_HOST</code>, never the plugin&#39;s name&quot;.</li>
+<li>The OpenCode build ships no <code>display.mjs</code>. Settled by the scope answer: the browser dashboard replaces the in-app run panel.</li>
+<li>Each user-invocable skill gets a generated OpenCode command, beside the five source commands: development, research, init, the quick and standards skills, and the rest. Settled by OpenCode V2&#39;s skills page: a skill is loaded only through the <code>skill</code> tool and is never a slash command, so a command is the only way to type <code>/…development</code>.</li>
+<li>No source agent gains a <code>tools:</code> list, and every gate-rule copy stays byte-identical. Settled by the plugin-authoring rules and <code>make validate</code>&#39;s gate-rule lint. Anything OpenCode-specific is written by the build.</li>
+</ul>
+<h2 class="over doc-sub" id="open-questions--risks">Open Questions / Risks</h2>
+<ul class="t-body">
+<li>Checkpoints could look wrong in OpenCode, because its docs do not list the question tool&#39;s exact parameters. → The specification reads the tool&#39;s schema from an installed OpenCode V2 and maps the engine&#39;s plain question form onto it.</li>
+<li>The OpenCode plugin might need OpenCode&#39;s own <code>@opencode/plugin</code> package, which would break the rule that hooks have no dependencies. → The specification settles whether a plugin can export its definition without importing the package, or whether it resolves the package from OpenCode&#39;s own install.</li>
+<li>The guard could miss a subagent&#39;s command if OpenCode&#39;s permission hook reports agent names in a form other than the one the guard expects. → The specification checks the <code>agent</code> field the evaluate hook carries against the generated agent IDs, and a test runs a refused command.</li>
+<li>You have not yet chosen how the version is built, how it is installed, how each hook&#39;s job is done, how delegation works or how commands, questions and models read. Each is one question below.</li>
+<li>Other people cannot install the OpenCode version until a published channel exists. This follows from the scope and is deferred below.</li>
+</ul>
+</section>
+<div class="doc-tiles"><span><b>3</b>sections</span><span><b>8</b>decisions</span><span><b>5</b>open questions and risks</span></div>
+<h2 class="t-sect" id="problem-reframing">Problem Reframing</h2>
+<h3 class="t-row bf-h3" id="research-question">Research question</h3>
+<p class="t-read doc-col">Maister&#39;s skills, agents, commands, hooks and Node scripts are bound to Claude Code&#39;s tool names, lifecycle events and environment variables. How can one source also produce a version that runs every workflow end to end in OpenCode V2? It is installed from a local checkout, every script is adapted, Claude Code and Copilot stay unchanged, and an English guide explains it.</p>
+<h3 class="t-row bf-h3" id="how-might-we">How might we</h3>
+<ul class="t-body">
+<li>How might we make OpenCode one more generated variant, so that Piotr writes each change once and a broken OpenCode build fails <code>make validate</code> and <code>make test</code>?</li>
+<li>How might we let Maja install, update and remove Maister in OpenCode in one or two steps, without copying files by hand?</li>
+<li>How might we keep Maister&#39;s rules in front of every OpenCode session, after compaction too, when OpenCode has no session-start hook?</li>
+<li>How might we keep workflows from hanging when OpenCode&#39;s subagents always run in the background and nest only one level by default?</li>
+<li>How might we make checkpoints, commands and models feel native in OpenCode while asking every checkpoint the engine builds?</li>
+</ul>
+<h2 class="t-sect" id="explored-alternatives">Explored Alternatives</h2>
+<h3 class="t-row bf-h3" id="decision-area-1-build">Decision area 1: Build</h3>
+<p class="t-read doc-col"><strong>Question:</strong> How is the OpenCode version produced from the one plugin source?
+<strong>Why it matters:</strong> It sets how much Piotr maintains for each new convention, and whether the Copilot build is touched at all.
+<strong>Marked:</strong> a technical choice. Every alternative builds the same OpenCode version for Maja. They differ in maintenance cost and in the risk to Copilot.</p>
+<h4 id="alternative-1-a-third-build-script-beside-copilots">Alternative 1: A third build script beside Copilot&#39;s</h4>
+<p class="t-read doc-col"><code>platforms/opencode/</code> gets its own build script, README and hook registration. The script copies <code>plugins/maister/</code> into <code>dist/opencode/</code> and applies OpenCode&#39;s rewrites: tool names, agent and skill references, commands, models, environment variables, host passages and the picker profile. <code>make build</code>, <code>make validate</code> and <code>make test</code> gain OpenCode steps beside the Copilot ones.</p>
+<ul class="t-body">
+<li><strong>Pros:</strong> Copilot&#39;s 548-line <code>build.sh</code> is not touched, so its output cannot change. It follows a precedent the repository already lints and tests (explore/copilot-port.md). Each build fails on its own, with its own messages.</li>
+<li><strong>Cons:</strong> Rules both hosts share are written twice: <code>CLAUDE.md</code>, the <code>maister:</code> references, picker markers and host markers. When the source gains a convention, two scripts must learn it.</li>
+<li><strong>Key pro:</strong> Copilot&#39;s build stays byte-for-byte as it is.</li>
+<li><strong>Key con:</strong> Shared rewrite rules are kept in two scripts.</li>
+<li><strong>Best when:</strong> Keeping Copilot unchanged outweighs the duplication, as it does in this scope.</li>
+<li><strong>Evidence:</strong> explore/copilot-port.md (the build&#39;s steps, and the validation aimed at the variant); problem-statement.md constraint &quot;Claude Code and Copilot unchanged&quot;.</li>
+</ul>
+<h4 id="alternative-2-one-shared-transform-with-a-rule-table-for-each-host">Alternative 2: One shared transform with a rule table for each host</h4>
+<p class="t-read doc-col">Move <code>build.sh</code>&#39;s rewrites into one host-neutral transform driven by a table of rules for each host. Copilot and OpenCode then both build through it, with each host&#39;s rules in its own table.</p>
+<ul class="t-body">
+<li><strong>Pros:</strong> A new convention is taught once. Written in Node, it runs the same on Windows without bash. Adding a fourth host would cost a table.</li>
+<li><strong>Cons:</strong> It rewrites Copilot&#39;s build, so &quot;Copilot unchanged&quot; must be proven by comparing <code>dist/copilot/</code> byte for byte before and after. It is the largest change of the three, made before any OpenCode work starts.</li>
+<li><strong>Key pro:</strong> Each rewrite rule lives in one place.</li>
+<li><strong>Key con:</strong> It rebuilds Copilot&#39;s build, which risks its output.</li>
+<li><strong>Best when:</strong> More hosts are expected soon and a byte comparison of the Copilot output is cheap to add.</li>
+<li><strong>Evidence:</strong> explore/copilot-port.md (the rewrites the two hosts share); personas.md, Piotr &quot;would stop if a change for OpenCode breaks the Claude Code or Copilot build&quot;.</li>
+</ul>
+<h4 id="alternative-3-derive-the-opencode-version-from-the-copilot-build">Alternative 3: Derive the OpenCode version from the Copilot build</h4>
+<p class="t-read doc-col">The OpenCode build takes <code>dist/copilot/</code> as its input. That output already has inline delegation, the plain picker, flat commands and no agent tool. The build rewrites Copilot&#39;s vocabulary into OpenCode&#39;s.</p>
+<ul class="t-body">
+<li><strong>Pros:</strong> Fewest new rules, because Copilot has already made the choices OpenCode shares: one subagent level and no previews. Copilot&#39;s script is untouched.</li>
+<li><strong>Cons:</strong> Every Copilot change flows into OpenCode, so a Copilot-only fix can break OpenCode without warning. Two translation steps are harder to debug. Copilot&#39;s words (<code>ask_user</code>, <code>.github/copilot-instructions.md</code>, its model ids, its hook shape) must be undone.</li>
+<li><strong>Key pro:</strong> It reuses Copilot&#39;s inline and plain-picker choices.</li>
+<li><strong>Key con:</strong> A Copilot change can break OpenCode without warning.</li>
+<li><strong>Best when:</strong> OpenCode is to follow Copilot&#39;s behaviour exactly and indefinitely.</li>
+<li><strong>Evidence:</strong> explore/copilot-port.md (what the Copilot build already removes and rewrites).</li>
+</ul>
+<h4 id="trade-off-analysis">Trade-off analysis</h4>
+<div class="scrollbox"><table class="doc-tbl">
+<thead><tr><th>Perspective</th><th>Third script</th><th>Shared transform</th><th>From Copilot</th></tr></thead>
+<tbody>
+<tr><td>Technical feasibility</td><td>High: copies a working pattern</td><td>Medium: a refactor plus a new host</td><td>High at first, harder to debug</td></tr>
+<tr><td>User impact (Maja)</td><td>Same version</td><td>Same version</td><td>Same version, except that Copilot quirks leak in</td></tr>
+<tr><td>Simplicity</td><td>Medium: duplicated rules</td><td>High once done, low while it is done</td><td>Low: two hops</td></tr>
+<tr><td>Risk</td><td>Low for Copilot</td><td>Medium for Copilot</td><td>Medium for OpenCode</td></tr>
+<tr><td>Scalability</td><td>Low: each host adds a script</td><td>High</td><td>Low: depends on one host</td></tr>
+</tbody></table></div>
+<h4 id="recommendation">Recommendation</h4>
+<p class="t-read doc-col"><strong>A third build script beside Copilot&#39;s.</strong> It is the only alternative that cannot change the Copilot build. A Copilot build that stays as it is is a stated constraint, and this script follows the pattern the repository already tests.</p>
+<ul class="t-body">
+<li><strong>Trade-offs accepted:</strong> Shared rules are duplicated. A lint can list the rewrite rules both scripts carry, so a missed one is visible.</li>
+<li><strong>Assumptions:</strong> OpenCode&#39;s rewrites differ enough from Copilot&#39;s (namespaced commands, the plugin package, the hook form) that sharing would save little now.</li>
+<li><strong>Confidence:</strong> Medium-high.</li>
+</ul>
+<h4 id="why-not-the-others">Why not the others</h4>
+<ul class="t-body">
+<li><strong>Shared transform:</strong> The right shape for a fourth host, but rebuilding Copilot&#39;s build now puts the &quot;Copilot unchanged&quot; constraint at risk for a saving the scope does not need.</li>
+<li><strong>From the Copilot build:</strong> OpenCode would break whenever Copilot changes, and undoing Copilot&#39;s vocabulary costs about as many rules as it saves.</li>
+</ul>
+<h3 class="t-row bf-h3" id="decision-area-2-install">Decision area 2: Install</h3>
+<p class="t-read doc-col"><strong>Question:</strong> How do you install, update and remove Maister in OpenCode from your checkout?
+<strong>Why it matters:</strong> It is what Maja does first and after every pull. Copying files by hand is one of the things that would make her stop.</p>
+<h4 id="alternative-1-one-opencode-plugin-package-added-once">Alternative 1: One OpenCode plugin package, added once</h4>
+<p class="t-read doc-col">The build writes <code>dist/opencode/</code> as one OpenCode plugin. It registers Maister&#39;s skills, agents and commands when OpenCode loads it, and it carries the hooks. You run one OpenCode command to add the plugin from your checkout&#39;s <code>dist/opencode/</code> folder. To update, you pull, rebuild and restart OpenCode; nothing is re-added. To remove it, you run OpenCode&#39;s plugin removal for it.</p>
+<ul class="t-body">
+<li><strong>Pros:</strong> One install step, and nothing is copied into OpenCode&#39;s folders. Skills, agents, commands and hooks arrive and leave as one unit. An update is a rebuild, because OpenCode reads the build in place.</li>
+<li><strong>Cons:</strong> It relies on OpenCode registering skills, agents and commands from a plugin (<code>ctx.skill.transform</code>, <code>ctx.agent.transform</code>, <code>ctx.command.transform</code>), which the docs name but do not describe at length. The plugin&#39;s entry file may need OpenCode&#39;s plugin package.</li>
+<li><strong>Key pro:</strong> One step to install, and a rebuild to update.</li>
+<li><strong>Key con:</strong> It depends on OpenCode&#39;s lightly documented registration hooks.</li>
+<li><strong>Best when:</strong> The plugin registration hooks work as named. The specification&#39;s first test proves it.</li>
+<li><strong>Evidence:</strong> explore/opencode-v2.md, <em>Plugins</em> (<code>opencode plugin add</code> takes a local directory; agents, commands and skills can be registered in code); personas.md, Maja &quot;would stop if installing means copying dozens of files by hand&quot;.</li>
+</ul>
+<h4 id="alternative-2-files-copied-into-the-global-opencode-folder">Alternative 2: Files copied into the global OpenCode folder</h4>
+<p class="t-read doc-col">An install target copies the built skills, agents and commands into <code>~/.config/opencode/</code> and puts a small plugin file for the hooks into its <code>plugins/</code> folder. A matching remove target deletes exactly what it copied.</p>
+<ul class="t-body">
+<li><strong>Pros:</strong> It uses only OpenCode&#39;s documented folder discovery, with no registration in code. You can see what is installed.</li>
+<li><strong>Cons:</strong> About 70 folders and files land beside your own skills and agents. An update must re-copy and prune what was renamed, or stale files stay. Removal depends on a list of what was copied.</li>
+<li><strong>Key pro:</strong> It relies only on OpenCode&#39;s documented folders.</li>
+<li><strong>Key con:</strong> It mixes Maister&#39;s files with yours, and updates can leave stale ones.</li>
+<li><strong>Best when:</strong> Registration from a plugin turns out not to work in OpenCode V2.</li>
+<li><strong>Evidence:</strong> explore/opencode-v2.md, <em>Skills</em>, <em>Agents</em> and <em>Commands</em> (the global folders); explore/host-seams.md, <em>Counts</em>.</li>
+</ul>
+<h4 id="alternative-3-global-config-pointing-at-the-build">Alternative 3: Global config pointing at the build</h4>
+<p class="t-read doc-col">An install step adds entries to <code>~/.config/opencode/opencode.json</code>: its <code>skills</code>, <code>plugins</code>, <code>agents</code> and <code>commands</code> keys point at the folders in <code>dist/opencode/</code>. Removal takes the entries out.</p>
+<ul class="t-body">
+<li><strong>Pros:</strong> Nothing is copied, and an update is a rebuild. Each kind of file is found through a documented config key.</li>
+<li><strong>Cons:</strong> It edits your own config file, which may hold comments (JSONC) that a careless edit loses. The docs do not say whether <code>agents</code> and <code>commands</code> accept a folder rather than a list of definitions. If they do not, this falls back to copying.</li>
+<li><strong>Key pro:</strong> No copies, through documented config keys.</li>
+<li><strong>Key con:</strong> It edits your OpenCode config, and two of its keys may not take a folder.</li>
+<li><strong>Best when:</strong> Every config key accepts a folder, and you are happy for an install to edit the config.</li>
+<li><strong>Evidence:</strong> explore/opencode-v2.md, <em>Config</em> (the keys <code>plugins</code>, <code>skills</code>, <code>agents</code>, <code>commands</code>).</li>
+</ul>
+<h4 id="trade-off-analysis-1">Trade-off analysis</h4>
+<div class="scrollbox"><table class="doc-tbl">
+<thead><tr><th>Perspective</th><th>Plugin package</th><th>Copy to global folder</th><th>Config paths</th></tr></thead>
+<tbody>
+<tr><td>Technical feasibility</td><td>Medium: depends on registration hooks</td><td>High: documented folders</td><td>Medium: two keys unproven</td></tr>
+<tr><td>User impact (Maja)</td><td>High: one step, update by rebuild</td><td>Medium: repeat copy, stale files</td><td>High: one step, but your config is edited</td></tr>
+<tr><td>Simplicity</td><td>High for the user</td><td>Medium</td><td>Medium</td></tr>
+<tr><td>Risk</td><td>Medium, proven by a first test</td><td>Low technical, medium for clutter</td><td>Medium: config edits</td></tr>
+<tr><td>Scalability</td><td>High: one unit</td><td>Low: grows with every file</td><td>Medium</td></tr>
+</tbody></table></div>
+<h4 id="recommendation-1">Recommendation</h4>
+<p class="t-read doc-col"><strong>One OpenCode plugin package, added once.</strong> It is the only alternative that keeps install, update and removal to one step each without copying files or editing your config. That is what Maja asks for and what user-story-install and user-story-update describe.</p>
+<ul class="t-body">
+<li><strong>Trade-offs accepted:</strong> It leans on OpenCode&#39;s registration hooks. If they fail, copying into the global folder is the fallback, with the same commands and the same behaviour.</li>
+<li><strong>Assumptions:</strong> <code>opencode plugin add</code> takes a local folder and OpenCode reads it in place. A plugin can register skills, agents and commands.</li>
+<li><strong>Confidence:</strong> Medium.</li>
+</ul>
+<h4 id="why-not-the-others-1">Why not the others</h4>
+<ul class="t-body">
+<li><strong>Copy to the global folder:</strong> A sound fallback, but it mixes Maister&#39;s files with yours and makes every update a copy-and-prune.</li>
+<li><strong>Config paths:</strong> It edits your own config, and it may need copying anyway for agents and commands.</li>
+</ul>
+<h3 class="t-row bf-h3" id="decision-area-3-hooks">Decision area 3: Hooks</h3>
+<p class="t-read doc-col"><strong>Question:</strong> How does each of Maister&#39;s hook jobs work in OpenCode: the reminders, the edition check, the guard, and the question hand-over?
+<strong>Why it matters:</strong> It decides whether a session that starts or compacts still knows to invoke workflows and ask at every checkpoint, and whether subagents&#39; data-loss commands are refused.</p>
+<h4 id="alternative-1-one-opencode-plugin-does-every-hook-job">Alternative 1: One OpenCode plugin does every hook job</h4>
+<p class="t-read doc-col">The plugin puts the session reminder into OpenCode&#39;s persistent session instructions and adds the edition check&#39;s warning when it finds a collision. After a compaction it sets the reminder again and clears the session&#39;s conventions marker, as <code>post-compact-reminder.mjs</code> does. A permission hook refuses data-loss shell commands from Maister&#39;s subagents, except the test-suite runner, with the guard&#39;s message. A hook before each question tool call puts the engine&#39;s printed question in place of the session&#39;s retyped one, and a hook after it records who answered. The plugin reuses the logic of the existing hook scripts under an OpenCode output shape.</p>
+<ul class="t-body">
+<li><strong>Pros:</strong> Every hook job is kept, the compaction step included, so the first brief after a compaction prints the node conventions whole again. Checkpoints show exactly the text the engine built. The guard behaves as it does on the other hosts.</li>
+<li><strong>Cons:</strong> The most code of the three. It depends on hooks whose arguments OpenCode&#39;s docs give only in outline: compaction, evaluate, and the before and after of a tool call.</li>
+<li><strong>Key pro:</strong> Every hook job is kept, compaction and exact checkpoint text included.</li>
+<li><strong>Key con:</strong> It is the most code, on hooks the docs describe only in outline.</li>
+<li><strong>Best when:</strong> You want OpenCode sessions to behave like Claude Code sessions at start, at compaction and at a checkpoint.</li>
+<li><strong>Evidence:</strong> explore/host-seams.md, <em>Hooks</em>; explore/opencode-v2.md, <em>Plugins</em> (<code>instructions.entry.put</code>, <code>compaction</code>, <code>permission.hook(&quot;evaluate&quot;)</code> with <code>agent</code>, <code>tool.hook(&quot;execute.before&quot;|&quot;execute.after&quot;)</code>); <code>hooks/post-compact-reminder.mjs</code> (the conventions marker); <code>hooks/hand-over-question.mjs</code> (why the hand-over exists).</li>
+</ul>
+<h4 id="alternative-2-reminders-in-a-rules-file-with-a-guard-only-plugin">Alternative 2: Reminders in a rules file, with a guard-only plugin</h4>
+<p class="t-read doc-col">The reminder text ships as an instructions file that OpenCode loads into every session through its <code>instructions</code> config, compacted sessions included. A small plugin carries only the guard. The edition check and the question hand-over are dropped, as the Copilot version drops the edition check.</p>
+<ul class="t-body">
+<li><strong>Pros:</strong> The reminders use OpenCode&#39;s simplest, best-documented mechanism. The plugin is small. Copilot set a precedent for dropping the edition check.</li>
+<li><strong>Cons:</strong> A compaction no longer clears the conventions marker, so a compacted session can carry on without the node conventions. Without the hand-over, the session retypes each checkpoint and may shorten it, the problem the Copilot hook exists to solve. &quot;Every script adapted&quot; is met only by dropping two scripts.</li>
+<li><strong>Key pro:</strong> The reminders ride on OpenCode&#39;s plainest mechanism.</li>
+<li><strong>Key con:</strong> It loses the compaction step and the exact checkpoint text.</li>
+<li><strong>Best when:</strong> The plugin hooks prove unusable and a smaller port is acceptable.</li>
+<li><strong>Evidence:</strong> explore/opencode-v2.md, <em>Rules</em> and <em>Config</em> (<code>instructions</code>); explore/copilot-port.md (Copilot deletes <code>edition-check.mjs</code> and <code>post-compact-reminder.mjs</code>).</li>
+</ul>
+<h4 id="alternative-3-the-reminder-injected-into-every-model-call">Alternative 3: The reminder injected into every model call</h4>
+<p class="t-read doc-col">The plugin&#39;s per-call context hook adds the reminder to the system prompt of every model call, so it can never be lost to a session start or a compaction. It speaks only in a project that holds <code>.maister/</code>. The guard, the hand-over and the outcome record are as in alternative 1.</p>
+<ul class="t-body">
+<li><strong>Pros:</strong> The reminder cannot go missing in any session state, and it stays silent in projects without Maister.</li>
+<li><strong>Cons:</strong> It adds the reminder&#39;s tokens to every call, unlike the other hosts. It still needs the compaction hook to clear the conventions marker, so it saves no hook.</li>
+<li><strong>Key pro:</strong> The reminder can never drop out of a session.</li>
+<li><strong>Key con:</strong> It costs the reminder&#39;s tokens on every model call.</li>
+<li><strong>Best when:</strong> Persistent instructions turn out not to survive a compaction.</li>
+<li><strong>Evidence:</strong> explore/opencode-v2.md, <em>Plugins</em> (<code>ctx.session.hook(&quot;context&quot;)</code>).</li>
+</ul>
+<h4 id="trade-off-analysis-2">Trade-off analysis</h4>
+<div class="scrollbox"><table class="doc-tbl">
+<thead><tr><th>Perspective</th><th>One plugin, every job</th><th>Rules file + guard</th><th>Per-call reminder</th></tr></thead>
+<tbody>
+<tr><td>Technical feasibility</td><td>Medium: four hook kinds</td><td>High</td><td>Medium</td></tr>
+<tr><td>User impact (Maja)</td><td>High: exact checkpoints, reminders after compaction</td><td>Medium: shortened checkpoints possible</td><td>High, at a token cost</td></tr>
+<tr><td>Simplicity</td><td>Medium</td><td>High</td><td>Medium</td></tr>
+<tr><td>Risk</td><td>Medium: hook arguments unproven</td><td>Medium: lost conventions after compaction</td><td>Low for reminders</td></tr>
+<tr><td>Scalability</td><td>High</td><td>Medium</td><td>Low: cost grows with every call</td></tr>
+</tbody></table></div>
+<h4 id="recommendation-2">Recommendation</h4>
+<p class="t-read doc-col"><strong>One OpenCode plugin does every hook job.</strong> It is the only alternative that adapts every hook script rather than dropping some. It keeps the reminders after compaction, as success criterion 5 asks, and it keeps checkpoint text exact.</p>
+<ul class="t-body">
+<li><strong>Trade-offs accepted:</strong> More plugin code, resting on hook arguments the specification must read from OpenCode.</li>
+<li><strong>Assumptions:</strong> Persistent session instructions survive a compaction, or the compaction hook can set them again. The evaluate hook names the agent that made the call.</li>
+<li><strong>Confidence:</strong> Medium.</li>
+</ul>
+<h4 id="why-not-the-others-2">Why not the others</h4>
+<ul class="t-body">
+<li><strong>Rules file + guard:</strong> It drops two scripts and the compaction step, which narrows &quot;every script adapted&quot; and the reminders-after-compaction criterion.</li>
+<li><strong>Per-call reminder:</strong> It is held in reserve in case persistent instructions do not survive compaction. It costs tokens on every call without saving a hook.</li>
+</ul>
+<h3 class="t-row bf-h3" id="decision-area-4-delegation">Decision area 4: Delegation</h3>
+<p class="t-read doc-col"><strong>Question:</strong> How do Maister&#39;s workflows hand work to OpenCode&#39;s subagents, and wait for them?
+<strong>Why it matters:</strong> OpenCode&#39;s subagents always run in the background and nest one level by default. A workflow that dispatches the wrong way hangs or skips its wait, which is what would make Maja stop.</p>
+<h4 id="alternative-1-the-session-dispatches-everything-itself-as-on-copilot">Alternative 1: The session dispatches everything itself, as on Copilot</h4>
+<p class="t-read doc-col">The freeze records every OpenCode run&#39;s delegation as inline, as it does on Copilot. The runner agents are not used: the main session runs the implementation and verification loops and dispatches each leaf agent itself. That keeps within OpenCode&#39;s default single subagent level. The session waits for each subagent&#39;s completion message before its next step, and for every message of a parallel wave. No generated agent is allowed the subagent tool.</p>
+<ul class="t-body">
+<li><strong>Pros:</strong> It works with OpenCode&#39;s defaults, with no experimental setting. It reuses the inline code path the engine already runs for Copilot. The rule that a runner is always dispatched in the foreground never arises, because there is no runner.</li>
+<li><strong>Cons:</strong> The verification and implementation loops run in the main session, so its context fills faster on long runs. The wait for background agents rests on prose and on the engine&#39;s next step.</li>
+<li><strong>Key pro:</strong> It works with OpenCode&#39;s defaults on a path the engine already runs.</li>
+<li><strong>Key con:</strong> Long loops fill the main session&#39;s context.</li>
+<li><strong>Best when:</strong> You want every workflow working without touching experimental settings.</li>
+<li><strong>Evidence:</strong> <code>skills/workflow-engine/scripts/lib/state.mjs</code> and <code>runner.mjs</code> (inline delegation recorded for Copilot); explore/opencode-v2.md, <em>Subagents</em> (background child sessions, depth 1 by default); .claude/rules/plugin-authoring.md, <em>Delegation</em>.</li>
+</ul>
+<h4 id="alternative-2-nested-with-the-depth-raised-to-two">Alternative 2: Nested, with the depth raised to two</h4>
+<p class="t-read doc-col">The install sets OpenCode&#39;s <code>experimental.subagent_depth</code> to 2. The freeze records nested delegation, and the runner agents dispatch their leaf agents as they do on Claude Code.</p>
+<ul class="t-body">
+<li><strong>Pros:</strong> The same structure as Claude Code, so the main session&#39;s context stays small on long runs.</li>
+<li><strong>Cons:</strong> It depends on a setting OpenCode marks experimental, which can change or vanish. A runner must be in the foreground, but OpenCode subagents are always in the background, so both the session and the runner must wait on background children, which is untested. The install edits your global config.</li>
+<li><strong>Key pro:</strong> The same delegation shape as Claude Code.</li>
+<li><strong>Key con:</strong> It rests on an experimental setting and on nested background waits.</li>
+<li><strong>Best when:</strong> OpenCode&#39;s depth setting becomes stable and foreground subagents arrive.</li>
+<li><strong>Evidence:</strong> explore/opencode-v2.md, <em>Subagents</em> and <em>Config</em> (<code>experimental.subagent_depth</code>); .claude/rules/plugin-authoring.md (&quot;A runner is always dispatched in the foreground&quot;).</li>
+</ul>
+<h4 id="alternative-3-inline-by-default-nested-when-you-raise-the-depth">Alternative 3: Inline by default, nested when you raise the depth</h4>
+<p class="t-read doc-col">The freeze reads OpenCode&#39;s configured subagent depth. It records nested delegation when the depth is 2 or more, and inline otherwise. The guide explains the setting.</p>
+<ul class="t-body">
+<li><strong>Pros:</strong> It works out of the box and lets you opt into the smaller-context path.</li>
+<li><strong>Cons:</strong> Two delegation paths to test and keep working on OpenCode. The engine must read OpenCode&#39;s config. The nested path keeps every risk of alternative 2.</li>
+<li><strong>Key pro:</strong> It works by default and offers nesting as an opt-in.</li>
+<li><strong>Key con:</strong> Two delegation paths to test, one of them experimental.</li>
+<li><strong>Best when:</strong> Long runs in the main session prove to be a real problem.</li>
+<li><strong>Evidence:</strong> as alternatives 1 and 2.</li>
+</ul>
+<h4 id="trade-off-analysis-3">Trade-off analysis</h4>
+<div class="scrollbox"><table class="doc-tbl">
+<thead><tr><th>Perspective</th><th>Inline</th><th>Raised depth</th><th>Inline unless raised</th></tr></thead>
+<tbody>
+<tr><td>Technical feasibility</td><td>High: the Copilot path</td><td>Low: background runners untested</td><td>Medium</td></tr>
+<tr><td>User impact (Maja)</td><td>High: no hangs, a busier main session</td><td>Risky: possible hangs</td><td>High by default</td></tr>
+<tr><td>Simplicity</td><td>High</td><td>Medium</td><td>Low: two paths</td></tr>
+<tr><td>Risk</td><td>Low</td><td>High: experimental key</td><td>Medium</td></tr>
+<tr><td>Scalability</td><td>Medium: context on long runs</td><td>High</td><td>High if opted in</td></tr>
+</tbody></table></div>
+<h4 id="recommendation-3">Recommendation</h4>
+<p class="t-read doc-col"><strong>The session dispatches everything itself, as on Copilot.</strong> It is the only alternative that runs every workflow with OpenCode&#39;s defaults, on a delegation path the engine already runs and tests.</p>
+<ul class="t-body">
+<li><strong>Trade-offs accepted:</strong> Long implementation and verification loops use the main session&#39;s context.</li>
+<li><strong>Assumptions:</strong> A completed subagent&#39;s message reaches the session reliably, and the session can wait for several at once.</li>
+<li><strong>Confidence:</strong> High.</li>
+</ul>
+<h4 id="why-not-the-others-3">Why not the others</h4>
+<ul class="t-body">
+<li><strong>Raised depth:</strong> It rests on an experimental setting and on runners waiting on background children, which is untested. A hang is the failure Maja would stop at.</li>
+<li><strong>Inline unless raised:</strong> It doubles the testing for an opt-in that nobody has asked for yet. It is deferred below.</li>
+</ul>
+<h3 class="t-row bf-h3" id="decision-area-5-vocabulary">Decision area 5: Vocabulary</h3>
+<p class="t-read doc-col"><strong>Question:</strong> How do Maister&#39;s commands, checkpoints and agent models read in OpenCode?
+<strong>Why it matters:</strong> It is what Maja types and reads every day, and it decides whether her first workflow runs on the models she already uses.</p>
+<h4 id="alternative-1-maistername-commands-and-the-sessions-model-for-every-agent">Alternative 1: <code>/maister/&lt;name&gt;</code> commands, and the session&#39;s model for every agent</h4>
+<p class="t-read doc-col">Commands sit in OpenCode&#39;s <code>maister</code> namespace: <code>/maister/development</code>, <code>/maister/work</code>, <code>/maister/quick-dev</code> and the others. Checkpoints are asked with OpenCode&#39;s question tool in the engine&#39;s plain form. Each option has a label and a short description, the recommended one comes first, and More details shows the full write-up. A free-form answer is always possible. Agents name no model and run on your session&#39;s model, on whatever provider you use. The guide shows how to give the light tier a cheaper model in <code>.maister/config.yml</code>.</p>
+<ul class="t-body">
+<li><strong>Pros:</strong> It works on any provider from the first run. <code>/maister/…</code> reads like Claude Code&#39;s <code>/maister:…</code>. It respects that Maja chose OpenCode for its model choice.</li>
+<li><strong>Cons:</strong> By default every agent, light ones included, runs on the session&#39;s model, which costs more than Claude Code&#39;s cheaper tier for small agents. The question tool shows no previews.</li>
+<li><strong>Key pro:</strong> It works with any provider on the first run.</li>
+<li><strong>Key con:</strong> Light agents cost the session&#39;s model until you set a cheaper one.</li>
+<li><strong>Best when:</strong> You use more than one provider, or not Anthropic&#39;s.</li>
+<li><strong>Evidence:</strong> explore/opencode-v2.md, <em>Commands</em> (subfolders namespace), <em>Tools</em> (<code>question</code>) and <em>Agents</em> (<code>provider/model#variant</code>); personas.md, Maja; <code>skills/workflow-engine/scripts/lib/subagents.mjs</code> (a cell per host, with inherit).</li>
+</ul>
+<h4 id="alternative-2-maistername-commands-and-anthropic-tier-models-by-default">Alternative 2: <code>/maister/&lt;name&gt;</code> commands, and Anthropic tier models by default</h4>
+<p class="t-read doc-col">Commands and checkpoints are as in alternative 1. The light, standard and deep tiers map by default to Anthropic&#39;s Haiku, Sonnet and Opus models under OpenCode&#39;s <code>anthropic</code> provider, as on Claude Code. Other providers are set in <code>.maister/config.yml</code>.</p>
+<ul class="t-body">
+<li><strong>Pros:</strong> The same cost and quality profile as Claude Code, so reviews keep their deeper model.</li>
+<li><strong>Cons:</strong> For anyone without an Anthropic provider, the first dispatch of a tiered agent fails until they change the config. It ties an OpenCode port to one vendor.</li>
+<li><strong>Key pro:</strong> The same model tiers as Claude Code.</li>
+<li><strong>Key con:</strong> Without an Anthropic provider, the first run fails.</li>
+<li><strong>Best when:</strong> You use Anthropic models in OpenCode and want Claude Code&#39;s costs.</li>
+<li><strong>Evidence:</strong> <code>skills/workflow-engine/scripts/lib/subagents.mjs</code> (light, standard and deep tiers per host); explore/opencode-v2.md, <em>Agents</em>.</li>
+</ul>
+<h4 id="alternative-3-flat-maister-name-commands-with-models-chosen-at-build-time">Alternative 3: Flat <code>/maister-&lt;name&gt;</code> commands, with models chosen at build time</h4>
+<p class="t-read doc-col">Commands are flat: <code>/maister-development</code>, <code>/maister-work</code>. The build takes three model names for the light, standard and deep tiers and writes them into the generated agents. Checkpoints are as in alternative 1.</p>
+<ul class="t-body">
+<li><strong>Pros:</strong> Model choice is explicit and in one place. Flat names match Copilot&#39;s flat command layout.</li>
+<li><strong>Cons:</strong> Changing a model means a rebuild. Flat names ignore OpenCode&#39;s namespacing convention and crowd the command list. It adds a step to the build you run on every update.</li>
+<li><strong>Key pro:</strong> Each tier&#39;s model is chosen once, explicitly.</li>
+<li><strong>Key con:</strong> Changing a model needs a rebuild, and the commands crowd the list.</li>
+<li><strong>Best when:</strong> You keep the same three models for months.</li>
+<li><strong>Evidence:</strong> explore/opencode-v2.md, <em>Commands</em>; explore/copilot-port.md (flat commands).</li>
+</ul>
+<h4 id="trade-off-analysis-4">Trade-off analysis</h4>
+<div class="scrollbox"><table class="doc-tbl">
+<thead><tr><th>Perspective</th><th>Namespaced, session model</th><th>Namespaced, Anthropic tiers</th><th>Flat, models at build</th></tr></thead>
+<tbody>
+<tr><td>Technical feasibility</td><td>High: inherit is already a cell value</td><td>High</td><td>Medium: a build parameter</td></tr>
+<tr><td>User impact (Maja)</td><td>High: runs on her models</td><td>Low for other providers</td><td>Medium: an extra step</td></tr>
+<tr><td>Simplicity</td><td>High</td><td>Medium</td><td>Medium</td></tr>
+<tr><td>Risk</td><td>Low: may cost more</td><td>Medium: fails without Anthropic</td><td>Low</td></tr>
+<tr><td>Scalability</td><td>High: any provider</td><td>Low: one vendor</td><td>Medium</td></tr>
+</tbody></table></div>
+<h4 id="recommendation-4">Recommendation</h4>
+<p class="t-read doc-col"><strong><code>/maister/&lt;name&gt;</code> commands, and the session&#39;s model for every agent.</strong> It is the only alternative under which the first workflow runs on whatever provider Maja uses. The namespace keeps the commands close to Claude Code&#39;s spelling.</p>
+<ul class="t-body">
+<li><strong>Trade-offs accepted:</strong> Light agents cost the session&#39;s model until a cheaper one is set.</li>
+<li><strong>Assumptions:</strong> OpenCode&#39;s question tool takes options with a label and a description, and allows a free-form answer.</li>
+<li><strong>Confidence:</strong> Medium-high.</li>
+</ul>
+<h4 id="why-not-the-others-4">Why not the others</h4>
+<ul class="t-body">
+<li><strong>Anthropic tiers:</strong> Users without an Anthropic provider would see the first dispatch fail, which narrows &quot;every workflow working&quot; for them.</li>
+<li><strong>Flat, models at build time:</strong> A model change costs a rebuild, and the flat names go against OpenCode&#39;s own convention.</li>
+</ul>
+<h2 class="t-sect" id="deferred-ideas">Deferred Ideas</h2>
+<ul class="t-body">
+<li><strong>Out of scope:</strong> Publishing the OpenCode build from CI to a dist branch or a release channel. Without it, other users cannot install it.</li>
+<li><strong>Stretch:</strong> A shared rewrite transform for every host, worth doing if a fourth host is added (area 1, alternative 2).</li>
+<li><strong>Stretch:</strong> An opt-in nested delegation for OpenCode once its subagent depth is no longer experimental (area 4, alternative 3).</li>
+<li><strong>Stretch:</strong> A lint that lists the rewrite rules both build scripts carry, so a convention taught to one is not missed in the other.</li>
+<li><strong>Out of scope:</strong> A run panel inside OpenCode&#39;s interface.</li>
+<li><strong>Out of scope:</strong> A Polish version of the guide.</li>
+</ul>
+</div>
+<footer class="fs-foot t-meta">Source: <span class="fam-link" data-kind="source" data-href="alternatives.md"><code>alternatives.md</code></span></footer>
+</main>
+</div>
+<script>
+/*
+ * The family's script. It defines one global, MAISTER_FAMILY, and starts by itself only on a page
+ * whose <body> carries data-fam-name, which a drawn document page and a filled explainer do. A page
+ * is complete with no script: this only draws the bar (the run's title, the page's name, the "Pages"
+ * control and the light and dark switch), adds the dark side when the system is set to dark, marks
+ * the contents entry of the section being read and shows that entry's third-level headings alone,
+ * rewrites each <time> to the reader's local time and opens every fold for printing. It reads the
+ * run's data once by a script element, the way the dashboard reads it: when the data lists the run's
+ * pages, the title links to the dashboard, the menu lists the pages and the spans naming a sibling
+ * page or file become links; when it does not, each link to a sibling file becomes plain text. On
+ * the implementation plan's page it also hides the "Progress as recorded" line and reloads the page
+ * once the run's progress has moved. Anywhere else it starts nothing until its caller calls
+ * MAISTER_FAMILY.bar(options). It fetches nothing, keeps nothing and makes no network call.
+ */
+var MAISTER_FAMILY = (function () {
+  'use strict';
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /** The dark side when the system is set to dark; the page is light otherwise, and nothing is stored. */
+  function setSide(root) {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) root.classList.add('dark');
+  }
+
+  /** The bar drawn so far, whether the first call has set the side, and whether the pages menu is open. */
+  var drawn = { bar: null, sided: false, open: false, close: null, anchor: null, listening: false };
+
+  function part(doc, tag, cls, text) {
+    var el = doc.createElement(tag);
+    el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  /** Whether the run's data lists its pages, which is how a page tells its siblings are there. */
+  function hasPages(data) {
+    return !!(data && Object.prototype.toString.call(data.pages) === '[object Array]');
+  }
+
+  /**
+   * The pages menu's lines from the data's `pages`, written entries only, in their order: the
+   * dashboard; each phase's title as a group label over its document rows; the group
+   * "Explainers"; the group "Mockups". A line is `{group}` or `{name, href, current}`, `current`
+   * on the row whose address is `page`.
+   */
+  function menuOf(data, page) {
+    var lines = [];
+    if (!hasPages(data)) return lines;
+    var titles = {};
+    var phases = data.phases || [];
+    for (var i = 0; i < phases.length; i++) {
+      if (phases[i] && phases[i].id !== undefined) titles[phases[i].id] = phases[i].name || phases[i].id;
+    }
+    var label = null;
+    for (var j = 0; j < data.pages.length; j++) {
+      var entry = data.pages[j];
+      if (!entry || !entry.written || typeof entry.href !== 'string') continue;
+      var group = null;
+      if (entry.kind === 'explainer') group = 'Explainers';
+      else if (entry.kind === 'mockups') group = 'Mockups';
+      else if (entry.kind !== 'dashboard') group = titles[entry.phase] || entry.phase || '';
+      if (group !== null && group !== label) lines.push({ group: group });
+      label = group;
+      lines.push({ name: entry.name || entry.href, href: entry.href, current: entry.href === page });
+    }
+    return lines;
+  }
+
+  /** The prefix that turns an address from the run directory into one from this page: the dashboard's folder. */
+  function prefixOf(home) {
+    if (typeof home !== 'string' || home === '') return '';
+    var at = home.lastIndexOf('/');
+    return at === -1 ? '' : home.slice(0, at + 1);
+  }
+
+  /** Whether `node` is `el` or sits inside it. */
+  function inside(node, el) {
+    for (var at = node; at; at = at.parentNode) {
+      if (at === el) return true;
+    }
+    return false;
+  }
+
+  /**
+   * The "Pages" control and its menu, closed unless it was open before this draw. The menu takes
+   * the keys its role names: opened by the control, or by the down arrow on it, it puts the focus
+   * on its first row, and on its last when the up arrow opened it; the arrows move between the
+   * rows and go round the ends, Home and End go to the first and the last row, Space follows a row
+   * as Enter does, Tab closes the menu and moves on, and Escape closes it with the focus back on
+   * the control, as closing it by the control does; a click anywhere outside the control and the menu
+   * closes it and leaves the focus where the click put it.
+   */
+  function pagesControl(doc, lines, prefix) {
+    var anchor = part(doc, 'div', 'fam-anchor');
+    var button = part(doc, 'button', 'fam-pages', 'Pages ');
+    button.setAttribute('type', 'button');
+    button.setAttribute('aria-haspopup', 'true');
+    button.appendChild(part(doc, 'span', 'fam-caret', '▾'));
+    var menu = part(doc, 'div', 'fam-menu');
+    menu.setAttribute('role', 'menu');
+    var rows = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (line.group !== undefined) {
+        menu.appendChild(part(doc, 'div', 'fam-group', line.group));
+        continue;
+      }
+      var row = part(doc, 'a', line.current ? 'fam-row fam-cur' : 'fam-row', line.name);
+      row.setAttribute('href', prefix + line.href);
+      row.setAttribute('role', 'menuitem');
+      row.setAttribute('tabindex', '-1');
+      if (line.current) {
+        row.setAttribute('aria-current', 'page');
+        row.appendChild(part(doc, 'span', 'fam-end', 'this page'));
+      }
+      rows.push(row);
+      menu.appendChild(row);
+    }
+    function show(open) {
+      drawn.open = open;
+      menu.hidden = !open;
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    /** The focus on the row at `at`, counted round the ends. */
+    function reach(at) {
+      if (rows.length) rows[(at + rows.length) % rows.length].focus();
+    }
+    drawn.close = function () {
+      if (drawn.open) show(false);
+    };
+    drawn.anchor = anchor;
+    show(drawn.open);
+    button.addEventListener('click', function () {
+      show(!drawn.open);
+      if (drawn.open) reach(0);
+      else button.focus();
+    });
+    anchor.addEventListener('keydown', function (event) {
+      var key = event ? event.key : '';
+      var open = drawn.open;
+      var on = rows.indexOf(doc.activeElement);
+      if (key === 'Tab') {
+        if (open) show(false);
+        return;
+      }
+      if (key === 'Escape' && open) {
+        show(false);
+        button.focus();
+      } else if (key === 'ArrowDown' || key === 'ArrowUp') {
+        var step = key === 'ArrowDown' ? 1 : -1;
+        if (!open) show(true);
+        reach(on === -1 ? (step === 1 ? 0 : -1) : on + step);
+      } else if (key === 'Home' && open) reach(0);
+      else if (key === 'End' && open) reach(-1);
+      else if ((key === ' ' || key === 'Spacebar') && on !== -1) rows[on].click();
+      else return;
+      // The key was the menu's: the page does not scroll by it, and nothing around the bar takes it too.
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    anchor.appendChild(button);
+    anchor.appendChild(menu);
+    return anchor;
+  }
+
+  /**
+   * What in the bar holds the focus, to hand it back once the bar is drawn again: the element's
+   * class, its address when it is a link, and how far the menu is scrolled; null when the focus
+   * is anywhere else.
+   */
+  function heldIn(doc, el) {
+    var at = doc.activeElement;
+    if (!el || !at || at === el || !inside(at, el)) return null;
+    var cls = String(at.className).split(' ')[0];
+    if (!cls) return null;
+    var menu = el.querySelector('.fam-menu');
+    return { cls: cls, href: at.getAttribute('href'), top: menu ? menu.scrollTop : 0 };
+  }
+
+  /**
+   * The focus handed back after a draw, the page left where it is scrolled: to the same menu row
+   * by its address, and to the menu's first row when that row is no longer listed; to the title,
+   * the control or the switch when one of them held it.
+   */
+  function handBack(el, held) {
+    var menu = el.querySelector('.fam-menu');
+    if (menu && held.top) menu.scrollTop = held.top;
+    var same = el.querySelectorAll('.' + held.cls);
+    var to = same[0] || null;
+    for (var i = 0; i < same.length; i++) {
+      if (same[i].getAttribute('href') === held.href) to = same[i];
+    }
+    if (to) to.focus({ preventScroll: true });
+  }
+
+  /**
+   * The bar at the top of the page: the run's title, the page's name, the "Pages" control and the
+   * light and dark switch. `options` are `data` (the run's data, or null), `name` (the page's
+   * name), `title` (the run's title, else the data's), `page` and `home` (the page's address and
+   * the dashboard's: `page` from the run directory, `home` from this page) and `theme` (false
+   * draws no switch). Once `data` lists the run's pages the title links to `home`, when there is
+   * one, and the menu lists the pages; before that the title is text and the control is absent.
+   * Called again it draws the bar again in place, the menu as open as it was and the focus where
+   * it was: on the same row of the menu, or on its first row when that row is gone. The first
+   * call sets the dark side by the system's setting; the switch changes the page while it is open
+   * and stores nothing. Inside another page's frame the bar is the "Pages" control only.
+   */
+  function bar(options) {
+    var opts = options || {};
+    var doc = document;
+    var root = doc.body;
+    if (!drawn.sided) {
+      drawn.sided = true;
+      setSide(root);
+    }
+    var data = opts.data || null;
+    var listed = hasPages(data);
+    var framed = window.self !== window.top;
+    if (framed && !listed) return null;
+    var title = opts.title || (data && data.task && data.task.title) || opts.name || '';
+    var el = drawn.bar;
+    if (!el) {
+      el = part(doc, 'div', 'fam-bar');
+      root.insertBefore(el, root.firstChild);
+      drawn.bar = el;
+    }
+    if (!drawn.listening) {
+      drawn.listening = true;
+      // A click anywhere outside the control and its menu closes the menu; the focus stays where the click put it.
+      window.addEventListener('click', function (event) {
+        if (drawn.open && drawn.close && !(event && inside(event.target, drawn.anchor))) drawn.close();
+      });
+    }
+    var held = heldIn(doc, el);
+    el.className = framed ? 'fam-bar fam-slim' : 'fam-bar';
+    el.textContent = '';
+    var prefix = prefixOf(opts.home);
+    if (framed) {
+      el.appendChild(pagesControl(doc, menuOf(data, opts.page), prefix));
+      el.appendChild(part(doc, 'span', 'fam-grow'));
+      if (held) handBack(el, held);
+      return el;
+    }
+    var home = listed && typeof opts.home === 'string' && opts.home !== '';
+    var run = part(doc, home ? 'a' : 'span', 'fam-run', title);
+    if (home) run.setAttribute('href', opts.home);
+    el.appendChild(run);
+    if (opts.name && opts.name !== title) {
+      el.appendChild(part(doc, 'span', 'fam-sep', '›'));
+      el.appendChild(part(doc, 'span', 'fam-here', opts.name));
+    }
+    if (listed) el.appendChild(pagesControl(doc, menuOf(data, opts.page), prefix));
+    el.appendChild(part(doc, 'span', 'fam-grow'));
+    if (opts.theme !== false) {
+      var flip = part(doc, 'button', 'fam-switch', '\u25D0');
+      flip.setAttribute('type', 'button');
+      flip.setAttribute('aria-label', 'Light or dark');
+      flip.setAttribute('title', 'Light or dark');
+      flip.addEventListener('click', function () {
+        root.classList.toggle('dark');
+      });
+      el.appendChild(flip);
+    }
+    if (held) handBack(el, held);
+    return el;
+  }
+
+  function two(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  /** Each <time datetime> as the reader's local "D Mon, HH:MM", without the zone. */
+  function localTimes(doc) {
+    var times = doc.querySelectorAll('time[datetime]');
+    for (var i = 0; i < times.length; i++) {
+      var at = new Date(times[i].getAttribute('datetime'));
+      if (isNaN(at.getTime())) continue;
+      times[i].textContent = at.getDate() + ' ' + MONTHS[at.getMonth()] + ', ' + two(at.getHours()) + ':' + two(at.getMinutes());
+    }
+  }
+
+  /**
+   * The contents entry of the section being read is marked, and only its third-level headings
+   * show; with no script every entry shows its own.
+   */
+  function markContents(doc) {
+    var toc = doc.querySelector('.fs-toc');
+    if (!toc) return;
+    var rows = toc.querySelectorAll('a.row[data-section]');
+    var subs = toc.querySelectorAll('a.row[data-under]');
+    var heads = [];
+    for (var i = 0; i < rows.length; i++) {
+      var head = doc.getElementById(rows[i].getAttribute('data-section'));
+      if (head) heads.push({ row: rows[i], head: head, id: rows[i].getAttribute('data-section') });
+    }
+    if (!heads.length) return;
+    var current = null;
+    function update() {
+      var at = heads[0];
+      for (var j = 0; j < heads.length; j++) {
+        if (heads[j].head.getBoundingClientRect().top <= 80) at = heads[j];
+      }
+      if (at === current) return;
+      current = at;
+      for (var k = 0; k < heads.length; k++) heads[k].row.classList.toggle('cur', heads[k] === at);
+      for (var m = 0; m < subs.length; m++) subs[m].hidden = subs[m].getAttribute('data-under') !== at.id;
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  }
+
+  /** Every fold opened for printing, and closed again after, as each was. */
+  function foldsForPrint(doc) {
+    var opened = [];
+    window.addEventListener('beforeprint', function () {
+      var folds = doc.querySelectorAll('details:not([open])');
+      for (var i = 0; i < folds.length; i++) {
+        folds[i].open = true;
+        opened.push(folds[i]);
+      }
+    });
+    window.addEventListener('afterprint', function () {
+      while (opened.length) opened.pop().open = false;
+    });
+  }
+
+  /**
+   * The progress a plan's page is drawn with, from the run's data: the implementation phase's count
+   * of groups done and the last wave started, as "<done>:<wave>"; null when no phase carries one.
+   */
+  function progressOf(data) {
+    var phases = data && data.phases;
+    if (!phases || !phases.length) return null;
+    for (var i = 0; i < phases.length; i++) {
+      var p = phases[i] && phases[i].progress;
+      if (!p || typeof p.groups_done !== 'number') continue;
+      var last = 0;
+      var waves = p.waves || [];
+      for (var j = 0; j < waves.length; j++) {
+        if (waves[j] && waves[j].started !== null && waves[j].wave > last) last = waves[j].wave;
+      }
+      return p.groups_done + ':' + last;
+    }
+    return null;
+  }
+
+  /** The run's data read once, by a script element for <root>/dashboard-data.js; `done` gets it, or null. */
+  function readData(doc, root, done) {
+    var tag = doc.createElement('script');
+    tag.src = root + '/dashboard-data.js?t=' + Date.now();
+    tag.onload = function () {
+      tag.remove();
+      done(window.MAISTER_DATA || null);
+    };
+    tag.onerror = function () {
+      tag.remove();
+      done(null);
+    };
+    doc.body.appendChild(tag);
+  }
+
+  /**
+   * On the plan's page: the "Progress as recorded" line hidden, the run's data read every five
+   * seconds, and the page reloaded when the progress there no longer matches the page's own, since
+   * the engine has by then drawn the page again.
+   */
+  function followProgress(doc) {
+    var drawn = doc.body.getAttribute('data-fam-progress');
+    if (drawn === null) return;
+    var lines = doc.querySelectorAll('.pl-asof');
+    for (var i = 0; i < lines.length; i++) lines[i].hidden = true;
+    var root = doc.body.getAttribute('data-fam-root') || '.';
+    setInterval(function () {
+      readData(doc, root, function (data) {
+        var now = progressOf(data);
+        if (now !== null && now !== drawn) window.location.reload();
+      });
+    }, 5000);
+  }
+
+  /**
+   * Whether an address leads to a sibling file: a relative path, neither an in-page anchor nor
+   * an address with a scheme (a web address among them), nor one from the root of a host.
+   */
+  function isSibling(href) {
+    if (typeof href !== 'string') return false;
+    var value = href.replace(/^\s+|\s+$/g, '');
+    if (value === '' || value.charAt(0) === '#' || value.charAt(0) === '/' || value.charAt(0) === '\\') return false;
+    return !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(value);
+  }
+
+  /** One element put in place of another, the old one's children moved into it. */
+  function swap(old, el) {
+    while (old.firstChild) el.appendChild(old.firstChild);
+    old.parentNode.replaceChild(el, old);
+  }
+
+  /** A span carrying a link turned into the link, in a new tab with the new-tab mark. */
+  function linkSpan(doc, span) {
+    var a = part(doc, 'a', span.className);
+    a.setAttribute('href', span.getAttribute('data-href'));
+    a.setAttribute('target', '_blank');
+    a.setAttribute('rel', 'noopener');
+    swap(span, a);
+    a.appendChild(doc.createTextNode(' '));
+    a.appendChild(part(doc, 'span', 'fam-nt', '↗'));
+  }
+
+  /** The spans of the given kinds turned into links. */
+  function linkSpans(doc, kinds) {
+    var spans = doc.querySelectorAll('span.fam-link[data-href]');
+    for (var i = 0; i < spans.length; i++) {
+      if (kinds.indexOf(spans[i].getAttribute('data-kind')) !== -1) linkSpan(doc, spans[i]);
+    }
+  }
+
+  /** Each link to a sibling file turned into its own text, for a page that cannot tell its siblings are there. */
+  function plainSiblings(doc) {
+    var links = doc.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      if (isSibling(links[i].getAttribute('href'))) swap(links[i], part(doc, 'span', 'fs-plain'));
+    }
+  }
+
+  function start() {
+    var doc = document;
+    var body = doc.body;
+    var root = body.getAttribute('data-fam-root');
+    var facts = {
+      data: null,
+      name: body.getAttribute('data-fam-name'),
+      title: body.getAttribute('data-fam-title'),
+      page: body.getAttribute('data-fam-page'),
+      home: root === null ? null : root + '/dashboard.html',
+    };
+    bar(facts);
+    linkSpans(doc, ['web']);
+    localTimes(doc);
+    markContents(doc);
+    foldsForPrint(doc);
+    followProgress(doc);
+    function arrived(data) {
+      if (!hasPages(data)) {
+        plainSiblings(doc);
+        return;
+      }
+      facts.data = data;
+      bar(facts);
+      linkSpans(doc, ['page', 'file', 'source']);
+    }
+    if (root === null) arrived(null);
+    else readData(doc, root, arrived);
+  }
+
+  if (typeof document !== 'undefined' && document.body && document.body.hasAttribute('data-fam-name')) start();
+
+  return { start: start, bar: bar, progressOf: progressOf, menuOf: menuOf, isSibling: isSibling };
+})();
+</script>
+</body>
+</html>

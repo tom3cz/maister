@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "id": "whitespace-build-path",
+      "severity": "medium",
+      "title": "The OpenCode build refuses an output folder whose path contains whitespace, a boundary the spec drew without asking.",
+      "evidence": "spec.md The OpenCode build, Guards, and Open Questions / Risks last bullet. The default output is dist/opencode inside the checkout. skill-invocation-reminder.mjs:24 and ask-record.mjs:59 already single-quote a path with a space when printing a command. variantRoot('opencode') builds under os.tmpdir().",
+      "options": [
+        {"label": "Keep the refusal", "description": "The build refuses an output path with whitespace and names OPENCODE_VARIANT. The guide and the build README tell you to build into a path without spaces, and the test build goes into a folder without spaces."},
+        {"label": "Write the path quoted", "description": "The build writes the absolute path single-quoted wherever it is a command, as the engine's briefs do, and a folder with spaces is accepted. The spec adds a test that runs a rewritten command from such a folder under bash, PowerShell and cmd."}
+      ],
+      "recommended": 0,
+      "reason": "A quoted path spliced into a sentence does not run the same way in bash, PowerShell and cmd, all of which OpenCode may use on Windows; refusing with a clear message is predictable."
+    }
+  ]
+}

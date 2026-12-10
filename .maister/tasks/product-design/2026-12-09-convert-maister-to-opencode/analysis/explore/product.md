@@ -1,0 +1,11 @@
+# Explore: product and distribution
+
+**What it is.** Maister (`maister`, 3.1.0, MIT, SkillPanel) is a plugin of structured, standards-aware development workflows for a coding agent: analysis, an audited specification, a plan, test-first implementation, the project's checks and three reviews (spec conformance, code risk, simplicity), with checkpoints where the user decides. It reads project standards from `.maister/docs/`. Six built-in workflows (development, performance, migration, research, product-design, mockup-studio) plus quick-dev, quick-plan, quick-bugfix, quick-design, reviews-*, init, standards-*, update-branch, run and work. Needs Node.js 20+. Commits nothing unless `--publish`; no telemetry (`README.md`).
+
+**Hosts shipped today: two.** Claude Code and GitHub Copilot CLI. OpenCode is named nowhere in the repository.
+- Claude Code: `.claude-plugin/marketplace.json` (marketplace `maister-plugins`, source `./plugins/maister`). `/plugin marketplace add SkillPanel/maister`, `/plugin install maister@maister-plugins`; beta via `#beta`, `maister-plugins-beta`.
+- Copilot CLI: `.github/plugin/marketplace.json` → GitHub `SkillPanel/maister`, `ref: dist/stable`, `path: copilot`. `copilot plugin marketplace add SkillPanel/maister`, `copilot plugin install maister@maister-plugins`.
+
+**How the Copilot variant is made and published.** `platforms/copilot-cli/build.sh` generates it from `plugins/maister/` into `dist/copilot/` (git-ignored). `make build` regenerates `interface.json` then runs build.sh; `make validate` builds and lints it. Only CI publishes: `.github/workflows/test.yml` runs `tools/publish-dist.sh`, `beta` → `dist/beta`, `master` → `dist/stable`, folder `copilot/`; a `vX.Y.Z` tag adds `dist/vX.Y.Z` (`.github/workflows/release.yml`).
+
+**Docs a new host's instructions sit beside.** `README.md` (install block per host in `<details>`, a Claude Code vs Copilot table), `docs/README.md` (index with a Copilot row), `docs/copilot.md` (Copilot user guide), `docs/commands.md`, `docs/workflows.md`, `docs/getting-started.md`, `docs/troubleshooting.md`, `docs/upgrading-from-2x.md`, `platforms/copilot-cli/README.md` (shipped inside the Copilot build), `CONTRIBUTING.md`. `.maister/docs/INDEX.md` does not exist.

@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "source": {"path": "analysis/alternatives.md", "sha256": "4981f28219d7d0ee3b734e94049bd0e5273cfe8af5a419f7769af0370ed6680f"},
+  "areas": [
+    {
+      "id": "build",
+      "area": "Build",
+      "question": "How is the OpenCode version produced from the one plugin source?",
+      "why": "It sets how much Piotr maintains for each new convention, and whether the Copilot build is touched at all.",
+      "addressee": "technical",
+      "depends_on": [],
+      "recommendation": {"alternative": "third-script", "reason": "The only alternative that cannot change the Copilot build, and it follows the pattern the repository already tests"},
+      "alternatives": [
+        {
+          "id": "third-script",
+          "title": "A third build script beside Copilot's",
+          "description": "OpenCode gets its own build script, README and hook registration. The script copies the plugin source into its own output folder and applies OpenCode's rewrites: tool names, agent and skill references, commands, models, environment variables, host passages and the picker profile. The build, validate and test targets gain OpenCode steps beside the Copilot ones.",
+          "pros": ["Copilot's build script is not touched, so its output cannot change", "It follows a precedent the repository already lints and tests", "Each build fails on its own, with its own messages"],
+          "cons": ["Rules both hosts share are written twice", "When the source gains a convention, two scripts must learn it"],
+          "key_pro": "Copilot's build stays byte-for-byte as it is",
+          "key_con": "Shared rewrite rules are kept in two scripts"
+        },
+        {
+          "id": "shared-transform",
+          "title": "One shared transform with a rule table for each host",
+          "description": "Move the Copilot build's rewrites into one host-neutral transform driven by a table of rules for each host. Copilot and OpenCode then both build through it, with each host's rules in its own table.",
+          "pros": ["A new convention is taught once", "Written in Node, it runs the same on Windows without bash", "Adding a fourth host would cost a table"],
+          "cons": ["It rewrites Copilot's build, so an unchanged Copilot must be proven by a byte-for-byte comparison", "It is the largest change of the three, made before any OpenCode work starts"],
+          "key_pro": "Each rewrite rule lives in one place",
+          "key_con": "It rebuilds Copilot's build, which risks its output"
+        },
+        {
+          "id": "from-copilot",
+          "title": "Derive the OpenCode version from the Copilot build",
+          "description": "The OpenCode build takes the finished Copilot build as its input. That output already has inline delegation, the plain picker, flat commands and no agent tool. The build rewrites Copilot's vocabulary into OpenCode's.",
+          "pros": ["Fewest new rules, because Copilot has already made the choices OpenCode shares", "Copilot's script is untouched"],
+          "cons": ["Every Copilot change flows into OpenCode, so a Copilot-only fix can break OpenCode without warning", "Two translation steps are harder to debug", "Copilot's own words, model ids and hook shape must be undone"],
+          "key_pro": "It reuses Copilot's inline and plain-picker choices",
+          "key_con": "A Copilot change can break OpenCode without warning"
+        }
+      ]
+    },
+    {
+      "id": "install",
+      "area": "Install",
+      "question": "How do you install, update and remove Maister in OpenCode from your checkout?",
+      "why": "It is what Maja does first and after every pull. Copying files by hand is one of the things that would make her stop.",
+      "depends_on": [],
+      "recommendation": {"alternative": "plugin-package", "reason": "One step each to install, update and remove, with no copied files and no edits to your config"},
+      "alternatives": [
+        {
+          "id": "plugin-package",
+          "title": "One OpenCode plugin package, added once",
+          "description": "The build writes one OpenCode plugin that registers Maister's skills, agents and commands when OpenCode loads it, and carries the hooks. You add it once from your checkout's build folder. To update, you pull, rebuild and restart OpenCode; to remove it, you run OpenCode's plugin removal for it.",
+          "pros": ["One install step, and nothing is copied into OpenCode's folders", "Skills, agents, commands and hooks arrive and leave as one unit", "An update is a rebuild, because OpenCode reads the build in place"],
+          "cons": ["It relies on OpenCode registering skills, agents and commands from a plugin, which the docs name but do not describe at length", "The plugin's entry file may need OpenCode's plugin package"],
+          "key_pro": "One step to install, and a rebuild to update",
+          "key_con": "It depends on OpenCode's lightly documented registration hooks"
+        },
+        {
+          "id": "copy-global",
+          "title": "Files copied into the global OpenCode folder",
+          "description": "An install step copies the built skills, agents and commands into OpenCode's global configuration folder, and puts a small plugin file for the hooks beside them. A matching remove step deletes exactly what it copied.",
+          "pros": ["It uses only OpenCode's documented folder discovery, with no registration in code", "You can see what is installed"],
+          "cons": ["About 70 folders and files land beside your own skills and agents", "An update must re-copy and prune what was renamed, or stale files stay", "Removal depends on a list of what was copied"],
+          "key_pro": "It relies only on OpenCode's documented folders",
+          "key_con": "It mixes Maister's files with yours, and updates can leave stale ones"
+        },
+        {
+          "id": "config-paths",
+          "title": "Global config pointing at the build",
+          "description": "An install step adds entries to your global OpenCode config so that its skills, plugins, agents and commands keys point at the build's folders. Removal takes the entries out.",
+          "pros": ["Nothing is copied, and an update is a rebuild", "Each kind of file is found through a documented config key"],
+          "cons": ["It edits your own config file, which may hold comments a careless edit loses", "The docs do not say whether the agents and commands keys accept a folder; if they do not, this falls back to copying"],
+          "key_pro": "No copies, through documented config keys",
+          "key_con": "It edits your OpenCode config, and two of its keys may not take a folder"
+        }
+      ]
+    },
+    {
+      "id": "hooks",
+      "area": "Hooks",
+      "question": "How does each of Maister's hook jobs work in OpenCode: the reminders, the edition check, the guard, and the question hand-over?",
+      "why": "It decides whether a session that starts or compacts still knows to invoke workflows and ask at every checkpoint, and whether subagents' data-loss commands are refused.",
+      "depends_on": [],
+      "recommendation": {"alternative": "one-plugin", "reason": "The only alternative that adapts every hook script, keeps the reminders after compaction and keeps checkpoint text exact"},
+      "alternatives": [
+        {
+          "id": "one-plugin",
+          "title": "One OpenCode plugin does every hook job",
+          "description": "The plugin puts the session reminder and any edition warning into OpenCode's persistent session instructions, and sets them again after a compaction, clearing the session's conventions marker. A permission hook refuses data-loss shell commands from Maister's subagents, except the test-suite runner, with the guard's message. Hooks around the question tool hand over the engine's printed question and record who answered.",
+          "pros": ["Every hook job is kept, so the first brief after a compaction prints the node conventions whole again", "Checkpoints show exactly the text the engine built", "The guard behaves as it does on the other hosts"],
+          "cons": ["The most code of the three", "It depends on hooks whose arguments OpenCode's docs give only in outline"],
+          "key_pro": "Every hook job is kept, compaction and exact checkpoint text included",
+          "key_con": "It is the most code, on hooks the docs describe only in outline"
+        },
+        {
+          "id": "rules-file",
+          "title": "Reminders in a rules file, with a guard-only plugin",
+          "description": "The reminder text ships as an instructions file that OpenCode loads into every session, compacted ones included. A small plugin carries only the guard. The edition check and the question hand-over are dropped, as the Copilot version drops the edition check.",
+          "pros": ["The reminders use OpenCode's simplest, best-documented mechanism", "The plugin is small", "Copilot set a precedent for dropping the edition check"],
+          "cons": ["A compaction no longer clears the conventions marker, so a compacted session can carry on without the node conventions", "Without the hand-over, the session retypes each checkpoint and may shorten it", "Every script adapted is met only by dropping two scripts"],
+          "key_pro": "The reminders ride on OpenCode's plainest mechanism",
+          "key_con": "It loses the compaction step and the exact checkpoint text"
+        },
+        {
+          "id": "per-call",
+          "title": "The reminder injected into every model call",
+          "description": "The plugin adds the reminder to the system prompt of every model call, so it can never be lost to a session start or a compaction, and it speaks only in a project that uses Maister. The guard, the hand-over and the outcome record are as in the first alternative.",
+          "pros": ["The reminder cannot go missing in any session state", "It stays silent in projects without Maister"],
+          "cons": ["It adds the reminder's tokens to every call, unlike the other hosts", "It still needs the compaction hook to clear the conventions marker, so it saves no hook"],
+          "key_pro": "The reminder can never drop out of a session",
+          "key_con": "It costs the reminder's tokens on every model call"
+        }
+      ]
+    },
+    {
+      "id": "delegation",
+      "area": "Delegation",
+      "question": "How do Maister's workflows hand work to OpenCode's subagents, and wait for them?",
+      "why": "OpenCode's subagents always run in the background and nest one level by default. A workflow that dispatches the wrong way hangs or skips its wait, which is what would make Maja stop.",
+      "depends_on": [],
+      "recommendation": {"alternative": "inline", "reason": "The only alternative that runs every workflow with OpenCode's defaults, on a path the engine already runs and tests"},
+      "alternatives": [
+        {
+          "id": "inline",
+          "title": "The session dispatches everything itself, as on Copilot",
+          "description": "Every OpenCode run records its delegation as inline, as on Copilot. The main session runs the implementation and verification loops and dispatches each agent itself, within OpenCode's default single level. It waits for each subagent's completion message, and for every message of a parallel wave, before going on.",
+          "pros": ["It works with OpenCode's defaults, with no experimental setting", "It reuses the inline path the engine already runs for Copilot", "The rule that a runner is dispatched in the foreground never arises, because there is no runner"],
+          "cons": ["The verification and implementation loops run in the main session, so its context fills faster on long runs", "The wait for background agents rests on prose and on the engine's next step"],
+          "key_pro": "It works with OpenCode's defaults on a path the engine already runs",
+          "key_con": "Long loops fill the main session's context"
+        },
+        {
+          "id": "raise-depth",
+          "title": "Nested, with the depth raised to two",
+          "description": "The install raises OpenCode's experimental subagent depth to two. Runs record nested delegation, and the runner agents dispatch their own agents as they do on Claude Code.",
+          "pros": ["The same structure as Claude Code", "The main session's context stays small on long runs"],
+          "cons": ["It depends on a setting OpenCode marks experimental, which can change or vanish", "Runners must be in the foreground, but OpenCode subagents are always in the background, so nested background waits are untested", "The install edits your global config"],
+          "key_pro": "The same delegation shape as Claude Code",
+          "key_con": "It rests on an experimental setting and on nested background waits"
+        },
+        {
+          "id": "inline-unless",
+          "title": "Inline by default, nested when you raise the depth",
+          "description": "When a run starts, it reads OpenCode's configured subagent depth and records nested delegation at two or more, inline otherwise. The guide explains the setting.",
+          "pros": ["It works out of the box", "It lets you opt into the smaller-context path"],
+          "cons": ["Two delegation paths to test and keep working on OpenCode", "The engine must read OpenCode's config", "The nested path keeps every risk of raising the depth"],
+          "key_pro": "It works by default and offers nesting as an opt-in",
+          "key_con": "Two delegation paths to test, one of them experimental"
+        }
+      ]
+    },
+    {
+      "id": "vocabulary",
+      "area": "Vocabulary",
+      "question": "How do Maister's commands, checkpoints and agent models read in OpenCode?",
+      "why": "It is what Maja types and reads every day, and it decides whether her first workflow runs on the models she already uses.",
+      "depends_on": [],
+      "recommendation": {"alternative": "session-model", "reason": "The only alternative under which the first workflow runs on whatever provider you use"},
+      "alternatives": [
+        {
+          "id": "session-model",
+          "title": "`/maister/<name>` commands, and the session's model for every agent",
+          "description": "Commands sit in OpenCode's maister namespace, such as `/maister/development` and `/maister/work`. Checkpoints are asked with OpenCode's question tool: each option has a label and a short description, the recommended one comes first, More details shows the full write-up, and a free-form answer is always possible. Agents run on your session's model, on whatever provider you use, and the guide shows how to give the light tier a cheaper one.",
+          "pros": ["It works on any provider from the first run", "The commands read like Claude Code's `/maister:` ones", "It respects that Maja chose OpenCode for its model choice"],
+          "cons": ["By default light agents run on the session's model, which costs more than Claude Code's cheaper tier", "The question tool shows no previews"],
+          "key_pro": "It works with any provider on the first run",
+          "key_con": "Light agents cost the session's model until you set a cheaper one"
+        },
+        {
+          "id": "anthropic-tiers",
+          "title": "`/maister/<name>` commands, and Anthropic tier models by default",
+          "description": "Commands and checkpoints are as in the first alternative. The light, standard and deep tiers map by default to Anthropic's Haiku, Sonnet and Opus models, as on Claude Code, and other providers are set in the project's Maister config.",
+          "pros": ["The same cost and quality profile as Claude Code", "Reviews keep their deeper model"],
+          "cons": ["Without an Anthropic provider, the first dispatch of a tiered agent fails until the config is changed", "It ties an OpenCode port to one vendor"],
+          "key_pro": "The same model tiers as Claude Code",
+          "key_con": "Without an Anthropic provider, the first run fails"
+        },
+        {
+          "id": "flat-build-models",
+          "title": "Flat `/maister-<name>` commands, with models chosen at build time",
+          "description": "Commands are flat, such as `/maister-development`. The build takes three model names for the light, standard and deep tiers and writes them into the generated agents. Checkpoints are as in the first alternative.",
+          "pros": ["Model choice is explicit and in one place", "Flat names match Copilot's flat command layout"],
+          "cons": ["Changing a model means a rebuild", "Flat names ignore OpenCode's namespacing and crowd the command list", "It adds a step to the build you run on every update"],
+          "key_pro": "Each tier's model is chosen once, explicitly",
+          "key_con": "Changing a model needs a rebuild, and the commands crowd the list"
+        }
+      ]
+    }
+  ]
+}

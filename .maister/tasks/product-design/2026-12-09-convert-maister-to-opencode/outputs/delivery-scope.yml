@@ -1,0 +1,7 @@
+version: 1
+members:
+  - name: maister
+    title: "Maister as a third, generated OpenCode V2 host"
+    statement: "Add an OpenCode V2 build generated from the one plugin source into an ignored dist/opencode/ by its own script under platforms/opencode/, installed in one step from your checkout as one OpenCode plugin that registers every skill, agent and command under a maister- prefix and does every hook job (session rules set again after compaction, the destructive-command guard for Maister's subagents, the question hand-over and answer record, the edition check), with every workflow running end to end on inline delegation, checkpoints on OpenCode's question tool, every agent on the session's model by default with models you may set per tier, per agent or per step from any provider (Qwen and Claude mixed), every host-aware script taught OpenCode, research going on without web search, make validate and make test covering the new build, and an English guide in docs/opencode.md with README, docs index, build README, CONTRIBUTING and CLAUDE.md updates; leaving out CI publishing or any release channel, an in-app run panel, OpenCode V1, a Polish guide, nested subagents, and any change to Claude Code or Copilot behaviour."
+    depends_on: []
+out_of_scope: []
