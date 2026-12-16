@@ -19,28 +19,96 @@ SKILL_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 AGENT_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 TEXT_EXTS = {".md", ".txt", ".json", ".yaml", ".yml", ".html", ".css", ".js", ".ts", ".py", ".sh", ".xml", ".svg", ".toml"}
 CLAUDE_TOOL_TOKENS = ["AskUserQuestion", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet", "EnterPlanMode", "ExitPlanMode"]
+# Every form of Claude's Task-tool wording; "Task" as an ordinary word (Task Group, Task path) is left alone.
+TASK_TOOL_WORDING_RE = re.compile(
+    r"`Task`\s+(?:tool|call)|\bTask\s+(?:tools?|calls?|prompt)\b|\bSkill/Task\b|\bone-Task-per-turn\b|\bTask\([^)\n]*\)"
+)
+# Stands where Claude Code's plugin-root variable stood; both installers replace it with the
+# absolute OpenCode configuration folder, below which the skill folders keep their layout.
+PLUGIN_ROOT_PLACEHOLDER = "__MAISTER_OPENCODE_CONFIG_DIR__"
+CLAUDE_PLUGIN_ROOT_RE = re.compile(r"\$\{?CLAUDE_PLUGIN_ROOT\}?")
+CLAUDE_VARIABLE_RE = re.compile(r"CLAUDE_PLUGIN_ROOT|CLAUDE_PROJECT_DIR")
 
-PLUGIN_TS = r'''
+# The shell ceiling (R10): the foreground wait OpenCode gives a recognised test command, so the
+# shell call returns the whole result. A ceiling, never a wait. Raise it if suites routinely run longer.
+TEST_COMMAND_TIMEOUT_MINUTES = 30
+# Recognised test commands (R10): JavaScript regular-expression sources, matched as words anywhere in
+# a compound command. Copied into the generated plugin; the live-test kit's lib/testcmd.mjs mirrors it.
+TEST_COMMAND_PATTERNS = [
+    r"\bcypress\b",
+    r"\bplaywright\s+test\b",
+    r"\b(jest|vitest|mocha|pytest|rspec|phpunit)\b",
+    r"\bpython3?\s+-m\s+pytest\b",
+    r"\b(npm|yarn|pnpm|bun)\s+(run\s+)?(test|e2e|t)(?=$|[\s;&|)])",
+    r"\b(npm|yarn|pnpm|bun)\s+(run\s+)?(test|e2e):[\w:.-]+",
+    r"\bmake\s+(test|e2e|check)\b",
+    r"(\bgradle|\./gradlew)\s+test\b",
+    r"\b(mvn|go|cargo|dotnet)\s+test\b",
+    r"\bnode\s+--test\b",
+]
+# Watch and interactive forms never end on their own, so a command holding one keeps OpenCode's default.
+TEST_COMMAND_WATCH_PATTERNS = [r"\bcypress\s+open\b", r"--watch", r"--ui\b", r":watch\b"]
+
+# The idle continuation (R11). Probe P2 found OpenCode 2.5.1's turn-end event (session.execution.succeeded)
+# and a plugin prompt API (ctx.session.prompt), so it is built. Were either missing, this would be False:
+# the plugin then carries no continuation code and the documents tell the person to type "continue".
+AUTO_CONTINUE_BUILT = True
+# Opens every continuation's text, so the plugin never takes its own message for the person's.
+AUTO_CONTINUE_MARKER = "[maister auto-continue]"
+AUTO_CONTINUE_LIMIT = 3  # continuations in a row before the plugin waits for the person
+AUTO_CONTINUE_GRACE_SECONDS = 60  # wait after the last hold ends, before a continuation is sent
+
+PLUGIN_TS_TEMPLATE = r'''
 /**
  * Maister compatibility plugin for OpenCode V2.
  * Native Plugin.define/setup API; no V1 plugin export or V1 hook names.
  * The shell guard is best-effort policy enforcement, not a security boundary.
+ * The guard is hooked first and is the only part allowed to fail closed: when it cannot be hooked,
+ * setup fails. Every other hook and the event subscription fail open on their own and log one line.
  */
 import { Plugin } from "@opencode/plugin"
+import { readFileSync, readdirSync, realpathSync, statSync } from "node:fs"
+import { basename, dirname, join, relative, resolve } from "node:path"
 
-const SYSTEM_INSTRUCTIONS = `MAISTER / OPENCODE V2 COMPATIBILITY
-Use only tools actually available in this OpenCode session.
-When the user prompt invokes a source-style /maister:<name> workflow, map it to the exact maister-<name> skill and invoke the skill tool as your FIRST action, before classifying the task or doing independent analysis. When the user invokes a native /maister-* command, follow that command template immediately; do not replace it with an ad-hoc workflow.
-Load Maister skills with the skill tool using their exact maister-* IDs.
+// Every session's standing instructions, subagents' included.
+const SHARED_RULES = `MAISTER ON OPENCODE
+Use only tools actually available in this OpenCode session. Load Maister skills with the skill tool using their exact maister-* IDs.
 Delegate to Maister agents with the subagent tool. Its V2 input uses agent, description, and prompt; do not use Claude's Task tool or subagent_type field.
-At every → Pause or → MANDATORY GATE checkpoint, use the V2 question tool and wait for the user's answer. Never bypass a gate because of auto-accept mode, session reminders, previous approvals, or a compaction summary.
-OpenCode's todowrite tool replaces the full todo list. Send the complete current list when creating or updating it. Maister requires todowrite, so the V2 config enables experimental.todo.
+Background results: every agent you dispatch with the subagent tool runs in the background. The tool returns at once, and the agent's result reaches you later as a <background-result kind="subagent"> message; one with state="running" is an interim reply, not the agent's final result. Wait for each dispatched agent's final result (its report) before you read its output, write the dashboard or start work that depends on it, and never do its work in the meantime.
+Long-command rule: use the shell tool's background setting only for a process meant to keep running, such as a server or a watcher, and never wait on such a process. Run every other command in the foreground. When a command is moved to the background at its foreground wait (the __TEST_COMMAND_TIMEOUT_MINUTES__-minute ceiling for a recognised test command, OpenCode's default otherwise), do not poll it; you are resumed by OpenCode's completion notice when it ends.
+If you end your reply while a command of yours is still in the background, say in that reply that it is not your final result and what you are waiting for.
+A subagent never uses the question tool; it returns its question in its result, and the session that dispatched it asks the person.
 Keep workflow phase state, acceptance criteria, ownership, and dependency edges in orchestrator-state.yml; native todos do not model all of that metadata.
-Do not bypass approval gates. If a source Maister step cannot be represented in OpenCode V2, explain the limitation instead of silently skipping it.`
+If a source Maister step cannot be represented in OpenCode V2, explain the limitation instead of silently skipping it.`
+
+// A main session's standing instructions, on top of the shared ones.
+const MAIN_RULES = `MAISTER ON OPENCODE: MAIN SESSION
+When the user prompt invokes a source-style /maister:<name> workflow, map it to the exact maister-<name> skill and invoke the skill tool as your FIRST action, before classifying the task or doing independent analysis. When the user invokes a native /maister-* command, follow that command template immediately; do not replace it with an ad-hoc workflow.
+Turn continuity: never end your turn in the middle of a phase. End it only at a question gate asked with the question tool, at the workflow's end, at a failure where you ask the person how to go on, or while you wait for a dispatched agent's <background-result> or a waited-on command's completion notice; OpenCode wakes you when it arrives. A process you started in the background on purpose (a server or a watcher) is never waited on. A phase summary does not end the turn: go straight on to the next step.
+At every → Pause or → MANDATORY GATE checkpoint, ask with the question tool and wait for the answer; never ask a gate's question in chat. Never bypass a gate because of auto-accept mode, session reminders, previous approvals, or a compaction summary.
+Dashboard: at each moment § 8 of the orchestrator patterns names (initialization, each phase start, each gate, each phase end, implementation entry, every wave end, implementation finalize, every verification cycle, workflow finalization), rewrite dashboard-data.js before the next step.
+OpenCode's todowrite tool replaces the full todo list. Send the complete current list when creating or updating it. Maister requires todowrite, so the V2 config enables experimental.todo.`
+
+// What a main session re-reads after a compaction (R9): in the compaction text, so the summary
+// carries it, and pushed once to the session's next request after session.compaction.ended.
+const COMPACTION_ANCHORS = `MAISTER AFTER COMPACTION
+Before you go on with a Maister workflow: load the active maister-* skill again with the skill tool; re-read § 2 (Phase Gate Behavior) and § 8 (Operator Dashboard) of references/orchestrator-patterns.md in the maister-orchestrator-framework skill; re-read the task's orchestrator-state.yml and dashboard-data.js and find the current phase and wave; then, if dashboard-data.js is older than orchestrator-state.yml, rewrite it before the next step.`
 
 const COMPACTION_INSTRUCTIONS = `MAISTER WORKFLOW CONTINUITY
-If a Maister workflow is active, preserve its current workflow and phase, completed and pending phases, acceptance criteria, decisions awaiting user input, important decisions, files in progress, dependency edges, and exact path to orchestrator-state.yml.
-After compaction, inspect the actual state file before resuming. Do not claim a skill, test, tool, or delegated agent ran unless it actually did.`
+If a Maister workflow is active, preserve its current workflow and phase, the active maister-* skill, the current wave, completed and pending phases, acceptance criteria, decisions awaiting user input, important decisions, files in progress, dependency edges, and exact path to orchestrator-state.yml.
+After compaction, inspect the actual state file before resuming. Do not claim a skill, test, tool, or delegated agent ran unless it actually did.
+${COMPACTION_ANCHORS}`
+
+// The shell ceiling (R10): OpenCode's create.before timeout is the foreground wait, in milliseconds.
+const TEST_COMMAND_TIMEOUT_MINUTES = __TEST_COMMAND_TIMEOUT_MINUTES__
+const TEST_COMMAND_TIMEOUT_MS = TEST_COMMAND_TIMEOUT_MINUTES * 60 * 1000
+const TEST_COMMAND_RE = new RegExp(__TEST_COMMAND_PATTERNS__.join("|"))
+const TEST_COMMAND_WATCH_RE = new RegExp(__TEST_COMMAND_WATCH_PATTERNS__.join("|"))
+
+function isTestCommand(command: unknown): boolean {
+  const text = typeof command === "string" ? command : ""
+  return TEST_COMMAND_RE.test(text) && !TEST_COMMAND_WATCH_RE.test(text)
+}
 
 const DANGEROUS_SHELL_PATTERNS: RegExp[] = [
   /\bgit\s+stash\b/i,
@@ -70,22 +138,266 @@ function shouldGuardAgent(agent?: string): boolean {
   return agent === "general" || agent === "explore" || agent.startsWith("maister-")
 }
 
+// The agent-id part of the guard's test, without its exempt list. It decides main or subagent only for
+// a session the plugin never saw created (one that existed before the plugin loaded).
+function isMaisterAgentId(agent?: string | null): boolean {
+  return !!agent && (agent === "general" || agent === "explore" || agent.startsWith("maister-"))
+}
+
+const STATE_FILE = "orchestrator-state.yml"
+
+// The plugin's timer, in one object so the plugin harness can put a fake clock in its place.
+// Nothing replaces them at run time.
+const timers = {
+  setTimeout: (run: () => void, ms: number): any => setTimeout(run, ms),
+  clearTimeout: (handle: any): void => clearTimeout(handle),
+}
+
+function mtimeOf(path: string): number | null {
+  try {
+    return statSync(path).mtimeMs
+  } catch {
+    return null
+  }
+}
+
+// The tool calls that can write a file (probed: the tool hooks carry each call's id, session and input).
+const FILE_WRITING_TOOLS = new Set(["write", "edit", "patch", "shell", "execute"])
+
+// Every .maister/tasks/<type>/<task>/orchestrator-state.yml of the project, with its mtime.
+function stateFiles(project: string): Map<string, number> {
+  const tasks = join(project, ".maister", "tasks")
+  const found = new Map<string, number>()
+  let types: string[] = []
+  try {
+    types = readdirSync(tasks)
+  } catch {
+    return found
+  }
+  for (const type of types) {
+    let names: string[] = []
+    try {
+      names = readdirSync(join(tasks, type))
+    } catch {
+      continue
+    }
+    for (const name of names) {
+      const path = join(tasks, type, name, STATE_FILE)
+      const mtime = mtimeOf(path)
+      if (mtime !== null) found.set(path, mtime)
+    }
+  }
+  return found
+}
+
+function realPathOf(path: string): string {
+  try {
+    return realpathSync(path)
+  } catch {
+    return path
+  }
+}
+
+const MID_PHASE_STATUSES = new Set(["pending", "in_progress"])
+
+// The task.status of an orchestrator-state.yml: the `status:` key directly under the top-level `task:`.
+function taskStatus(path: string): string | null {
+  let lines: string[] = []
+  try {
+    lines = readFileSync(path, "utf8").split(/\r?\n/)
+  } catch {
+    return null
+  }
+  const start = lines.findIndex((line) => /^task:\s*(#.*)?$/.test(line))
+  if (start < 0) return null
+  let indent = -1
+  for (const line of lines.slice(start + 1)) {
+    if (!line.trim() || /^\s*#/.test(line)) continue
+    const lead = line.length - line.trimStart().length
+    if (lead === 0) return null // the task block ended
+    if (indent < 0) indent = lead
+    if (lead !== indent) continue
+    const match = /^\s*status:\s*["']?([A-Za-z_]+)["']?\s*(#.*)?$/.exec(line)
+    if (match) return match[1]
+  }
+  return null
+}
+
+// auto-continue:begin
+const AUTO_CONTINUE_MARKER = __AUTO_CONTINUE_MARKER__
+const AUTO_CONTINUE_LIMIT = __AUTO_CONTINUE_LIMIT__
+const AUTO_CONTINUE_GRACE_MS = __AUTO_CONTINUE_GRACE_SECONDS__ * 1000
+// auto-continue:end
+
+type SessionInfo = {
+  parentID: string | null // from session.created; null for a main session
+  agent: string | null
+  created: boolean // true once session.created was seen; false for a session seen before the plugin loaded
+  // The session's run, from the event stream; all but executing serve the idle continuation (R11) only.
+  forms: Set<string> // question forms created and not yet replied to or cancelled
+  executing: boolean // from session.execution.started to the turn's end; a subagent session from its session.created
+  ended: "succeeded" | "failed" | "interrupted" | null // how the last turn ended; null while one runs or once a continuation used it
+  held: boolean // something held the continuation off since the turn ended normally
+  timer: any // the grace timer, while it runs
+  continued: number // continuations sent in a row
+  continuedAt: number // the state file's mtime when the last continuation was sent
+  capped: boolean // the limit was logged for this run of continuations
+}
+
+const SESSION_LIMIT = 4096
+
 export default Plugin.define({
   id: "maister.compatibility",
   async setup(ctx) {
-    // Inject Maister workflow instructions into each V2 agent model context.
-    await ctx.session.hook("context", (event) => {
-      event.system.push({ type: "text", text: SYSTEM_INSTRUCTIONS })
-    })
+    const project: string = ctx.location?.directory ?? process.cwd()
+    const handles: any[] = []
+    const keep = (handle: any) => {
+      if (handle && typeof handle.dispose === "function") handles.push(handle)
+    }
+    const log = (line: string) => console.error(`maister: ${line}`)
+    const attempt = async (what: string, hook: () => any) => {
+      try {
+        keep(await hook())
+      } catch (error: any) {
+        log(`the ${what} hook could not be set up: ${error?.message ?? error}`)
+      }
+    }
+    // A handler that throws at run time does nothing and logs one line, once per handler.
+    const failed = new Set<string>()
+    const safely = (what: string, run: () => any): any => {
+      try {
+        return run()
+      } catch (error: any) {
+        if (!failed.has(what)) log(`the ${what} handler failed: ${error?.message ?? error}`)
+        failed.add(what)
+        return undefined
+      }
+    }
 
-    // Preserve active Maister workflow state in V2 compaction context.
-    await ctx.session.hook("compaction", (event) => {
-      event.system.push({ type: "text", text: COMPACTION_INSTRUCTIONS })
-    })
+    // The session tracker: one entry per session, from its session.created event, or from its first
+    // request when the plugin never saw it created.
+    const sessions = new Map<string, SessionInfo>()
+    const track = (sessionID: string, agent?: string | null): SessionInfo => {
+      let info = sessions.get(sessionID)
+      if (!info) {
+        info = {
+          parentID: null, agent: agent ?? null, created: false,
+          forms: new Set(), executing: false, ended: null, held: false, timer: null, continued: 0, continuedAt: 0, capped: false,
+        }
+        sessions.set(sessionID, info)
+        if (sessions.size > SESSION_LIMIT) sessions.delete(sessions.keys().next().value)
+      } else if (!info.agent && agent) {
+        info.agent = agent
+      }
+      return info
+    }
+    // A subagent session was created with a parentID; only a session never seen created is judged by its agent id.
+    const isSubagentSession = (sessionID: string, agent?: string | null): boolean => {
+      const info = sessions.get(sessionID)
+      if (info?.created) return info.parentID !== null
+      return isMaisterAgentId(agent ?? info?.agent)
+    }
+    const compacted = new Set<string>()
+    const staleDashboards = new Map<string, string>()
 
-    // Use the V2 permission pipeline to deny dangerous shell operations.
-    // The shell scanner may split compound commands into separate resources.
+    // R11, R12: a workflow belongs to the session that works on it. A main session owns a state file once a
+    // tool call of its own or of a descendant writes it, and the last to write it owns it. A session that
+    // wrote none is never continued or reminded.
+    const owners = new Map<string, string>() // state file -> main session id
+    const statesBefore = new Map<string, Map<string, number>>() // tool call id -> the state files before the call
+    const rootOf = (sessionID: string): string => {
+      for (let up = sessions.get(sessionID)?.parentID; up; up = sessions.get(up)?.parentID) sessionID = up
+      return sessionID
+    }
+    // Whether a session of the main session's tree, or of any other tree, has a turn running.
+    const isRunning = (root: string): boolean => [...sessions].some(([id, info]) => info.executing && rootOf(id) === root)
+    const othersRunning = (root: string): boolean => [...sessions].some(([id, info]) => info.executing && rootOf(id) !== root)
+
+    const noteStates = (event: any) => {
+      if (FILE_WRITING_TOOLS.has(event.tool)) statesBefore.set(event.id, stateFiles(project))
+      if (statesBefore.size > SESSION_LIMIT) statesBefore.delete(statesBefore.keys().next().value)
+    }
+    const claimStates = (event: any) => {
+      const before = statesBefore.get(event.id)
+      statesBefore.delete(event.id)
+      if (!FILE_WRITING_TOOLS.has(event.tool)) return
+      const root = rootOf(event.sessionID)
+      const agent = root === event.sessionID ? event.agent : undefined
+      if (isSubagentSession(root, agent)) return
+      const now = stateFiles(project)
+      let written: string[] = []
+      if (event.tool === "write" || event.tool === "edit") {
+        // These name their file.
+        if (event.status !== "completed" || typeof event.input?.path !== "string") return
+        const target = realPathOf(resolve(project, event.input.path))
+        written = [...now.keys()].filter((path) => realPathOf(path) === target)
+      } else if (before) {
+        // A shell command, a patch or Code Mode: a state file that changed during the call. It is this call's
+        // when the call names the task's folder, or, naming none, when no other session tree is running (a
+        // script may write it). It is never taken from another session that is running.
+        const call = JSON.stringify(event.input ?? {})
+        const named = [...now.keys()].filter((path) => call.includes(basename(dirname(path))))
+        written = [...now].filter(([path, mtime]) => before.get(path) !== mtime).map(([path]) => path)
+        written = named.length ? written.filter((path) => named.includes(path)) : othersRunning(root) ? [] : written
+        written = written.filter((path) => {
+          const owner = owners.get(path)
+          return !owner || owner === root || !isRunning(owner)
+        })
+      }
+      if (!written.length) return
+      track(root, agent)
+      for (const path of written) owners.set(path, root)
+    }
+    // The newest state file the session owns.
+    const ownedState = (sessionID: string): { path: string; mtime: number } | null => {
+      let newest: { path: string; mtime: number } | null = null
+      for (const [path, owner] of owners) {
+        const mtime = owner === sessionID ? mtimeOf(path) : null
+        if (mtime !== null && (!newest || mtime > newest.mtime)) newest = { path, mtime }
+      }
+      return newest
+    }
+
+    // R12: name both files when dashboard-data.js has stayed older than the state for one request, mid-phase.
+    const dashboardReminder = (sessionID: string): string | null => {
+      const before = staleDashboards.get(sessionID)
+      staleDashboards.delete(sessionID)
+      const state = ownedState(sessionID)
+      if (!state || !MID_PHASE_STATUSES.has(taskStatus(state.path) ?? "")) return null
+      const folder = dirname(state.path)
+      if (mtimeOf(join(folder, "dashboard.html")) === null) return null // HTML output is off
+      const data = join(folder, "dashboard-data.js")
+      if ((mtimeOf(data) ?? 0) >= state.mtime) return null
+      const key = `${state.path}@${state.mtime}`
+      staleDashboards.set(sessionID, key)
+      if (before !== key) return null
+      return `MAISTER DASHBOARD REMINDER
+${relative(project, data)} is older than ${relative(project, state.path)}, and it already was at your previous request. Rewrite dashboard-data.js from the state now, as § 8 of the orchestrator patterns says, before the next step.`
+    }
+
+    // R13: a subagent session may not ask the person.
+    const denyQuestionToSubagent = (event: any) => {
+      if (!isSubagentSession(event.sessionID, event.agent)) return
+      event.effect = "deny"
+      event.message =
+        "Maister: a subagent never uses the question tool. Return your question in your result; the session that dispatched you asks the person."
+    }
+
+    // R10: raise a recognised test command's foreground wait to the ceiling; never lower it, and leave 0 (no limit).
+    const raiseTestCommandWait = (event: any) => {
+      if (!isTestCommand(event.command)) return
+      if (typeof event.timeout !== "number" || event.timeout === 0 || event.timeout >= TEST_COMMAND_TIMEOUT_MS) return
+      event.timeout = TEST_COMMAND_TIMEOUT_MS
+    }
+
+    // Use the V2 permission pipeline to deny dangerous shell operations. Hooked first, and not
+    // wrapped: when it cannot be hooked, setup fails. The shell scanner may split compound
+    // commands into separate resources. The question denial rides on the same hook and fails open.
     await ctx.permission.hook("evaluate", (event) => {
+      if (event.action === "question") {
+        safely("question denial", () => denyQuestionToSubagent(event))
+        return
+      }
       if (event.action !== "shell" || !shouldGuardAgent(event.agent)) return
       const blocked = event.resources.find((command) =>
         DANGEROUS_SHELL_PATTERNS.some((pattern) => pattern.test(command)),
@@ -96,10 +408,282 @@ export default Plugin.define({
       event.message =
         `Maister blocked a potentially destructive shell command from subagent ${event.agent}. Review it and use an explicit, safer operation. Trusted verifier/execution agents are exempt; the primary agent follows OpenCode permissions. This pattern-based guard is not a security boundary.`
     })
+
+    // Inject the Maister rules into each V2 model request: the shared rules to every session, the
+    // main rules, the post-compaction anchors and the dashboard reminder to main sessions only.
+    await attempt("session context", () => ctx.session.hook("context", (event) => {
+      const subagent = isSubagentSession(event.sessionID, event.agent)
+      track(event.sessionID, event.agent)
+      event.system.push({ type: "text", text: SHARED_RULES })
+      if (subagent) return
+      event.system.push({ type: "text", text: MAIN_RULES })
+      if (compacted.delete(event.sessionID)) event.system.push({ type: "text", text: COMPACTION_ANCHORS })
+      const reminder = safely("dashboard reminder", () => dashboardReminder(event.sessionID))
+      if (reminder) event.system.push({ type: "text", text: reminder })
+    }))
+
+    // Preserve active Maister workflow state in V2 compaction context.
+    await attempt("session compaction", () => ctx.session.hook("compaction", (event) => {
+      event.system.push({ type: "text", text: COMPACTION_INSTRUCTIONS })
+    }))
+
+    await attempt("shell create.before", () => ctx.shell.hook("create.before", (event) => {
+      safely("test-command ceiling", () => raiseTestCommandWait(event))
+    }))
+
+    // Which session writes which workflow state (see ownedState).
+    await attempt("tool execute.before", () => ctx.tool.hook("execute.before", (event) => {
+      safely("state snapshot", () => noteStates(event))
+    }))
+    await attempt("tool execute.after", () => ctx.tool.hook("execute.after", (event) => {
+      safely("state ownership", () => claimStates(event))
+    }))
+
+    // The event stream: one handler per event type, each failing open on its own.
+    const running = (executing: boolean) => (data: any) => {
+      if (typeof data?.sessionID === "string") track(data.sessionID).executing = executing
+    }
+    const eventHandlers: Record<string, (data: any) => void> = {
+      "session.execution.started": running(true),
+      "session.execution.succeeded": running(false),
+      "session.execution.failed": running(false),
+      "session.execution.interrupted": running(false),
+      "session.created": (data) => {
+        if (typeof data?.sessionID !== "string") return
+        const info = track(data.sessionID, typeof data.agent === "string" ? data.agent : null)
+        info.created = true
+        info.parentID = typeof data.parentID === "string" && data.parentID !== "" ? data.parentID : null
+        // A subagent session starts its run at once; count it as running before its first execution event.
+        if (info.parentID !== null) info.executing = true
+      },
+      "session.compaction.ended": (data) => {
+        if (typeof data?.sessionID === "string") compacted.add(data.sessionID)
+      },
+    }
+
+    // auto-continue:begin
+    // R11: when a main session ends its turn in the middle of a phase with nothing to wait for, prompt it to
+    // go on: at most AUTO_CONTINUE_LIMIT times in a row, never to a subagent session.
+    const on = (type: string, handler: (data: any) => void) => {
+      const before = eventHandlers[type]
+      eventHandlers[type] = before ? (data) => { before(data); handler(data) } : handler
+    }
+    // Commands that can hold the continuation off, by shell id, each with its session. A foreground command
+    // still running when its session is idle was moved to the background at its foreground wait (2.5.1 has
+    // no event for that). A background: true command holds only when it is a recognised test command.
+    const shells = new Map<string, string>()
+    const ownMessages = new Set<string>() // the ids the prompt calls returned
+    const idleMains = new Set<string>() // main sessions whose last turn ended normally
+
+    const treeOf = (root: string): Set<string> => {
+      const tree = new Set([root])
+      for (let grew = true; grew; ) {
+        grew = false
+        for (const [id, info] of sessions) {
+          if (!tree.has(id) && info.parentID !== null && tree.has(info.parentID)) {
+            tree.add(id)
+            grew = true
+          }
+        }
+      }
+      return tree
+    }
+    // A hold: a running descendant session, or a waited-on command of the session or of a descendant.
+    const isHeld = (root: string): boolean => {
+      const tree = treeOf(root)
+      for (const id of tree) if (id !== root && sessions.get(id)?.executing) return true
+      for (const owner of shells.values()) if (tree.has(owner)) return true
+      return false
+    }
+    const stopTimer = (info: SessionInfo) => {
+      if (info.timer === null) return
+      timers.clearTimeout(info.timer)
+      info.timer = null
+    }
+    const remember = (id: string) => {
+      ownMessages.add(id)
+      if (ownMessages.size > 256) ownMessages.delete(ownMessages.values().next().value)
+    }
+
+    // Sends the continuation when every condition holds at this moment.
+    const continueSession = (sessionID: string) => {
+      const info = sessions.get(sessionID)
+      if (!info || info.executing || info.ended !== "succeeded") return
+      if (!(info.created || info.agent) || isSubagentSession(sessionID, info.agent)) return
+      if (info.forms.size > 0 || isHeld(sessionID)) return
+      const state = ownedState(sessionID)
+      const status = state ? taskStatus(state.path) : null
+      if (!state || !status || !MID_PHASE_STATUSES.has(status)) return
+      if (state.mtime > info.continuedAt) {
+        // The state was rewritten after the last continuation: the run moved on.
+        info.continued = 0
+        info.capped = false
+      }
+      if (info.continued >= AUTO_CONTINUE_LIMIT) {
+        if (!info.capped) log(`auto-continue limit of ${AUTO_CONTINUE_LIMIT} reached for session ${sessionID}; waiting for the person`)
+        info.capped = true
+        return
+      }
+      info.continued += 1
+      info.continuedAt = state.mtime
+      info.ended = null
+      idleMains.delete(sessionID)
+      const file = relative(project, state.path)
+      log(`auto-continue ${info.continued}/${AUTO_CONTINUE_LIMIT} sent to session ${sessionID} (${file})`)
+      const text = `${AUTO_CONTINUE_MARKER} Your turn ended in the middle of a phase of the Maister workflow whose state is ${file}. Carry on from the next step of the current phase. If you are waiting for the person's answer, ask it with the question tool.`
+      Promise.resolve()
+        .then(() => ctx.session.prompt({ sessionID, text }))
+        .then((message: any) => {
+          if (typeof message?.id === "string") remember(message.id)
+        })
+        .catch((error: any) => log(`the auto-continue to session ${sessionID} could not be sent: ${error?.message ?? error}`))
+    }
+
+    // After a hold may have come or gone: a hold cancels the grace timer; the end of the last hold starts it.
+    const recheck = () => {
+      for (const sessionID of idleMains) {
+        const info = sessions.get(sessionID)
+        if (!info) {
+          idleMains.delete(sessionID)
+          continue
+        }
+        if (isHeld(sessionID)) {
+          info.held = true
+          stopTimer(info)
+          continue
+        }
+        if (!info.held || info.timer !== null) continue
+        info.held = false
+        info.timer = timers.setTimeout(() => safely("auto-continue timer", () => {
+          info.timer = null
+          if (isHeld(sessionID)) info.held = true
+          else continueSession(sessionID)
+        }), AUTO_CONTINUE_GRACE_MS)
+      }
+    }
+
+    const turnEnded = (how: "succeeded" | "failed" | "interrupted") => (data: any) => {
+      if (typeof data?.sessionID !== "string") return
+      const info = track(data.sessionID)
+      if (!isSubagentSession(data.sessionID, info.agent)) {
+        stopTimer(info)
+        info.ended = how
+        info.held = false
+        if (how !== "succeeded") idleMains.delete(data.sessionID)
+        else {
+          idleMains.add(data.sessionID)
+          if (isHeld(data.sessionID)) info.held = true
+          else continueSession(data.sessionID)
+        }
+      }
+      recheck()
+    }
+    on("session.execution.succeeded", turnEnded("succeeded"))
+    on("session.execution.failed", turnEnded("failed"))
+    on("session.execution.interrupted", turnEnded("interrupted"))
+    on("session.execution.started", (data) => {
+      if (typeof data?.sessionID !== "string") return
+      const info = track(data.sessionID)
+      info.ended = null
+      info.held = false
+      stopTimer(info)
+      idleMains.delete(data.sessionID)
+      recheck()
+    })
+    on("session.created", (data) => {
+      if (typeof data?.sessionID === "string" && typeof data.parentID === "string" && data.parentID !== "") recheck()
+    })
+    on("session.inbox.enqueued", (data) => {
+      if (typeof data?.sessionID !== "string" || data.item?.type !== "user") return
+      const text = data.item?.payload?.text
+      if (ownMessages.has(data.inboxID) || (typeof text === "string" && text.startsWith(AUTO_CONTINUE_MARKER))) return
+      const info = track(data.sessionID) // the person's message
+      info.continued = 0
+      info.capped = false
+    })
+    on("form.created", (data) => {
+      const form = data?.form
+      if (typeof form?.sessionID === "string" && typeof form.id === "string") track(form.sessionID).forms.add(form.id)
+    })
+    const formClosed = (data: any) => {
+      if (typeof data?.sessionID === "string") sessions.get(data.sessionID)?.forms.delete(data.id)
+    }
+    on("form.replied", formClosed)
+    on("form.cancelled", formClosed)
+    on("shell.created", (data) => {
+      const shell = data?.info
+      const sessionID = shell?.metadata?.sessionID
+      if (typeof shell?.id !== "string" || typeof sessionID !== "string") return
+      if (shell.metadata.background === true && !isTestCommand(shell.command)) return // a server or a watcher
+      shells.set(shell.id, sessionID)
+      if (shells.size > SESSION_LIMIT) shells.delete(shells.keys().next().value)
+      recheck()
+    })
+    const shellEnded = (data: any) => {
+      if (shells.delete(data?.id)) recheck()
+    }
+    on("shell.exited", shellEnded)
+    on("shell.deleted", shellEnded)
+    keep({ dispose: () => { for (const info of sessions.values()) stopTimer(info) } })
+    // auto-continue:end
+    let stream: any = null
+    let open = true
+    try {
+      stream = ctx.event.subscribe()[Symbol.asyncIterator]()
+    } catch (error: any) {
+      log(`the event subscription could not be set up: ${error?.message ?? error}`)
+    }
+    if (stream) {
+      ;(async () => {
+        try {
+          for (;;) {
+            const { value, done } = await stream.next()
+            if (done || !open) return
+            const handler = eventHandlers[value?.type]
+            if (handler) safely(`${value.type} event`, () => handler(value.data))
+          }
+        } catch (error: any) {
+          if (open) log(`the event stream stopped: ${error?.message ?? error}`)
+        }
+      })()
+    }
+
+    return () => {
+      open = false
+      try {
+        stream?.return?.()
+      } catch {
+        // already closed
+      }
+      for (const handle of handles) {
+        try {
+          handle.dispose()
+        } catch {
+          // already gone
+        }
+      }
+    }
   },
 })
 
 '''
+
+AUTO_CONTINUE_BLOCK_RE = re.compile(r"^[ \t]*// auto-continue:begin\n.*?^[ \t]*// auto-continue:end\n", re.S | re.M)
+
+
+def plugin_source(auto_continue: bool = AUTO_CONTINUE_BUILT) -> str:
+    """The generated plugin; without the continuation code when auto-continue is not built (probe P2 "no")."""
+    text = PLUGIN_TS_TEMPLATE if auto_continue else AUTO_CONTINUE_BLOCK_RE.sub("", PLUGIN_TS_TEMPLATE)
+    return (text
+            .replace("__TEST_COMMAND_TIMEOUT_MINUTES__", str(TEST_COMMAND_TIMEOUT_MINUTES))
+            .replace("__TEST_COMMAND_PATTERNS__", json.dumps(TEST_COMMAND_PATTERNS))
+            .replace("__TEST_COMMAND_WATCH_PATTERNS__", json.dumps(TEST_COMMAND_WATCH_PATTERNS))
+            .replace("__AUTO_CONTINUE_MARKER__", json.dumps(AUTO_CONTINUE_MARKER))
+            .replace("__AUTO_CONTINUE_LIMIT__", str(AUTO_CONTINUE_LIMIT))
+            .replace("__AUTO_CONTINUE_GRACE_SECONDS__", str(AUTO_CONTINUE_GRACE_SECONDS)))
+
+
+PLUGIN_TS = plugin_source()
 
 def safe_name(name: str) -> bool:
     p = PurePosixPath(name)
@@ -144,6 +728,94 @@ def adapt_skill_references(text: str, skill_dirs: dict[str, str]) -> str:
         text = re.sub(r"(?i)(?<![A-Za-z0-9_-])the\s+" + re.escape(old) + r"(?=\s+\((?:Phase|Step)\b)", "the " + new, text)
         text = re.sub(r"(?i)(?<![A-Za-z0-9_-])" + re.escape(old) + r"(?=\s+(?:skill|orchestrator)\b)", new, text)
     return text
+
+# Stands where mockup-studio explains Claude Code's plugin root: the installers name the folder instead.
+PLUGIN_ROOT_NOTE = "The path above is the OpenCode configuration folder the installer wrote in; use it as written."
+# Passage rewrites: (source-relative file, exact anchor in its converted form, replacement).
+# Each anchor must be found exactly once in its own file, or the conversion stops (R19).
+RUNNER_BACKGROUND_LINE = (
+    "Moved to the background at its foreground wait (the 30-minute ceiling for a recognised test command, "
+    "OpenCode's default otherwise): wait for OpenCode's completion notice, then report the whole suite"
+)
+MOCKUP_SERVER_START = (
+    'node "__MAISTER_OPENCODE_CONFIG_DIR__/skills/maister-mockup-studio/server/index.mjs" '
+    "--task-path=${task_path} --output-subdir=${output_subdir}"
+)
+PASSAGE_REWRITES: list[tuple[str, str, str]] = [
+    ("skills/implementation-plan-executor/SKILL.md",
+     "The runtime returns all N results before the next assistant turn.",
+     "Each call returns at once and each agent's result arrives later as a `<background-result>` message. "
+     "Dispatch the whole wave, then wait for every agent's completed background result before marking any group done "
+     "or starting the next wave. A `state=\"running\"` result is not the end: a child that moved its own command to the "
+     "background sends `running` first and `completed` later, so wait for the completed one. Never poll, and never "
+     "dispatch a group again while its agent is still running."),
+    ("skills/implementation-plan-executor/SKILL.md",
+     "**Wait for all wave members to return**, then for each result:",
+     "**Wait for every wave member's completed `<background-result>`** (it resumes you; never poll), "
+     "then for each result:"),
+    ("skills/implementation-verifier/SKILL.md",
+     "**Wait for maister-test-suite-runner to complete** before proceeding to Step 3b.",
+     "**Wait for maister-test-suite-runner's completed `<background-result>`** (it resumes you; never poll; a `running` "
+     "result means it is still working) before proceeding to Step 3b."),
+    ("skills/implementation-verifier/SKILL.md",
+     "**INVOKE NOW** — send ALL remaining enabled subagents in a SINGLE message (up to 5 parallel OpenCode subagent tool calls):",
+     "**INVOKE NOW** — send ALL remaining enabled subagents in a SINGLE message (up to 5 parallel OpenCode subagent tool calls), "
+     "then wait for every reviewer's completed `<background-result>` before Step 4 and compiling the report (never poll):"),
+    ("agents/test-suite-runner.md",
+     "If tests take >5 minutes, report partial results and note the timeout. Don't retry automatically.",
+     "Run the full suite in the foreground under the 30-minute ceiling for a recognised test command and report the whole "
+     "suite, never partial results. If OpenCode moves the suite to the background, wait for its completion notice without "
+     "polling or retrying, then report the whole suite."),
+    ("agents/test-suite-runner.md",
+     "- Timeout: Report partial results + timeout notice",
+     "- " + RUNNER_BACKGROUND_LINE),
+    ("agents/docs-operator.md",
+     "You execute documentation operations defined by the preloaded `maister-docs-manager` skill and return a summary of what was done.",
+     "Your first action is to load the `maister-docs-manager` skill with the skill tool. You execute documentation "
+     "operations as that skill defines and return a summary of what was done."),
+    ("agents/docs-operator.md",
+     "using the maister-docs-manager skill knowledge preloaded in your context",
+     "following the `maister-docs-manager` skill you loaded with the skill tool"),
+    ("skills/mockup-studio/SKILL.md",
+     "`" + MOCKUP_SERVER_START + " &`",
+     "`" + MOCKUP_SERVER_START + ' > "${task_path}/analysis/mockup-server.log" 2>&1 &` '
+     "(the redirect and `&` make the shell call return at once; never wait for the server process)"),
+    ("skills/mockup-studio/references/visual-companion.md",
+     "`" + MOCKUP_SERVER_START + " &`",
+     "`" + MOCKUP_SERVER_START + ' > "${task_path}/analysis/mockup-server.log" 2>&1 &` '
+     "(the redirect and `&` make the shell call return at once; never wait for the server process)"),
+    ("skills/mockup-studio/SKILL.md",
+     "The plugin root is this plugin's own directory — the one holding `.claude-plugin/plugin.json` — and the "
+     "variable naming it is set in the session environment. Use it as written rather than substituting a path of your own.",
+     PLUGIN_ROOT_NOTE),
+    ("skills/mockup-studio/references/visual-companion.md",
+     "The plugin root is this plugin's own directory — the one holding\n"
+     "`.claude-plugin/plugin.json` — and the variable naming it is set in the session\n"
+     "environment. Use it as written; do not work the directory out and substitute a\n"
+     "path of your own.",
+     PLUGIN_ROOT_NOTE),
+    ("agents/code-reviewer.md",
+     "or `maister-performance`",
+     "or `performance`"),
+]
+
+def apply_passage_rewrites(source_rel: str, text: str, applied: set[int]) -> str:
+    """Rewrite the anchored passages of one converted source file; a row not found exactly once stops the conversion."""
+    for index, (file, anchor, replacement) in enumerate(PASSAGE_REWRITES):
+        if file != source_rel: continue
+        if "\r\n" in text:  # a checkout with CRLF line endings: match a passage that spans lines
+            anchor = anchor.replace("\n", "\r\n")
+        count = text.count(anchor)
+        if count != 1:
+            raise ValueError(f"Passage rewrite anchor found {count} times, expected exactly once, in {file}: {anchor!r}")
+        text = text.replace(anchor, replacement)
+        applied.add(index)
+    return text
+
+def check_passage_rewrites_applied(applied: set[int]) -> None:
+    for index, (file, anchor, _) in enumerate(PASSAGE_REWRITES):
+        if index not in applied:
+            raise ValueError(f"Passage rewrite anchor found 0 times, expected exactly once, in {file} (file not in the source): {anchor!r}")
 
 def find_root(z) -> str:
     """Resolve the Claude Code Maister plugin, not the Copilot-generated sibling."""
@@ -401,9 +1073,14 @@ def adapt_text(text: str, skill_map: dict[str, str], agent_names: set[str], warn
             text,
         )
 
-    # Replace namespaced references without renaming the actual agent or skill IDs.
-    for source_id, target_id in sorted(skill_map.items(), key=lambda kv: -len(kv[0])):
-        text = text.replace(source_id, target_id)
+    # Rename skill IDs in one pass, so a rewritten ID is never matched again (no maister-maister-).
+    # Keys are longest first; a match needs no letter, digit, `_` or `-` beside it, so ordinary
+    # words and task folders such as `.maister/tasks/research/` are never renamed.
+    if skill_map:
+        skill_id_re = re.compile(
+            r"(?<![A-Za-z0-9_-])(?:" + "|".join(re.escape(k) for k in sorted(skill_map, key=len, reverse=True)) + r")(?![A-Za-z0-9_-])"
+        )
+        text = skill_id_re.sub(lambda m: skill_map[m.group(0)], text)
     for name in sorted(agent_names, key=len, reverse=True):
         text = text.replace(f"maister:{name}", "maister-" + name)
     # Prefix every known agent ID in text, including prose/code references and agent values.
@@ -477,6 +1154,24 @@ def adapt_text(text: str, skill_map: dict[str, str], agent_names: set[str], warn
         flags=re.I,
     )
 
+    # Claude's Task-tool wording in every form becomes OpenCode's subagent tool.
+    for pattern, replacement in [
+        (r"`Task`\s+tool(?=-use\b)", "subagent tool"),
+        (r"`Task`\s+tool", "OpenCode subagent tool"),
+        (r"\bSkill/Task(?=\s+tools?\b)", "skill/subagent"),
+        (r"`Task`\s+call", "subagent call"),
+        (r"\bTask\s+(?=(?:tools|calls?|prompt)\b)", "subagent "),
+        (r"\bone-Task-per-turn\b", "one-subagent-per-turn"),
+    ]:
+        text = re.sub(pattern, replacement, text)
+    # Claude's background flag has no OpenCode equivalent; the session rules hold the long-command rule.
+    text = re.sub(r"`?\brun_in_background\b(?:\s*[:=]\s*true)?`?", "in the background (see the long-command rule)", text)
+    # The plugin root becomes a placeholder the installers replace; quote it where it opens a shell argument.
+    text = re.sub(r"(?<=[\s=])" + CLAUDE_PLUGIN_ROOT_RE.pattern + r"([^\s`\"']*)",
+                  lambda m: f'"{PLUGIN_ROOT_PLACEHOLDER}{m.group(1)}"', text)
+    text = CLAUDE_PLUGIN_ROOT_RE.sub(PLUGIN_ROOT_PLACEHOLDER, text)
+    text = re.sub(r"\$\{?CLAUDE_PROJECT_DIR\}?", "the project root", text)
+
     # Replace references to Claude Code's named built-in tools only in tool contexts, not ordinary English.
     for old, new in [("Read", "read"), ("Write", "write"), ("Edit", "edit"), ("Bash", "shell"), ("Glob", "glob"), ("Grep", "grep"), ("WebSearch", "websearch"), ("WebFetch", "webfetch"), ("Skill", "skill"), ("Task", "subagent")]:
         text = re.sub(r"\b" + old + r"\s+tool\b", f"OpenCode {new} tool", text, flags=re.I)
@@ -486,18 +1181,16 @@ def adapt_text(text: str, skill_map: dict[str, str], agent_names: set[str], warn
     text = re.sub(r"\bUse (?:Read|Write|Bash) tool\b", lambda m: "Use OpenCode " + m.group(0).split()[1].lower() + " tool", text)
     text = re.sub(r"\bTask\(([A-Za-z0-9_-]+)\)", r"OpenCode subagent delegation for \1", text)
 
-    # Avoid invoking Claude's built-in Explore agent. The conversion has named Maister agents instead.
-    text = text.replace('Use the subagent tool with `agent="Explore"` — one call per selected role, all in ONE message.', 'Use the OpenCode subagent tool with a valid agent chosen from the installed agent IDs for each role; use project-analyzer for broad codebase exploration when appropriate — one call per selected role, all in ONE message.')
-    text = text.replace('agent="Explore"', 'agent="project-analyzer"')
-    text = re.sub(r"\bExplore agents?\b", "OpenCode codebase-analysis subagents selected from the installed Maister agent list", text)
-    text = re.sub(r"\bbuilt-in Explore subagents\b", "OpenCode subagents selected from the installed Maister agent list", text, flags=re.I)
-    text = text.replace("Every Explore agent prompt", "Every codebase-analysis subagent prompt")
-    text = text.replace("each Explore agent", "each delegated analysis subagent")
-    text = text.replace('Use the OpenCode subagent tool with `agent="project-analyzer"` — one call per selected role, all in ONE message.', 'Use the OpenCode subagent tool with a valid `agent` selected from the installed agent IDs for each role; use `maister-project-analyzer` for broad codebase exploration when appropriate — one call per selected role, all in ONE message.')
     # V2 subagent tool accepts `agent`, not Claude Task `subagent_type`.
-    # Normalize the key FIRST, then normalize its built-in agent value. Doing
-    # this in the opposite order leaves `subagent_type: general-purpose` behind.
+    # Normalize the key FIRST, then its built-in agent values (Explore, general-purpose).
+    # Doing this in the opposite order leaves `subagent_type: "Explore"` behind.
     text = re.sub(r"\bsubagent_type\b", "agent", text)
+    # Claude's built-in Explore agent becomes OpenCode's built-in `explore` subagent.
+    # Only the agent value and "Explore (sub)agent(s)" change; prose such as "Explore the codebase" stays.
+    text = re.sub(r"(\bagent\s*[:=]\s*)([\"'`]?)Explore\2(?![A-Za-z0-9_-])",
+                  lambda m: m.group(1) + m.group(2) + "explore" + m.group(2), text)
+    text = re.sub(r"\b(?:built-in\s+)?Explore\s+(?:sub)?agent(s?)\b",
+                  lambda m: "built-in `explore` subagent" + m.group(1), text)
     text = re.sub(
         r"(\bagent\s*[:=]\s*)([\"'`]?)(general-purpose)\2",
         lambda m: m.group(1) + m.group(2) + "general" + m.group(2),
@@ -511,6 +1204,14 @@ def adapt_text(text: str, skill_map: dict[str, str], agent_names: set[str], warn
     for name in sorted(agent_names, key=len, reverse=True):
         text = re.sub(r"(?<![A-Za-z0-9_-])" + re.escape(name) + r"(?![A-Za-z0-9_-])", "maister-" + name, text)
     return text
+
+# A `maister-<kebab>` token with no letter, digit, `.`, `_` or `-` before it names a skill, agent or command.
+MAISTER_ID_RE = re.compile(r"(?<![A-Za-z0-9._-])maister-[a-z0-9]+(?:-[a-z0-9]+)*")
+# Non-ID `maister-*` names the converter writes itself into scanned files, one comment per entry;
+# validate() accepts them as known IDs. The first clean conversion writes none into agents,
+# commands, skills or AGENTS.md (the plugin folder `maister-compatibility` is not scanned).
+MAISTER_ID_ALLOWLIST = frozenset({
+})
 
 def validate(bundle: Path, expected_agents: int, expected_skills: int, expected_commands: int) -> list[str]:
     errors = []
@@ -547,8 +1248,18 @@ def validate(bundle: Path, expected_agents: int, expected_skills: int, expected_
             errors.append("V2 config must enable experimental.todo for Maister todowrite workflows")
         if config.get("experimental", {}).get("subagent_depth", 0) < 2:
             errors.append("V2 config must set experimental.subagent_depth >= 2 for nested Maister delegation")
-        if "mcp" in config and "servers" not in config["mcp"]:
-            errors.append("V2 MCP servers must be nested under mcp.servers")
+        # The shape OpenCode 2.5.1 reads (probe P6): mcp.servers.<name>; the converter writes local servers only.
+        if "mcpServers" in config:
+            errors.append("V2 MCP servers must be nested under mcp.servers, not mcpServers")
+        if "mcp" in config:
+            mcp = config["mcp"]
+            if not isinstance(mcp, dict) or not isinstance(mcp.get("servers"), dict) or set(mcp) - {"servers", "timeout"}:
+                errors.append("V2 MCP servers must be nested under mcp.servers")
+            else:
+                for name, server in mcp["servers"].items():
+                    command = server.get("command") if isinstance(server, dict) else None
+                    if not (isinstance(command, list) and command and server.get("type") == "local"):
+                        errors.append(f"V2 MCP server {name!r} must have type local and a command list")
     except Exception as e:
         errors.append(f"Invalid opencode.json: {e}")
     plugin = bundle / "plugins/maister-compatibility/index.ts"
@@ -563,10 +1274,16 @@ def validate(bundle: Path, expected_agents: int, expected_skills: int, expected_
             'ctx.session.hook("compaction"',
             'ctx.permission.hook("evaluate"',
             'shouldGuardAgent(event.agent)',
+            'ctx.shell.hook("create.before"',
+            'ctx.tool.hook("execute.after"',
+            'event.action === "question"',
+            'ctx.event.subscribe()',
             'DESTRUCTIVE_GUARD_EXEMPT_AGENTS',
             'FIRST action',
             'MANDATORY GATE',
         ]
+        if AUTO_CONTINUE_BUILT:
+            required_markers += [AUTO_CONTINUE_MARKER, "ctx.session.prompt(", '"session.execution.succeeded"']
         for marker in required_markers:
             if marker not in plugin_text:
                 errors.append(f"V2 plugin missing required API marker {marker}: {plugin}")
@@ -586,8 +1303,24 @@ def validate(bundle: Path, expected_agents: int, expected_skills: int, expected_
             if re.search(r"\b" + token + r"\b", txt): errors.append(f"Unmapped Claude-only tool reference {token}: {p}")
         if re.search(r"CLAUDE\.md|claude-md", txt, re.IGNORECASE): errors.append(f"Stale Claude instruction filename reference; use AGENTS.md / agents-md-template.md: {p}")
         if "/maister:" in txt: errors.append(f"Unconverted Maister slash-command reference: {p}")
-        if "subagent_type" in txt: errors.append(f"Claude Task subagent_type field remains in V2 instructions: {p}")
-        if re.search(r"\\bTask\\s+tool\\b", txt): errors.append(f"Claude Task tool reference remains in V2 instructions: {p}")
+    # Known conversion defects, each reported at its file and line.
+    known_ids = {p.parent.name for p in skills} | {p.stem for p in agents} | {p.stem for p in commands} | MAISTER_ID_ALLOWLIST
+    line_checks = [
+        (re.compile(r"maister-maister-"), "Doubled maister- prefix"),
+        (re.compile(r"\bsubagent_type\b"), "Claude Task subagent_type field remains in V2 instructions"),
+        (TASK_TOOL_WORDING_RE, "Claude Task tool wording remains in V2 instructions"),
+        (re.compile(r"\brun_in_background\b"), "Claude run_in_background remains in V2 instructions"),
+        (CLAUDE_VARIABLE_RE, "Claude Code variable remains in V2 instructions"),
+    ]
+    for p in active:
+        where = p.relative_to(bundle)
+        for no, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            for rx, message in line_checks:
+                m = rx.search(line)
+                if m: errors.append(f"{message} ({m.group(0)!r}): {where}:{no}")
+            for m in MAISTER_ID_RE.finditer(line):
+                if m.group(0) not in known_ids:
+                    errors.append(f"Unknown Maister ID {m.group(0)!r} (no emitted skill, agent or command): {where}:{no}")
     for root in (bundle / "skills", bundle / "converted-source"):
         if not root.exists():
             continue
@@ -600,22 +1333,33 @@ def validate(bundle: Path, expected_agents: int, expected_skills: int, expected_
                     errors.append(f"Copied Claude instruction template was not renamed to AGENTS equivalent: {p}")
     known_agents = {p.stem for p in agents}
     for p in active:
-        txt = p.read_text(encoding="utf-8", errors="replace")
-        for match in re.finditer(r"\bagent\s*[:=]\s*[\"'`]?([a-z][a-z0-9_-]+)", txt):
-            agent_id = match.group(1)
-            if agent_id in {"valid", "choose", "installed", "from", "the", "id", "selected"}: continue
-            if agent_id not in known_agents | {"build", "plan", "general", "explore"}:
-                errors.append(f"Unknown agent {agent_id!r}: {p}")
+        where = p.relative_to(bundle)
+        for no, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            # Case-sensitive: Claude's `Explore` is refused, OpenCode's built-in `explore` accepted.
+            for match in re.finditer(r"\bagent\s*[:=]\s*[\"'`]?([A-Za-z][A-Za-z0-9_-]+)", line):
+                agent_id = match.group(1)
+                if agent_id in {"valid", "choose", "installed", "from", "the", "id", "selected"}: continue
+                if agent_id not in known_agents | {"build", "plan", "general", "explore"}:
+                    errors.append(f"Unknown agent {agent_id!r}: {where}:{no}")
     return errors
 
 INSTALL_PS1 = r'''param([switch]$Force)
+# Install the Maister bundle into the global OpenCode configuration (Windows PowerShell 5.1+ or PowerShell 7).
+# Installed maister-* agents, skills, commands and the plugin are always replaced, after a dated backup
+# under ~/.opencode-maister-backup-<yyyyMMdd-HHmmss>. -Force only replaces conflicting values in opencode.json.
 $ErrorActionPreference = 'Stop'
 $src = $PSScriptRoot
-$dst = Join-Path $HOME '.config\opencode'
-New-Item -ItemType Directory -Force -Path $dst, (Join-Path $dst 'agents'), (Join-Path $dst 'skills'), (Join-Path $dst 'commands'), (Join-Path $dst 'plugins') | Out-Null
+$token = '@MAISTER_PLACEHOLDER@'
+$configBase = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HOME '.config' }
+$dst = [IO.Path]::GetFullPath((Join-Path $configBase 'opencode'))
+if ($dst.IndexOfAny([char[]]@('"', '$', '`')) -ge 0) {
+  throw "The OpenCode configuration folder '$dst' holds a double quote, a dollar sign or a backtick. Installed skills name this folder inside double-quoted shell commands, so set XDG_CONFIG_HOME to a folder without them. Nothing was changed."
+}
+# The configuration folder as installed skills name it: forward slashes work in every shell OpenCode runs.
+$configForText = $dst.Replace([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$backup = Join-Path $HOME ".opencode-maister-backup-$stamp"
-$changed = $false
+$backup = $null
+$utf8 = [System.Text.UTF8Encoding]::new($false)
 
 # Compatible with Windows PowerShell 5.1 and PowerShell 7.
 function Get-RelativePathCompat([string]$basePath, [string]$targetPath) {
@@ -630,12 +1374,12 @@ function Get-RelativePathCompat([string]$basePath, [string]$targetPath) {
 function ConvertTo-HashtableCompat($value) {
   if ($null -eq $value) { return $null }
   if ($value -is [System.Collections.IDictionary]) {
-    $result = @{}
+    $result = [ordered]@{}
     foreach ($key in $value.Keys) { $result[$key] = ConvertTo-HashtableCompat $value[$key] }
     return $result
   }
   if ($value -is [PSCustomObject]) {
-    $result = @{}
+    $result = [ordered]@{}
     foreach ($property in $value.PSObject.Properties) { $result[$property.Name] = ConvertTo-HashtableCompat $property.Value }
     return $result
   }
@@ -647,119 +1391,641 @@ function ConvertTo-HashtableCompat($value) {
   return $value
 }
 
+# The JSON text with its // and /* */ comments blanked out, and whether it held any.
+function Get-JsonWithoutComments([string]$text) {
+  $out = New-Object System.Text.StringBuilder
+  $inString = $false; $escaped = $false; $found = $false; $i = 0
+  while ($i -lt $text.Length) {
+    $c = $text[$i]
+    $next = if ($i + 1 -lt $text.Length) { $text[$i + 1] } else { [char]0 }
+    if ($inString) {
+      if ($escaped) { $escaped = $false } elseif ($c -eq [char]92) { $escaped = $true } elseif ($c -eq [char]34) { $inString = $false }
+      [void]$out.Append($c); $i++; continue
+    }
+    if ($c -eq [char]34) { $inString = $true; [void]$out.Append($c); $i++; continue }
+    if ($c -eq [char]47 -and $next -eq [char]47) {
+      $found = $true
+      while ($i -lt $text.Length -and $text[$i] -ne [char]10) { $i++ }
+      continue
+    }
+    if ($c -eq [char]47 -and $next -eq [char]42) {
+      $found = $true
+      $close = $text.IndexOf('*/', $i + 2)
+      $i = if ($close -lt 0) { $text.Length } else { $close + 2 }
+      [void]$out.Append(' '); continue
+    }
+    [void]$out.Append($c); $i++
+  }
+  return @{ Text = $out.ToString(); HadComments = $found }
+}
+
+function Test-ReparsePoint([string]$path) {
+  if (-not (Test-Path -LiteralPath $path)) { return $false }
+  return [bool]((Get-Item -LiteralPath $path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)
+}
+
+# Every path this installer removes or overwrites lies inside the configuration folder, reached through no link.
+function Assert-Inside([string]$path, [switch]$Overwrite) {
+  $null = Get-RelativePathCompat $dst $path
+  $parent = Split-Path -Parent ([IO.Path]::GetFullPath($path))
+  while ($parent -and $parent.Length -gt $dst.Length) {
+    if (Test-ReparsePoint $parent) { throw "Refusing to change '$path': '$parent' is a link, so the path may lie outside '$dst'. Nothing was changed." }
+    $parent = Split-Path -Parent $parent
+  }
+  if ($Overwrite -and (Test-ReparsePoint $path)) { throw "Refusing to overwrite '$path': it is a link, so it may lie outside '$dst'. Nothing was changed." }
+}
+
 function Backup-Path([string]$path) {
-  if (Test-Path $path) {
+  if (Test-Path -LiteralPath $path) {
+    if (-not $script:backup) {
+      $base = Join-Path $HOME ".opencode-maister-backup-$stamp"
+      $candidate = $base; $n = 0
+      while (Test-Path -LiteralPath $candidate) { $n++; $candidate = "$base-$n" }
+      New-Item -ItemType Directory -Path $candidate | Out-Null
+      $script:backup = $candidate
+    }
     $rel = Get-RelativePathCompat $dst $path
-    $to = Join-Path $backup $rel
+    $to = Join-Path $script:backup $rel
     New-Item -ItemType Directory -Force -Path (Split-Path $to -Parent) | Out-Null
-    Copy-Item $path $to -Recurse -Force
-    $script:changed = $true
+    Copy-Item -LiteralPath $path -Destination $to -Recurse -Force
   }
 }
 
-# Copy individual agents; never overwrite existing files unless -Force is supplied.
-Get-ChildItem (Join-Path $src 'agents') -Filter '*.md' -File | ForEach-Object {
-  $to = Join-Path (Join-Path $dst 'agents') $_.Name
-  if ((Test-Path $to) -and -not $Force) { Write-Warning "Skipping existing agent: $($_.Name) (use -Force to replace)"; return }
-  Backup-Path $to
-  Copy-Item $_.FullName $to -Force
+# Removes a link itself, never what it points to.
+function Remove-Managed([string]$path) {
+  $item = Get-Item -LiteralPath $path -Force
+  if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+    if ($item.PSIsContainer) { [IO.Directory]::Delete($path, $false) } else { [IO.File]::Delete($path) }
+  } elseif ($item.PSIsContainer) { Remove-Item -LiteralPath $path -Recurse -Force }
+  else { Remove-Item -LiteralPath $path -Force }
 }
 
-# Copy skill directories. If a skill already exists, skip unless -Force; back up before replacing.
-Get-ChildItem (Join-Path $src 'skills') -Directory | ForEach-Object {
-  $to = Join-Path (Join-Path $dst 'skills') $_.Name
-  if ((Test-Path $to) -and -not $Force) { Write-Warning "Skipping existing skill: $($_.Name) (use -Force to replace)"; return }
-  Backup-Path $to
-  if (Test-Path $to) { Remove-Item $to -Recurse -Force }
-  Copy-Item $_.FullName $to -Recurse -Force
+# --- Checks. Nothing is changed until all of them pass. ---
+foreach ($need in @('agents', 'skills', 'commands', 'AGENTS.md', 'opencode.json')) {
+  if (-not (Test-Path -LiteralPath (Join-Path $src $need))) { throw "The bundle is incomplete: '$need' is missing in '$src'. Nothing was changed." }
 }
+$pluginFrom = Join-Path (Join-Path $src 'plugins') 'maister-compatibility'
+if (-not (Test-Path -LiteralPath (Join-Path $pluginFrom 'index.ts'))) { throw "The bundle is incomplete: the maister-compatibility plugin is missing in '$src'. Nothing was changed." }
+if ((Test-Path -LiteralPath $dst) -and -not (Test-Path -LiteralPath $dst -PathType Container)) { throw "'$dst' is not a folder. Nothing was changed." }
 
-# Copy native OpenCode slash commands. Preserve relative paths and back up collisions.
+# The installed Maister set: backed up, then removed, before the new set is copied.
+$agentsDir = Join-Path $dst 'agents'
+$skillsDir = Join-Path $dst 'skills'
+$commandsDir = Join-Path $dst 'commands'
+$pluginsDir = Join-Path $dst 'plugins'
+$managed = @()
+if (Test-Path -LiteralPath $agentsDir) { $managed += @(Get-ChildItem -LiteralPath $agentsDir -Filter 'maister-*.md' -File -Force | ForEach-Object { $_.FullName }) }
+if (Test-Path -LiteralPath $skillsDir) { $managed += @(Get-ChildItem -LiteralPath $skillsDir -Filter 'maister-*' -Directory -Force | ForEach-Object { $_.FullName }) }
+if (Test-Path -LiteralPath $commandsDir) { $managed += @(Get-ChildItem -LiteralPath $commandsDir -Filter 'maister-*.md' -File -Recurse -Force | ForEach-Object { $_.FullName }) }
+# plugins/maister-compatibility* also takes the flat-file plugin an earlier converter revision wrote.
+if (Test-Path -LiteralPath $pluginsDir) { $managed += @(Get-ChildItem -LiteralPath $pluginsDir -Filter 'maister-compatibility*' -Force | ForEach-Object { $_.FullName }) }
+foreach ($path in $managed) { Assert-Inside $path }
+
+# The new set, with the place each part goes.
+$copies = @()
+Get-ChildItem -LiteralPath (Join-Path $src 'agents') -Filter '*.md' -File | ForEach-Object { $copies += ,@($_.FullName, (Join-Path $agentsDir $_.Name)) }
+Get-ChildItem -LiteralPath (Join-Path $src 'skills') -Directory | ForEach-Object { $copies += ,@($_.FullName, (Join-Path $skillsDir $_.Name)) }
 $commandsSource = Join-Path $src 'commands'
-if (Test-Path $commandsSource) {
-  Get-ChildItem $commandsSource -Filter '*.md' -File -Recurse | ForEach-Object {
-    $relative = Get-RelativePathCompat $commandsSource $_.FullName
-    $to = Join-Path (Join-Path $dst 'commands') $relative
-    New-Item -ItemType Directory -Force -Path (Split-Path $to -Parent) | Out-Null
-    if ((Test-Path $to) -and -not $Force) { Write-Warning "Skipping existing command: $relative (use -Force to replace)"; return }
-    Backup-Path $to
-    Copy-Item $_.FullName $to -Force
-  }
+Get-ChildItem -LiteralPath $commandsSource -Filter '*.md' -File -Recurse | ForEach-Object {
+  $copies += ,@($_.FullName, (Join-Path $commandsDir (Get-RelativePathCompat $commandsSource $_.FullName)))
+}
+$copies += ,@($pluginFrom, (Join-Path $pluginsDir 'maister-compatibility'))
+foreach ($copy in $copies) {
+  Assert-Inside $copy[1]
+  if ((Test-Path -LiteralPath $copy[1]) -and ($managed -notcontains $copy[1])) { $managed += $copy[1] }
 }
 
-# Remove the flat-file entrypoint produced by an earlier converter revision.
-$legacyPlugin = Join-Path $dst 'plugins\maister-compatibility.ts'
-if (Test-Path $legacyPlugin) { Backup-Path $legacyPlugin; Remove-Item $legacyPlugin -Force }
-
-$pluginFrom = Join-Path $src 'plugins\maister-compatibility\index.ts'
-$pluginDir = Join-Path $dst 'plugins\maister-compatibility'
-$pluginTo = Join-Path $pluginDir 'index.ts'
-if ((Test-Path $pluginDir) -and -not $Force) { Write-Warning 'Skipping existing maister-compatibility plugin directory (use -Force to replace)' }
-else {
-  Backup-Path $pluginDir
-  if (Test-Path $pluginDir) { Remove-Item $pluginDir -Recurse -Force }
-  New-Item -ItemType Directory -Force -Path $pluginDir | Out-Null
-  Copy-Item $pluginFrom $pluginTo -Force
-}
-
-# Merge global AGENTS.md with a marked section; preserve user instructions.
+# Global AGENTS.md: the marked Maister section is replaced in place; the rest of the file is kept.
 $agentsFrom = Join-Path $src 'AGENTS.md'
 $agentsTo = Join-Path $dst 'AGENTS.md'
+Assert-Inside $agentsTo -Overwrite
 $markerStart = '<!-- BEGIN MAISTER OPENCODE COMPATIBILITY -->'
 $markerEnd = '<!-- END MAISTER OPENCODE COMPATIBILITY -->'
-$incoming = Get-Content $agentsFrom -Raw
-$existing = if (Test-Path $agentsTo) { Get-Content $agentsTo -Raw } else { '' }
-if ($existing.Contains($markerStart) -and -not $Force) {
-  Write-Warning 'Global AGENTS.md already contains a Maister section; leaving it unchanged (use -Force to replace that section).'
-} else {
-  Backup-Path $agentsTo
-  if ($existing.Contains($markerStart)) {
-    $existing = [regex]::Replace($existing, '(?s)<!-- BEGIN MAISTER OPENCODE COMPATIBILITY -->.*?<!-- END MAISTER OPENCODE COMPATIBILITY -->', '').Trim()
-  }
-  $merged = ($existing.Trim() + "`r`n`r`n" + $markerStart + "`r`n" + $incoming.Trim() + "`r`n" + $markerEnd + "`r`n").TrimStart()
-  Set-Content -Path $agentsTo -Value $merged -Encoding utf8
+$section = $markerStart + "`r`n" + ([IO.File]::ReadAllText($agentsFrom)).Trim() + "`r`n" + $markerEnd
+$existing = if (Test-Path -LiteralPath $agentsTo) { [IO.File]::ReadAllText($agentsTo) } else { '' }
+$starts = [regex]::Matches($existing, [regex]::Escape($markerStart)).Count
+$ends = [regex]::Matches($existing, [regex]::Escape($markerEnd)).Count
+$from = $existing.IndexOf($markerStart, [StringComparison]::Ordinal)
+$to = if ($from -ge 0) { $existing.IndexOf($markerEnd, $from, [StringComparison]::Ordinal) } else { -1 }
+if ($starts -ne $ends -or $starts -gt 1 -or ($starts -eq 1 -and $to -lt 0)) {
+  throw "'$agentsTo' holds an incomplete or repeated Maister section. Fix its markers by hand, then run the installer again. Nothing was changed."
 }
+if ($starts -eq 1) { $mergedAgents = $existing.Substring(0, $from) + $section + $existing.Substring($to + $markerEnd.Length) }
+elseif ($existing.Trim()) { $mergedAgents = $existing.TrimEnd() + "`r`n`r`n" + $section + "`r`n" }
+else { $mergedAgents = $section + "`r`n" }
 
-# Merge MCP servers without replacing unrelated global settings.
-$configFrom = Join-Path $src 'opencode.json'
+# The global configuration file, picked as OpenCode does: opencode.json, then opencode.jsonc.
 $configTo = Join-Path $dst 'opencode.json'
-$incomingConfig = ConvertTo-HashtableCompat (Get-Content $configFrom -Raw | ConvertFrom-Json)
-$current = if (Test-Path $configTo) { ConvertTo-HashtableCompat (Get-Content $configTo -Raw | ConvertFrom-Json) } else { @{'$schema'='https://opencode.ai/config.json'} }
-if (-not $current.ContainsKey('$schema')) { $current['$schema'] = 'https://opencode.ai/config.json' }
-if ($incomingConfig.ContainsKey('mcp') -and $incomingConfig.mcp.ContainsKey('servers')) {
-  if (-not $current.ContainsKey('mcp')) { $current['mcp'] = @{} }
-  if (-not $current.mcp.ContainsKey('servers')) { $current.mcp['servers'] = @{} }
-  foreach ($name in $incomingConfig.mcp.servers.Keys) {
-    if ($current.mcp.servers.ContainsKey($name) -and ($current.mcp.servers[$name] | ConvertTo-Json -Depth 50 -Compress) -ne ($incomingConfig.mcp.servers[$name] | ConvertTo-Json -Depth 50 -Compress) -and -not $Force) {
-      throw "MCP server '$name' already exists with different settings. Review opencode.json or rerun with -Force after backing up."
-    }
-    $current.mcp.servers[$name] = $incomingConfig.mcp.servers[$name]
+$configJsonc = Join-Path $dst 'opencode.jsonc'
+if (-not (Test-Path -LiteralPath $configTo) -and (Test-Path -LiteralPath $configJsonc)) { $configTo = $configJsonc }
+Assert-Inside $configTo -Overwrite
+$incomingConfig = ConvertTo-HashtableCompat ([IO.File]::ReadAllText((Join-Path $src 'opencode.json')) | ConvertFrom-Json)
+$wanted = [ordered]@{}
+if ($incomingConfig.Contains('mcp') -and $incomingConfig.mcp.Contains('servers')) { $wanted['mcp'] = [ordered]@{ servers = $incomingConfig.mcp.servers } }
+$wanted['experimental'] = [ordered]@{ todo = $incomingConfig.experimental.todo; subagent_depth = $incomingConfig.experimental.subagent_depth }
+$configExists = Test-Path -LiteralPath $configTo
+$hadComments = $false
+if ($configExists) {
+  $parsed = Get-JsonWithoutComments ([IO.File]::ReadAllText($configTo))
+  $hadComments = $parsed.HadComments
+  try { $currentObject = $parsed.Text | ConvertFrom-Json }
+  catch { throw "'$configTo' is not valid JSON ($($_.Exception.Message)). Fix it, then run the installer again. Nothing was changed." }
+  if (-not ($currentObject -is [PSCustomObject])) { throw "'$configTo' must hold a JSON object. Nothing was changed." }
+  $current = ConvertTo-HashtableCompat $currentObject
+} else {
+  $current = [ordered]@{ '$schema' = 'https://opencode.ai/config.json' }
+}
+$before = $current | ConvertTo-Json -Depth 50
+
+# Merge only the MCP server entries and the two experimental settings; every other key stays as it is.
+$conflicts = @()
+if ($wanted.Contains('mcp')) {
+  if (-not $current.Contains('mcp') -or -not ($current.mcp -is [System.Collections.IDictionary])) { $current['mcp'] = [ordered]@{} }
+  if (-not $current.mcp.Contains('servers') -or -not ($current.mcp.servers -is [System.Collections.IDictionary])) { $current.mcp['servers'] = [ordered]@{} }
+  foreach ($name in $wanted.mcp.servers.Keys) {
+    if ($current.mcp.servers.Contains($name) -and ($current.mcp.servers[$name] | ConvertTo-Json -Depth 50 -Compress) -ne ($wanted.mcp.servers[$name] | ConvertTo-Json -Depth 50 -Compress) -and -not $Force) {
+      $conflicts += "MCP server '$name' already exists with different settings"
+    } else { $current.mcp.servers[$name] = $wanted.mcp.servers[$name] }
   }
 }
-
 # Maister requires V2's opt-in todo tool and nested subagent delegation depth.
-if (-not $current.ContainsKey('experimental')) { $current['experimental'] = @{} }
-$requiredTodo = $incomingConfig.experimental.todo
-if ($current.experimental.ContainsKey('todo') -and $current.experimental.todo -ne $requiredTodo -and -not $Force) {
-  throw "OpenCode experimental.todo is set to '$($current.experimental.todo)' but Maister requires '$requiredTodo'. Review the setting or rerun with -Force after backing up."
-}
-$current.experimental.todo = $requiredTodo
-
-$requiredDepth = [int]$incomingConfig.experimental.subagent_depth
-$currentDepth = if ($current.experimental.ContainsKey('subagent_depth')) { [int]$current.experimental.subagent_depth } else { 0 }
+if (-not $current.Contains('experimental') -or -not ($current.experimental -is [System.Collections.IDictionary])) { $current['experimental'] = [ordered]@{} }
+$requiredTodo = $wanted.experimental.todo
+if ($current.experimental.Contains('todo') -and $current.experimental.todo -ne $requiredTodo -and -not $Force) {
+  $conflicts += "experimental.todo is '$($current.experimental.todo)' but Maister requires '$requiredTodo'"
+} else { $current.experimental['todo'] = $requiredTodo }
+$requiredDepth = [int]$wanted.experimental.subagent_depth
+$currentDepth = if ($current.experimental.Contains('subagent_depth')) { [int]$current.experimental.subagent_depth } else { 0 }
 if ($currentDepth -lt $requiredDepth) {
   if ($currentDepth -gt 0 -and -not $Force) {
-    throw "OpenCode experimental.subagent_depth is '$currentDepth' but Maister requires at least '$requiredDepth'. Review the setting or rerun with -Force after backing up."
-  }
-  $current.experimental.subagent_depth = $requiredDepth
+    $conflicts += "experimental.subagent_depth is '$currentDepth' but Maister requires at least '$requiredDepth'"
+  } else { $current.experimental['subagent_depth'] = $requiredDepth }
 }
-Backup-Path $configTo
-[IO.File]::WriteAllText($configTo, ($current | ConvertTo-Json -Depth 50), ([System.Text.UTF8Encoding]::new($false)))
+if ($conflicts.Count) {
+  throw ("'$configTo' conflicts with Maister: " + ($conflicts -join '; ') + '. Review the settings, or run again with -Force to replace them (the file is backed up first). Nothing was changed.')
+}
+$after = $current | ConvertTo-Json -Depth 50
+$configChanged = (-not $configExists) -or ($after -cne $before)
+if ($configChanged -and $hadComments) {
+  Write-Host ($wanted | ConvertTo-Json -Depth 50)
+  throw "'$configTo' holds comments, which this installer does not rewrite. Add the keys printed above to it by hand, then run the installer again: it then leaves the file as it is. Nothing was changed."
+}
 
-if ($changed) { Write-Host "Backup created at: $backup" }
-Write-Host "Maister files copied to $dst"
-Write-Host 'Restart OpenCode, then run the smoke tests in VALIDATION-REPORT.md.'
-'''
+# --- Changes. A failure part-way says where the backup is, as the bash manager does. ---
+try {
+  New-Item -ItemType Directory -Force -Path $dst, $agentsDir, $skillsDir, $commandsDir, $pluginsDir | Out-Null
+  foreach ($path in $managed) { Backup-Path $path }
+  $agentsChanged = $mergedAgents -cne $existing
+  if ($agentsChanged) { Backup-Path $agentsTo }
+  if ($configChanged) { Backup-Path $configTo }
+  foreach ($path in $managed) { if (Test-Path -LiteralPath $path) { Remove-Managed $path } }
+
+  foreach ($copy in $copies) {
+    New-Item -ItemType Directory -Force -Path (Split-Path $copy[1] -Parent) | Out-Null
+    Copy-Item -LiteralPath $copy[0] -Destination $copy[1] -Recurse -Force
+  }
+  # Name the configuration folder where the bundle holds the placeholder, then check that none is left.
+  $installed = @($copies | ForEach-Object { Get-ChildItem -LiteralPath $_[1] -Recurse -File -Force })
+  foreach ($file in $installed) {
+    $text = [IO.File]::ReadAllText($file.FullName)
+    if ($text.Contains($token)) { [IO.File]::WriteAllText($file.FullName, $text.Replace($token, $configForText), $utf8) }
+  }
+  $left = @($installed | Where-Object { ([IO.File]::ReadAllText($_.FullName)).Contains($token) })
+  if ($left.Count) { throw "The placeholder $token remains in: $(($left | ForEach-Object { $_.FullName }) -join ', ')." }
+
+  if ($agentsChanged) { [IO.File]::WriteAllText($agentsTo, $mergedAgents, $utf8) }
+  if ($configChanged) { [IO.File]::WriteAllText($configTo, $after, $utf8) }
+} catch {
+  $where = if ($backup) { " The replaced files are backed up in $backup." } else { '' }
+  [Console]::Error.WriteLine("ERROR: the install stopped part-way: $($_.Exception.Message).$where")
+  exit 1
+}
+
+if ($backup) { Write-Host "Backup of the replaced files: $backup" }
+else { Write-Host 'Nothing needed a backup: no Maister files or settings were installed before.' }
+Write-Host "Maister installed in $dst"
+Write-Host "Configuration file: $configTo"
+Write-Host 'Next: close OpenCode, run `opencode service restart`, then start OpenCode.'
+'''.replace("@MAISTER_PLACEHOLDER@", PLUGIN_ROOT_PLACEHOLDER)
+
+# The bash installer for Linux and macOS: a python3 check, then the embedded Python 3 manager (standard
+# library only), which does the same as INSTALL_PS1. The converter writes it with mode 0755.
+INSTALL_SH = r'''#!/usr/bin/env bash
+# Install the Maister bundle into the global OpenCode configuration on Linux and macOS.
+# Usage: bash install-maister.sh [--force]
+#   --force  replace conflicting MCP server and experimental values in opencode.json (backed up first).
+# Installed maister-* agents, skills, commands and the plugin are always replaced, after a dated backup
+# under ~/.opencode-maister-backup-<yyyyMMdd-HHmmss>. Nothing else in the configuration folder is touched.
+set -euo pipefail
+if ! command -v python3 >/dev/null 2>&1 \
+   || ! python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1; then
+  echo "ERROR: python3 (3.8 or later) is required and was not found. Nothing was changed." >&2
+  echo "On macOS, install the Command Line Tools (xcode-select --install); on Linux, install python3." >&2
+  exit 1
+fi
+case "${BASH_SOURCE[0]}" in
+  */*) SCRIPT_DIR="${BASH_SOURCE[0]%/*}" ;;
+  *) SCRIPT_DIR=. ;;
+esac
+SCRIPT_DIR="$(cd -- "$SCRIPT_DIR" && pwd)"
+exec python3 -I - "$SCRIPT_DIR" ${1+"$@"} <<'MAISTER_INSTALLER_PY'
+"""The Maister installer for OpenCode on Linux and macOS, run by install-maister.sh."""
+import json
+import os
+import shutil
+import sys
+import time
+from pathlib import Path
+
+TOKEN = b"@MAISTER_PLACEHOLDER@"
+START = "<!-- BEGIN MAISTER OPENCODE COMPATIBILITY -->"
+END = "<!-- END MAISTER OPENCODE COMPATIBILITY -->"
+
+
+class Refused(Exception):
+    """A check failed before any change was made."""
+
+
+def without_comments(text):
+    """The JSON text with its // and /* */ comments blanked out, and whether it held any."""
+    out, found, in_string, escaped, i = [], False, False, False, 0
+    while i < len(text):
+        ch, pair = text[i], text[i:i + 2]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            out.append(ch); i += 1
+        elif ch == '"':
+            in_string = True; out.append(ch); i += 1
+        elif pair == "//":
+            found = True
+            while i < len(text) and text[i] != "\n":
+                i += 1
+        elif pair == "/*":
+            found = True
+            close = text.find("*/", i + 2)
+            i = len(text) if close < 0 else close + 2
+            out.append(" ")
+        else:
+            out.append(ch); i += 1
+    return "".join(out), found
+
+
+def checked(root, path, overwrite=False):
+    """The path, once it is known to lie inside the configuration folder. A path that is removed may be a
+    link itself (the link goes, never what it points to); a path that is overwritten is followed to its end."""
+    real = path.resolve() if overwrite else path.parent.resolve() / path.name
+    if real != root and root not in real.parents:
+        raise Refused(f"refusing to change {path}: it lies outside the OpenCode configuration folder {root}")
+    return path
+
+
+def merge(current, wanted, force):
+    """The configuration with the Maister keys merged in, and the conflicts --force would override."""
+    cfg = json.loads(json.dumps(current))
+    conflicts = []
+    servers_in = wanted.get("mcp", {}).get("servers", {})
+    if servers_in:
+        if not isinstance(cfg.get("mcp"), dict):
+            cfg["mcp"] = {}
+        if not isinstance(cfg["mcp"].get("servers"), dict):
+            cfg["mcp"]["servers"] = {}
+        servers = cfg["mcp"]["servers"]
+        for name, server in servers_in.items():
+            if name in servers and servers[name] != server and not force:
+                conflicts.append(f"MCP server {name!r} already exists with different settings")
+            else:
+                servers[name] = server
+    if not isinstance(cfg.get("experimental"), dict):
+        cfg["experimental"] = {}
+    exp, todo, depth = cfg["experimental"], wanted["experimental"]["todo"], wanted["experimental"]["subagent_depth"]
+    if "todo" in exp and exp["todo"] != todo and not force:
+        conflicts.append(f"experimental.todo is {exp['todo']!r} but Maister requires {todo!r}")
+    else:
+        exp["todo"] = todo
+    have = exp.get("subagent_depth", 0)
+    have = have if isinstance(have, int) and not isinstance(have, bool) else -1
+    if have < depth:
+        if have != 0 and not force:
+            conflicts.append(f"experimental.subagent_depth is {exp.get('subagent_depth')!r} but Maister requires at least {depth}")
+        else:
+            exp["subagent_depth"] = depth
+    return cfg, conflicts
+
+
+def copy_with_folder(src, to, folder, written):
+    """Copies a file or a folder, naming the configuration folder where the bundle holds the placeholder."""
+    files = [src] if src.is_file() else sorted(p for p in src.rglob("*") if p.is_file())
+    for p in files:
+        target = to if src.is_file() else to / p.relative_to(src)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(p.read_bytes().replace(TOKEN, folder))
+        shutil.copymode(p, target)
+        written.append(target)
+
+
+def main(argv):
+    bundle, force = Path(argv[0]).resolve(), False
+    for arg in argv[1:]:
+        if arg != "--force":
+            raise Refused(f"unknown option {arg!r}; the only option is --force")
+        force = True
+    home = Path.home()
+    if not home.is_dir():
+        raise Refused(f"the home folder {home} does not exist")
+    xdg = os.environ.get("XDG_CONFIG_HOME", "")
+    dst = Path(os.path.abspath(Path(xdg) / "opencode" if xdg else home / ".config" / "opencode"))
+    bad = [c for c in ('"', "$", "`") if c in str(dst)]
+    if bad:
+        raise Refused(f"the OpenCode configuration folder {dst} holds {' and '.join(bad)}. Installed skills name this "
+                      "folder inside double-quoted shell commands, so set XDG_CONFIG_HOME to a folder without them")
+    for need in ("agents", "skills", "commands", "plugins/maister-compatibility/index.ts", "AGENTS.md", "opencode.json"):
+        if not (bundle / need).exists():
+            raise Refused(f"the bundle is incomplete: {need} is missing in {bundle}")
+    if dst.exists() and not dst.is_dir():
+        raise Refused(f"{dst} is not a folder")
+    root = dst.resolve()
+
+    # The installed Maister set: backed up, then removed, before the new set is copied.
+    managed = []
+    if (dst / "agents").is_dir():
+        managed += sorted(p for p in (dst / "agents").glob("maister-*.md") if p.is_file() or p.is_symlink())
+    if (dst / "skills").is_dir():
+        managed += sorted(p for p in (dst / "skills").glob("maister-*") if p.is_dir() or p.is_symlink())
+    if (dst / "commands").is_dir():
+        managed += sorted(p for p in (dst / "commands").rglob("maister-*.md") if p.is_file() or p.is_symlink())
+    if (dst / "plugins").is_dir():
+        # Also takes plugins/maister-compatibility.ts, the flat-file plugin of an earlier converter revision.
+        managed += sorted((dst / "plugins").glob("maister-compatibility*"))
+    for p in managed:
+        checked(root, p)
+
+    # The new set, with the place each part goes.
+    copies = [(p, dst / "agents" / p.name) for p in sorted((bundle / "agents").glob("*.md"))]
+    copies += [(p, dst / "skills" / p.name) for p in sorted((bundle / "skills").iterdir()) if p.is_dir()]
+    copies += [(p, dst / "commands" / p.relative_to(bundle / "commands")) for p in sorted((bundle / "commands").rglob("*.md"))]
+    copies.append((bundle / "plugins" / "maister-compatibility", dst / "plugins" / "maister-compatibility"))
+    for _, to in copies:
+        checked(root, to)
+        if (to.exists() or to.is_symlink()) and to not in managed:
+            managed.append(to)
+
+    # Global AGENTS.md: the marked Maister section is replaced in place; the rest of the file is kept.
+    agents_to = checked(root, dst / "AGENTS.md", overwrite=True)
+    section = START + "\n" + (bundle / "AGENTS.md").read_text(encoding="utf-8-sig").strip() + "\n" + END
+    existing = agents_to.read_text(encoding="utf-8-sig") if agents_to.exists() else ""
+    starts, ends = existing.count(START), existing.count(END)
+    a = existing.find(START)
+    b = existing.find(END, a) if a >= 0 else -1
+    if starts != ends or starts > 1 or (starts and b < 0):
+        raise Refused(f"{agents_to} holds an incomplete or repeated Maister section; fix its markers by hand, then run the installer again")
+    if starts:
+        merged_agents = existing[:a] + section + existing[b + len(END):]
+    elif existing.strip():
+        merged_agents = existing.rstrip() + "\n\n" + section + "\n"
+    else:
+        merged_agents = section + "\n"
+
+    # The global configuration file, picked as OpenCode does: opencode.json, then opencode.jsonc.
+    config_to = dst / "opencode.json"
+    if not config_to.exists() and (dst / "opencode.jsonc").exists():
+        config_to = dst / "opencode.jsonc"
+    checked(root, config_to, overwrite=True)
+    incoming = json.loads((bundle / "opencode.json").read_text(encoding="utf-8-sig"))
+    wanted = {}
+    if incoming.get("mcp", {}).get("servers"):
+        wanted["mcp"] = {"servers": incoming["mcp"]["servers"]}
+    wanted["experimental"] = {k: incoming["experimental"][k] for k in ("todo", "subagent_depth")}
+    had_comments = False
+    if config_to.exists():
+        text, had_comments = without_comments(config_to.read_text(encoding="utf-8-sig"))
+        try:
+            current = json.loads(text)
+        except ValueError as e:
+            raise Refused(f"{config_to} is not valid JSON ({e}); fix it, then run the installer again")
+        if not isinstance(current, dict):
+            raise Refused(f"{config_to} must hold a JSON object")
+    else:
+        current = {"$schema": "https://opencode.ai/config.json"}
+    merged, conflicts = merge(current, wanted, force)
+    if conflicts:
+        raise Refused(f"{config_to} conflicts with Maister: " + "; ".join(conflicts)
+                      + ". Review the settings, or run again with --force to replace them (the file is backed up first)")
+    config_changed = not config_to.exists() or merged != current
+    if config_changed and had_comments:
+        raise Refused(f"{config_to} holds comments, which this installer does not rewrite. Add these keys to it by "
+                      "hand, merged with what is there, then run the installer again: it then leaves the file as it is.\n"
+                      + json.dumps(wanted, indent=2))
+
+    # Changes, in this order: back up, remove, copy, then write AGENTS.md and the configuration file.
+    backup = None
+
+    def back_up(path):
+        nonlocal backup
+        if backup is None:
+            base = home / (".opencode-maister-backup-" + time.strftime("%Y%m%d-%H%M%S"))
+            backup, n = base, 0
+            while True:
+                try:
+                    backup.mkdir()
+                    break
+                except FileExistsError:
+                    n += 1
+                    backup = Path(f"{base}-{n}")
+        to = backup / path.relative_to(dst)
+        to.parent.mkdir(parents=True, exist_ok=True)
+        if path.is_dir() and not path.is_symlink():
+            shutil.copytree(path, to, symlinks=True)
+        else:
+            shutil.copy2(path, to, follow_symlinks=False)
+
+    agents_changed = merged_agents != existing
+    try:
+        for p in managed:
+            back_up(p)
+        if agents_changed and agents_to.exists():
+            back_up(agents_to)
+        if config_changed and config_to.exists():
+            back_up(config_to)
+        for p in managed:
+            if p.is_dir() and not p.is_symlink():
+                shutil.rmtree(p)
+            else:
+                p.unlink()
+        written, folder = [], str(dst).encode("utf-8")
+        for src, to in copies:
+            copy_with_folder(src, to, folder, written)
+        left = [str(p) for p in written if TOKEN in p.read_bytes()]
+        if left:
+            raise RuntimeError("the placeholder remains in " + ", ".join(left))
+        if agents_changed:
+            agents_to.write_text(merged_agents, encoding="utf-8")
+        if config_changed:
+            config_to.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    except (OSError, RuntimeError) as e:
+        where = f" The replaced files are backed up in {backup}." if backup else ""
+        print(f"ERROR: the install stopped part-way: {e}.{where}", file=sys.stderr)
+        return 1
+    print(f"Backup of the replaced files: {backup}" if backup
+          else "Nothing needed a backup: no Maister files or settings were installed before.")
+    print(f"Maister installed in {dst}")
+    print(f"Configuration file: {config_to}" + ("" if config_changed else " (already had the Maister settings)"))
+    print("Next: close OpenCode, run `opencode service restart`, then start OpenCode.")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except Refused as e:
+        print(f"ERROR: {e}\nNothing was changed.", file=sys.stderr)
+        sys.exit(2)
+MAISTER_INSTALLER_PY
+'''.replace("@MAISTER_PLACEHOLDER@", PLUGIN_ROOT_PLACEHOLDER)
+
+# What OpenCode 2.5.1 was found to do, probed on 2026-12-15 with opencode/big-pickle in an isolated
+# configuration: (probe, behaviour, outcome, finding). VALIDATION-REPORT prints this table.
+PROBE_OUTCOMES: list[tuple[str, str, str, str]] = [
+    ("P1", "A subagent call returns at once and its result arrives later", "yes",
+     "The `subagent` tool returns `status: \"running\"`; the result is a `<background-result kind=\"subagent\">` message. "
+     "A child that moved its own command to the background sends `state=\"running\"` first and `state=\"completed\"` later."),
+    ("P2", "Turn-end, message, shell and compaction events; a plugin can prompt a session", "yes",
+     "`session.execution.succeeded` ends a turn (there is no `session.idle`); `session.execution.started`, "
+     "`session.inbox.enqueued`, `shell.created`, `shell.exited` and `session.compaction.ended` arrive; "
+     "`ctx.session.prompt` returns the new message's id."),
+    ("P3", "Default foreground wait of a shell command and what sets it", "yes",
+     "`timeout` of the `create.before` shell hook, in milliseconds, 120000 by default. A command past it moves to the "
+     "background and keeps running. No configuration key sets it."),
+    ("P4", "Permission action of the shell tool; the guard fires for a subagent", "yes",
+     "The action is `shell`; a compound command arrives split into its parts; a deny stops the subagent's call."),
+    ("P5", "The plugin folder loads without a configuration entry", "yes",
+     "`plugins/maister-compatibility/index.ts` loads with no `package.json` and no `plugins` entry, "
+     "also as the bash installer leaves it."),
+    ("P6", "MCP server nesting in the configuration", "yes",
+     "`mcp.servers.<name>`; a local server has `type: \"local\"` and a `command` list."),
+    ("P7", "Playwright tools are named `browser_*`", "yes, with a caveat",
+     "The names are kept. A session reaches them through the Code Mode `execute` tool as `tools.playwright.browser_<name>`."),
+    ("P8", "A skill's relative asset path resolves from its base directory", "yes",
+     "`../maister-orchestrator-framework/assets/dashboard.html` resolves. The read asks the `external_directory` "
+     "permission: allowed by default, a prompt when your configuration sets it to `ask`."),
+    ("P9", "The question permission fires with the subagent's session id", "yes",
+     "The action is `question`; denying it makes the agent end with its question in its result."),
+    ("P10", "Server API to answer question forms and to start a skill", "yes",
+     "`GET /api/session/{sessionID}/form`, `POST /api/session/{sessionID}/form/{formID}/reply`, and "
+     "`POST /api/session/{sessionID}/prompt` with `skills: [{\"id\": ...}]`."),
+    ("P11", "A `&` process with redirected output outlives the shell call that started it", "yes",
+     "It keeps running and writing its log, so the mockup server is started that way."),
+]
+
+
+def behaviour_report(auto_continue: bool = AUTO_CONTINUE_BUILT) -> list[str]:
+    """VALIDATION-REPORT's sections on the probe outcomes, the shell ceiling and auto-continue."""
+    lines = [
+        "## OpenCode 2.5.1 probe outcomes", "",
+        "Probed on 2026-12-15 with `opencode/big-pickle` in an isolated configuration; other versions are not covered.", "",
+        "| Probe | Behaviour | Outcome | Found |",
+        "|---|---|---|---|",
+        *[f"| {probe} | {behaviour} | {outcome} | {finding} |" for probe, behaviour, outcome, finding in PROBE_OUTCOMES],
+        "", "## Long test commands", "",
+        f"The ceiling is applied (probe P3): the plugin raises OpenCode's foreground wait for a recognised test command to "
+        f"{TEST_COMMAND_TIMEOUT_MINUTES} minutes, so the shell call returns the whole result. It is a ceiling, never a wait: "
+        f"a command that ends sooner returns at once, and one still running after {TEST_COMMAND_TIMEOUT_MINUTES} minutes "
+        "moves to the background (it is not stopped) and the session follows OpenCode's completion notice. A longer wait "
+        "is never lowered, a timeout of 0 (no limit) is left unchanged, and every other command keeps OpenCode's default "
+        "(120 seconds).", "",
+        "Recognised test commands, as JavaScript regular expressions matched anywhere in a compound command:", "",
+        *[f"- `{pattern}`" for pattern in TEST_COMMAND_PATTERNS],
+        "", "A command that also matches one of these watch or interactive forms keeps the default:", "",
+        *[f"- `{pattern}`" for pattern in TEST_COMMAND_WATCH_PATTERNS],
+        "", "## Auto-continue", "",
+    ]
+    if auto_continue:
+        lines += [
+            "Built (probe P2). When a main session's turn ends normally in the middle of a workflow phase, with no open "
+            f"question form, the plugin sends it a message that starts with `{AUTO_CONTINUE_MARKER}`. It holds off while a "
+            "subagent runs or a waited-on command has not finished, and then sends "
+            f"{AUTO_CONTINUE_GRACE_SECONDS} seconds after the last of them ends. It sends at most {AUTO_CONTINUE_LIMIT} in "
+            "a row, then waits for you; your next message, or a rewrite of the workflow's `orchestrator-state.yml`, "
+            "resets the count. It never prompts a subagent, and sends nothing after a turn that failed or was interrupted.", "",
+            "A workflow belongs to the session that works on it: the main session that, itself or through a subagent, last "
+            "wrote its `orchestrator-state.yml` since OpenCode started (seen through OpenCode's tool hooks). Only that "
+            "session is continued, and reminded of a dashboard older than the state while the task is `pending` or "
+            "`in_progress`. A session that has written no state gets neither; one that resumes a task in a new session, "
+            "or after a restart, gets them from its first write of the state.", "",
+        ]
+    else:
+        lines += [
+            "Not built: it needs a turn-end event and a way for a plugin to prompt a session, which probe P2 looks for. "
+            "The plugin carries no continuation code; if a run stops in the middle of a phase, type \"continue\".", "",
+        ]
+    return lines
+
+
+def install_readme(auto_continue: bool = AUTO_CONTINUE_BUILT) -> str:
+    """README-INSTALL.md: one section for each installer, and what the person can expect if a run stops."""
+    restart = "Restart: close OpenCode, run `opencode service restart`, then start OpenCode."
+    stopped = (
+        "If the turn of a main session ends in the middle of a phase of the workflow it works on (it has written that "
+        "task's `orchestrator-state.yml` since OpenCode started), the plugin continues it with a message that "
+        f"starts with `{AUTO_CONTINUE_MARKER}`, at most {AUTO_CONTINUE_LIMIT} times in a row. If the run still stops, "
+        "type \"continue\"."
+        if auto_continue else
+        "Auto-continue is not built: if a run stops in the middle of a phase, type \"continue\"."
+    )
+    backup_note = (
+        "The installed `maister-*` agents, skills, commands and plugin are replaced. Before anything is removed or "
+        "rewritten it is copied to `~/.opencode-maister-backup-<yyyyMMdd-HHmmss>` (with `-1`, `-2`, ... if that name "
+        "exists), and the installer prints the path. When there is nothing to remove or rewrite, as on a first install into "
+        "an empty configuration folder, no backup is made."
+    )
+    roll_back = """### Roll back
+
+1. In the configuration folder, delete `agents/maister-*.md`, the `skills/maister-*` folders, every `maister-*.md` under `commands/`, and `plugins/maister-compatibility`.
+2. Copy the contents of the backup folder the installer printed back over the configuration folder. This also puts `AGENTS.md` and the configuration file back as they were before the install.
+3. Restart as above.
+
+A file that the installer created, rather than changed, is not in the backup. If the backup holds no `AGENTS.md` or configuration file and yours had no Maister section or keys before, remove the marked Maister section from `AGENTS.md` and the Maister keys from `opencode.json` (or `opencode.jsonc`) by hand."""
+    return f"""# Install Maister globally in OpenCode V2
+
+Extract this bundle to a temporary folder, then follow the section for your platform. No project files need to be copied or modified.
+
+Both installers write to `$XDG_CONFIG_HOME/opencode`, or `~/.config/opencode` when that variable is not set. Besides the `maister-*` files they replace only the marked Maister section of `AGENTS.md`, and add the MCP server entries, `experimental.todo` and `experimental.subagent_depth` to `opencode.json` (or `opencode.jsonc`).
+
+`--force` / `-Force` applies only to conflicting `opencode.json` values: an MCP server of the same name with different settings, `experimental.todo` set to something other than true, or an `experimental.subagent_depth` of 1. Without it the installer stops before changing anything. A configuration file with comments is never rewritten: the installer prints the keys to add by hand.
+
+## Linux and macOS
+
+Needs bash and `python3` 3.8 or later. macOS without the Command Line Tools has no `python3`: install them with `xcode-select --install`. On Linux, install `python3`. Without it the installer stops before changing anything.
+
+1. In the extracted folder, run `bash install-maister.sh` (add `--force` to replace conflicting values).
+2. {restart}
+
+{backup_note}
+
+{roll_back}
+
+## Windows
+
+Needs Windows PowerShell 5.1+ or PowerShell 7. This installer is checked statically only: it has not been run on Windows.
+
+1. In the extracted folder, run `./Install-Global-Maister.ps1` (add `-Force` to replace conflicting values).
+2. {restart}
+
+{backup_note} Here `~` is your user profile folder.
+
+{roll_back}
+
+## After installing
+
+Read `VALIDATION-REPORT.md` and run every runtime smoke test before trusting the workflow. {stopped}
+
+The bundle prefixes every converted agent, skill, and command ID with `maister-`. Claude slash commands become native OpenCode commands (the source `work` command is intentionally excluded); known skill/agent references and slash-command references are rewritten in converted content. The `converted-source/<original-plugin-root>/` mirror preserves original source paths and filenames while storing converted content. The converter maps Claude-specific workflow tools to OpenCode V2 tools. It enables `experimental.todo` and `experimental.subagent_depth: 2` because Maister workflows depend on todo tracking and nested subagent delegation.
+"""
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
@@ -846,6 +2112,7 @@ def main() -> int:
                 skill_map["maister:" + new_name] = new_name
             # Preserve all skill files and references/resources. Rewrite all text resources only.
             skill_line_audit: list[tuple[str, int, int]] = []
+            passages_applied: set[int] = set()
             for n in rooted:
                 if not n.startswith(skill_prefix): continue
                 rel = PurePosixPath(n[len(skill_prefix):])
@@ -867,6 +2134,7 @@ def main() -> int:
                         desc = desc[:1024]
                     original_body = body
                     body = adapt_skill_references(adapt_text(body, skill_map, agent_names, warnings, n, command_map), skill_dirs)
+                    body = apply_passage_rewrites(n[len(root):], body, passages_applied)
                     original_lines = len(original_body.splitlines())
                     converted_lines = len(body.splitlines())
                     skill_line_audit.append((n, original_lines, converted_lines))
@@ -878,7 +2146,7 @@ def main() -> int:
                     # OpenCode SKILL.md frontmatter: required name + description; omit Claude-only keys.
                     raw = (f"---\nname: {slug}\ndescription: {yaml_quote(desc)}\n---\n\n" + body.lstrip()).encode("utf-8")
                 elif PurePosixPath(n).suffix.lower() in TEXT_EXTS:
-                    raw = adapt_skill_references(adapt_text(raw.decode("utf-8", errors="replace"), skill_map, agent_names, warnings, n, command_map), skill_dirs).encode("utf-8")
+                    raw = apply_passage_rewrites(n[len(root):], adapt_skill_references(adapt_text(raw.decode("utf-8", errors="replace"), skill_map, agent_names, warnings, n, command_map), skill_dirs), passages_applied).encode("utf-8")
                 outputs[out] = raw
                 original_rel = PurePosixPath(n[len(root):])
                 mirror_path = target / "converted-source" / source_root_path / Path(*original_rel.parts)
@@ -892,12 +2160,15 @@ def main() -> int:
                 desc = fm.get("description", "").strip() or f"Maister {source_slug.replace('-', ' ')} specialist agent."
                 desc = adapt_skill_references(adapt_text(desc, skill_map, agent_names, warnings, n + " (description)", command_map), skill_dirs)
                 body = adapt_skill_references(adapt_text(body, skill_map, agent_names, warnings, n, command_map), skill_dirs)
+                body = apply_passage_rewrites(n[len(root):], body, passages_applied)
                 header = f"---\ndescription: {yaml_quote(desc)}\nmode: subagent\n"
                 converted_agent = (header + "---\n\n" + body.lstrip()).encode("utf-8")
                 outputs[target / "agents" / f"{slug}.md"] = converted_agent
                 original_rel = PurePosixPath(n[len(root):])
                 mirror_path = target / "converted-source" / source_root_path / Path(*original_rel.parts)
                 source_mirror[mirror_path] = converted_agent
+
+            check_passage_rewrites_applied(passages_applied)
 
             # Commands: convert Claude slash commands to native OpenCode Markdown commands.
             # The filename defines the OpenCode command ID; Claude's `name` key is not copied.
@@ -977,9 +2248,9 @@ def main() -> int:
 This section adapts the Maister workflow to OpenCode. Keep the original workflow gates and verification standards wherever possible.
 
 ## Tool mapping and behavior
-- Questions: use OpenCode's `question` tool with explicit choices when available. If unavailable in this client/session, ask the user in chat and WAIT for the answer. Never continue past mandatory approval gates without an answer.
+- Questions: the main session always asks with OpenCode's `question` tool, with explicit choices, and waits for the answer; it never asks a gate's question in chat. A subagent never uses the `question` tool: it returns its question in its result, and the session that dispatched it asks the person. Never continue past mandatory approval gates without an answer.
 - Skill loading: use the OpenCode `skill` tool with the exact skill ID from the available skill list. Skill IDs are the directory names under the global `skills/` directory (converted Maister IDs start with `maister-`); do not use the source plugin's colon-prefixed skill namespace.
-- Delegation: use OpenCode's `subagent` tool with an exact installed agent ID from the global `agents/` directory (converted Maister agent IDs start with `maister-`). Do not request Claude Code built-in agents such as `Explore`; choose the closest available Maister agent by its description. The V2 subagent tool input uses `agent`, `description`, and `prompt`. If no suitable agent exists, state the limitation.
+- Delegation: use OpenCode's `subagent` tool with an exact installed agent ID from the global `agents/` directory (converted Maister agent IDs start with `maister-`). For read-only codebase exploration, use the built-in `explore` subagent; for other work, choose the closest available Maister agent by its description. The V2 subagent tool input uses `agent`, `description`, and `prompt`. If no suitable agent exists, state the limitation.
 - Task tracking: OpenCode V2 provides `todowrite`, which replaces the entire list. Every todo requires `content`, `status`, and `priority` (`low`, `medium`, or `high`). There is no native `todoread` tool in this release; read durable state files and markdown checkboxes to inspect prior progress. Store metadata, ownership, active-form labels, and dependency edges in orchestrator-state.yml. The primary agent owns the todo list; subagents report results to the parent.
 - Planning: use Maister's written planning workflow. Present the plan and wait for explicit user approval before implementation; do not depend on a V1 plan-exit hook.
 - File and shell tools: use OpenCode's native `read`, `write`, `edit`, `shell`, `glob`, and `grep` tools when available. Do not claim that a tool was called, a test passed, or an agent ran unless it actually happened.
@@ -990,6 +2261,7 @@ Supported Maister slash commands are converted to native OpenCode Markdown comma
 """
             outputs[target / "AGENTS.md"] = guidance.encode("utf-8")
             outputs[target / "Install-Global-Maister.ps1"] = INSTALL_PS1.encode("utf-8")
+            outputs[target / "install-maister.sh"] = INSTALL_SH.encode("utf-8")
             outputs[target / Path(__file__).name] = Path(__file__).read_bytes()
             hook_files = [n for n in rooted if n.startswith(root + "hooks/") and not n.endswith("/")]
             # scan all active text outputs for unported Claude tool tokens, skill namespaces and invalid Explore subagent refs
@@ -1003,42 +2275,43 @@ Supported Maister slash commands are converted to native OpenCode Markdown comma
                 f"- MCP servers mapped: {len(mcp_cfg)}", f"- Generated files: {len(outputs) + len(source_mirror) + 1}", f"- Diff mirror: `converted-source/{root.rstrip('/')}/` preserves original source paths and filenames; file contents are converted, not pristine originals.", "",
                 "## Claude-to-OpenCode semantic mappings", "",
                 "- Claude slash commands → native OpenCode Markdown commands in `commands/`, named with the `maister-` prefix.",
-                "- `AskUserQuestion` → OpenCode V2 `question` tool; global instructions specify chat fallback and mandatory wait for explicit answers.",
+                "- `AskUserQuestion` → the main session always asks with OpenCode's `question` tool, with explicit choices, and waits for the answer. A subagent returns its question in its result instead, and the plugin denies it the tool.",
                 "- `TaskCreate` / `TaskUpdate` → `todowrite`; send the complete list on every update. Native todo fields are `content`, `status`, and `priority` only; all three are required.",
                 "- `TaskList` / `TaskGet` → read the durable workflow state file and markdown plan checkboxes; OpenCode V2 has no native `todoread` tool.",
                 "- `TaskUpdate addBlockedBy` → persist dependency edges in `orchestrator-state.yml` and refresh the full todo list; native todos do not model dependency edges.",
                 "- `EnterPlanMode` / `ExitPlanMode` → Maister written planning workflow and explicit user approval; no V1 plan-exit hook is assumed.",
                 "- Claude `Read`/`Write`/`Edit`/`Bash`/`Glob`/`Grep`/`Skill`/`Task` references → OpenCode V2 tools; `Task` becomes `subagent` with `agent`, `description`, and `prompt`.",
+                "- `subagent_type` → `agent`; Claude's built-in `Explore` → OpenCode's `explore`, and `general-purpose` → `general`.",
+                "- Claude Code's plugin-root variable → a placeholder that both installers replace with the absolute OpenCode configuration folder; its project-directory variable → the words \"the project root\".",
+                "- Claude's background flag on a shell command → \"in the background (see the long-command rule)\".",
+                "- Skill, agent and command IDs carry one `maister-` prefix.",
+                "- Session rules (plugin): every subagent runs in the background and its completed `<background-result>` is awaited; the main session does not end its turn in the middle of a phase; after a compaction it loads the skill and re-reads the state; the session that works on a workflow is reminded of a dashboard older than its state.",
+                "- Passages rewritten for OpenCode (waiting for `<background-result>`, the test-suite runner's timeout rules, loading the docs-manager skill, starting the mockup server, scope values) in: " + ", ".join(f"`{name}`" for name in dict.fromkeys(row[0] for row in PASSAGE_REWRITES)) + ".",
                 "- Source hook scripts are never executed. Their workflow-bootstrap and gate-reminder semantics are carried by the V2 `context` / `compaction` hooks; the destructive-command policy is ported to `permission.evaluate` with the source whitelist semantics. The shell guard is best-effort, not a security boundary.", "",
+                *behaviour_report(),
                 "## Content-preservation audit", "",
                 "The converter records original vs converted body line counts for each SKILL.md and fails if a skill body of at least 40 lines shrinks below 75% of its original line count. Multi-line workflow sections are not replaced wholesale. Line counts are a regression guard, not proof of semantic equivalence.",
                 *[f"- `{name}`: {before} source body lines → {after} converted body lines" for name, before, after in skill_line_audit],
                 "", "## Static validation", "",
-                "The converter validates output counts, agent/skill/command frontmatter, prefixed IDs, skill slug matching, V2 MCP/config shape, required V2 plugin hook registrations, absence of V1 plugin API markers, namespaced references, and absence of known Claude-only workflow tool identifiers in active converted instructions. The diff mirror preserves original source-relative paths and filenames under `converted-source/<original-plugin-root>/`, but contains converted content.",
-                "Static validation does not launch OpenCode, type-check against the installed SDK, test the runtime hook, or prove that Qwen follows every workflow.", "",
+                "The converter validates output counts, agent/skill/command frontmatter, prefixed IDs, skill slug matching, V2 config shape (local MCP servers under `mcp.servers`), required V2 plugin hook registrations, absence of V1 plugin API markers, known `maister-` IDs with one prefix, namespaced references, and absence of known Claude-only workflow tool identifiers, fields, variables and wording in active converted instructions. The conversion stops if a passage rewrite's anchor is not found exactly once. The diff mirror preserves original source-relative paths and filenames under `converted-source/<original-plugin-root>/`, but contains converted content.",
+                "Static validation does not launch OpenCode, type-check against the installed SDK, test the runtime hook, or prove that Qwen follows every workflow.",
+                "`Install-Global-Maister.ps1` is only read statically by the converter's tests, never run: run it once on Windows before relying on it.", "",
                 "## Warnings / unresolved references", "",
             ]
             report += ["- " + w for w in sorted(set(warnings))] if warnings else ["- No unresolved Maister slash-command references were found by the converter."]
             report += ["", "## Required runtime smoke tests", "",
                 "1. Confirm `opencode --version` reports V2 (2.x).",
-                "2. Run `Install-Global-Maister.ps1` from Windows PowerShell 5.1+ or PowerShell 7; review skipped collisions and backup output.",
-                "3. Restart OpenCode and inspect startup logs for plugin/config errors.",
-                "4. Confirm `maister-*` agents are available, `maister-*` skills can be loaded with the `skill` tool, and `/maister-reviews-code` appears in the command menu. The source `work` command is intentionally not converted.",
-                "5. In a disposable repository, test the permission hook in a disposable repository by submitting a blocked command and confirming OpenCode denies it before execution; never execute destructive commands as a test.",
-                "6. Verify compaction preserves the active workflow state.",
-                "7. Test `question`, todo updates, plan approval, and delegation with the exact Qwen model/client you use.",
-                "8. Verify Playwright MCP separately if needed; its source command uses `npx` and may require Node/npm and network access.", ""]
+                "2. Bash installer (Linux, macOS): run `bash install-maister.sh`; `maister-*` files are replaced with a dated backup, so check the printed backup path (or that nothing needed one) and that your own agents, skills and configuration keys are unchanged.",
+                "3. PowerShell installer (Windows): run `Install-Global-Maister.ps1` from Windows PowerShell 5.1+ or PowerShell 7; `maister-*` files are replaced with a dated backup, so check the printed backup path and the same points.",
+                "4. Restart: close OpenCode, run `opencode service restart`, then start OpenCode, and inspect startup logs for plugin/config errors (a plugin hook that fails to set up logs a `maister:` line).",
+                "5. Confirm `maister-*` agents are available, `maister-*` skills can be loaded with the `skill` tool, and `/maister-reviews-code` appears in the command menu. The source `work` command is intentionally not converted.",
+                "6. In a disposable repository, test the permission hook in a disposable repository by submitting a blocked command and confirming OpenCode denies it before execution; never execute destructive commands as a test.",
+                "7. Long test: in a project whose test suite runs longer than 2 minutes, have `maister-test-suite-runner` run it; the shell call returns in the foreground, no command is moved to the background, and the results report the whole suite.",
+                "8. Compaction: compact a session in the middle of a workflow; confirm it loads the skill and `orchestrator-state.yml` again and carries on at the same phase and wave.",
+                "9. Test `question`, todo updates, plan approval, and delegation with the exact Qwen model/client you use.",
+                "10. Verify Playwright MCP separately if needed; its source command uses `npx` and may require Node/npm and network access.", ""]
             outputs[target / "VALIDATION-REPORT.md"] = ("\n".join(report)).encode("utf-8")
-            outputs[target / "README-INSTALL.md"] = ("""# Install Maister globally in OpenCode V2
-
-1. Extract this bundle to a temporary folder.
-2. Open Windows PowerShell 5.1+ or PowerShell 7 in that extracted folder.
-3. Run `./Install-Global-Maister.ps1` (use `-Force` only after reviewing collisions; existing files are backed up before replacement).
-4. Restart OpenCode. No project files need to be copied or modified.
-5. Read `VALIDATION-REPORT.md` and run every runtime smoke test before trusting the workflow.
-
-The bundle prefixes every converted agent, skill, and command ID with `maister-`. Claude slash commands become native OpenCode commands (the source `work` command is intentionally excluded); known skill/agent references and slash-command references are rewritten in converted content. The `converted-source/<original-plugin-root>/` mirror preserves original source paths and filenames while storing converted content. The converter maps Claude-specific workflow tools to OpenCode V2 tools. It enables `experimental.todo` and `experimental.subagent_depth: 2` because Maister workflows depend on todo tracking and nested subagent delegation.
-""").encode("utf-8")
+            outputs[target / "README-INSTALL.md"] = install_readme().encode("utf-8")
 
             # Mirror files at their original source-relative paths and names, but with converted contents.
             # This lets users diff converted-source/<original-root>/ against a pristine extraction.
@@ -1075,6 +2348,7 @@ The bundle prefixes every converted agent, skill, and command ID with `maister-`
                                 stale.unlink()
             for p, data in outputs.items():
                 p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(data)
+            (target / "install-maister.sh").chmod(0o755)
             errors = validate(target, len(agents_src), len(skills_src), len(command_files))
             if errors:
                 print("STATIC VALIDATION FAIL", file=sys.stderr)
