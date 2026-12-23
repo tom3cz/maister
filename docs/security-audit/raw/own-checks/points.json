@@ -1,0 +1,6929 @@
+{
+ "commit": "2e432e77bc85e6f4522e2b78f734e7ae1c4ff2e9",
+ "total": 987,
+ "by_category": {
+  "process": 36,
+  "url": 37,
+  "parse": 236,
+  "write": 97,
+  "link": 39,
+  "env": 35,
+  "dynamic": 8,
+  "html-sink": 42,
+  "network": 8,
+  "hidden": 21,
+  "frontmatter": 30,
+  "shell": 398
+ },
+ "points": [
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p1",
+   "line": 71,
+   "cat": "process",
+   "match": "execFileSync"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p2",
+   "line": 692,
+   "cat": "url",
+   "match": "file://"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p3",
+   "line": 740,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p4",
+   "line": 922,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p5",
+   "line": 983,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p6",
+   "line": 1012,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p7",
+   "line": 1043,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p8",
+   "line": 1044,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p9",
+   "line": 1151,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p10",
+   "line": 1177,
+   "cat": "write",
+   "match": "copyFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p11",
+   "line": 1208,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p12",
+   "line": 1213,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p13",
+   "line": 1217,
+   "cat": "write",
+   "match": "renameSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p14",
+   "line": 1224,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p15",
+   "line": 1236,
+   "cat": "link",
+   "match": "link ("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p16",
+   "line": 1242,
+   "cat": "link",
+   "match": "lstatSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p17",
+   "line": 1247,
+   "cat": "link",
+   "match": "isSymbolicLink"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p18",
+   "line": 1247,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p19",
+   "line": 1262,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p20",
+   "line": 1263,
+   "cat": "write",
+   "match": "renameSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p21",
+   "line": 1265,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p22",
+   "line": 1266,
+   "cat": "link",
+   "match": "symlinkSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p23",
+   "line": 1296,
+   "cat": "url",
+   "match": "file://"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p24",
+   "line": 1558,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p25",
+   "line": 1565,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p26",
+   "line": 1591,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p27",
+   "line": 3466,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p28",
+   "line": 3910,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p29",
+   "line": 4024,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p30",
+   "line": 4106,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p31",
+   "line": 4979,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p32",
+   "line": 5241,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p33",
+   "line": 5250,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p34",
+   "line": 5461,
+   "cat": "write",
+   "match": "renameSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p35",
+   "line": 5466,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p36",
+   "line": 5473,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p37",
+   "line": 5474,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p38",
+   "line": 5477,
+   "cat": "write",
+   "match": "renameSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p39",
+   "line": 5483,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p40",
+   "line": 5496,
+   "cat": "link",
+   "match": "linkSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p41",
+   "line": 5500,
+   "cat": "write",
+   "match": "copyFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p42",
+   "line": 5506,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p43",
+   "line": 5520,
+   "cat": "process",
+   "match": "execFileSync"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p44",
+   "line": 5531,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p45",
+   "line": 6563,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p46",
+   "line": 6624,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p47",
+   "line": 6849,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p48",
+   "line": 6937,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p49",
+   "line": 7102,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "id": "p50",
+   "line": 7330,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/gate-brief.mjs",
+   "id": "p1",
+   "line": 259,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/gate-brief.mjs",
+   "id": "p2",
+   "line": 1235,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/gate-brief.mjs",
+   "id": "p3",
+   "line": 1661,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/gate-brief.mjs",
+   "id": "p4",
+   "line": 1693,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/gate-brief.mjs",
+   "id": "p5",
+   "line": 2259,
+   "cat": "url",
+   "match": "file://"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/gate-brief.mjs",
+   "id": "p6",
+   "line": 2316,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/graph.mjs",
+   "id": "p1",
+   "line": 986,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/graph.mjs",
+   "id": "p2",
+   "line": 1031,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/graph.mjs",
+   "id": "p3",
+   "line": 1063,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/graph.mjs",
+   "id": "p4",
+   "line": 1069,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/graph.mjs",
+   "id": "p5",
+   "line": 1070,
+   "cat": "env",
+   "match": "homedir"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/graph.mjs",
+   "id": "p6",
+   "line": 1086,
+   "cat": "env",
+   "match": "homedir"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/graph.mjs",
+   "id": "p7",
+   "line": 1092,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/graph.mjs",
+   "id": "p8",
+   "line": 1131,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/graph.mjs",
+   "id": "p9",
+   "line": 1145,
+   "cat": "env",
+   "match": "homedir"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/graph.mjs",
+   "id": "p10",
+   "line": 1158,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/graph.mjs",
+   "id": "p11",
+   "line": 1167,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/graph.mjs",
+   "id": "p12",
+   "line": 1178,
+   "cat": "link",
+   "match": "realpathSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/graph.mjs",
+   "id": "p13",
+   "line": 1440,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/workflow.mjs",
+   "id": "p1",
+   "line": 276,
+   "cat": "process",
+   "match": "spawnSync"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/workflow.mjs",
+   "id": "p2",
+   "line": 560,
+   "cat": "process",
+   "match": "spawnSync"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/workflow.mjs",
+   "id": "p3",
+   "line": 715,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/workflow.mjs",
+   "id": "p4",
+   "line": 766,
+   "cat": "dynamic",
+   "match": "import(s"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/workflow.mjs",
+   "id": "p5",
+   "line": 922,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/workflow.mjs",
+   "id": "p6",
+   "line": 923,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/workflow.mjs",
+   "id": "p7",
+   "line": 1062,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/workflow.mjs",
+   "id": "p8",
+   "line": 1076,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/workflow.mjs",
+   "id": "p9",
+   "line": 1339,
+   "cat": "parse",
+   "match": "parseDocument"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/workflow.mjs",
+   "id": "p10",
+   "line": 1348,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/workflow.mjs",
+   "id": "p11",
+   "line": 1386,
+   "cat": "parse",
+   "match": "parseDocument"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/workflow.mjs",
+   "id": "p12",
+   "line": 1390,
+   "cat": "parse",
+   "match": "parseDocument"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/workflow.mjs",
+   "id": "p13",
+   "line": 1411,
+   "cat": "parse",
+   "match": "parseDocument"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/workflow.mjs",
+   "id": "p14",
+   "line": 1414,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/workflow.mjs",
+   "id": "p15",
+   "line": 1603,
+   "cat": "parse",
+   "match": "parseDocument"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p1",
+   "line": 16,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p2",
+   "line": 385,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p3",
+   "line": 386,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p4",
+   "line": 738,
+   "cat": "html-sink",
+   "match": ".src ="
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p5",
+   "line": 849,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p6",
+   "line": 1381,
+   "cat": "html-sink",
+   "match": "innerHTML"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p7",
+   "line": 1385,
+   "cat": "html-sink",
+   "match": "innerHTML"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p8",
+   "line": 1485,
+   "cat": "html-sink",
+   "match": ".src ="
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p9",
+   "line": 1508,
+   "cat": "html-sink",
+   "match": "innerHTML"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p10",
+   "line": 1514,
+   "cat": "html-sink",
+   "match": "innerHTML"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p11",
+   "line": 1523,
+   "cat": "html-sink",
+   "match": "innerHTML"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p12",
+   "line": 1547,
+   "cat": "html-sink",
+   "match": "innerHTML"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p13",
+   "line": 1596,
+   "cat": "html-sink",
+   "match": "innerHTML"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p14",
+   "line": 1612,
+   "cat": "html-sink",
+   "match": "innerHTML"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p15",
+   "line": 1627,
+   "cat": "html-sink",
+   "match": "innerHTML"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p16",
+   "line": 1657,
+   "cat": "html-sink",
+   "match": "innerHTML"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p17",
+   "line": 1683,
+   "cat": "html-sink",
+   "match": "innerHTML"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p18",
+   "line": 1696,
+   "cat": "html-sink",
+   "match": "innerHTML"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p19",
+   "line": 1902,
+   "cat": "html-sink",
+   "match": "innerHTML"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p20",
+   "line": 1927,
+   "cat": "html-sink",
+   "match": "innerHTML"
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p21",
+   "line": 1941,
+   "cat": "html-sink",
+   "match": ".href ="
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p22",
+   "line": 2078,
+   "cat": "network",
+   "match": "fetch("
+  },
+  {
+   "path": "skills/mockup-studio/assets/shell.html",
+   "id": "p23",
+   "line": 2129,
+   "cat": "html-sink",
+   "match": ".src ="
+  },
+  {
+   "path": "hooks/block-destructive-commands.mjs",
+   "id": "p1",
+   "line": 55,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "hooks/display.mjs",
+   "id": "p1",
+   "line": 444,
+   "cat": "url",
+   "match": "file://"
+  },
+  {
+   "path": "hooks/display.mjs",
+   "id": "p2",
+   "line": 521,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "hooks/display.mjs",
+   "id": "p3",
+   "line": 805,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "hooks/edition-check.mjs",
+   "id": "p1",
+   "line": 24,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "hooks/edition-check.mjs",
+   "id": "p2",
+   "line": 27,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "hooks/edition-check.mjs",
+   "id": "p3",
+   "line": 40,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "hooks/edition-check.mjs",
+   "id": "p4",
+   "line": 42,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "hooks/hand-over-question.mjs",
+   "id": "p1",
+   "line": 50,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "hooks/hand-over-question.mjs",
+   "id": "p2",
+   "line": 92,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "hooks/hand-over-question.mjs",
+   "id": "p3",
+   "line": 94,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "hooks/hand-over-question.mjs",
+   "id": "p4",
+   "line": 116,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "hooks/hand-over-question.mjs",
+   "id": "p5",
+   "line": 124,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "hooks/hand-over-question.mjs",
+   "id": "p6",
+   "line": 126,
+   "cat": "write",
+   "match": "renameSync("
+  },
+  {
+   "path": "hooks/hooks.json",
+   "id": "p1",
+   "line": 3,
+   "cat": "process",
+   "match": "\"modules\": [\"./display.mjs\"],"
+  },
+  {
+   "path": "hooks/hooks.json",
+   "id": "p2",
+   "line": 11,
+   "cat": "process",
+   "match": "\"command\": \"node\","
+  },
+  {
+   "path": "hooks/hooks.json",
+   "id": "p3",
+   "line": 12,
+   "cat": "process",
+   "match": "\"args\": [\"${CLAUDE_PLUGIN_ROOT}/hooks/post-compact-reminder.mjs\"],"
+  },
+  {
+   "path": "hooks/hooks.json",
+   "id": "p4",
+   "line": 21,
+   "cat": "process",
+   "match": "\"command\": \"node\","
+  },
+  {
+   "path": "hooks/hooks.json",
+   "id": "p5",
+   "line": 22,
+   "cat": "process",
+   "match": "\"args\": [\"${CLAUDE_PLUGIN_ROOT}/hooks/skill-invocation-reminder.mjs\"],"
+  },
+  {
+   "path": "hooks/hooks.json",
+   "id": "p6",
+   "line": 27,
+   "cat": "process",
+   "match": "\"command\": \"node\","
+  },
+  {
+   "path": "hooks/hooks.json",
+   "id": "p7",
+   "line": 28,
+   "cat": "process",
+   "match": "\"args\": [\"${CLAUDE_PLUGIN_ROOT}/hooks/edition-check.mjs\"],"
+  },
+  {
+   "path": "hooks/hooks.json",
+   "id": "p8",
+   "line": 40,
+   "cat": "process",
+   "match": "\"command\": \"node\","
+  },
+  {
+   "path": "hooks/hooks.json",
+   "id": "p9",
+   "line": 41,
+   "cat": "process",
+   "match": "\"args\": [\"${CLAUDE_PLUGIN_ROOT}/hooks/block-destructive-commands.mjs\"],"
+  },
+  {
+   "path": "hooks/post-compact-reminder.mjs",
+   "id": "p1",
+   "line": 32,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "hooks/post-compact-reminder.mjs",
+   "id": "p2",
+   "line": 53,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "hooks/post-compact-reminder.mjs",
+   "id": "p3",
+   "line": 62,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "hooks/post-compact-reminder.mjs",
+   "id": "p4",
+   "line": 70,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "hooks/record-question-outcome.mjs",
+   "id": "p1",
+   "line": 57,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "hooks/record-question-outcome.mjs",
+   "id": "p2",
+   "line": 164,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "hooks/record-question-outcome.mjs",
+   "id": "p3",
+   "line": 195,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "hooks/record-question-outcome.mjs",
+   "id": "p4",
+   "line": 197,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "hooks/record-question-outcome.mjs",
+   "id": "p5",
+   "line": 233,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "hooks/record-question-outcome.mjs",
+   "id": "p6",
+   "line": 234,
+   "cat": "write",
+   "match": "renameSync("
+  },
+  {
+   "path": "hooks/record-question-outcome.mjs",
+   "id": "p7",
+   "line": 236,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "hooks/record-question-outcome.mjs",
+   "id": "p8",
+   "line": 242,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "hooks/skill-invocation-reminder.mjs",
+   "id": "p1",
+   "line": 28,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "hooks/skill-invocation-reminder.mjs",
+   "id": "p2",
+   "line": 29,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "hooks/skill-invocation-reminder.mjs",
+   "id": "p3",
+   "line": 30,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "hooks/skill-invocation-reminder.mjs",
+   "id": "p4",
+   "line": 31,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "lib/canonical.mjs",
+   "id": "p1",
+   "line": 157,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "lib/canonical.mjs",
+   "id": "p2",
+   "line": 183,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "lib/canonical.mjs",
+   "id": "p3",
+   "line": 310,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "lib/canonical.mjs",
+   "id": "p4",
+   "line": 318,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "lib/canonical.mjs",
+   "id": "p5",
+   "line": 324,
+   "cat": "write",
+   "match": "renameSync("
+  },
+  {
+   "path": "lib/canonical.mjs",
+   "id": "p6",
+   "line": 334,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "lib/canonical.mjs",
+   "id": "p7",
+   "line": 364,
+   "cat": "write",
+   "match": "openSync("
+  },
+  {
+   "path": "lib/canonical.mjs",
+   "id": "p8",
+   "line": 381,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "lib/canonical.mjs",
+   "id": "p9",
+   "line": 383,
+   "cat": "write",
+   "match": "openSync("
+  },
+  {
+   "path": "lib/canonical.mjs",
+   "id": "p10",
+   "line": 421,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "lib/canonical.mjs",
+   "id": "p11",
+   "line": 431,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "lib/editions.mjs",
+   "id": "p1",
+   "line": 75,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "lib/editions.mjs",
+   "id": "p2",
+   "line": 90,
+   "cat": "env",
+   "match": "homedir"
+  },
+  {
+   "path": "lib/editions.mjs",
+   "id": "p3",
+   "line": 133,
+   "cat": "link",
+   "match": "realpathSync("
+  },
+  {
+   "path": "lib/editions.mjs",
+   "id": "p4",
+   "line": 167,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "lib/editions.mjs",
+   "id": "p5",
+   "line": 192,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "lib/editions.mjs",
+   "id": "p6",
+   "line": 211,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "lib/editions.mjs",
+   "id": "p7",
+   "line": 216,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "lib/editions.mjs",
+   "id": "p8",
+   "line": 230,
+   "cat": "link",
+   "match": "realpathSync("
+  },
+  {
+   "path": "lib/input-file.mjs",
+   "id": "p1",
+   "line": 52,
+   "cat": "link",
+   "match": "lstatSync("
+  },
+  {
+   "path": "lib/input-file.mjs",
+   "id": "p2",
+   "line": 57,
+   "cat": "link",
+   "match": "isSymbolicLink"
+  },
+  {
+   "path": "lib/input-file.mjs",
+   "id": "p3",
+   "line": 65,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "lib/input-file.mjs",
+   "id": "p4",
+   "line": 79,
+   "cat": "write",
+   "match": "unlinkSync("
+  },
+  {
+   "path": "lib/open-file.mjs",
+   "id": "p1",
+   "line": 26,
+   "cat": "process",
+   "match": "spawn"
+  },
+  {
+   "path": "lib/open-file.mjs",
+   "id": "p2",
+   "line": 37,
+   "cat": "process",
+   "match": "spawn"
+  },
+  {
+   "path": "lib/open-file.mjs",
+   "id": "p3",
+   "line": 37,
+   "cat": "url",
+   "match": "file://"
+  },
+  {
+   "path": "lib/open-file.mjs",
+   "id": "p4",
+   "line": 51,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "lib/open-file.mjs",
+   "id": "p5",
+   "line": 60,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "lib/open-file.mjs",
+   "id": "p6",
+   "line": 71,
+   "cat": "process",
+   "match": "spawn"
+  },
+  {
+   "path": "lib/open-file.mjs",
+   "id": "p7",
+   "line": 77,
+   "cat": "process",
+   "match": "spawn"
+  },
+  {
+   "path": "lib/open-file.mjs",
+   "id": "p8",
+   "line": 85,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "lib/outbox-files.mjs",
+   "id": "p1",
+   "line": 63,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "lib/run-dirs.mjs",
+   "id": "p1",
+   "line": 95,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "lib/state-scan.mjs",
+   "id": "p1",
+   "line": 210,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "lib/state-scan.mjs",
+   "id": "p2",
+   "line": 218,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "lib/stdin.mjs",
+   "id": "p1",
+   "line": 14,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "lib/stdin.mjs",
+   "id": "p2",
+   "line": 29,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "agents/ascii-mockup-generator.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/ascii-mockup-generator.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/ascii-mockup-generator.md",
+   "id": "p3",
+   "line": 98,
+   "cat": "shell",
+   "match": "`find` (or `rg` when present) through the shell to find:"
+  },
+  {
+   "path": "agents/bottleneck-analyzer.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/bottleneck-analyzer.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/bottleneck-analyzer.md",
+   "id": "p3",
+   "line": 318,
+   "cat": "shell",
+   "match": "`find` through the shell**: Find related files (models, controllers, services, c"
+  },
+  {
+   "path": "agents/explainer-writer.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/explainer-writer.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/explainer-writer.md",
+   "id": "p3",
+   "line": 80,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs draw-pages --fil"
+  },
+  {
+   "path": "agents/explainer-writer.md",
+   "id": "p4",
+   "line": 144,
+   "cat": "shell",
+   "match": "node <plugin root>/skills/workflow-engine/scripts/workflow.mjs draw-pages --file"
+  },
+  {
+   "path": "agents/explainer-writer.md",
+   "id": "p5",
+   "line": 156,
+   "cat": "shell",
+   "match": "node <check script> --page=<page_path> --source=<source> --source=<source> ..."
+  },
+  {
+   "path": "agents/gap-analyzer.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/gap-analyzer.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/gap-analyzer.md",
+   "id": "p3",
+   "line": 320,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "agents/gap-analyzer.md",
+   "id": "p4",
+   "line": 322,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "agents/gap-analyzer.md",
+   "id": "p5",
+   "line": 456,
+   "cat": "shell",
+   "match": "` node of the development and migration workflows, after `analysis/codebase-anal"
+  },
+  {
+   "path": "agents/html-companion-writer.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/html-companion-writer.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/html-companion-writer.md",
+   "id": "p3",
+   "line": 34,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs draw-pages --fil"
+  },
+  {
+   "path": "agents/information-gatherer.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/information-gatherer.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/information-gatherer.md",
+   "id": "p3",
+   "line": 42,
+   "cat": "shell",
+   "match": "`find` (or `rg`) through the shell, Read |"
+  },
+  {
+   "path": "agents/information-gatherer.md",
+   "id": "p4",
+   "line": 51,
+   "cat": "shell",
+   "match": "`find` (or `rg`) through the shell and Read, external-focused → WebSearch/WebFet"
+  },
+  {
+   "path": "agents/information-gatherer.md",
+   "id": "p5",
+   "line": 150,
+   "cat": "url",
+   "match": "https://www.passportjs.org/docs/"
+  },
+  {
+   "path": "agents/project-analyzer.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "model: haiku"
+  },
+  {
+   "path": "agents/project-analyzer.md",
+   "id": "p2",
+   "line": 6,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/project-analyzer.md",
+   "id": "p3",
+   "line": 12,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/project-analyzer.md",
+   "id": "p4",
+   "line": 322,
+   "cat": "shell",
+   "match": "`find` (or `rg --files` when present) through the shell"
+  },
+  {
+   "path": "agents/specification-creator.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/specification-creator.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/specification-creator.md",
+   "id": "p3",
+   "line": 100,
+   "cat": "shell",
+   "match": "`find` through the shell, or `rg` when present):"
+  },
+  {
+   "path": "agents/specification-creator.md",
+   "id": "p4",
+   "line": 190,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs draw-pages --fil"
+  },
+  {
+   "path": "agents/user-docs-generator.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/user-docs-generator.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/user-docs-generator.md",
+   "id": "p3",
+   "line": 131,
+   "cat": "shell",
+   "match": "` node passes `e2e_screenshots_path` whenever its `e2e-verification` node ran su"
+  },
+  {
+   "path": "agents/user-docs-generator.md",
+   "id": "p4",
+   "line": 232,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "agents/user-docs-generator.md",
+   "id": "p5",
+   "line": 274,
+   "cat": "shell",
+   "match": "`cp SOURCE_PATH documentation/screenshots/`"
+  },
+  {
+   "path": "agents/code-risk-review.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/code-risk-review.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/code-risk-review.md",
+   "id": "p3",
+   "line": 42,
+   "cat": "shell",
+   "match": "`git diff` does not show; `generated` and `data` mark files to skip unless a fin"
+  },
+  {
+   "path": "agents/code-risk-review.md",
+   "id": "p4",
+   "line": 62,
+   "cat": "shell",
+   "match": "`git diff <base> -- <path>`), the files as"
+  },
+  {
+   "path": "agents/codebase-analysis-reporter.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/codebase-analysis-reporter.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/grounding-pack-builder.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/grounding-pack-builder.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/grounding-pack-builder.md",
+   "id": "p3",
+   "line": 32,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/mockup-studio/scripts/turn.mjs`; each verb prints one"
+  },
+  {
+   "path": "agents/grounding-pack-builder.md",
+   "id": "p4",
+   "line": 41,
+   "cat": "shell",
+   "match": "`git show`, `git diff` or `git log -p` of the pack folder, not in an earlier moc"
+  },
+  {
+   "path": "agents/research-planner.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/research-planner.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/research-planner.md",
+   "id": "p3",
+   "line": 166,
+   "cat": "shell",
+   "match": "`find` (or `rg`) through the shell, Read | codebase |"
+  },
+  {
+   "path": "agents/research-planner.md",
+   "id": "p4",
+   "line": 231,
+   "cat": "url",
+   "match": "https://www.passportjs.org/"
+  },
+  {
+   "path": "agents/research-planner.md",
+   "id": "p5",
+   "line": 232,
+   "cat": "url",
+   "match": "https://"
+  },
+  {
+   "path": "agents/research-planner.md",
+   "id": "p6",
+   "line": 264,
+   "cat": "shell",
+   "match": "`find` through the shell)"
+  },
+  {
+   "path": "agents/research-synthesizer.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/research-synthesizer.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/simplicity-review.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/simplicity-review.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/simplicity-review.md",
+   "id": "p3",
+   "line": 42,
+   "cat": "shell",
+   "match": "`git diff` does not show; `generated` and `data` mark files to skip unless a fin"
+  },
+  {
+   "path": "agents/solution-designer.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/solution-designer.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/spec-auditor.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/spec-auditor.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/spec-auditor.md",
+   "id": "p3",
+   "line": 153,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "agents/spec-auditor.md",
+   "id": "p4",
+   "line": 226,
+   "cat": "shell",
+   "match": "`find` through the shell**: Find relevant files (models, controllers, routes, te"
+  },
+  {
+   "path": "agents/spec-auditor.md",
+   "id": "p5",
+   "line": 312,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "agents/spec-conformance-review.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/spec-conformance-review.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/standards-scanner.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/standards-scanner.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/standards-scanner.md",
+   "id": "p3",
+   "line": 36,
+   "cat": "shell",
+   "match": "`git log`, `gh pr list`, a linter's `--print-config`). You never edit, format, i"
+  },
+  {
+   "path": "agents/standards-scanner.md",
+   "id": "p4",
+   "line": 38,
+   "cat": "shell",
+   "match": "`node -e`, `python -c`, a heredoc): quoting differs between shells, and a backti"
+  },
+  {
+   "path": "agents/standards-scanner.md",
+   "id": "p5",
+   "line": 47,
+   "cat": "shell",
+   "match": "`gh` command, no CI directory, no docs — is skipped and named in your final mess"
+  },
+  {
+   "path": "agents/standards-scanner.md",
+   "id": "p6",
+   "line": 62,
+   "cat": "shell",
+   "match": "`node <checker> <output_file>`, both paths quoted — `checker` from your prompt; "
+  },
+  {
+   "path": "agents/standards-scanner.md",
+   "id": "p7",
+   "line": 80,
+   "cat": "shell",
+   "match": "`python`."
+  },
+  {
+   "path": "agents/task-classifier.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/task-classifier.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/task-classifier.md",
+   "id": "p3",
+   "line": 27,
+   "cat": "shell",
+   "match": "`gh`, `acli`, `jira`, `az`), or WebFetch"
+  },
+  {
+   "path": "agents/task-classifier.md",
+   "id": "p4",
+   "line": 75,
+   "cat": "url",
+   "match": "github.com/.../issues/123"
+  },
+  {
+   "path": "agents/task-classifier.md",
+   "id": "p5",
+   "line": 76,
+   "cat": "url",
+   "match": "company.atlassian.net/browse/"
+  },
+  {
+   "path": "agents/task-classifier.md",
+   "id": "p6",
+   "line": 77,
+   "cat": "url",
+   "match": "dev.azure.com/.../_workitems/edit/123"
+  },
+  {
+   "path": "agents/task-classifier.md",
+   "id": "p7",
+   "line": 83,
+   "cat": "shell",
+   "match": "`gh issue view [number] --json title,body,labels,state`"
+  },
+  {
+   "path": "agents/task-classifier.md",
+   "id": "p8",
+   "line": 110,
+   "cat": "shell",
+   "match": "`find` (or `rg` when present) through the shell for existing implementations"
+  },
+  {
+   "path": "agents/task-classifier.md",
+   "id": "p9",
+   "line": 242,
+   "cat": "shell",
+   "match": "`gh issue view`"
+  },
+  {
+   "path": "agents/task-classifier.md",
+   "id": "p10",
+   "line": 255,
+   "cat": "shell",
+   "match": "`find` through the shell**: Find files matching component names"
+  },
+  {
+   "path": "agents/task-classifier.md",
+   "id": "p11",
+   "line": 257,
+   "cat": "shell",
+   "match": "`gh`, `acli`, `jira`, `az`)"
+  },
+  {
+   "path": "agents/test-suite-runner.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/test-suite-runner.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/test-suite-runner.md",
+   "id": "p3",
+   "line": 80,
+   "cat": "shell",
+   "match": "`npm test`, `pytest`, `go test ./...`, `mvn test`, `cargo test`"
+  },
+  {
+   "path": "agents/test-suite-runner.md",
+   "id": "p4",
+   "line": 129,
+   "cat": "shell",
+   "match": "`git archive <base> | tar -x -C <dir>` — and run there only the failing checks' "
+  },
+  {
+   "path": "agents/test-suite-runner.md",
+   "id": "p5",
+   "line": 133,
+   "cat": "shell",
+   "match": "`pip install -e`, uv or poetry develop mode), a workspace or `npm link` symlink,"
+  },
+  {
+   "path": "agents/test-suite-runner.md",
+   "id": "p6",
+   "line": 152,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "agents/docs-operator.md",
+   "id": "p1",
+   "line": 6,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/docs-operator.md",
+   "id": "p2",
+   "line": 12,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/question-reader.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/question-reader.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/e2e-test-verifier.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/e2e-test-verifier.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/e2e-test-verifier.md",
+   "id": "p3",
+   "line": 19,
+   "cat": "shell",
+   "match": "`curl` probe that writes no file: a host may stop the run to ask for access to t"
+  },
+  {
+   "path": "agents/e2e-test-verifier.md",
+   "id": "p4",
+   "line": 166,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "agents/e2e-test-verifier.md",
+   "id": "p5",
+   "line": 200,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "agents/e2e-test-verifier.md",
+   "id": "p6",
+   "line": 220,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "agents/e2e-test-verifier.md",
+   "id": "p7",
+   "line": 300,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "agents/e2e-test-verifier.md",
+   "id": "p8",
+   "line": 319,
+   "cat": "shell",
+   "match": "`cp` it there"
+  },
+  {
+   "path": "agents/e2e-test-verifier.md",
+   "id": "p9",
+   "line": 343,
+   "cat": "url",
+   "match": "file://"
+  },
+  {
+   "path": "agents/e2e-test-verifier.md",
+   "id": "p10",
+   "line": 347,
+   "cat": "shell",
+   "match": "`cp` it there."
+  },
+  {
+   "path": "agents/implementation-planner.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/implementation-planner.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/implementation-planner.md",
+   "id": "p3",
+   "line": 264,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs draw-pages --fil"
+  },
+  {
+   "path": "agents/implementation-runner.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/implementation-runner.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/implementation-runner.md",
+   "id": "p3",
+   "line": 44,
+   "cat": "shell",
+   "match": "`node` | The implementation node you run for (`implementation`, or migration's `"
+  },
+  {
+   "path": "agents/implementation-runner.md",
+   "id": "p4",
+   "line": 45,
+   "cat": "shell",
+   "match": "`node <plugin_root>/skills/workflow-engine/scripts/workflow.mjs <verb> …`; the r"
+  },
+  {
+   "path": "agents/implementation-runner.md",
+   "id": "p5",
+   "line": 270,
+   "cat": "shell",
+   "match": "`git status -- .maister/docs` shows changed, for the closing entry and"
+  },
+  {
+   "path": "agents/solution-brainstormer.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/solution-brainstormer.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/solution-brainstormer.md",
+   "id": "p3",
+   "line": 194,
+   "cat": "shell",
+   "match": "`node -e \"process.stdout.write(require('node:crypto').createHash('sha256').updat"
+  },
+  {
+   "path": "agents/task-group-implementer.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/task-group-implementer.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/task-group-implementer.md",
+   "id": "p3",
+   "line": 26,
+   "cat": "shell",
+   "match": "`git stash`, `reset --hard`, `checkout .`, `clean`, force-push, `rm -rf`) are bl"
+  },
+  {
+   "path": "agents/verification-runner.md",
+   "id": "p1",
+   "line": 5,
+   "cat": "frontmatter",
+   "match": "no tools key: the agent gets every tool"
+  },
+  {
+   "path": "agents/verification-runner.md",
+   "id": "p2",
+   "line": 11,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "agents/verification-runner.md",
+   "id": "p3",
+   "line": 45,
+   "cat": "shell",
+   "match": "`node` | The verification node you run for (`verification`, or migration's `issu"
+  },
+  {
+   "path": "agents/verification-runner.md",
+   "id": "p4",
+   "line": 46,
+   "cat": "shell",
+   "match": "`node <plugin_root>/skills/workflow-engine/scripts/workflow.mjs <verb> …` |"
+  },
+  {
+   "path": "agents/verification-runner.md",
+   "id": "p5",
+   "line": 112,
+   "cat": "shell",
+   "match": "`node`, `last_status: null`,"
+  },
+  {
+   "path": "agents/verification-runner.md",
+   "id": "p6",
+   "line": 114,
+   "cat": "shell",
+   "match": "`node`. This clears the previous cycle's picture so the"
+  },
+  {
+   "path": "agents/verification-runner.md",
+   "id": "p7",
+   "line": 309,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at=\""
+  },
+  {
+   "path": "agents/verification-runner.md",
+   "id": "p8",
+   "line": 310,
+   "cat": "shell",
+   "match": "`open` risk, the go-on choice is recorded as not taken, the summary recommends n"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/area-brief.mjs",
+   "id": "p1",
+   "line": 145,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/area-brief.mjs",
+   "id": "p2",
+   "line": 276,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/area-brief.mjs",
+   "id": "p3",
+   "line": 280,
+   "cat": "write",
+   "match": "renameSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/area-brief.mjs",
+   "id": "p4",
+   "line": 289,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/definition.mjs",
+   "id": "p1",
+   "line": 99,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/finding-brief.mjs",
+   "id": "p1",
+   "line": 141,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/finding-brief.mjs",
+   "id": "p2",
+   "line": 221,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/finding-brief.mjs",
+   "id": "p3",
+   "line": 228,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/finding-brief.mjs",
+   "id": "p4",
+   "line": 356,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/finding-brief.mjs",
+   "id": "p5",
+   "line": 360,
+   "cat": "write",
+   "match": "renameSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/finding-brief.mjs",
+   "id": "p6",
+   "line": 369,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/plan-progress.mjs",
+   "id": "p1",
+   "line": 238,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/plan-progress.mjs",
+   "id": "p2",
+   "line": 271,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/plan-progress.mjs",
+   "id": "p3",
+   "line": 278,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/plan-progress.mjs",
+   "id": "p4",
+   "line": 382,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/plan-progress.mjs",
+   "id": "p5",
+   "line": 383,
+   "cat": "write",
+   "match": "renameSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/plan-progress.mjs",
+   "id": "p6",
+   "line": 387,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/plan-progress.mjs",
+   "id": "p7",
+   "line": 441,
+   "cat": "write",
+   "match": "appendFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/revise.mjs",
+   "id": "p1",
+   "line": 79,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/revise.mjs",
+   "id": "p2",
+   "line": 183,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/revise.mjs",
+   "id": "p3",
+   "line": 258,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/run-context.mjs",
+   "id": "p1",
+   "line": 78,
+   "cat": "dynamic",
+   "match": "import (`"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/run-context.mjs",
+   "id": "p2",
+   "line": 172,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/run-context.mjs",
+   "id": "p3",
+   "line": 346,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/closing-walk.mjs",
+   "id": "p1",
+   "line": 65,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/context-import.mjs",
+   "id": "p1",
+   "line": 92,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/context-import.mjs",
+   "id": "p2",
+   "line": 139,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/context-import.mjs",
+   "id": "p3",
+   "line": 140,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/context-import.mjs",
+   "id": "p4",
+   "line": 141,
+   "cat": "write",
+   "match": "cpSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/context-import.mjs",
+   "id": "p5",
+   "line": 183,
+   "cat": "link",
+   "match": "realpathSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/context-import.mjs",
+   "id": "p6",
+   "line": 259,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/context-import.mjs",
+   "id": "p7",
+   "line": 261,
+   "cat": "link",
+   "match": "isSymbolicLink"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/context-import.mjs",
+   "id": "p8",
+   "line": 308,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/delivery-scope.mjs",
+   "id": "p1",
+   "line": 61,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/delivery-scope.mjs",
+   "id": "p2",
+   "line": 169,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/delivery-scope.mjs",
+   "id": "p3",
+   "line": 292,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/gate-index.mjs",
+   "id": "p1",
+   "line": 58,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/gate-index.mjs",
+   "id": "p2",
+   "line": 126,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/gate-index.mjs",
+   "id": "p3",
+   "line": 164,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/plan-sync.mjs",
+   "id": "p1",
+   "line": 68,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/plan-sync.mjs",
+   "id": "p2",
+   "line": 84,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/plan-sync.mjs",
+   "id": "p3",
+   "line": 88,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/plan-sync.mjs",
+   "id": "p4",
+   "line": 93,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/plan-sync.mjs",
+   "id": "p5",
+   "line": 152,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/project-profile.mjs",
+   "id": "p1",
+   "line": 77,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/project-profile.mjs",
+   "id": "p2",
+   "line": 205,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/project-profile.mjs",
+   "id": "p3",
+   "line": 210,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/project-profile.mjs",
+   "id": "p4",
+   "line": 243,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/project-profile.mjs",
+   "id": "p5",
+   "line": 311,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/project-profile.mjs",
+   "id": "p6",
+   "line": 312,
+   "cat": "write",
+   "match": "renameSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/reference.mjs",
+   "id": "p1",
+   "line": 56,
+   "cat": "link",
+   "match": "realpathSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/reference.mjs",
+   "id": "p2",
+   "line": 65,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/reference.mjs",
+   "id": "p3",
+   "line": 109,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/reference.mjs",
+   "id": "p4",
+   "line": 168,
+   "cat": "link",
+   "match": "realpathSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/scratch-dir.mjs",
+   "id": "p1",
+   "line": 59,
+   "cat": "write",
+   "match": "mkdtempSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/workflow-config.mjs",
+   "id": "p1",
+   "line": 63,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/ask-record.mjs",
+   "id": "p1",
+   "line": 86,
+   "cat": "write",
+   "match": "renameSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/ask-record.mjs",
+   "id": "p2",
+   "line": 97,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/ask-record.mjs",
+   "id": "p3",
+   "line": 98,
+   "cat": "write",
+   "match": "renameSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/gate-subject.mjs",
+   "id": "p1",
+   "line": 88,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/node-brief.mjs",
+   "id": "p1",
+   "line": 276,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/node-brief.mjs",
+   "id": "p2",
+   "line": 490,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/node-brief.mjs",
+   "id": "p3",
+   "line": 1224,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/node-brief.mjs",
+   "id": "p4",
+   "line": 1324,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/node-brief.mjs",
+   "id": "p5",
+   "line": 1378,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/standards-applied.mjs",
+   "id": "p1",
+   "line": 172,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/complete.mjs",
+   "id": "p1",
+   "line": 331,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/complete.mjs",
+   "id": "p2",
+   "line": 464,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/dispatch-model.mjs",
+   "id": "p1",
+   "line": 70,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/display-files.mjs",
+   "id": "p1",
+   "line": 98,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/display-files.mjs",
+   "id": "p2",
+   "line": 252,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/display-files.mjs",
+   "id": "p3",
+   "line": 434,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/display-files.mjs",
+   "id": "p4",
+   "line": 458,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/display-files.mjs",
+   "id": "p5",
+   "line": 460,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/display-files.mjs",
+   "id": "p6",
+   "line": 469,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/pages.mjs",
+   "id": "p1",
+   "line": 81,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/pages.mjs",
+   "id": "p2",
+   "line": 161,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/pages.mjs",
+   "id": "p3",
+   "line": 207,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/pages.mjs",
+   "id": "p4",
+   "line": 303,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/pages.mjs",
+   "id": "p5",
+   "line": 382,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/pages.mjs",
+   "id": "p6",
+   "line": 397,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/pages.mjs",
+   "id": "p7",
+   "line": 443,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/pages.mjs",
+   "id": "p8",
+   "line": 476,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/pages.mjs",
+   "id": "p9",
+   "line": 561,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/policy.mjs",
+   "id": "p1",
+   "line": 175,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/policy.mjs",
+   "id": "p2",
+   "line": 182,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/review-brief.mjs",
+   "id": "p1",
+   "line": 204,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/review-brief.mjs",
+   "id": "p2",
+   "line": 250,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/review-brief.mjs",
+   "id": "p3",
+   "line": 281,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/review-brief.mjs",
+   "id": "p4",
+   "line": 496,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/review-brief.mjs",
+   "id": "p5",
+   "line": 504,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/review-brief.mjs",
+   "id": "p6",
+   "line": 513,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/review-brief.mjs",
+   "id": "p7",
+   "line": 514,
+   "cat": "write",
+   "match": "renameSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/runner.mjs",
+   "id": "p1",
+   "line": 307,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/runner.mjs",
+   "id": "p2",
+   "line": 782,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/runner.mjs",
+   "id": "p3",
+   "line": 829,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/runner.mjs",
+   "id": "p4",
+   "line": 847,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/runner.mjs",
+   "id": "p5",
+   "line": 961,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/runner.mjs",
+   "id": "p6",
+   "line": 978,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/runner.mjs",
+   "id": "p7",
+   "line": 991,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/subagents.mjs",
+   "id": "p1",
+   "line": 238,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/subagents.mjs",
+   "id": "p2",
+   "line": 263,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/subagents.mjs",
+   "id": "p3",
+   "line": 271,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/subagents.mjs",
+   "id": "p4",
+   "line": 580,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/subagents.mjs",
+   "id": "p5",
+   "line": 609,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/subagents.mjs",
+   "id": "p6",
+   "line": 621,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/subagents.mjs",
+   "id": "p7",
+   "line": 638,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/subagents.mjs",
+   "id": "p8",
+   "line": 933,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/subagents.mjs",
+   "id": "p9",
+   "line": 952,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/decision-areas.mjs",
+   "id": "p1",
+   "line": 195,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/decision-areas.mjs",
+   "id": "p2",
+   "line": 208,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/decision-areas.mjs",
+   "id": "p3",
+   "line": 241,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/decision-areas.mjs",
+   "id": "p4",
+   "line": 442,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/decision-areas.mjs",
+   "id": "p5",
+   "line": 467,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/decision-areas.mjs",
+   "id": "p6",
+   "line": 479,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/findings-merge.mjs",
+   "id": "p1",
+   "line": 284,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/findings-merge.mjs",
+   "id": "p2",
+   "line": 333,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/findings-merge.mjs",
+   "id": "p3",
+   "line": 438,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/findings-merge.mjs",
+   "id": "p4",
+   "line": 630,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/move-base.mjs",
+   "id": "p1",
+   "line": 69,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/question-triage.mjs",
+   "id": "p1",
+   "line": 211,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/display.mjs",
+   "id": "p1",
+   "line": 56,
+   "cat": "network",
+   "match": "'http'"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/git-tree.mjs",
+   "id": "p1",
+   "line": 42,
+   "cat": "process",
+   "match": "spawnSync"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/git-tree.mjs",
+   "id": "p2",
+   "line": 51,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/git-tree.mjs",
+   "id": "p3",
+   "line": 52,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/git-tree.mjs",
+   "id": "p4",
+   "line": 70,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/git-tree.mjs",
+   "id": "p5",
+   "line": 74,
+   "cat": "process",
+   "match": "spawnSync"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/git-tree.mjs",
+   "id": "p6",
+   "line": 221,
+   "cat": "write",
+   "match": "mkdtempSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/git-tree.mjs",
+   "id": "p7",
+   "line": 221,
+   "cat": "env",
+   "match": "tmpdir"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/git-tree.mjs",
+   "id": "p8",
+   "line": 241,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/locate.mjs",
+   "id": "p1",
+   "line": 87,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/locate.mjs",
+   "id": "p2",
+   "line": 273,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/page.mjs",
+   "id": "p1",
+   "line": 27,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/page.mjs",
+   "id": "p2",
+   "line": 67,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/page.mjs",
+   "id": "p3",
+   "line": 68,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/page.mjs",
+   "id": "p4",
+   "line": 160,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/page.mjs",
+   "id": "p5",
+   "line": 184,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/page.mjs",
+   "id": "p6",
+   "line": 198,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/prior-context.mjs",
+   "id": "p1",
+   "line": 107,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state-read.mjs",
+   "id": "p1",
+   "line": 282,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/update-branch-result.mjs",
+   "id": "p1",
+   "line": 38,
+   "cat": "process",
+   "match": "spawnSync"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/update-branch-result.mjs",
+   "id": "p2",
+   "line": 107,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/update-branch-result.mjs",
+   "id": "p3",
+   "line": 306,
+   "cat": "process",
+   "match": "spawnSync"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/update-branch-result.mjs",
+   "id": "p4",
+   "line": 310,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/update-branch-result.mjs",
+   "id": "p5",
+   "line": 329,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/update-branch-result.mjs",
+   "id": "p6",
+   "line": 371,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/update-branch-result.mjs",
+   "id": "p7",
+   "line": 373,
+   "cat": "write",
+   "match": "openSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/update-branch-result.mjs",
+   "id": "p8",
+   "line": 375,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/update-branch-result.mjs",
+   "id": "p9",
+   "line": 381,
+   "cat": "write",
+   "match": "renameSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/update-branch-result.mjs",
+   "id": "p10",
+   "line": 383,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/markdown.mjs",
+   "id": "p1",
+   "line": 369,
+   "cat": "link",
+   "match": "link("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/markdown.mjs",
+   "id": "p2",
+   "line": 434,
+   "cat": "link",
+   "match": "link("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/page-design-decisions.mjs",
+   "id": "p1",
+   "line": 297,
+   "cat": "link",
+   "match": "link("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/resume-check.mjs",
+   "id": "p1",
+   "line": 174,
+   "cat": "url",
+   "match": "file://"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/resume-check.mjs",
+   "id": "p2",
+   "line": 196,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/resume-check.mjs",
+   "id": "p3",
+   "line": 312,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/resume-check.mjs",
+   "id": "p4",
+   "line": 313,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/resume-check.mjs",
+   "id": "p5",
+   "line": 336,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/resume-check.mjs",
+   "id": "p6",
+   "line": 400,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/resume-check.mjs",
+   "id": "p7",
+   "line": 424,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/resume-check.mjs",
+   "id": "p8",
+   "line": 435,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/subrun-handoff.mjs",
+   "id": "p1",
+   "line": 217,
+   "cat": "link",
+   "match": "link ("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/subrun-handoff.mjs",
+   "id": "p2",
+   "line": 272,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/subrun-handoff.mjs",
+   "id": "p3",
+   "line": 339,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/subrun-path.mjs",
+   "id": "p1",
+   "line": 61,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/subrun-path.mjs",
+   "id": "p2",
+   "line": 144,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/workflow-engine/references/node-conventions.md",
+   "id": "p1",
+   "line": 7,
+   "cat": "shell",
+   "match": "`sed` or any filter. Its `headline` is the summary headline. |"
+  },
+  {
+   "path": "skills/workflow-engine/references/node-conventions.md",
+   "id": "p2",
+   "line": 13,
+   "cat": "shell",
+   "match": "`node <check_script> --page=<page_path>` and one `--source` per source; the writ"
+  },
+  {
+   "path": "skills/workflow-engine/references/node-summaries.md",
+   "id": "p1",
+   "line": 49,
+   "cat": "shell",
+   "match": "`open` risk, its `change` the"
+  },
+  {
+   "path": "skills/workflow-engine/references/node-summaries.md",
+   "id": "p2",
+   "line": 63,
+   "cat": "shell",
+   "match": "`open` for an uncertainty the user can still change, with"
+  },
+  {
+   "path": "skills/workflow-engine/references/node-summaries.md",
+   "id": "p3",
+   "line": 74,
+   "cat": "shell",
+   "match": "`open`,"
+  },
+  {
+   "path": "skills/workflow-engine/references/node-summaries.md",
+   "id": "p4",
+   "line": 75,
+   "cat": "shell",
+   "match": "`open` once its step has finished"
+  },
+  {
+   "path": "skills/workflow-engine/references/node-summaries.md",
+   "id": "p5",
+   "line": 79,
+   "cat": "shell",
+   "match": "`open` one.** A step that finds a later"
+  },
+  {
+   "path": "skills/workflow-engine/references/node-summaries.md",
+   "id": "p6",
+   "line": 80,
+   "cat": "shell",
+   "match": "`open` repeats that item's `risk`"
+  },
+  {
+   "path": "skills/workflow-engine/references/node-summaries.md",
+   "id": "p7",
+   "line": 82,
+   "cat": "shell",
+   "match": "`open` by one"
+  },
+  {
+   "path": "skills/workflow-engine/references/node-summaries.md",
+   "id": "p8",
+   "line": 87,
+   "cat": "shell",
+   "match": "`open` risk may name the answer that settles it now**: `option`, the id of the o"
+  },
+  {
+   "path": "skills/workflow-engine/references/node-summaries.md",
+   "id": "p9",
+   "line": 94,
+   "cat": "shell",
+   "match": "`open` either way, its `note` kept. The ids are on the brief's `feeds:`"
+  },
+  {
+   "path": "skills/workflow-engine/references/node-summaries.md",
+   "id": "p10",
+   "line": 101,
+   "cat": "shell",
+   "match": "`open`."
+  },
+  {
+   "path": "skills/workflow-engine/references/node-summaries.md",
+   "id": "p11",
+   "line": 111,
+   "cat": "shell",
+   "match": "`open` because it was listed. The words of"
+  },
+  {
+   "path": "skills/workflow-engine/references/node-summaries.md",
+   "id": "p12",
+   "line": 115,
+   "cat": "shell",
+   "match": "`open`, with the `option` and `note` when the step knows them;"
+  },
+  {
+   "path": "skills/workflow-engine/references/node-summaries.md",
+   "id": "p13",
+   "line": 121,
+   "cat": "shell",
+   "match": "`open`:"
+  },
+  {
+   "path": "skills/workflow-engine/references/node-summaries.md",
+   "id": "p14",
+   "line": 127,
+   "cat": "shell",
+   "match": "`open` risk."
+  },
+  {
+   "path": "skills/workflow-engine/references/sub-runs.md",
+   "id": "p1",
+   "line": 6,
+   "cat": "shell",
+   "match": "` node that *does* carry `dir:`"
+  },
+  {
+   "path": "skills/workflow-engine/references/sub-runs.md",
+   "id": "p2",
+   "line": 77,
+   "cat": "shell",
+   "match": "` node to take it is the closing patch, then `run-complete`, which prints the pi"
+  },
+  {
+   "path": "skills/workflow-engine/references/sub-runs.md",
+   "id": "p3",
+   "line": 316,
+   "cat": "shell",
+   "match": "`node`, both strings,"
+  },
+  {
+   "path": "skills/workflow-engine/references/sub-runs.md",
+   "id": "p4",
+   "line": 317,
+   "cat": "shell",
+   "match": "`node` matching the node-id spelling, `run` flow-safe and relative under the tas"
+  },
+  {
+   "path": "skills/workflow-engine/references/sub-runs.md",
+   "id": "p5",
+   "line": 339,
+   "cat": "shell",
+   "match": "` node declares an output named `task_path` or `run_id` |"
+  },
+  {
+   "path": "skills/workflow-engine/references/verbs.md",
+   "id": "p1",
+   "line": 21,
+   "cat": "shell",
+   "match": "`claude` or `copilot`; the freeze records the delegation of the host it names, e"
+  },
+  {
+   "path": "skills/workflow-engine/references/verbs.md",
+   "id": "p2",
+   "line": 29,
+   "cat": "shell",
+   "match": "` node running or waiting, any other node started and not ended, the node due wh"
+  },
+  {
+   "path": "skills/workflow-engine/references/verbs.md",
+   "id": "p3",
+   "line": 44,
+   "cat": "shell",
+   "match": "`claude` or `copilot`, the host the session runs on), optional `--state` (the ru"
+  },
+  {
+   "path": "skills/workflow-engine/references/verbs.md",
+   "id": "p4",
+   "line": 49,
+   "cat": "shell",
+   "match": "`open`) when it is, `stop_triage` (the approve triage the stopping question carr"
+  },
+  {
+   "path": "skills/workflow-engine/references/verbs.md",
+   "id": "p5",
+   "line": 65,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/workflow-engine/references/verbs.md",
+   "id": "p6",
+   "line": 128,
+   "cat": "shell",
+   "match": "` node that starts the child, exactly as `workflow.nodes` spells it; no state wr"
+  },
+  {
+   "path": "skills/workflow-engine/references/verbs.md",
+   "id": "p7",
+   "line": 192,
+   "cat": "shell",
+   "match": "`open` risk that names what was skipped and the"
+  },
+  {
+   "path": "skills/workflow-engine/references/gates.md",
+   "id": "p1",
+   "line": 87,
+   "cat": "shell",
+   "match": "`open` risk a later step settles (`references/node-summaries.md` § *What a risk "
+  },
+  {
+   "path": "skills/workflow-engine/references/gates.md",
+   "id": "p2",
+   "line": 88,
+   "cat": "shell",
+   "match": "`open` and `stop` risks become a revise's suggested notes**, so give each its"
+  },
+  {
+   "path": "skills/workflow-engine/references/gates.md",
+   "id": "p3",
+   "line": 92,
+   "cat": "shell",
+   "match": "`open` one names the"
+  },
+  {
+   "path": "skills/workflow-engine/references/gates.md",
+   "id": "p4",
+   "line": 105,
+   "cat": "shell",
+   "match": "`open` risk with its `change`, which the revise offers as a suggested note. It k"
+  },
+  {
+   "path": "skills/workflow-engine/references/gates.md",
+   "id": "p5",
+   "line": 127,
+   "cat": "shell",
+   "match": "`open`"
+  },
+  {
+   "path": "skills/workflow-engine/references/gates.md",
+   "id": "p6",
+   "line": 133,
+   "cat": "shell",
+   "match": "`open` risk naming the line (\"Not confirmed: <the"
+  },
+  {
+   "path": "skills/workflow-engine/references/gates.md",
+   "id": "p7",
+   "line": 137,
+   "cat": "shell",
+   "match": "`open`); write new items typed, which is the only"
+  },
+  {
+   "path": "skills/workflow-engine/references/gates.md",
+   "id": "p8",
+   "line": 255,
+   "cat": "shell",
+   "match": "`open` risks are left out. They were"
+  },
+  {
+   "path": "skills/workflow-engine/references/gates.md",
+   "id": "p9",
+   "line": 257,
+   "cat": "shell",
+   "match": "`open` and a later one tags `later` in the same words is"
+  },
+  {
+   "path": "skills/workflow-engine/references/gates.md",
+   "id": "p10",
+   "line": 300,
+   "cat": "shell",
+   "match": "`open` one with the `option` and `note` it named), and each option carrying its "
+  },
+  {
+   "path": "skills/workflow-engine/references/gates.md",
+   "id": "p11",
+   "line": 745,
+   "cat": "shell",
+   "match": "`node`, `request` and `asked_at`, its verdict"
+  },
+  {
+   "path": "skills/workflow-engine/references/gates.md",
+   "id": "p12",
+   "line": 955,
+   "cat": "shell",
+   "match": "` node that has started, whose child run would be adopted rather than run again;"
+  },
+  {
+   "path": "skills/workflow-engine/references/grammar.md",
+   "id": "p1",
+   "line": 202,
+   "cat": "shell",
+   "match": "` node always dispatches, each named as `agent:` names one or as a built-in agen"
+  },
+  {
+   "path": "skills/workflow-engine/references/grammar.md",
+   "id": "p2",
+   "line": 214,
+   "cat": "shell",
+   "match": "`claude` and `copilot`, and an agent"
+  },
+  {
+   "path": "skills/workflow-engine/references/grammar.md",
+   "id": "p3",
+   "line": 246,
+   "cat": "shell",
+   "match": "`claude` or `copilot`; only on a node that carries `dir:` |"
+  },
+  {
+   "path": "skills/workflow-engine/references/grammar.md",
+   "id": "p4",
+   "line": 734,
+   "cat": "shell",
+   "match": "`claude` or `copilot` |"
+  },
+  {
+   "path": "skills/workflow-engine/references/grammar.md",
+   "id": "p5",
+   "line": 786,
+   "cat": "shell",
+   "match": "`claude` or `copilot` cell or an entry's `model` is the"
+  },
+  {
+   "path": "skills/workflow-engine/references/grammar.md",
+   "id": "p6",
+   "line": 811,
+   "cat": "shell",
+   "match": "` node without `dir:` starts the named workflow as a child run. Only a workflow "
+  },
+  {
+   "path": "skills/workflow-engine/references/grammar.md",
+   "id": "p7",
+   "line": 908,
+   "cat": "shell",
+   "match": "`claude` cell or a pinned `model` that is not `haiku`, `sonnet`, `opus`, `fable`"
+  },
+  {
+   "path": "skills/workflow-engine/references/grammar.md",
+   "id": "p8",
+   "line": 910,
+   "cat": "shell",
+   "match": "`copilot` cell naming a model Copilot bills above one request, without `premium:"
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p1",
+   "line": 133,
+   "cat": "shell",
+   "match": "`open` risk"
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p2",
+   "line": 155,
+   "cat": "shell",
+   "match": "`open`, with"
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p3",
+   "line": 157,
+   "cat": "shell",
+   "match": "`open` risk's `option` that no checkpoint after"
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p4",
+   "line": 208,
+   "cat": "shell",
+   "match": "`claude` the"
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p5",
+   "line": 209,
+   "cat": "shell",
+   "match": "`copilot`"
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p6",
+   "line": 211,
+   "cat": "shell",
+   "match": "`copilot` the mode is always `inline`, with a one-line `reason`: Copilot runs"
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p7",
+   "line": 272,
+   "cat": "shell",
+   "match": "` node is a chain**, and its freeze under an absent or `terminal` driver is"
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p8",
+   "line": 330,
+   "cat": "shell",
+   "match": "` node — and is literal: `validate` refuses a `${…}` inside it."
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p9",
+   "line": 439,
+   "cat": "shell",
+   "match": "`node`, and `since` a measured UTC timestamp — with an optional `asked_by_sessio"
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p10",
+   "line": 453,
+   "cat": "shell",
+   "match": "` node while a step it follows holds a question with no choice yet, and once its"
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p11",
+   "line": 454,
+   "cat": "shell",
+   "match": "` node recorded for it. Nothing was written. Every reader that follows the link "
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p12",
+   "line": 465,
+   "cat": "shell",
+   "match": "`open`, `tradeoff`, `followup`, `stop`, `resolved` and `later`, or an `option` o"
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p13",
+   "line": 467,
+   "cat": "shell",
+   "match": "`open` risk naming the answer that could not be read, and continue the node. Nev"
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p14",
+   "line": 567,
+   "cat": "shell",
+   "match": "`open` risk still open, one line each — what is open and where to take"
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p15",
+   "line": 603,
+   "cat": "shell",
+   "match": "`claude` cell is an alias — `haiku`, `sonnet`, `opus`, `fable` — and a `copilot`"
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p16",
+   "line": 647,
+   "cat": "shell",
+   "match": "`node`, or sends an `attempt`,"
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p17",
+   "line": 649,
+   "cat": "shell",
+   "match": "`node` and no"
+  },
+  {
+   "path": "skills/workflow-engine/references/writing-state.md",
+   "id": "p18",
+   "line": 705,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs draw-pages --sta"
+  },
+  {
+   "path": "skills/workflow-engine/references/in-node-questions.md",
+   "id": "p1",
+   "line": 185,
+   "cat": "shell",
+   "match": "`open` risks in `prior-context` and"
+  },
+  {
+   "path": "skills/workflow-engine/references/in-node-questions.md",
+   "id": "p2",
+   "line": 322,
+   "cat": "shell",
+   "match": "node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs area-brie"
+  },
+  {
+   "path": "skills/workflow-engine/references/in-node-questions.md",
+   "id": "p3",
+   "line": 333,
+   "cat": "shell",
+   "match": "node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs area-brie"
+  },
+  {
+   "path": "skills/workflow-engine/references/in-node-questions.md",
+   "id": "p4",
+   "line": 472,
+   "cat": "shell",
+   "match": "`open` risk"
+  },
+  {
+   "path": "skills/workflow-engine/references/in-node-questions.md",
+   "id": "p5",
+   "line": 498,
+   "cat": "shell",
+   "match": "`open` risks, or take what the policy's"
+  },
+  {
+   "path": "skills/workflow-engine/references/in-node-questions.md",
+   "id": "p6",
+   "line": 541,
+   "cat": "shell",
+   "match": "`open` risks with their `change`, the critical ones first; a finding"
+  },
+  {
+   "path": "skills/workflow-engine/references/in-node-questions.md",
+   "id": "p7",
+   "line": 560,
+   "cat": "shell",
+   "match": "` node carrying `dir:` — waits while its worker runs in the"
+  },
+  {
+   "path": "skills/workflow-engine/references/in-node-questions.md",
+   "id": "p8",
+   "line": 602,
+   "cat": "shell",
+   "match": "` node only when it carries `dir:` — exactly as *When a question"
+  },
+  {
+   "path": "skills/workflow-engine/references/in-node-questions.md",
+   "id": "p9",
+   "line": 703,
+   "cat": "shell",
+   "match": "`open` risk in the node's summary, which the next gate's More details shows |"
+  },
+  {
+   "path": "skills/workflow-engine/references/in-node-questions.md",
+   "id": "p10",
+   "line": 707,
+   "cat": "shell",
+   "match": "`open` risk for the gate, unless the policy classes it |"
+  },
+  {
+   "path": "skills/workflow-engine/references/in-node-questions.md",
+   "id": "p11",
+   "line": 708,
+   "cat": "shell",
+   "match": "`open` risk, the go-on choice is recorded as not taken, the summary recommends n"
+  },
+  {
+   "path": "skills/workflow-engine/references/in-node-questions.md",
+   "id": "p12",
+   "line": 710,
+   "cat": "shell",
+   "match": "`open` risk; the work is never accepted and never dispatched again unasked |"
+  },
+  {
+   "path": "skills/workflow-engine/references/in-node-questions.md",
+   "id": "p13",
+   "line": 874,
+   "cat": "shell",
+   "match": "`open` risk. Where it would be held, it is held with no choice taken,"
+  },
+  {
+   "path": "skills/workflow-engine/SKILL.md",
+   "id": "p1",
+   "line": 29,
+   "cat": "shell",
+   "match": "node <plugin root>/skills/workflow-engine/scripts/workflow.mjs write-state --sta"
+  },
+  {
+   "path": "skills/workflow-engine/SKILL.md",
+   "id": "p2",
+   "line": 30,
+   "cat": "shell",
+   "match": "node <plugin root>/skills/workflow-engine/scripts/workflow.mjs gate-request --st"
+  },
+  {
+   "path": "skills/workflow-engine/SKILL.md",
+   "id": "p3",
+   "line": 31,
+   "cat": "shell",
+   "match": "node <plugin root>/skills/workflow-engine/scripts/workflow.mjs gate-revise --sta"
+  },
+  {
+   "path": "skills/workflow-engine/SKILL.md",
+   "id": "p4",
+   "line": 118,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs <verb> [flags]`,"
+  },
+  {
+   "path": "skills/workflow-engine/SKILL.md",
+   "id": "p5",
+   "line": 149,
+   "cat": "shell",
+   "match": "node <plugin root>/skills/workflow-engine/scripts/workflow.mjs write-state --sta"
+  },
+  {
+   "path": "skills/workflow-engine/SKILL.md",
+   "id": "p6",
+   "line": 177,
+   "cat": "shell",
+   "match": "` node with nothing failed, is recorded `skipped`, which satisfies everything do"
+  },
+  {
+   "path": "skills/workflow-engine/SKILL.md",
+   "id": "p7",
+   "line": 242,
+   "cat": "shell",
+   "match": "node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at=\"r"
+  },
+  {
+   "path": "skills/workflow-engine/SKILL.md",
+   "id": "p8",
+   "line": 243,
+   "cat": "shell",
+   "match": "node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at=\"r"
+  },
+  {
+   "path": "skills/workflow-engine/SKILL.md",
+   "id": "p9",
+   "line": 251,
+   "cat": "shell",
+   "match": "`node` itself does not run, print it yourself. Either"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/migration.md",
+   "id": "p1",
+   "line": 107,
+   "cat": "shell",
+   "match": "`open`, its `change` the strongest other"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/migration.md",
+   "id": "p2",
+   "line": 174,
+   "cat": "shell",
+   "match": "`open` risk with its"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/migration.md",
+   "id": "p3",
+   "line": 225,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs sync-plan --plan"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/migration.md",
+   "id": "p4",
+   "line": 233,
+   "cat": "shell",
+   "match": "`open` risk with its `change`, and an item deferred on purpose as a"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/migration.md",
+   "id": "p5",
+   "line": 265,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs referenc"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/migration.md",
+   "id": "p6",
+   "line": 283,
+   "cat": "shell",
+   "match": "`open` risk with the fix as its `change`; a breaking change the"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/migration.md",
+   "id": "p7",
+   "line": 288,
+   "cat": "shell",
+   "match": "`open` risk naming it, and"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/migration.md",
+   "id": "p8",
+   "line": 300,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs referenc"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/migration.md",
+   "id": "p9",
+   "line": 348,
+   "cat": "shell",
+   "match": "`open` risk; a classed one"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/migration.md",
+   "id": "p10",
+   "line": 360,
+   "cat": "shell",
+   "match": "`open` risk in this"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/migration.md",
+   "id": "p11",
+   "line": 362,
+   "cat": "shell",
+   "match": "`open` risk and a"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/migration.md",
+   "id": "p12",
+   "line": 371,
+   "cat": "shell",
+   "match": "`open` risk, the go-on choice is recorded as not taken, the summary recommends n"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/migration.md",
+   "id": "p13",
+   "line": 434,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/standards-update/scripts/candidates.mjs queue"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/migration.md",
+   "id": "p14",
+   "line": 438,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/migration.md",
+   "id": "p15",
+   "line": 454,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/standards-update/scripts/candidates.mjs file "
+  },
+  {
+   "path": "skills/workflow-engine/workflows/migration.md",
+   "id": "p16",
+   "line": 461,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/standards-update/scripts/candidates.mjs merge"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p1",
+   "line": 112,
+   "cat": "shell",
+   "match": "`open` with its `change`. The"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p2",
+   "line": 187,
+   "cat": "shell",
+   "match": "`open` risk whose `change` says what"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p3",
+   "line": 213,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs finding-"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p4",
+   "line": 219,
+   "cat": "shell",
+   "match": "`open` risk; a classed one takes the"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p5",
+   "line": 274,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs sync-plan --plan"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p6",
+   "line": 281,
+   "cat": "shell",
+   "match": "`open` risk with its"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p7",
+   "line": 316,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs referenc"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p8",
+   "line": 335,
+   "cat": "shell",
+   "match": "`open` risk; a classed one takes the"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p9",
+   "line": 347,
+   "cat": "shell",
+   "match": "`open` risk in this"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p10",
+   "line": 349,
+   "cat": "shell",
+   "match": "`open` risk and a"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p11",
+   "line": 358,
+   "cat": "shell",
+   "match": "`open` risk, the go-on choice is recorded as not taken, the summary recommends n"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p12",
+   "line": 366,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs referenc"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p13",
+   "line": 371,
+   "cat": "shell",
+   "match": "`open` risk naming"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p14",
+   "line": 409,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/standards-update/scripts/candidates.mjs queue"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p15",
+   "line": 413,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p16",
+   "line": 429,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/standards-update/scripts/candidates.mjs file "
+  },
+  {
+   "path": "skills/workflow-engine/workflows/performance.md",
+   "id": "p17",
+   "line": 436,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/standards-update/scripts/candidates.mjs merge"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p1",
+   "line": 27,
+   "cat": "shell",
+   "match": "`open` risk naming each skipped file and the source path"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p2",
+   "line": 80,
+   "cat": "shell",
+   "match": "`git ls-files --error-unmatch <path>` exits `0` and it is not under a design loc"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p3",
+   "line": 104,
+   "cat": "shell",
+   "match": "`open` risk naming it and its"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p4",
+   "line": 127,
+   "cat": "shell",
+   "match": "`open` risk naming what was skipped and the source path, and"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p5",
+   "line": 212,
+   "cat": "shell",
+   "match": "`open` risk, its `change` naming the choice still to make, so it"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p6",
+   "line": 253,
+   "cat": "shell",
+   "match": "`open`, its `change`"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p7",
+   "line": 283,
+   "cat": "shell",
+   "match": "`open`, its `change`"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p8",
+   "line": 316,
+   "cat": "shell",
+   "match": "`open` risk,"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p9",
+   "line": 393,
+   "cat": "shell",
+   "match": "`open` risk."
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p10",
+   "line": 425,
+   "cat": "shell",
+   "match": "`open`, its `change` what"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p11",
+   "line": 428,
+   "cat": "shell",
+   "match": "`open`, its `change` what would follow either way. Each"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p12",
+   "line": 466,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs finding-"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p13",
+   "line": 472,
+   "cat": "shell",
+   "match": "`open` risk."
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p14",
+   "line": 524,
+   "cat": "shell",
+   "match": "`open` risk in this node's summary."
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p15",
+   "line": 557,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs sync-plan --plan"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p16",
+   "line": 587,
+   "cat": "shell",
+   "match": "`open`, its `change` the"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p17",
+   "line": 614,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs referenc"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p18",
+   "line": 646,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs referenc"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p19",
+   "line": 667,
+   "cat": "shell",
+   "match": "`open` risk."
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p20",
+   "line": 677,
+   "cat": "shell",
+   "match": "`open` risk, and the loop ends as the"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p21",
+   "line": 686,
+   "cat": "shell",
+   "match": "`open` risk, the go-on choice is recorded as not taken, the summary recommends n"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p22",
+   "line": 705,
+   "cat": "shell",
+   "match": "`open` risk naming the line (\"Not confirmed: <the line>\"); with any such"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p23",
+   "line": 712,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs referenc"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p24",
+   "line": 774,
+   "cat": "shell",
+   "match": "`open`, its `change` the fix it calls for; a"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p25",
+   "line": 823,
+   "cat": "shell",
+   "match": "`open`, its `change` what a second pass would add."
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p26",
+   "line": 862,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/standards-update/scripts/candidates.mjs queue"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p27",
+   "line": 866,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p28",
+   "line": 882,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/standards-update/scripts/candidates.mjs file "
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p29",
+   "line": 889,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/standards-update/scripts/candidates.mjs merge"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p30",
+   "line": 897,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/mockup-studio/scripts/turn.mjs ground-status --pack=<"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p31",
+   "line": 903,
+   "cat": "shell",
+   "match": "`open` risk naming the code and its"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p32",
+   "line": 906,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs scratch-"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p33",
+   "line": 923,
+   "cat": "shell",
+   "match": "`open`"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p34",
+   "line": 947,
+   "cat": "shell",
+   "match": "`gh pr view` first, and when a"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p35",
+   "line": 949,
+   "cat": "shell",
+   "match": "`gh pr create` against the default branch, its body"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p36",
+   "line": 954,
+   "cat": "shell",
+   "match": "`gh pr view` or"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/development.md",
+   "id": "p37",
+   "line": 955,
+   "cat": "shell",
+   "match": "`gh pr create`, and `prs` stays empty. A push or a pull request that is refused "
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p1",
+   "line": 63,
+   "cat": "shell",
+   "match": "`open` risk naming it; its contents are never guessed and no"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p2",
+   "line": 67,
+   "cat": "shell",
+   "match": "`open` risk naming what"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p3",
+   "line": 100,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs referenc"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p4",
+   "line": 140,
+   "cat": "shell",
+   "match": "`open` risk whose `change` is the answer that settles it, so `correct-scope`"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p5",
+   "line": 150,
+   "cat": "shell",
+   "match": "`open`. The"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p6",
+   "line": 243,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs area-bri"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p7",
+   "line": 312,
+   "cat": "shell",
+   "match": "`open` risk. The node entry adds `mockup_references`, the flat pages"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p8",
+   "line": 330,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs referenc"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p9",
+   "line": 396,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs area-bri"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p10",
+   "line": 407,
+   "cat": "shell",
+   "match": "`open` risk"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p11",
+   "line": 413,
+   "cat": "shell",
+   "match": "`open` risk, with `decision_areas`"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p12",
+   "line": 446,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs draw-pag"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p13",
+   "line": 472,
+   "cat": "shell",
+   "match": "`open` or"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p14",
+   "line": 535,
+   "cat": "shell",
+   "match": "`open` risk."
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p15",
+   "line": 537,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs draw-pag"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p16",
+   "line": 546,
+   "cat": "shell",
+   "match": "`open` risk"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p17",
+   "line": 587,
+   "cat": "shell",
+   "match": "`open` risk. The node entry adds"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p18",
+   "line": 647,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs referenc"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p19",
+   "line": 659,
+   "cat": "shell",
+   "match": "`open` risk naming it, with the `change` that"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p20",
+   "line": 662,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs draw-pages --sta"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/product-design.md",
+   "id": "p21",
+   "line": 689,
+   "cat": "shell",
+   "match": "`open` risk. `risks` holds only"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/research.md",
+   "id": "p1",
+   "line": 80,
+   "cat": "shell",
+   "match": "`open` risk in the milestone summary"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/research.md",
+   "id": "p2",
+   "line": 136,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs draw-pag"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/research.md",
+   "id": "p3",
+   "line": 151,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/orchestrator-framework/scripts/check-explaine"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/research.md",
+   "id": "p4",
+   "line": 160,
+   "cat": "shell",
+   "match": "`open` risk naming each finding, its change \"correct or remove each"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/research.md",
+   "id": "p5",
+   "line": 163,
+   "cat": "shell",
+   "match": "`open` risk \"the explainer was not checked\" and the reason;"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/research.md",
+   "id": "p6",
+   "line": 194,
+   "cat": "shell",
+   "match": "`open` when the"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/research.md",
+   "id": "p7",
+   "line": 259,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs area-bri"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/research.md",
+   "id": "p8",
+   "line": 325,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs area-bri"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/research.md",
+   "id": "p9",
+   "line": 340,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs scratch-"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/research.md",
+   "id": "p10",
+   "line": 348,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/research.md",
+   "id": "p11",
+   "line": 363,
+   "cat": "shell",
+   "match": "`open` risk \"the explainer does not show this step's"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/research.md",
+   "id": "p12",
+   "line": 396,
+   "cat": "shell",
+   "match": "`open` with the `change` that would settle it, a deferred idea worth its"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/research.md",
+   "id": "p13",
+   "line": 460,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs draw-pag"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/research.md",
+   "id": "p14",
+   "line": 464,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/research.md",
+   "id": "p15",
+   "line": 478,
+   "cat": "shell",
+   "match": "`open`"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/research.md",
+   "id": "p16",
+   "line": 523,
+   "cat": "shell",
+   "match": "`open`, with the `change` that answer would make; a"
+  },
+  {
+   "path": "skills/workflow-engine/workflows/mockup-studio.md",
+   "id": "p1",
+   "line": 64,
+   "cat": "shell",
+   "match": "`open`."
+  },
+  {
+   "path": "skills/workflow-engine/workflows/mockup-studio.md",
+   "id": "p2",
+   "line": 77,
+   "cat": "shell",
+   "match": "`git status --porcelain -- <grounding>`"
+  },
+  {
+   "path": "skills/mockup-studio/SKILL.md",
+   "id": "p1",
+   "line": 81,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at=\""
+  },
+  {
+   "path": "skills/mockup-studio/SKILL.md",
+   "id": "p2",
+   "line": 105,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/mockup-studio/scripts/turn.mjs ground-status --pack=<"
+  },
+  {
+   "path": "skills/mockup-studio/SKILL.md",
+   "id": "p3",
+   "line": 231,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs dispatch-model -"
+  },
+  {
+   "path": "skills/mockup-studio/SKILL.md",
+   "id": "p4",
+   "line": 272,
+   "cat": "url",
+   "match": "file://"
+  },
+  {
+   "path": "skills/mockup-studio/SKILL.md",
+   "id": "p5",
+   "line": 273,
+   "cat": "url",
+   "match": "file://"
+  },
+  {
+   "path": "skills/mockup-studio/SKILL.md",
+   "id": "p6",
+   "line": 288,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at=\""
+  },
+  {
+   "path": "skills/mockup-studio/SKILL.md",
+   "id": "p7",
+   "line": 341,
+   "cat": "url",
+   "match": "file://"
+  },
+  {
+   "path": "skills/mockup-studio/SKILL.md",
+   "id": "p8",
+   "line": 449,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs dispatch-model -"
+  },
+  {
+   "path": "skills/mockup-studio/SKILL.md",
+   "id": "p9",
+   "line": 471,
+   "cat": "shell",
+   "match": "`git status --porcelain -- <grounding>`,"
+  },
+  {
+   "path": "skills/mockup-studio/SKILL.md",
+   "id": "p10",
+   "line": 527,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at=\""
+  },
+  {
+   "path": "skills/mockup-studio/SKILL.md",
+   "id": "p11",
+   "line": 534,
+   "cat": "url",
+   "match": "file://"
+  },
+  {
+   "path": "skills/mockup-studio/references/grounding-pack.md",
+   "id": "p1",
+   "line": 251,
+   "cat": "shell",
+   "match": "`git status --porcelain -- <grounding>` still"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p1",
+   "line": 381,
+   "cat": "write",
+   "match": "unlinkSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p2",
+   "line": 438,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p3",
+   "line": 443,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p4",
+   "line": 495,
+   "cat": "link",
+   "match": "lstatSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p5",
+   "line": 507,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p6",
+   "line": 845,
+   "cat": "link",
+   "match": "lstatSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p7",
+   "line": 908,
+   "cat": "link",
+   "match": "realpathSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p8",
+   "line": 942,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p9",
+   "line": 945,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p10",
+   "line": 971,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p11",
+   "line": 978,
+   "cat": "write",
+   "match": "rmdirSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p12",
+   "line": 985,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p13",
+   "line": 989,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p14",
+   "line": 1039,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p15",
+   "line": 1073,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p16",
+   "line": 1076,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p17",
+   "line": 1078,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p18",
+   "line": 1092,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p19",
+   "line": 1188,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p20",
+   "line": 1235,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p21",
+   "line": 1247,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p22",
+   "line": 1248,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p23",
+   "line": 1269,
+   "cat": "link",
+   "match": "lstatSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p24",
+   "line": 1280,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p25",
+   "line": 1338,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p26",
+   "line": 1403,
+   "cat": "link",
+   "match": "lstatSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p27",
+   "line": 1414,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p28",
+   "line": 1482,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/turn.mjs",
+   "id": "p29",
+   "line": 1506,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/references/visual-companion.md",
+   "id": "p1",
+   "line": 17,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at=\""
+  },
+  {
+   "path": "skills/mockup-studio/references/visual-companion.md",
+   "id": "p2",
+   "line": 18,
+   "cat": "url",
+   "match": "file://"
+  },
+  {
+   "path": "skills/mockup-studio/references/visual-companion.md",
+   "id": "p3",
+   "line": 29,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/mockup-studio/server/index.mjs start --root=<folder>`"
+  },
+  {
+   "path": "skills/mockup-studio/references/visual-companion.md",
+   "id": "p4",
+   "line": 32,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/mockup-studio/server/index.mjs stop --root=<folder>` "
+  },
+  {
+   "path": "skills/mockup-studio/references/visual-companion.md",
+   "id": "p5",
+   "line": 38,
+   "cat": "url",
+   "match": "127.0.0.1"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+   "id": "p1",
+   "line": 22,
+   "cat": "process",
+   "match": "spawn"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+   "id": "p2",
+   "line": 34,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+   "id": "p3",
+   "line": 40,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+   "id": "p4",
+   "line": 65,
+   "cat": "process",
+   "match": "spawn"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+   "id": "p5",
+   "line": 69,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+   "id": "p6",
+   "line": 74,
+   "cat": "env",
+   "match": "tmpdir"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+   "id": "p7",
+   "line": 82,
+   "cat": "process",
+   "match": "spawnSync"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+   "id": "p8",
+   "line": 82,
+   "cat": "env",
+   "match": "tmpdir"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+   "id": "p9",
+   "line": 84,
+   "cat": "process",
+   "match": "process.kill"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+   "id": "p10",
+   "line": 92,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+   "id": "p11",
+   "line": 97,
+   "cat": "process",
+   "match": "spawn"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+   "id": "p12",
+   "line": 125,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/grounding.mjs",
+   "id": "p1",
+   "line": 41,
+   "cat": "process",
+   "match": "spawnSync"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/grounding.mjs",
+   "id": "p2",
+   "line": 81,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/grounding.mjs",
+   "id": "p3",
+   "line": 91,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/grounding.mjs",
+   "id": "p4",
+   "line": 126,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/grounding.mjs",
+   "id": "p5",
+   "line": 143,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/grounding.mjs",
+   "id": "p6",
+   "line": 155,
+   "cat": "link",
+   "match": "lstatSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/grounding.mjs",
+   "id": "p7",
+   "line": 163,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/grounding.mjs",
+   "id": "p8",
+   "line": 189,
+   "cat": "process",
+   "match": "spawnSync"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/grounding.mjs",
+   "id": "p9",
+   "line": 198,
+   "cat": "process",
+   "match": "spawnSync"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/versions.mjs",
+   "id": "p1",
+   "line": 56,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/versions.mjs",
+   "id": "p2",
+   "line": 63,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/versions.mjs",
+   "id": "p3",
+   "line": 88,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/versions.mjs",
+   "id": "p4",
+   "line": 99,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/versions.mjs",
+   "id": "p5",
+   "line": 193,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/references/turn-contract.md",
+   "id": "p1",
+   "line": 368,
+   "cat": "url",
+   "match": "file://"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/frames.mjs",
+   "id": "p1",
+   "line": 9,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/frames.mjs",
+   "id": "p2",
+   "line": 39,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/frames.mjs",
+   "id": "p3",
+   "line": 48,
+   "cat": "network",
+   "match": "XMLHttpRequest"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/frames.mjs",
+   "id": "p4",
+   "line": 66,
+   "cat": "dynamic",
+   "match": "'node:vm'"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/frames.mjs",
+   "id": "p5",
+   "line": 77,
+   "cat": "network",
+   "match": "XMLHttpRequest"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/frames.mjs",
+   "id": "p6",
+   "line": 132,
+   "cat": "link",
+   "match": "lstatSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/frames.mjs",
+   "id": "p7",
+   "line": 137,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/frames.mjs",
+   "id": "p8",
+   "line": 143,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/frames.mjs",
+   "id": "p9",
+   "line": 146,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/frames.mjs",
+   "id": "p10",
+   "line": 195,
+   "cat": "dynamic",
+   "match": "vm.runInContext"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/frames.mjs",
+   "id": "p11",
+   "line": 252,
+   "cat": "dynamic",
+   "match": "vm.runInContext"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/frames.mjs",
+   "id": "p12",
+   "line": 271,
+   "cat": "dynamic",
+   "match": "vm.runInContext"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/frames.mjs",
+   "id": "p13",
+   "line": 277,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/frames.mjs",
+   "id": "p14",
+   "line": 300,
+   "cat": "dynamic",
+   "match": "vm.createContext"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/frames.mjs",
+   "id": "p15",
+   "line": 301,
+   "cat": "dynamic",
+   "match": "vm.runInContext"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/captures.mjs",
+   "id": "p1",
+   "line": 104,
+   "cat": "link",
+   "match": "lstatSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/captures.mjs",
+   "id": "p2",
+   "line": 126,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/captures.mjs",
+   "id": "p3",
+   "line": 150,
+   "cat": "write",
+   "match": "copyFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/captures.mjs",
+   "id": "p4",
+   "line": 181,
+   "cat": "write",
+   "match": "openSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/captures.mjs",
+   "id": "p5",
+   "line": 183,
+   "cat": "parse",
+   "match": "readSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/captures.mjs",
+   "id": "p6",
+   "line": 211,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/captures.mjs",
+   "id": "p7",
+   "line": 219,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/captures.mjs",
+   "id": "p8",
+   "line": 247,
+   "cat": "write",
+   "match": "unlinkSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/render.mjs",
+   "id": "p1",
+   "line": 50,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/render.mjs",
+   "id": "p2",
+   "line": 117,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/viewer-data.mjs",
+   "id": "p1",
+   "line": 39,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/viewer-data.mjs",
+   "id": "p2",
+   "line": 49,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/viewer-data.mjs",
+   "id": "p3",
+   "line": 106,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/written-scope.mjs",
+   "id": "p1",
+   "line": 60,
+   "cat": "hidden",
+   "match": "U+FEFF invisible"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p1",
+   "line": 19,
+   "cat": "url",
+   "match": "127.0.0.1"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p2",
+   "line": 50,
+   "cat": "url",
+   "match": "127.0.0.1"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p3",
+   "line": 50,
+   "cat": "url",
+   "match": "localhost"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p4",
+   "line": 68,
+   "cat": "network",
+   "match": "'node:http'"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p5",
+   "line": 70,
+   "cat": "process",
+   "match": "spawn"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p6",
+   "line": 79,
+   "cat": "url",
+   "match": "127.0.0.1"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p7",
+   "line": 137,
+   "cat": "link",
+   "match": "realpathSync("
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p8",
+   "line": 148,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p9",
+   "line": 158,
+   "cat": "process",
+   "match": "process.kill"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p10",
+   "line": 168,
+   "cat": "network",
+   "match": "http.get"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p11",
+   "line": 174,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p12",
+   "line": 195,
+   "cat": "url",
+   "match": "http://${HOST}:${port}/"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p13",
+   "line": 204,
+   "cat": "process",
+   "match": "spawn"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p14",
+   "line": 237,
+   "cat": "link",
+   "match": "realpathSync("
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p15",
+   "line": 246,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p16",
+   "line": 250,
+   "cat": "process",
+   "match": "process.kill"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p17",
+   "line": 258,
+   "cat": "process",
+   "match": "process.kill"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p18",
+   "line": 263,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p19",
+   "line": 293,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p20",
+   "line": 302,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p21",
+   "line": 319,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p22",
+   "line": 353,
+   "cat": "link",
+   "match": "realpathSync("
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p23",
+   "line": 361,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p24",
+   "line": 368,
+   "cat": "link",
+   "match": "realpathSync("
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p25",
+   "line": 382,
+   "cat": "link",
+   "match": "realpathSync("
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p26",
+   "line": 405,
+   "cat": "env",
+   "match": "process.env"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p27",
+   "line": 413,
+   "cat": "write",
+   "match": "rmSync("
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p28",
+   "line": 421,
+   "cat": "network",
+   "match": "createServer"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p29",
+   "line": 424,
+   "cat": "url",
+   "match": "localhost"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p30",
+   "line": 425,
+   "cat": "url",
+   "match": "127.0.0.1"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p31",
+   "line": 425,
+   "cat": "url",
+   "match": "localhost"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "id": "p32",
+   "line": 478,
+   "cat": "network",
+   "match": ".listen("
+  },
+  {
+   "path": "skills/orchestrator-framework/assets/dashboard.html",
+   "id": "p1",
+   "line": 459,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/orchestrator-framework/assets/dashboard.js",
+   "id": "p1",
+   "line": 352,
+   "cat": "html-sink",
+   "match": ".src ="
+  },
+  {
+   "path": "skills/orchestrator-framework/assets/dashboard.js",
+   "id": "p2",
+   "line": 1076,
+   "cat": "html-sink",
+   "match": "innerHTML"
+  },
+  {
+   "path": "skills/orchestrator-framework/assets/dashboard.js",
+   "id": "p3",
+   "line": 1112,
+   "cat": "html-sink",
+   "match": ".src ="
+  },
+  {
+   "path": "skills/orchestrator-framework/assets/family.js",
+   "id": "p1",
+   "line": 351,
+   "cat": "html-sink",
+   "match": ".src ="
+  },
+  {
+   "path": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+   "id": "p1",
+   "line": 15,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+   "id": "p2",
+   "line": 67,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+   "id": "p3",
+   "line": 193,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+   "id": "p4",
+   "line": 279,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+   "id": "p5",
+   "line": 452,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+   "id": "p6",
+   "line": 460,
+   "cat": "link",
+   "match": "realpathSync("
+  },
+  {
+   "path": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+   "id": "p7",
+   "line": 468,
+   "cat": "link",
+   "match": "realpath("
+  },
+  {
+   "path": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+   "id": "p8",
+   "line": 473,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+   "id": "p9",
+   "line": 507,
+   "cat": "link",
+   "match": "realpath("
+  },
+  {
+   "path": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+   "id": "p10",
+   "line": 519,
+   "cat": "link",
+   "match": "realpath("
+  },
+  {
+   "path": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+   "id": "p11",
+   "line": 580,
+   "cat": "html-sink",
+   "match": "<script"
+  },
+  {
+   "path": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+   "id": "p12",
+   "line": 624,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+   "id": "p13",
+   "line": 668,
+   "cat": "link",
+   "match": "link ("
+  },
+  {
+   "path": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+   "id": "p14",
+   "line": 712,
+   "cat": "link",
+   "match": "realpath("
+  },
+  {
+   "path": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+   "id": "p15",
+   "line": 717,
+   "cat": "link",
+   "match": "realpath("
+  },
+  {
+   "path": "skills/orchestrator-framework/references/browser-tools.md",
+   "id": "p1",
+   "line": 29,
+   "cat": "shell",
+   "match": "`npx --no-install playwright cli --help` runs | Shell calls with compact output."
+  },
+  {
+   "path": "skills/orchestrator-framework/references/browser-tools.md",
+   "id": "p2",
+   "line": 42,
+   "cat": "shell",
+   "match": "`open`) is closed with `close` before the step returns, when the step fails"
+  },
+  {
+   "path": "skills/orchestrator-framework/references/browser-tools.md",
+   "id": "p3",
+   "line": 53,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "skills/orchestrator-framework/references/browser-tools.md",
+   "id": "p4",
+   "line": 55,
+   "cat": "shell",
+   "match": "`open` call (setting it on every call does no"
+  },
+  {
+   "path": "skills/orchestrator-framework/references/browser-tools.md",
+   "id": "p5",
+   "line": 80,
+   "cat": "url",
+   "match": "file://"
+  },
+  {
+   "path": "skills/orchestrator-framework/references/html-report-style.md",
+   "id": "p1",
+   "line": 22,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs draw-pages --fil"
+  },
+  {
+   "path": "skills/orchestrator-framework/references/html-report-style.md",
+   "id": "p2",
+   "line": 57,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/orchestrator-framework/scripts/check-explainer.mjs --"
+  },
+  {
+   "path": "skills/orchestrator-framework/references/orchestrator-creation-checklist.md",
+   "id": "p1",
+   "line": 21,
+   "cat": "shell",
+   "match": "`make validate` passes"
+  },
+  {
+   "path": "skills/orchestrator-framework/references/orchestrator-creation-checklist.md",
+   "id": "p2",
+   "line": 31,
+   "cat": "shell",
+   "match": "`make diagram` regenerates `<name>.mmd`; `make validate` fails on a stale one"
+  },
+  {
+   "path": "skills/orchestrator-framework/references/orchestrator-patterns.md",
+   "id": "p1",
+   "line": 53,
+   "cat": "shell",
+   "match": "`open` risk whose `change` is the part after the arrow, and a revise at the gate"
+  },
+  {
+   "path": "skills/orchestrator-framework/references/started-processes.md",
+   "id": "p1",
+   "line": 17,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "skills/orchestrator-framework/references/started-processes.md",
+   "id": "p2",
+   "line": 30,
+   "cat": "shell",
+   "match": "`kill <pid>`; on Windows `taskkill /PID <pid> /T`), the"
+  },
+  {
+   "path": "skills/orchestrator-framework/references/started-processes.md",
+   "id": "p3",
+   "line": 32,
+   "cat": "shell",
+   "match": "`pkill`, `killall` or \"whatever listens on that port\" ends"
+  },
+  {
+   "path": "skills/orchestrator-framework/references/started-processes.md",
+   "id": "p4",
+   "line": 41,
+   "cat": "shell",
+   "match": "`kill`, `taskkill` and a tool's own `stop`"
+  },
+  {
+   "path": "skills/orchestrator-framework/references/started-processes.md",
+   "id": "p5",
+   "line": 42,
+   "cat": "shell",
+   "match": "`rm -rf`: a stop is a command of its own, never chained"
+  },
+  {
+   "path": "skills/docs-manager/SKILL.md",
+   "id": "p1",
+   "line": 93,
+   "cat": "shell",
+   "match": "`node <scripts folder>/standards.mjs copy --chosen=\"<the selected folders, comma"
+  },
+  {
+   "path": "skills/docs-manager/SKILL.md",
+   "id": "p2",
+   "line": 128,
+   "cat": "shell",
+   "match": "`node <check path>`). Its failures name the work: `unindexed-file` is a new docu"
+  },
+  {
+   "path": "skills/docs-manager/SKILL.md",
+   "id": "p3",
+   "line": 129,
+   "cat": "shell",
+   "match": "`git log -1` names for INDEX.md, `git diff --name-only` from it, and `git status"
+  },
+  {
+   "path": "skills/docs-manager/SKILL.md",
+   "id": "p4",
+   "line": 135,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "skills/docs-manager/SKILL.md",
+   "id": "p5",
+   "line": 226,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at=\""
+  },
+  {
+   "path": "skills/docs-manager/references/standard-candidates.md",
+   "id": "p1",
+   "line": 133,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/standards-update/scripts/candidates.mjs file --run=<t"
+  },
+  {
+   "path": "skills/docs-manager/references/standard-candidates.md",
+   "id": "p2",
+   "line": 198,
+   "cat": "shell",
+   "match": "`open`, `applied`,"
+  },
+  {
+   "path": "skills/docs-manager/references/standard-candidates.md",
+   "id": "p3",
+   "line": 274,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/standards-update/scripts/candidates.mjs queue` prints"
+  },
+  {
+   "path": "skills/docs-manager/references/standard-candidates.md",
+   "id": "p4",
+   "line": 344,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/standards-update/scripts/candidates.mjs close --run=<"
+  },
+  {
+   "path": "skills/standards-discover/SKILL.md",
+   "id": "p1",
+   "line": 17,
+   "cat": "shell",
+   "match": "`node -e` script — so it reads the same in bash, PowerShell and cmd.exe. Nothing"
+  },
+  {
+   "path": "skills/standards-discover/SKILL.md",
+   "id": "p2",
+   "line": 68,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/docs-manager/scripts/standards.mjs groups` from the p"
+  },
+  {
+   "path": "skills/standards-discover/SKILL.md",
+   "id": "p3",
+   "line": 70,
+   "cat": "shell",
+   "match": "`node <base directory>/scripts/external-sources.mjs` from the project root (this"
+  },
+  {
+   "path": "skills/standards-discover/SKILL.md",
+   "id": "p4",
+   "line": 81,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "skills/standards-discover/SKILL.md",
+   "id": "p5",
+   "line": 104,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/standards-discover/SKILL.md",
+   "id": "p6",
+   "line": 108,
+   "cat": "shell",
+   "match": "`node <checker> <file>` — one command per file — and read each one that passes u"
+  },
+  {
+   "path": "skills/standards-discover/SKILL.md",
+   "id": "p7",
+   "line": 116,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at=\""
+  },
+  {
+   "path": "skills/standards-discover/SKILL.md",
+   "id": "p8",
+   "line": 159,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/standards-discover/SKILL.md",
+   "id": "p9",
+   "line": 168,
+   "cat": "shell",
+   "match": "`gh`, `gh` not signed in, no remote, nothing external to read"
+  },
+  {
+   "path": "skills/standards-update/SKILL.md",
+   "id": "p1",
+   "line": 30,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/standards-update/SKILL.md",
+   "id": "p2",
+   "line": 72,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/standards-update/SKILL.md",
+   "id": "p3",
+   "line": 87,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/standards-update/SKILL.md",
+   "id": "p4",
+   "line": 91,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/docs-manager/scripts/standards.mjs built-in candidate"
+  },
+  {
+   "path": "skills/standards-update/SKILL.md",
+   "id": "p5",
+   "line": 104,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --fo"
+  },
+  {
+   "path": "skills/standards-update/SKILL.md",
+   "id": "p6",
+   "line": 135,
+   "cat": "shell",
+   "match": "`python3 -c`, `node -e`, a `<<` here-document): the host flags such a command as"
+  },
+  {
+   "path": "skills/standards-update/SKILL.md",
+   "id": "p7",
+   "line": 234,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/standards-update/SKILL.md",
+   "id": "p8",
+   "line": 258,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/standards-update/scripts/candidates.mjs show --run=<t"
+  },
+  {
+   "path": "skills/standards-update/SKILL.md",
+   "id": "p9",
+   "line": 259,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/standards-update/scripts/candidates.mjs queue`), by h"
+  },
+  {
+   "path": "skills/standards-update/SKILL.md",
+   "id": "p10",
+   "line": 261,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/standards-update/scripts/candidates.mjs dismiss --id="
+  },
+  {
+   "path": "skills/standards-update/SKILL.md",
+   "id": "p11",
+   "line": 262,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/standards-update/scripts/candidates.mjs applied --id="
+  },
+  {
+   "path": "skills/docs-manager/docs/standards/infra/infrastructure.md",
+   "id": "p1",
+   "line": 4,
+   "cat": "url",
+   "match": "0.0.0.0"
+  },
+  {
+   "path": "skills/docs-manager/scripts/docs-check.mjs",
+   "id": "p1",
+   "line": 115,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/docs-check.mjs",
+   "id": "p2",
+   "line": 257,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/docs-check.mjs",
+   "id": "p3",
+   "line": 288,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/docs-check.mjs",
+   "id": "p4",
+   "line": 288,
+   "cat": "hidden",
+   "match": "U+FEFF invisible"
+  },
+  {
+   "path": "skills/standards-discover/references/config-analyzer-prompt.md",
+   "id": "p1",
+   "line": 21,
+   "cat": "shell",
+   "match": "`npm run lint`, `prettier --check .`, `ruff check` — taken from `package.json` s"
+  },
+  {
+   "path": "skills/standards-discover/references/external-analyzer-prompt.md",
+   "id": "p1",
+   "line": 13,
+   "cat": "shell",
+   "match": "`gh` yourself."
+  },
+  {
+   "path": "skills/standards-discover/references/external-analyzer-prompt.md",
+   "id": "p2",
+   "line": 16,
+   "cat": "shell",
+   "match": "`gh pr list --state merged --limit [pr_count] --json number,title`"
+  },
+  {
+   "path": "skills/standards-discover/references/external-analyzer-prompt.md",
+   "id": "p3",
+   "line": 21,
+   "cat": "shell",
+   "match": "`gh` call fails anyway: skip PR analysis, run no `gh` command, write `github_ava"
+  },
+  {
+   "path": "skills/standards-discover/scripts/check-findings.mjs",
+   "id": "p1",
+   "line": 64,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/standards-discover/scripts/check-findings.mjs",
+   "id": "p2",
+   "line": 69,
+   "cat": "hidden",
+   "match": "U+FEFF invisible"
+  },
+  {
+   "path": "skills/standards-discover/scripts/external-sources.mjs",
+   "id": "p1",
+   "line": 29,
+   "cat": "process",
+   "match": "spawnSync"
+  },
+  {
+   "path": "skills/standards-discover/scripts/external-sources.mjs",
+   "id": "p2",
+   "line": 43,
+   "cat": "process",
+   "match": "spawnSync"
+  },
+  {
+   "path": "skills/standards-discover/scripts/external-sources.mjs",
+   "id": "p3",
+   "line": 79,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/standards-discover/scripts/external-sources.mjs",
+   "id": "p4",
+   "line": 92,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p1",
+   "line": 270,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p2",
+   "line": 480,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p3",
+   "line": 502,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p4",
+   "line": 561,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p5",
+   "line": 562,
+   "cat": "write",
+   "match": "chmodSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p6",
+   "line": 573,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p7",
+   "line": 581,
+   "cat": "write",
+   "match": "chmodSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p8",
+   "line": 582,
+   "cat": "write",
+   "match": "copyFileSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p9",
+   "line": 583,
+   "cat": "write",
+   "match": "chmodSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p10",
+   "line": 597,
+   "cat": "link",
+   "match": "realpathSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p11",
+   "line": 632,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p12",
+   "line": 654,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p13",
+   "line": 696,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p14",
+   "line": 709,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p15",
+   "line": 1020,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p16",
+   "line": 1048,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p17",
+   "line": 1118,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p18",
+   "line": 1132,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/docs-manager/scripts/standards.mjs",
+   "id": "p19",
+   "line": 1133,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "skills/init/SKILL.md",
+   "id": "p1",
+   "line": 49,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/init/SKILL.md",
+   "id": "p2",
+   "line": 88,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/docs-manager/scripts/standards.mjs groups`, the plugi"
+  },
+  {
+   "path": "skills/init/SKILL.md",
+   "id": "p3",
+   "line": 118,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/init/SKILL.md",
+   "id": "p4",
+   "line": 198,
+   "cat": "shell",
+   "match": "`git ls-files` lists outside `.maister/`; outside one, every file under the proj"
+  },
+  {
+   "path": "skills/init/SKILL.md",
+   "id": "p5",
+   "line": 218,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs project-profile "
+  },
+  {
+   "path": "skills/init/SKILL.md",
+   "id": "p6",
+   "line": 226,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference`, the "
+  },
+  {
+   "path": "skills/init/SKILL.md",
+   "id": "p7",
+   "line": 243,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/init/SKILL.md",
+   "id": "p8",
+   "line": 290,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs validate --defin"
+  },
+  {
+   "path": "skills/init/SKILL.md",
+   "id": "p9",
+   "line": 293,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/docs-manager/scripts/standards.mjs groups` from the p"
+  },
+  {
+   "path": "skills/init/SKILL.md",
+   "id": "p10",
+   "line": 317,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs project-profile "
+  },
+  {
+   "path": "skills/standards-update/scripts/candidates.mjs",
+   "id": "p1",
+   "line": 204,
+   "cat": "parse",
+   "match": "JSON.parse"
+  },
+  {
+   "path": "skills/standards-update/scripts/candidates.mjs",
+   "id": "p2",
+   "line": 210,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "skills/standards-update/scripts/candidates.mjs",
+   "id": "p3",
+   "line": 211,
+   "cat": "write",
+   "match": "renameSync("
+  },
+  {
+   "path": "skills/standards-update/scripts/candidates.mjs",
+   "id": "p4",
+   "line": 292,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/standards-update/scripts/candidates.mjs",
+   "id": "p5",
+   "line": 333,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": "skills/standards-update/scripts/candidates.mjs",
+   "id": "p6",
+   "line": 335,
+   "cat": "write",
+   "match": "writeFileSync("
+  },
+  {
+   "path": "skills/standards-update/scripts/candidates.mjs",
+   "id": "p7",
+   "line": 404,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/standards-update/scripts/candidates.mjs",
+   "id": "p8",
+   "line": 406,
+   "cat": "parse",
+   "match": "readdirSync("
+  },
+  {
+   "path": "skills/standards-update/scripts/candidates.mjs",
+   "id": "p9",
+   "line": 832,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/standards-update/scripts/candidates.mjs",
+   "id": "p10",
+   "line": 859,
+   "cat": "parse",
+   "match": "readFileSync("
+  },
+  {
+   "path": "skills/standards-update/scripts/candidates.mjs",
+   "id": "p11",
+   "line": 1081,
+   "cat": "write",
+   "match": "mkdirSync("
+  },
+  {
+   "path": ".claude-plugin/plugin.json",
+   "id": "p1",
+   "line": 11,
+   "cat": "url",
+   "match": "https://github.com/SkillPanel/maister"
+  },
+  {
+   "path": ".claude-plugin/plugin.json",
+   "id": "p2",
+   "line": 12,
+   "cat": "url",
+   "match": "https://github.com/SkillPanel/maister"
+  },
+  {
+   "path": "LICENSE",
+   "id": "p1",
+   "line": 3,
+   "cat": "url",
+   "match": "SkillPanel.com"
+  },
+  {
+   "path": "README.md",
+   "id": "p1",
+   "line": 73,
+   "cat": "url",
+   "match": "https://github.com/SkillPanel/maister"
+  },
+  {
+   "path": "commands/reviews-code-risk.md",
+   "id": "p1",
+   "line": 15,
+   "cat": "shell",
+   "match": "`git status --short` and the newest folder under `.maister/tasks/`, nothing more"
+  },
+  {
+   "path": "commands/reviews-code-risk.md",
+   "id": "p2",
+   "line": 19,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "commands/reviews-simplicity.md",
+   "id": "p1",
+   "line": 15,
+   "cat": "shell",
+   "match": "`git status --short` and the newest folder under `.maister/tasks/`, nothing more"
+  },
+  {
+   "path": "commands/reviews-simplicity.md",
+   "id": "p2",
+   "line": 19,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "commands/reviews-spec-audit.md",
+   "id": "p1",
+   "line": 29,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "commands/reviews-spec-audit.md",
+   "id": "p2",
+   "line": 75,
+   "cat": "hidden",
+   "match": "U+FE0F variation selector"
+  },
+  {
+   "path": "commands/reviews-spec.md",
+   "id": "p1",
+   "line": 15,
+   "cat": "shell",
+   "match": "`git status --short` and the newest folder under `.maister/tasks/`, nothing more"
+  },
+  {
+   "path": "commands/reviews-spec.md",
+   "id": "p2",
+   "line": 21,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/codebase-analyzer/SKILL.md",
+   "id": "p1",
+   "line": 81,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference`, the "
+  },
+  {
+   "path": "skills/codebase-analyzer/SKILL.md",
+   "id": "p2",
+   "line": 97,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/codebase-analyzer/SKILL.md",
+   "id": "p3",
+   "line": 112,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/implementation-plan-executor/SKILL.md",
+   "id": "p1",
+   "line": 18,
+   "cat": "shell",
+   "match": "`node`** — the node running the waves: the invoking node, `implementation` by de"
+  },
+  {
+   "path": "skills/implementation-plan-executor/SKILL.md",
+   "id": "p2",
+   "line": 35,
+   "cat": "shell",
+   "match": "node <plugin root>/skills/workflow-engine/scripts/workflow.mjs runner-step --sta"
+  },
+  {
+   "path": "skills/implementation-plan-executor/SKILL.md",
+   "id": "p3",
+   "line": 52,
+   "cat": "shell",
+   "match": "`node`, `plugin_root` (the absolute path above), and"
+  },
+  {
+   "path": "skills/implementation-plan-executor/SKILL.md",
+   "id": "p4",
+   "line": 98,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at=\""
+  },
+  {
+   "path": "skills/product-design/references/delivery-scope.md",
+   "id": "p1",
+   "line": 98,
+   "cat": "shell",
+   "match": "`open` risk naming it, and the"
+  },
+  {
+   "path": "skills/quick-bugfix/SKILL.md",
+   "id": "p1",
+   "line": 50,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference` and o"
+  },
+  {
+   "path": "skills/quick-dev/SKILL.md",
+   "id": "p1",
+   "line": 17,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference` and o"
+  },
+  {
+   "path": "skills/quick-plan/SKILL.md",
+   "id": "p1",
+   "line": 17,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference` and o"
+  },
+  {
+   "path": "commands/work.md",
+   "id": "p1",
+   "line": 25,
+   "cat": "url",
+   "match": "https://github.com/owner/repo/issues/456"
+  },
+  {
+   "path": "commands/work.md",
+   "id": "p2",
+   "line": 26,
+   "cat": "url",
+   "match": "https://company.atlassian.net/browse/PROJ-456"
+  },
+  {
+   "path": "commands/work.md",
+   "id": "p3",
+   "line": 27,
+   "cat": "url",
+   "match": "https://dev.azure.com/org/project/_workitems/edit/123"
+  },
+  {
+   "path": "commands/work.md",
+   "id": "p4",
+   "line": 163,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/implementation-verifier/SKILL.md",
+   "id": "p1",
+   "line": 19,
+   "cat": "shell",
+   "match": "`node`** — the node running the loop: the invoking node, `verification` by defau"
+  },
+  {
+   "path": "skills/implementation-verifier/SKILL.md",
+   "id": "p2",
+   "line": 42,
+   "cat": "shell",
+   "match": "node <plugin root>/skills/workflow-engine/scripts/workflow.mjs runner-step --sta"
+  },
+  {
+   "path": "skills/implementation-verifier/SKILL.md",
+   "id": "p3",
+   "line": 59,
+   "cat": "shell",
+   "match": "`node`, `plugin_root` (the absolute path above), `fixes`,"
+  },
+  {
+   "path": "skills/implementation-verifier/SKILL.md",
+   "id": "p4",
+   "line": 75,
+   "cat": "shell",
+   "match": "`open` counts and `kind` (`budget` means"
+  },
+  {
+   "path": "skills/implementation-verifier/SKILL.md",
+   "id": "p5",
+   "line": 116,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at=\""
+  },
+  {
+   "path": "skills/implementation-verifier/SKILL.md",
+   "id": "p6",
+   "line": 136,
+   "cat": "shell",
+   "match": "`node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at=\""
+  },
+  {
+   "path": "skills/implementation-verifier/references/review-findings.md",
+   "id": "p1",
+   "line": 32,
+   "cat": "shell",
+   "match": "`git diff <base>` does not"
+  },
+  {
+   "path": "skills/implementation-verifier/references/review-findings.md",
+   "id": "p2",
+   "line": 56,
+   "cat": "shell",
+   "match": "`git diff <base> -- <path>`), the files as they are now, the base version,"
+  },
+  {
+   "path": "skills/implementation-verifier/references/review-findings.md",
+   "id": "p3",
+   "line": 179,
+   "cat": "shell",
+   "match": "`npm link` symlink, a path"
+  },
+  {
+   "path": "skills/implementation-verifier/references/review-findings.md",
+   "id": "p4",
+   "line": 197,
+   "cat": "shell",
+   "match": "`git diff <from> <to> -- <file>`);"
+  },
+  {
+   "path": "skills/product-design/references/interaction-patterns.md",
+   "id": "p1",
+   "line": 130,
+   "cat": "shell",
+   "match": "`open` risk whose `change` names a likely correction, which the gate offers as a"
+  },
+  {
+   "path": "skills/quick-design/SKILL.md",
+   "id": "p1",
+   "line": 104,
+   "cat": "shell",
+   "match": "`node -e \"process.stdout.write(require('node:crypto').createHash('sha256').updat"
+  },
+  {
+   "path": "skills/research/references/research-methodologies.md",
+   "id": "p1",
+   "line": 59,
+   "cat": "shell",
+   "match": "`find` through the shell: File pattern matching"
+  },
+  {
+   "path": "skills/research/references/research-methodologies.md",
+   "id": "p2",
+   "line": 88,
+   "cat": "shell",
+   "match": "`find` through the shell: Find requirement documents"
+  },
+  {
+   "path": "skills/run/SKILL.md",
+   "id": "p1",
+   "line": 62,
+   "cat": "shell",
+   "match": "node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs locate --"
+  },
+  {
+   "path": "skills/run/SKILL.md",
+   "id": "p2",
+   "line": 161,
+   "cat": "shell",
+   "match": "` node an overlay adds is found too. On exit `1`, the message is the"
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p1",
+   "line": 58,
+   "cat": "shell",
+   "match": "`git rev-parse -q --verify MERGE_HEAD`). With **no** merge in progress, also sto"
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p2",
+   "line": 60,
+   "cat": "shell",
+   "match": "`git diff --cached --quiet`) — name them;"
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p3",
+   "line": 69,
+   "cat": "shell",
+   "match": "`git fetch origin <branch>`). When the fetch fails, use the remote-tracking ref "
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p4",
+   "line": 74,
+   "cat": "shell",
+   "match": "`git for-each-ref --points-at MERGE_HEAD` lists it) the person may have meant to"
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p5",
+   "line": 81,
+   "cat": "shell",
+   "match": "`git merge-base --is-ancestor <base> HEAD`) or already contains the merged tip ("
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p6",
+   "line": 84,
+   "cat": "shell",
+   "match": "`git rev-list --first-parent --parents HEAD --not <merged tip>` prints, or HEAD "
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p7",
+   "line": 85,
+   "cat": "shell",
+   "match": "`git merge-base --is-ancestor <merged tip> <base>`; on an adopted merge the merg"
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p8",
+   "line": 92,
+   "cat": "shell",
+   "match": "`git merge-base --is-ancestor <merged tip> HEAD`) and no merge is in progress: s"
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p9",
+   "line": 97,
+   "cat": "shell",
+   "match": "git merge --no-ff --no-commit <merged ref>"
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p10",
+   "line": 100,
+   "cat": "shell",
+   "match": "`git rev-parse -q --verify MERGE_HEAD`), not by the exit status alone:"
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p11",
+   "line": 105,
+   "cat": "shell",
+   "match": "`git log` and `git diff $(git merge-base HEAD <merged ref>)..HEAD`). Stage each "
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p12",
+   "line": 113,
+   "cat": "shell",
+   "match": "`git merge --abort`\" — run it and stop. On an adopted merge the label reads \"Abo"
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p13",
+   "line": 125,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch"
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p14",
+   "line": 129,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs scratch-"
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p15",
+   "line": 131,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs review-b"
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p16",
+   "line": 144,
+   "cat": "shell",
+   "match": "git commit --no-edit"
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p17",
+   "line": 153,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs move-bas"
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "id": "p18",
+   "line": 169,
+   "cat": "shell",
+   "match": "`node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs update-b"
+  }
+ ]
+}

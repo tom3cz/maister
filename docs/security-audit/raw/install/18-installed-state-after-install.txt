@@ -1,0 +1,7 @@
+Recorded after step 13 (install from the local clone), from the throwaway configuration folder; paths shortened.
+installed_plugins.json: maister@maister-plugins, scope user, version 3.1.0,
+  installPath <scratch>/home/.claude/plugins/cache/maister-plugins/maister/3.1.0   (a copy exists under cache)
+  gitCommitSha 31c9b6ab2f7934ade0ac4b3d527b7454981e4eb2 (the clone's commit), entryDeclarations.relativeSource ./plugins/maister
+known_marketplaces.json: maister-plugins, source {source: directory, path: <scratch>/reviewed}, installLocation <scratch>/reviewed; no autoUpdate key
+`claude plugin list` (14-list.txt) says "Read from: <scratch>/reviewed/plugins/maister".
+`claude plugin update` (23-update.txt) says the plugin "is read from its folder ... nothing to update. Edits there take effect at the next session start or /reload-plugins."

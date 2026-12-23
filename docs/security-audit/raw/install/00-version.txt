@@ -1,0 +1,3 @@
+$ claude --version
+2.1.357 (Claude Code)
+exit 0

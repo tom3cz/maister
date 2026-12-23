@@ -1,0 +1,3 @@
+$ claude plugin marketplace remove maister-plugins
+✔ Successfully removed marketplace: maister-plugins
+exit 0

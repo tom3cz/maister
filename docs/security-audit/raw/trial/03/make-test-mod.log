@@ -1,0 +1,197 @@
+$ make test-mod
+Validating plugin manifest: /project/plugins/maister/.claude-plugin/plugin.json
+
+  ❯ types ./types/index.d.ts declares on $: nothing (no EngineInterface member)
+  ❯ types ./types/index.d.ts declares state: maister.panel, maister.run, maister.now, maister.rows, maister.banner, maister.last
+
+Validating hooks: /project/plugins/maister/hooks/hooks.json
+
+  ❯ ./display.mjs hooks: session.start, tool.call{tool=Bash}, tool.call{tool=Write}, tool.call{tool=AskUserQuestion}, ui.render{component=AskUserQuestion}, ui.render{component=AbovePrompt} (default matcher key: plugin), ui.render{component=ToolUse}, ui.render{component=ToolGroup}, ui.render{component=ToolResult}
+  ❯ ./display.mjs gating hook with .catch: tool.call{tool=Bash}
+  ❯ ./display.mjs gating hook with .catch: tool.call{tool=Write}
+  ❯ ./display.mjs gating hook with .catch: tool.call{tool=AskUserQuestion}
+  ❯ ./display.mjs calls: $.clock.every, $.clock.now (via tick), $.fs.exists (via readJson), $.fs.read (via readJson), $.session.id (via pointerOf), $.session.root (via pointerOf), $.session.surfaces (via drawnHere), $.state.get, $.state.set, $.ui.log (via logBanner), $.ui.resolve, $.ui.status (via afterShell, refresh)
+  ❯ ./display.mjs state writes: maister.banner, maister.last, maister.now, maister.panel, maister.rows, maister.run
+  ❯ ./display.mjs state reads: maister.banner, maister.last, maister.now, maister.panel, maister.rows, maister.run
+
+Provides:
+
+  ❯ modules: hooks/display.mjs
+  ❯ hooks: SessionStart compact command node ["${CLAUDE_PLUGIN_ROOT}/hooks/post-compact-reminder.mjs"]
+  ❯ hooks: SessionStart command node ["${CLAUDE_PLUGIN_ROOT}/hooks/skill-invocation-reminder.mjs"]
+  ❯ hooks: SessionStart command node ["${CLAUDE_PLUGIN_ROOT}/hooks/edition-check.mjs"]
+  ❯ hooks: PreToolUse Bash command node ["${CLAUDE_PLUGIN_ROOT}/hooks/block-destructive-commands.mjs"]
+  ❯ skills: maister:codebase-analyzer
+  ❯ skills: maister:development
+  ❯ skills: maister:docs-manager
+  ❯ skills: maister:implementation-plan-executor
+  ❯ skills: maister:implementation-verifier
+  ❯ skills: maister:init
+  ❯ skills: maister:migration
+  ❯ skills: maister:mockup-studio
+  ❯ skills: maister:orchestrator-framework
+  ❯ skills: maister:performance
+  ❯ skills: maister:product-design
+  ❯ skills: maister:quick-bugfix
+  ❯ skills: maister:quick-design
+  ❯ skills: maister:quick-dev
+  ❯ skills: maister:quick-plan
+  ❯ skills: maister:research
+  ❯ skills: maister:run
+  ❯ skills: maister:standards-discover
+  ❯ skills: maister:standards-update
+  ❯ skills: maister:update-branch
+  ❯ skills: maister:workflow-author
+  ❯ skills: maister:workflow-engine
+  ❯ commands: maister:reviews-code-risk
+  ❯ commands: maister:reviews-simplicity
+  ❯ commands: maister:reviews-spec
+  ❯ commands: maister:reviews-spec-audit
+  ❯ commands: maister:work
+  ❯ agents: maister:ascii-mockup-generator
+  ❯ agents: maister:bottleneck-analyzer
+  ❯ agents: maister:code-risk-review
+  ❯ agents: maister:codebase-analysis-reporter
+  ❯ agents: maister:docs-operator
+  ❯ agents: maister:e2e-test-verifier
+  ❯ agents: maister:explainer-writer
+  ❯ agents: maister:gap-analyzer
+  ❯ agents: maister:grounding-pack-builder
+  ❯ agents: maister:html-companion-writer
+  ❯ agents: maister:implementation-planner
+  ❯ agents: maister:implementation-runner
+  ❯ agents: maister:information-gatherer
+  ❯ agents: maister:project-analyzer
+  ❯ agents: maister:question-reader
+  ❯ agents: maister:research-planner
+  ❯ agents: maister:research-synthesizer
+  ❯ agents: maister:simplicity-review
+  ❯ agents: maister:solution-brainstormer
+  ❯ agents: maister:solution-designer
+  ❯ agents: maister:spec-auditor
+  ❯ agents: maister:spec-conformance-review
+  ❯ agents: maister:specification-creator
+  ❯ agents: maister:standards-scanner
+  ❯ agents: maister:task-classifier
+  ❯ agents: maister:task-group-implementer
+  ❯ agents: maister:test-suite-runner
+  ❯ agents: maister:user-docs-generator
+  ❯ agents: maister:verification-runner
+
+Hosts not read for: hooks (2), skills (22), commands (5)
+Hosts not declared: list what these parts reach under "network.hosts" in plugin.json
+
+Plugin directory checks for /project/plugins/maister. The plugin directory is the catalog that plugins are submitted to; this is a subset of what it runs.
+
+⚠ Found 1 plugin directory warning:
+
+  ❯ .claude-plugin/plugin.json icon: No icon (ICON_MISSING). No icon found in the plugin. The validator looked for `icon` in plugin.json and for a file at .claude-plugin/icon.png or .svg, assets/icon.png or .svg, or a similar path.
+    Fix: Add a square PNG to the plugin folder at .claude-plugin/icon.png, or a square JPEG at .claude-plugin/icon.jpg with `icon` in plugin.json set to it: 512 to 2048 px on each side, under 2 MB. SVG and WebP are not accepted. That file may become the listing icon only once: the first time the plugin is saved or submitted in the developer portal. Adding or changing it later does not change the icon.
+
+About these checks:
+
+  ❯ hooks/hooks.json names a hooks module (a code file listed under `modules`). The plugin directory has rules of its own for such code, and these checks apply none of them, so passing here does not mean the directory accepts the plugin. The developer portal's own validation applies those rules.
+
+These plugin directory checks do not change the result below.
+
+The directory also runs a safety scan and a policy review that this command does not.
+
+ℹ Advice (does not change the verdict):
+
+  ❯ /project/plugins/maister/README.md: This README has no line that installs "maister" from a marketplace. Add the install line, which works in one step on Claude Code 2.1.275 or later. Validate the folder that holds its marketplace.json to have <owner>/<repo> filled in, and the name its marketplace lists it under.
+      /plugin install maister --marketplace <owner>/<repo>
+
+✔ Validation passed
+Testing the mod in /tmp/check-make-test-mod/tmp.uq7wqvX1N8
+
+tests/display.test.ts:
+(pass) start card > draws in place of the freeze's row, with links to the dashboard and the task folder where they open [58.52ms]
+(pass) start card > draws under the row it does not replace when the freeze wrote a warning [30.14ms]
+(pass) start card > draws under a compound freeze's row, which it does not replace [35.14ms]
+(pass) start card > falls back to the banner's log lines, once, where no surface draws the card [34.16ms]
+(pass) start card > is not drawn once a later write has moved the run on, nor for an unrelated row [40.12ms]
+(pass) run band > draws the run, its links, the phase as dots and how long it has run, never the next checkpoint [42.82ms]
+(pass) run band > keeps a skipped phase in its place as a hollow dim dot, so the total holds [24.35ms]
+(pass) run band > times the phase under way from its own start, never the run's [26.29ms]
+(pass) run band > shows no clock while no phase is under way, though the run has a start [25.74ms]
+(pass) run band > never says how long anything will take [28.98ms]
+(pass) run band > yields while a survey holds the band [35.16ms]
+(pass) run band > keeps to one row when the band has one [28.14ms]
+(pass) run band > frames the band with no blank row of its own when the rows allow [35.24ms]
+(pass) run band > drops the frame as the rows shrink [30.96ms]
+(pass) run band > draws a phase's parts as a third line, a segment per part, when the rows allow [44.13ms]
+(pass) run band > folds the parts line away before anything else as the rows shrink [39.27ms]
+(pass) run band > draws no parts line for a run without parts or one that has ended [39.49ms]
+(pass) run band > an ended run draws no parts line even when the status carries one [24.80ms]
+(pass) run band > names how an ended run ended, with no dots and no clock [27.10ms]
+(pass) run band > draws nothing, and sets no status line, when this session drives no run [26.42ms]
+(pass) run band > a run another session last wrote draws from the resume check that points this session at it [35.71ms]
+(pass) run band > a refused resume check points at nothing, so nothing draws [25.19ms]
+(pass) run band > the status line stands in for it only where no surface draws the band [31.83ms]
+(pass) run band > the status line is the fallback on a surface without the band [29.10ms]
+(pass) gate panel > the panel is two lines with links: the checkpoint, what was decided and the risks, then the review files [55.58ms]
+(pass) gate panel > a run resumed at its gate draws the panel before the gate is answered [56.86ms]
+(pass) gate panel > names how many fixes the run applied beside the decisions [47.50ms]
+(pass) gate panel > draws no fixed count when the run fixed nothing [46.56ms]
+(pass) gate panel > draws a step title whole beside its checkpoint, however much of the row it takes [53.66ms]
+(pass) gate panel > names the review files without links where their URLs would take the panel past twelve rows [47.04ms]
+(pass) gate panel > links the review files that fit and names the rest [48.75ms]
+(pass) gate panel > marks open risks in amber, the checkpoint in the brand colour, and the review files as links [34.39ms]
+(pass) gate panel > draws no open risks dim [29.31ms]
+(pass) gate panel > draws the plain glance from a brief without parts [53.39ms]
+(pass) gate panel > draws nothing above a question that is not the gate's [40.60ms]
+(pass) gate panel > a question set's panel names the step and its place, then the first header and the count [43.85ms]
+(pass) gate panel > draws nothing when no gate brief is open [47.05ms]
+(pass) quiet bookkeeping > a clean state write draws as one line naming what it saved, the result unchanged for the model [33.81ms]
+(pass) quiet bookkeeping > a state write by here-string draws as the same one quiet line [25.10ms]
+(pass) quiet bookkeeping > a quiet line sits under the row's bullet, dim, as a tool result's line does [35.65ms]
+(pass) quiet bookkeeping > an empty write draws nothing [27.53ms]
+(pass) quiet bookkeeping > a repeat is dropped: the brief of the checkpoint a write already opened draws nothing [62.65ms]
+(pass) quiet bookkeeping > a write that opens a gate draws as the checkpoint it opened [26.28ms]
+(pass) quiet bookkeeping > a clean gate brief draws as the checkpoint it briefs [27.53ms]
+(pass) quiet bookkeeping > a clean question set brief draws as the questions it asks [26.81ms]
+(pass) quiet bookkeeping > a refusal is never collapsed [27.30ms]
+(pass) quiet bookkeeping > a write that landed with a warning draws in full [25.16ms]
+(pass) quiet bookkeeping > a write the files do not show landing draws in full [32.91ms]
+(pass) quiet bookkeeping > another command that moves the run on is not the engine's verb, and draws in full [24.74ms]
+(pass) quiet bookkeeping > a step brief that recorded its start draws as one line naming the step, the result unchanged for the model [27.05ms]
+(pass) quiet bookkeeping > a write and a step brief sent together each collapse, however close their stamps [32.93ms]
+(pass) quiet bookkeeping > a step brief after a write that leaves the stamp where the write put it draws in full [31.61ms]
+(pass) quiet bookkeeping > a step brief that recorded no start, the step already running, draws in full [23.66ms]
+(pass) quiet bookkeeping > a refused step brief draws in full, and one that warned does too [43.26ms]
+(pass) quiet bookkeeping > a verb this module has never named collapses by the same proof [25.66ms]
+(pass) quiet bookkeeping > a verb that moved the status and no step draws nothing [27.48ms]
+(pass) quiet bookkeeping > a checkpoint's brief, which starts nothing, collapses by the stamp it printed [29.39ms]
+(pass) quiet bookkeeping > the brief of a step the session then skips collapses, and so does the skip [34.61ms]
+(pass) quiet bookkeeping > two briefs of one node in one second each collapse, by their stamps to the millisecond [44.97ms]
+(pass) quiet bookkeeping > a brief whose stamp did not move, or that warned, draws in full [35.14ms]
+(pass) quiet bookkeeping > a read-only verb collapses on a clean exit, naming what it did [46.89ms]
+(pass) quiet bookkeeping > a read-only verb collapses before any run exists [22.15ms]
+(pass) quiet bookkeeping > a read-only verb with a word on stderr, or a non-zero exit, draws in full [41.03ms]
+(pass) quiet bookkeeping > a findings brief and a run's close collapse on a clean exit, naming what they did [43.25ms]
+(pass) quiet bookkeeping > a run's close that prints its standard candidate lines below the pointer still collapses, and one with a warning among them draws in full [34.83ms]
+(pass) quiet bookkeeping > a findings brief or a run's close that errored or warned draws in full [47.54ms]
+(pass) quiet bookkeeping > a read-only verb inside a compound command draws in full [32.48ms]
+(pass) quiet bookkeeping > a compound command that moved the run draws in full, whichever side the engine is on [79.21ms]
+(pass) quiet bookkeeping > what a here-string carries is data: a separator inside its quotes joins nothing [29.54ms]
+(pass) quiet bookkeeping > a write that points the session at another run collapses by the stamp they share [27.08ms]
+(pass) quiet bookkeeping > a row that errors after it was drawn quiet draws in full again [24.48ms]
+(pass) quiet bookkeeping > the patch file draws as one line, then nothing once a write lands it [41.19ms]
+(pass) quiet bookkeeping > a patch whose write is refused keeps its line [24.24ms]
+(pass) quiet bookkeeping > a Write of any other file draws in full [29.46ms]
+(pass) quiet bookkeeping > an artifact write collapses to one line, its path a link where links open [34.28ms]
+(pass) quiet bookkeeping > a failed artifact write draws in full [23.86ms]
+(pass) quiet bookkeeping > without a declared list, any file in the task folder but the engine's own is an artifact [30.02ms]
+(pass) quiet bookkeeping > a folded run of the engine's own calls draws as their lines alone [30.28ms]
+(pass) quiet bookkeeping > a folded run of engine calls, one of which says nothing, draws only the quiet line in its place [34.71ms]
+(pass) quiet bookkeeping > a folded run mixed with other calls draws as Claude Code draws it, nothing added [38.64ms]
+(pass) quiet bookkeeping > a folded run holding the freeze draws the start card [23.68ms]
+(pass) quiet bookkeeping > a folded run whose engine call errored, or one that is unfolded, draws as Claude Code draws it [29.92ms]
+
+ 82 pass
+ 0 fail
+Ran 82 tests across 1 file. [3.01s]
+
+--- stderr ---
+
+[exit 0, 3290 ms]

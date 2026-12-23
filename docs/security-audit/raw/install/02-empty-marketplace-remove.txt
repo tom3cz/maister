@@ -1,0 +1,3 @@
+$ claude plugin marketplace remove maister-plugins
+✘ Failed to remove marketplace: Marketplace 'maister-plugins' not found
+exit 1

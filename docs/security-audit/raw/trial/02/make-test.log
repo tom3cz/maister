@@ -1,0 +1,155 @@
+$ make test
+(passing cases left out; each case's status is in result.json, tests)
+ℹ warning: gap-analyzer is 458 lines, over 450
+ℹ warning: user-docs-generator is 457 lines, over 450
+▶ browser-tool-lint: each offence fails with exactly its own FAIL line and exits 1
+▶ frontmatter-lint: each bad sample fails with exactly its own FAIL line and exits 1
+▶ guide-template-lint: each bad sample fails with exactly its own FAIL line and exits 1
+▶ guide-template-lint: the six built-in guides follow the template
+✖ import: a directory link inside the project is walked and copied, and a cycle of links ends the check (60604.304558ms)
+▶ marketplace-lint: each condition fails with exactly its own FAIL line and exits 1
+▶ a value the page made is never read outside the timeout: a looping Proxy or getter is refused, not hung
+▶ a result that is not a string, a throw and invalid scenes are refused by name
+▶ a page with no single classic scenes script, or no page, is refused; a usage error exits 2
+▶ a stale pack is stale for a turn only when a changed source backs a screen the turn changes
+▶ ground-add refuses what it cannot add, writes nothing and keeps its input
+▶ areas that name a screen the version lacks, a phone version, a screen twice, an id that is no slug or an id twice are refused as a malformed turn file
+▶ begin allocates one version above the highest, defaults against to latest and refuses what it cannot allocate
+▶ finish carries screens over, drops by slug, keeps slugs stable and computes changed
+▶ INDEX rows are rewritten in place for owned slugs, and the ASCII format points at anchors
+▶ finish refuses a bad slug, a missing input file, a published version and an empty screen set
+▶ an html version built on must keep its .mockups.json; only an ascii version may lack one
+▶ a written round from an html or an ascii version publishes unmarked and links the screens it was written from
+▶ finish refuses a dishonest or empty written scope and a missing scope.md, writing nothing and keeping both inputs
+▶ a linked or non-UTF-8 scope.md is refused turn-file-malformed, with nothing written
+▶ begin lists the pack references the turn's existing screens match, the names that match none, and the base of a screen it builds on
+▶ finish warns on a screen that changes an existing screen and names no base, and the version records reference-missing
+▶ finish --pack warns of a sent screen named as a reference of the pack that records no existing screen
+▶ finish --pack keeps a copy of the reference each screen was built from, carries it over, and refuses a base the pack does not record
+▶ a screen the pack has no reference for is added and then drawn from; left unadded, its version records reference-missing
+▶ finish refuses a phone screen the version does not hold, a screen naming itself and a phone that is no slug
+▶ move-base: committed, uncommitted and mixed run work each move the base to the merged tip
+▶ move-base: each refusal exits 1 with its code first, writes nothing and says so
+ℹ development: node-brief words per node
+ℹ   intake                     direct     1711
+ℹ   codebase-analysis          skill       829
+ℹ   gap-analysis               agent      1436
+ℹ   gap-approval               gate        146
+ℹ   tdd-red                    direct      578
+ℹ   tdd-red-approval           gate        150
+ℹ   ui-mockups                 skill       774
+ℹ   mockup-approval            gate        153
+ℹ   specification              direct     2055
+ℹ   spec-audit                 agent      1763
+ℹ   specification-approval     gate        145
+ℹ   planning                   agent       775
+ℹ   planning-approval          gate        151
+ℹ   planning-approval-publish  gate        166
+ℹ   implementation             skill       649
+ℹ   implementation-approval    gate        141
+ℹ   tdd-green                  direct      440
+ℹ   verification-options       direct      946
+ℹ   verification               skill      1714
+ℹ   verification-approval      gate        147
+ℹ   e2e-verification           agent      1001
+ℹ   e2e-approval               gate        149
+ℹ   user-docs                  agent      1096
+ℹ   docs-approval              gate        148
+ℹ   finalization               direct     2374
+ℹ migration: node-brief words per node
+ℹ   intake                  direct      436
+ℹ   current-state-analysis  skill       873
+ℹ   gap-analysis            agent       836
+ℹ   gap-approval            gate        146
+ℹ   specification           direct     1385
+ℹ   specification-approval  gate        145
+ℹ   planning                agent       658
+ℹ   planning-approval       gate        146
+ℹ   execution               skill       635
+ℹ   execution-approval      gate        142
+ℹ   verification            skill       865
+ℹ   verification-approval   gate        141
+ℹ   issue-resolution        direct     1562
+ℹ   resolution-approval     gate        149
+ℹ   documentation           agent       537
+ℹ   finalization            direct     1060
+ℹ mockup-studio: node-brief words per node
+ℹ   turn  skill      1082
+ℹ performance: node-brief words per node
+ℹ   intake                   direct      435
+ℹ   codebase-analysis        skill      1034
+ℹ   bottleneck-analysis      agent       762
+ℹ   bottleneck-approval      gate        146
+ℹ   specification            direct     1258
+ℹ   spec-audit               agent      1116
+ℹ   specification-approval   gate        145
+ℹ   planning                 agent       614
+ℹ   planning-approval        gate        146
+ℹ   implementation           skill       647
+ℹ   implementation-approval  gate        141
+ℹ   verification-options     direct      215
+ℹ   verification             skill      1432
+ℹ   verification-approval    gate        141
+ℹ   finalization             direct     1561
+ℹ product-design: node-brief words per node
+ℹ   intake              direct     2108
+ℹ   problem             direct      814
+ℹ   problem-approval    gate        201
+ℹ   alternatives        agent      1199
+ℹ   sketches            skill       674
+ℹ   convergence         direct     2670
+ℹ   direction-approval  gate        191
+ℹ   specification       direct      830
+ℹ   screens             skill       782
+ℹ   brief               direct     1835
+ℹ   brief-approval      gate        154
+ℹ   completion          direct      319
+ℹ research: node-brief words per node
+ℹ   research-foundation   direct     2898
+ℹ   foundation-approval   gate        156
+ℹ   findings-approval     gate        165
+ℹ   solution-generation   agent      1074
+ℹ   solution-convergence  direct     1863
+ℹ   convergence-approval  gate        154
+ℹ   high-level-design     direct     1758
+ℹ   design-approval       gate        154
+ℹ   completion            direct      387
+ℹ development: 220528 bytes of briefs over two passes, 15104 of them convention lines
+ℹ migration: 114950 bytes of briefs over two passes, 9827 of them convention lines
+ℹ mockup-studio: 13997 bytes of briefs over two passes, 935 of them convention lines
+ℹ performance: 109917 bytes of briefs over two passes, 11134 of them convention lines
+ℹ product-design: 138085 bytes of briefs over two passes, 10800 of them convention lines
+ℹ research: 102546 bytes of briefs over two passes, 9165 of them convention lines
+ℹ matched 35 of 35 mirror decisions and 27 of 27 mirror risks
+▶ plugin root: a plugin-root variable naming another tree redirects nothing
+ℹ largest combined print: 18429 characters, 18507 bytes (product-design, ending alternatives)
+ℹ largest combined print: 18467 characters, 18545 bytes (product-design, ending alternatives)
+ℹ tests 3874
+ℹ suites 0
+ℹ pass 3873
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1759820.515383
+
+✖ failing tests:
+
+test at tests/engine/import.test.mjs:148:1
+✖ import: a directory link inside the project is walked and copied, and a cycle of links ends the check (60604.304558ms)
+  Error: workflow.mjs import --state=/tmp/check-make-test/maister-engine-8PN3QS/.maister/tasks/development/2026-01-05-sample/orchestrator-state.yml --to=analysis/loop-context --from=sources/pack did not exit within 60000 ms and was killed
+      at run (file:///project/tests/helpers.mjs:148:11)
+      at verb (file:///project/tests/helpers.mjs:120:10)
+      at importing (file:///project/tests/engine/import.test.mjs:14:18)
+      at TestContext.<anonymous> (file:///project/tests/engine/import.test.mjs:155:17)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+
+--- stderr ---
+make: *** [Makefile:285: test] Error 1
+
+[exit 2, 1764353 ms]

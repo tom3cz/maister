@@ -1,0 +1,4 @@
+$ claude plugin marketplace update maister-plugins
+Updating marketplace: maister-plugins...Validating local marketplace
+✔ Successfully updated marketplace: maister-plugins
+exit 0

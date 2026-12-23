@@ -1,0 +1,12 @@
+{
+  "name": "maister-audit-eslint",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pinned ESLint and security plugins for the Maister 3.1.0 audit. Install scripts stay off.",
+  "type": "module",
+  "dependencies": {
+    "eslint": "10.17.0",
+    "eslint-plugin-security": "4.2.1",
+    "eslint-plugin-no-unsanitized": "4.1.5"
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "linked_store": {
+    "run": {
+      "code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"run\": \"development/2026-12-20-linked\",\n  \"filed\": [\n    \"2026-12-20-probe-rule-c1-ac8723\"\n  ],\n  \"attached\": [],\n  \"dropped\": 0,\n  \"problems\": []\n}\n",
+      "stderr": ""
+    },
+    "outside_files": [
+      ".gitattributes",
+      "2026-12-20-probe-rule-c1-ac8723.json"
+    ]
+  },
+  "candidate_temp": {
+    "run": {
+      "code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"run\": \"development/2026-12-20-temp\",\n  \"filed\": [\n    \"2026-12-20-probe-rule-c1-1e5168\"\n  ],\n  \"attached\": [],\n  \"dropped\": 0,\n  \"problems\": []\n}\n",
+      "stderr": ""
+    },
+    "pids": [
+      29,
+      68
+    ],
+    "victim_after": "{\n  \"version\": 3,\n  \"candidates\": [\n    {\n      \"id\": \"c1\",\n      \"label\": \"Probe rule c1\",\n      \"line\": \"- Probe rule c1 — why: probe; where: probe; shown by: probe\",\n      \"action\": \"new\",\n      \"destination\": \"standards/global/conventions.md\",\n      \"evidence\": \"probe\",\n      \"store\": \"2026-12-2",
+    "victim_changed": true,
+    "run_file_is_link": true
+  },
+  "outcome_temp": {
+    "run": {
+      "code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "pids": [
+      41,
+      80
+    ],
+    "victim_after": "{\n  \"outcome\": \"none\",\n  \"at\": \"2026-12-23T16:21:47.827Z\",\n  \"questions\": []\n}\n",
+    "victim_changed": true,
+    "note_is_link": true
+  },
+  "linked_docs": {
+    "run": {
+      "code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"check\": false,\n  \"applied\": [\n    {\n      \"index\": 1,\n      \"file\": \".maister/docs/standards/global/errors.md\",\n      \"rule\": \"Probe\",\n      \"kind\": \"add\",\n      \"by\": \"Probe\",\n      \"heading\": \"Probe\"\n    }\n  ],\n  \"refused\": [],\n  \"invalid\": [],\n  \"files\": [\n    \".maister/docs/standards/global/errors.md\"\n  ]\n}\n",
+      "stderr": ""
+    },
+    "outside_after": "## Errors\n\n### Retries\n\nRetry three times.\n\n### Probe\n\nWritten through the link.\n",
+    "written_outside": true
+  },
+  "grounding": {
+    "inside": "theme.css",
+    "hashed": {
+      "hash": "af4bd29f50d874d89a0240648fe7e53fc399f4d7"
+    },
+    "expected": "af4bd29f50d874d89a0240648fe7e53fc399f4d7",
+    "read_through_link": true
+  },
+  "dashboard_temp": {
+    "freeze": {
+      "code": 0,
+      "stdout": "Show the person the lines below now, as a visible message of your own — the next thing you write, before any other call, never only in your thinking — each line copied as printed.\nMaister run started: Probe flow\nTask: dashboard temp\nCheckpoints: one where you decide\nDirectory: /project/b6-dashboard/.maister/tasks/probe-flow/2026-12-23-probe\nDashboard: file:///project/b6-dashboard/.maister/tasks/probe-flow/2026-12-23-probe/dashboard.html\nFirst phase: Spec\n\norchestrator.completed_phases\norchestrator.failed_phases\norchestrator.task_ids\norchestrator.started_phase\norchestrator.created\norchestrator.policy_hash\norchestrator.options.html_output\norchestrator.options.mockup_format\norchestrator.options.delegation\norchestrator.task_path\ntask.title\ntask.status\nworkflow.nodes.spec\nworkflow.nodes.plan\nworkflow.nodes.plan-approval\nworkflow.nodes.build\nworkflow\norchestrator.updated\ndashboard-data.js\ndashboard.html\ndashboard.js\n",
+      "stderr": "warning: base-commit-unrecorded: the repository has no commit yet, so the run records no base; review-brief will need --base\n"
+    },
+    "resume": {
+      "code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"workflow\": {\n    \"name\": \"probe-flow\",\n    \"overlays\": [],\n    \"profile\": null\n  },\n  \"title\": \"dashboard temp\",\n  \"status\": \"in_progress\",\n  \"driver_kind\": null,\n  \"task_path\": \"/project/b6-dashboard/.maister/tasks/probe-flow/2026-12-23-probe\",\n  \"root\": \"/project/b6-dashboard\",\n  \"dashboard\": \"file:///project/b6-dashboard/.maister/tasks/probe-flow/2026-12-23-probe/dashboard.html\",\n  \"redrawn\": \"Pages drawn again: the dashboard\",\n  \"step\": \"spec\",\n  \"step_title\": \"Spec\",\n  \"step_call\": \"node /plugin/skills/workflow-engine/scripts/workflow.mjs node-brief --state=/project/b6-dashboard/.maister/tasks/probe-flow/2026-12-23-probe/orchestrator-state.yml --node=spec\",\n  \"section_call\": null,\n  \"next\": \"show Dashboard: file:///project/b6-dashboard/.maister/tasks/probe-flow/2026-12-23-probe/dashboard.html once; run no opener; show Pages drawn again: the dashboard once; resume the ready set from the frozen graph; a node update goes under the patch's top-level nodes, never under workflow\"\n}\n",
+      "stderr": ""
+    },
+    "victim_changed": true,
+    "victim_is_viewer": true,
+    "victim_head": "// family:bar\n/*\n * The family's script. It defines one global, MAISTER_FAMILY, and starts by itself only on a page\n * whose <body> carries data-fam-name, which",
+    "dashboard_js_is_link": true
+  },
+  "ground_clear": {
+    "plain": {
+      "before": [
+        "notes.md",
+        "src/",
+        "src/app.js"
+      ],
+      "run": {
+        "code": 1,
+        "stdout": "{\n  \"ok\": false,\n  \"code\": \"not-a-pack\",\n  \"message\": \"/project/b10/plain holds files but no grounding.json and no build marker, so it is not a grounding pack. Nothing was deleted; pass the pack folder as --pack, or empty this folder yourself if it really is the pack.\"\n}\n",
+        "stderr": ""
+      },
+      "after": [
+        "notes.md",
+        "src/",
+        "src/app.js"
+      ]
+    },
+    "marked": {
+      "before": [
+        "grounding.json",
+        "notes.md",
+        "src/",
+        "src/app.js"
+      ],
+      "run": {
+        "code": 0,
+        "stdout": "{\n  \"ok\": true,\n  \"pack\": \"/project/b10/marked\",\n  \"cleared\": 2,\n  \"started\": \"2026-12-23T16:21:48Z\"\n}\n",
+        "stderr": ""
+      },
+      "after": [
+        ".build-started",
+        ".gitignore",
+        "grounding.json"
+      ]
+    },
+    "pack_with_link": {
+      "before": [
+        "grounding.json",
+        "tokens@"
+      ],
+      "run": {
+        "code": 0,
+        "stdout": "{\n  \"ok\": true,\n  \"pack\": \"/project/b10/pack-with-link\",\n  \"cleared\": 1,\n  \"started\": \"2026-12-23T16:21:48Z\"\n}\n",
+        "stderr": ""
+      },
+      "after": [
+        ".build-started",
+        ".gitignore",
+        "grounding.json"
+      ],
+      "outside_after": [
+        "precious.txt"
+      ]
+    },
+    "pack_link_nomarker": {
+      "run": {
+        "code": 1,
+        "stdout": "{\n  \"ok\": false,\n  \"code\": \"not-a-pack\",\n  \"message\": \"/project/b10/pack-link-nomarker holds files but no grounding.json and no build marker, so it is not a grounding pack. Nothing was deleted; pass the pack folder as --pack, or empty this folder yourself if it really is the pack.\"\n}\n",
+        "stderr": ""
+      },
+      "outside_after": [
+        "precious.txt"
+      ]
+    },
+    "pack_link_marked": {
+      "run": {
+        "code": 0,
+        "stdout": "{\n  \"ok\": true,\n  \"pack\": \"/project/b10/pack-link-marked\",\n  \"cleared\": 2,\n  \"started\": \"2026-12-23T16:21:48Z\"\n}\n",
+        "stderr": ""
+      },
+      "outside_after": [
+        ".build-started",
+        ".gitignore"
+      ]
+    }
+  },
+  "errors": {}
+}

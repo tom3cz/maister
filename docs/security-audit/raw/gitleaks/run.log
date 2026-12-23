@@ -1,0 +1,42 @@
+10:08AM DBG using stdlib regex engine
+10:08AM DBG no gitleaks config found in path /plugin/.gitleaks.toml, using default gitleaks config
+10:08AM DBG found .gitleaksignore file path=/ign/.gitleaksignore
+10:08AM DBG segment found: original=[5821,5827] pos=[5821,5827]: "\\u0000" -> "\x00" decoder=unicode
+10:08AM DBG segment found: original=[5828,5852] pos=[5828,5852]: "\\u001f\\u007f\\u2028\\u2029" -> "\x1f\x7f\u2028\u2029" decoder=unicode
+10:08AM DBG segment found: original=[9214,9220] pos=[9214,9220]: "\\u0022" -> "\"" decoder=unicode
+10:08AM DBG segment found: original=[10034,10040] pos=[10034,10040]: "\\u007f" -> "\x7f" decoder=unicode
+10:08AM DBG segment found: original=[10041,10077] pos=[10041,10077]: "\\u009f\\u2028\\u2029\\ufeff\\ufffe\\uffff" -> "\u009f\u2028\u2029\ufeff\ufffe\uffff" decoder=unicode
+10:08AM DBG segment found: original=[10231,10238] pos=[10231,10238]: "\\\\u0022" -> "\"" decoder=unicode
+10:08AM DBG segment found: original=[10317,10324] pos=[10317,10324]: "U+2028 " -> "\u2028" decoder=unicode
+10:08AM DBG segment found: original=[10328,10335] pos=[10328,10335]: "U+2029\n" -> "\u2029" decoder=unicode
+10:08AM DBG segment found: original=[10625,10631] pos=[10625,10631]: "\\u2028" -> "\u2028" decoder=unicode
+10:08AM DBG segment found: original=[10636,10643] pos=[10636,10643]: "\\\\u2028" -> "\u2028" decoder=unicode
+10:08AM DBG segment found: original=[10655,10661] pos=[10655,10661]: "\\u2029" -> "\u2029" decoder=unicode
+10:08AM DBG segment found: original=[10666,10673] pos=[10666,10673]: "\\\\u2029" -> "\u2029" decoder=unicode
+10:08AM DBG segment found: original=[2442,2449] pos=[2442,2449]: "\\\\u003c" -> "<" decoder=unicode
+10:08AM DBG segment found: original=[11385,11391] pos=[11385,11391]: "\\u25D0" -> "◐" decoder=unicode
+10:08AM DBG segment found: original=[11399,11405] pos=[11399,11405]: "\\u25D0" -> "◐" decoder=unicode
+10:08AM DBG segment found: original=[9658,9664] pos=[9658,9664]: "\\u0027" -> "'" decoder=unicode
+10:08AM DBG segment found: original=[19687,19708] pos=[19687,19708]: "\\\\u00A0\\\\u2009\\\\u202F" -> "\u00a0\u2009\u202f" decoder=unicode
+10:08AM DBG segment found: original=[24620,24626] pos=[24620,24626]: "\\uD800" -> "�" decoder=unicode
+10:08AM DBG segment found: original=[24627,24633] pos=[24627,24633]: "\\uDBFF" -> "�" decoder=unicode
+10:08AM DBG segment found: original=[22906,22912] pos=[22906,22912]: "\\uD800" -> "�" decoder=unicode
+10:08AM DBG segment found: original=[22913,22919] pos=[22913,22919]: "\\uDBFF" -> "�" decoder=unicode
+10:08AM DBG segment found: original=[8743,8750] pos=[8743,8750]: "U+2028 " -> "\u2028" decoder=unicode
+10:08AM DBG segment found: original=[11417,11423] pos=[11417,11423]: "\\uD800" -> "�" decoder=unicode
+10:08AM DBG segment found: original=[11424,11430] pos=[11424,11430]: "\\uDBFF" -> "�" decoder=unicode
+10:08AM DBG segment found: original=[35992,35998] pos=[35992,35998]: "\\u25D0" -> "◐" decoder=unicode
+10:08AM DBG segment found: original=[78186,78198] pos=[78186,78198]: "\\u2028\\u2029" -> "\u2028\u2029" decoder=unicode
+10:08AM DBG segment found: original=[82377,82383] pos=[82377,82383]: "\\u0000" -> "\x00" decoder=unicode
+10:08AM DBG segment found: original=[82396,82402] pos=[82396,82402]: "\\u0000" -> "\x00" decoder=unicode
+10:08AM DBG segment found: original=[1581,1587] pos=[1581,1587]: "\\uD800" -> "�" decoder=unicode
+10:08AM DBG segment found: original=[1588,1594] pos=[1588,1594]: "\\uDBFF" -> "�" decoder=unicode
+10:08AM DBG segment found: original=[1650,1656] pos=[1650,1656]: "\\u0000" -> "\x00" decoder=unicode
+10:08AM DBG segment found: original=[1667,1673] pos=[1667,1673]: "\\u0000" -> "\x00" decoder=unicode
+10:08AM DBG segment found: original=[3035,3041] pos=[3035,3041]: "\\u0000" -> "\x00" decoder=unicode
+10:08AM DBG segment found: original=[467,473] pos=[467,473]: "\\u0022" -> "\"" decoder=unicode
+10:08AM DBG segment found: original=[881,887] pos=[881,887]: "\\u0000" -> "\x00" decoder=unicode
+10:08AM DBG segment found: original=[888,900] pos=[888,900]: "\\u001f\\u007f" -> "\x1f\x7f" decoder=unicode
+10:08AM DBG segment found: original=[901,937] pos=[901,937]: "\\u009f\\u2028\\u2029\\ufeff\\ufffe\\uffff" -> "\u009f\u2028\u2029\ufeff\ufffe\uffff" decoder=unicode
+10:08AM INF scanned ~4884949 bytes (4.88 MB) in 4.89s
+10:08AM INF no leaks found

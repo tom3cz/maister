@@ -1,0 +1,42 @@
+{
+ "commit": "2e432e77bc85e6f4522e2b78f734e7ae1c4ff2e9",
+ "licenceFiles": [
+  {
+   "path": "LICENSE",
+   "firstLine": "MIT License"
+  }
+ ],
+ "manifest": [
+  {
+   "path": ".claude-plugin/plugin.json",
+   "license": "MIT"
+  }
+ ],
+ "notices": [
+  {
+   "path": "LICENSE",
+   "line": 1,
+   "text": "MIT License"
+  },
+  {
+   "path": "LICENSE",
+   "line": 3,
+   "text": "Copyright (c) 2025-2026 Marek Kaluzny (SkillPanel.com) and Maister contributors"
+  },
+  {
+   "path": "LICENSE",
+   "line": 12,
+   "text": "The above copyright notice and this permission notice shall be included in all"
+  },
+  {
+   "path": "LICENSE",
+   "line": 18,
+   "text": "AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER"
+  },
+  {
+   "path": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+   "line": 148,
+   "text": "copy: '©', reg: '®', trade: '™', euro: '€', pound: '£', yen: '¥', cent: '¢', dollar: '$',"
+  }
+ ]
+}

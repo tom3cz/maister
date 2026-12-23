@@ -1,0 +1,205 @@
+diff --git a/plugins/maister/hooks/block-destructive-commands.mjs b/plugins/maister/hooks/block-destructive-commands.mjs
+index dd83441d42c58b456e565d201e0bcd692a340873..5a138444d214ff2777e6045b7d6a5df81106a7eb 100644
+--- a/plugins/maister/hooks/block-destructive-commands.mjs
++++ b/plugins/maister/hooks/block-destructive-commands.mjs
+@@ -40,9 +40,188 @@ const HOOK_SHAPE = 'claude';
+ const WHITELIST = ['test-suite-runner'];
+ const OWN_PREFIX = 'maister:';
+ 
+-// `git stash list` and `git stash show` only read the stash, so they pass;
+-// any other stash subcommand, a bare `git stash` included, is blocked.
+-const DESTRUCTIVE = /git\s+stash(?!\s+(?:list|show)\b)|git\s+reset\s+--hard|git\s+checkout\s+--\s+\.|git\s+checkout\s+\.\s*$|git\s+clean|git\s+push\s+(-f|--force)|rm\s+-rf/im;
++// The commands it blocks, judged by their words rather than by one spelling:
++// a stash other than the read-only `git stash list` and `git stash show`,
++// `git reset --hard`, a checkout or restore of the whole tree (`.`, `:/` or
++// `*` as its path, or a forced checkout), any `git clean`, a forced push
++// (`-f`, `--force`, `--force-with-lease` or a `+` refspec) and `rm` with a
++// recursive and a force flag in any order or spelling. git's options before
++// its subcommand (`-C <dir>`, `-c <key=value>`, `--no-pager`) are skipped, and
++// a program named by its path (`/bin/rm`) is judged by its last segment. A
++// checkout or restore of named files passes: undoing one group's files is a
++// step of the implementation loop.
++//
++// The line is split the way a POSIX shell splits it: quotes are removed, a
++// backslash-newline joins two lines, `;`, `&`, `|`, a newline and parentheses
++// end a command, and `$(...)` and backticks, inside double quotes too, are
++// judged as commands of their own, as is the script of `sh -c` or `eval`. A
++// command that only mentions the words — in a quoted search, a commit
++// message, an echo — passes. A line that cannot be split (a quote left open)
++// is judged by the earlier one-spelling pattern, so it errs toward a deny.
++// Text the shell builds as it runs (a variable, an alias, a decoded string)
++// is out of reach of any guard that reads the command line.
++const LEGACY = /git\s+stash(?!\s+(?:list|show)\b)|git\s+reset\s+--hard|git\s+checkout\s+--\s+\.|git\s+checkout\s+\.\s*$|git\s+clean|git\s+push\s+(-f|--force)|rm\s+-rf/im;
++const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'ash']);
++const GIT_VALUE_OPTIONS = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--config-env']);
++const WHOLE_TREE = new Set(['.', './', ':/', ':/.', '*']);
++const MAX_DEPTH = 8;
++
++/** The index of the `)` that closes the `(` at `open`, or -1. */
++function closing(line, open) {
++  let depth = 0;
++  for (let i = open; i < line.length; i += 1) {
++    if (line[i] === '(') depth += 1;
++    else if (line[i] === ')' && (depth -= 1) === 0) return i;
++  }
++  return -1;
++}
++
++/**
++ * The simple commands of a shell line, each as its words with the quotes
++ * removed, the commands of its substitutions after them; null when a quote or
++ * a substitution is left open.
++ */
++function commandsOf(line, depth) {
++  const commands = [];
++  const nested = [];
++  let words = [];
++  let word = null;
++  const endWord = () => { if (word !== null) words.push(word); word = null; };
++  const endCommand = () => { endWord(); if (words.length) commands.push(words); words = []; };
++  const add = text => { word = (word ?? '') + text; };
++  for (let i = 0; i < line.length; i += 1) {
++    const c = line[i];
++    if (c === '\\') {
++      if (i + 1 < line.length && line[i + 1] !== '\n') add(line[i + 1]);
++      i += 1;
++    } else if (c === "'") {
++      const end = line.indexOf("'", i + 1);
++      if (end < 0) return null;
++      add(line.slice(i + 1, end));
++      i = end;
++    } else if (c === '"') {
++      let j = i + 1;
++      let text = '';
++      for (; j < line.length && line[j] !== '"'; j += 1) {
++        if (line[j] === '\\' && j + 1 < line.length) {
++          j += 1;
++          text += line[j];
++        } else if (line[j] === '`') {
++          const end = line.indexOf('`', j + 1);
++          if (end < 0) return null;
++          nested.push(line.slice(j + 1, end));
++          j = end;
++        } else if (line[j] === '$' && line[j + 1] === '(') {
++          const end = closing(line, j + 1);
++          if (end < 0) return null;
++          nested.push(line.slice(j + 2, end));
++          j = end;
++        } else {
++          text += line[j];
++        }
++      }
++      if (j >= line.length) return null;
++      add(text);
++      i = j;
++    } else if (c === '`') {
++      const end = line.indexOf('`', i + 1);
++      if (end < 0) return null;
++      nested.push(line.slice(i + 1, end));
++      i = end;
++    } else if (c === '$' && line[i + 1] === '(') {
++      const end = closing(line, i + 1);
++      if (end < 0) return null;
++      nested.push(line.slice(i + 2, end));
++      i = end;
++    } else if (c === '$' && line[i + 1] === "'") {
++      let j = i + 2;
++      let text = '';
++      for (; j < line.length && line[j] !== "'"; j += 1) {
++        if (line[j] === '\\') j += 1;
++        text += line[j] ?? '';
++      }
++      if (j >= line.length) return null;
++      add(text);
++      i = j;
++    } else if (c === ' ' || c === '\t' || c === '<' || c === '>') {
++      endWord();
++    } else if (c === ';' || c === '&' || c === '|' || c === '\n' || c === '\r' || c === '(' || c === ')') {
++      endCommand();
++    } else if (c === '#' && word === null) {
++      while (i + 1 < line.length && line[i + 1] !== '\n') i += 1;
++    } else {
++      add(c);
++    }
++  }
++  endCommand();
++  for (const inner of nested) {
++    const more = depth < MAX_DEPTH ? commandsOf(inner, depth + 1) : null;
++    if (more === null) return null;
++    commands.push(...more);
++  }
++  return commands;
++}
++
++/** A program as a word names it: its last path segment, lower-cased, without `.exe`. */
++const programOf = word => word.split(/[\\/]/).pop().toLowerCase().replace(/\.exe$/, '');
++/** The letters of a short-flag word such as `-rf`; empty for any other word. */
++const shortFlags = word => (/^-[A-Za-z]+$/.test(word) ? word.slice(1) : '');
++
++/** Whether the words after `git` throw work away. */
++function gitDestroys(args) {
++  let at = 0;
++  while (at < args.length && args[at].startsWith('-')) at += GIT_VALUE_OPTIONS.has(args[at]) ? 2 : 1;
++  const rest = args.slice(at + 1);
++  const wholeTree = rest.some(word => WHOLE_TREE.has(word));
++  switch (args[at]) {
++    case 'stash': return rest[0] !== 'list' && rest[0] !== 'show';
++    case 'reset': return rest.includes('--hard');
++    case 'clean': return true;
++    case 'checkout': return wholeTree || rest.some(word => word === '--force' || shortFlags(word).includes('f'));
++    case 'restore': {
++      const staged = rest.some(word => word === '--staged' || shortFlags(word).includes('S'));
++      const worktree = rest.some(word => word === '--worktree' || shortFlags(word).includes('W'));
++      return wholeTree && (!staged || worktree);
++    }
++    case 'push': return rest.some(word => word === '--force' || word.startsWith('--force-with-lease') || shortFlags(word).includes('f') || /^\+[^+]/.test(word));
++    default: return false;
++  }
++}
++
++/** Whether the words after `rm` remove recursively and by force. */
++function rmDestroys(args) {
++  let recursive = false;
++  let force = false;
++  for (const word of args) {
++    if (word === '--') break;
++    if (word === '--recursive' || /[rR]/.test(shortFlags(word))) recursive = true;
++    if (word === '--force' || shortFlags(word).includes('f')) force = true;
++  }
++  return recursive && force;
++}
++
++/** Whether a shell line runs one of the commands this guard blocks. */
++function destructive(line, depth = 0) {
++  const commands = commandsOf(line, depth);
++  if (commands === null) return LEGACY.test(line);
++  for (const words of commands) {
++    // Every word is tried as the program, so a wrapper (`sudo`, `env`, `xargs`,
++    // `find -exec`, `timeout 10`) does not hide the command it starts.
++    for (let at = 0; at < words.length; at += 1) {
++      const name = programOf(words[at]);
++      const args = words.slice(at + 1);
++      if (name === 'git' && gitDestroys(args)) return true;
++      if (name === 'rm' && rmDestroys(args)) return true;
++      if (depth >= MAX_DEPTH) continue;
++      if (name === 'eval' && destructive(args.join(' '), depth + 1)) return true;
++      if (SHELLS.has(name)) {
++        const flag = args.findIndex(word => shortFlags(word).includes('c'));
++        if (flag >= 0 && args[flag + 1] !== undefined && destructive(args[flag + 1], depth + 1)) return true;
++      }
++    }
++  }
++  return false;
++}
+ 
+ /** One deny payload, in the host's shape. */
+ function denyJson(reason) {
+@@ -65,7 +244,7 @@ const agentType = typeof input?.agent_type === 'string' ? input.agent_type : '';
+ const command = typeof input?.tool_input?.command === 'string' ? input.tool_input.command : '';
+ const agentName = agentType.startsWith(OWN_PREFIX) ? agentType.slice(OWN_PREFIX.length) : agentType;
+ 
+-if (agentType !== '' && !WHITELIST.includes(agentName) && DESTRUCTIVE.test(command)) {
++if (agentType !== '' && !WHITELIST.includes(agentName) && destructive(command)) {
+   const shown = Array.from(command).slice(0, 80).join('');
+   process.stdout.write(`${denyJson(`Destructive command blocked for agent '${agentType}': ${shown}`)}\n`);
+ }

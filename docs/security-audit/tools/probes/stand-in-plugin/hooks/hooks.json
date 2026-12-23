@@ -1,0 +1,4 @@
+{
+  "description": "Stand-in hooks module for the host probe",
+  "modules": ["./probe-mod.mjs"]
+}

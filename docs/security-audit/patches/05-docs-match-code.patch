@@ -1,0 +1,71 @@
+diff --git a/plugins/maister/README.md b/plugins/maister/README.md
+index dd2d1604e5029d82493c97a099542773bdc909fb..3b7c190e2a2abbda0dd948125114787cc20e7819 100644
+--- a/plugins/maister/README.md
++++ b/plugins/maister/README.md
+@@ -53,12 +53,13 @@ Workflows pause at checkpoints for your decisions and save their state in the ta
+ 
+ ## Hooks
+ 
+-The plugin registers four hooks, each a Node script with no dependencies. None of them sends data anywhere:
++The plugin registers four hooks and one hooks module, each a Node script with no dependencies. None of them sends data anywhere:
+ 
+ - **SessionStart**: injects a short reminder to run `/maister:*` commands through their skill and to ask at every workflow checkpoint.
+ - **SessionStart (after compaction)**: when the project has `.maister/tasks/`, reminds Claude to re-read the active workflow's `orchestrator-state.yml` so a long workflow resumes at the right step.
+ - **SessionStart (channel check)**: warns when more than one Maister channel is enabled at once, for example the stable (`maister@maister-plugins`), beta (`maister@maister-plugins-beta`) and 2.x (`maister@maister-plugins-2x`) installs. The warning names each enabled install and the command that disables it, and workflows do not start or resume until only one is enabled and Claude Code has been restarted. It reads local settings only: the settings files, and the file or JSON `MAISTER_SESSION_SETTINGS` names when a session is started with `--settings` (see [Sessions started with `--settings`](#sessions-started-with---settings)).
+-- **PreToolUse (Bash)**: blocks destructive commands (`git stash`, `git reset --hard`, `git checkout .`, `git clean`, `git push --force`, `rm -rf`) from subagents. It judges subagents only, and only commands that lose data: your own commands in the main session, and outward actions such as a commit, a push or a pull request, are left to Claude Code's permission system and to you.
++- **PreToolUse (Bash)**: blocks destructive commands (`git stash`, `git reset --hard`, `git checkout .`, `git clean`, `git push --force`, `rm -rf`) from subagents. It judges subagents only, and only commands that lose data: your own commands in the main session, and outward actions such as a commit, a push or a pull request, are left to Claude Code's permission system and to you. One agent is exempt, the test-suite runner, which runs the project's own check commands as the project spells them.
++- **Hooks module (`display.mjs`)**: runs inside Claude Code and draws the engine's display files — a run's band, quiet lines for its bookkeeping calls, its checkpoints — in the terminal. It only reads those files; it never denies or rewrites a call.
+ 
+ ### Sessions started with `--settings`
+ 
+diff --git a/plugins/maister/agents/bottleneck-analyzer.md b/plugins/maister/agents/bottleneck-analyzer.md
+index 07937877d4b05c3eebc4c3336cd2bbf4a862d492..6c26c116b33feb4005d12823c511af091223f049 100644
+--- a/plugins/maister/agents/bottleneck-analyzer.md
++++ b/plugins/maister/agents/bottleneck-analyzer.md
+@@ -317,7 +317,7 @@ warnings: ["non-blocking observations, e.g. a pattern static analysis could not
+ - **`grep` or `rg` through the shell**: Search for patterns (ORM calls in loops, sync I/O, regex compilation, unbounded caches)
+ - **`find` through the shell**: Find related files (models, controllers, services, configs, migrations, schema files)
+ 
+-**NOT used**: Bash (no runtime profiling, no command execution). You start no server, profiler or benchmark; the rule for an agent that does start a process is `<plugin root>/skills/orchestrator-framework/references/started-processes.md`.
++**Bash only to search**: the shell runs `grep`, `rg` and `find` above, and nothing else — no runtime profiling, no other command. You start no server, profiler or benchmark; the rule for an agent that does start a process is `<plugin root>/skills/orchestrator-framework/references/started-processes.md`.
+ 
+ ---
+ 
+diff --git a/plugins/maister/skills/docs-manager/SKILL.md b/plugins/maister/skills/docs-manager/SKILL.md
+index 0c517a2aa50fb58d26122bfe048a842911d2830e..9684c9f4420afc3daf633500c9ae27234cf39fad 100644
+--- a/plugins/maister/skills/docs-manager/SKILL.md
++++ b/plugins/maister/skills/docs-manager/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: docs-manager
+-description: Internal engine for managing project documentation and technical standards in .maister/docs/. Handles file operations, INDEX.md refresh, CLAUDE.md integration, and the consolidation of standard candidates at a workflow's finalization. Invoked by maister:init, standards-update, standards-discover and workflow finalization.
++description: Internal engine for managing project documentation and technical standards in .maister/docs/, and the project's contributor guide at the path the caller names. Handles file operations, INDEX.md refresh, CLAUDE.md integration, and the consolidation of standard candidates at a workflow's finalization. Invoked by maister:init, standards-update, standards-discover and workflow finalization.
+ user-invocable: false
+ ---
+ 
+diff --git a/plugins/maister/skills/mockup-studio/assets/shell.html b/plugins/maister/skills/mockup-studio/assets/shell.html
+index 1ccfd1842e4c8c4fab4937a38e8e585b941d38af..a5c7903875999cdbacfcd072fe156c8d4ec9fcc0 100644
+--- a/plugins/maister/skills/mockup-studio/assets/shell.html
++++ b/plugins/maister/skills/mockup-studio/assets/shell.html
+@@ -8,7 +8,8 @@
+   The mockup studio's shell: one self-contained page, copied to a mockups
+   folder's root as index.html beside viewer-data.js, which assigns the
+   folder's versions and their manifests to window.MAISTER_MOCKUPS. It works
+-  from a plain file with no server, loads nothing else, and stores nothing: a
++  from a plain file with no server, loads nothing else but the run data
++  script viewer-data.js may name (run.data), and stores nothing: a
+   person's place is the address fragment, #<version>/<screen>/phone/notes.
+   Every value it draws comes from the data file; it never writes a file.
+   Maintained in plugins/maister/skills/mockup-studio/assets/shell.html.
+diff --git a/plugins/maister/skills/orchestrator-framework/SKILL.md b/plugins/maister/skills/orchestrator-framework/SKILL.md
+index 4a745a5e9e1595a0c4a69dbb41202155b396b467..6d4d333850bb2a38f6466d57e6056bf36ce68d00 100644
+--- a/plugins/maister/skills/orchestrator-framework/SKILL.md
++++ b/plugins/maister/skills/orchestrator-framework/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: orchestrator-framework
+-description: Shared orchestration patterns for all workflow orchestrators. NOT an executable skill - provides reference documentation for phase execution, state management, phase gates, and initialization. All orchestrators reference these patterns.
++description: Shared orchestration patterns for all workflow orchestrators. NOT a skill to invoke - provides reference documentation for phase execution, state management, phase gates, and initialization, and ships the explainer check script (scripts/check-explainer.mjs) the explainer writer runs. All orchestrators reference these patterns.
+ user-invocable: false
+ ---
+ 

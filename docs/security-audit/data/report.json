@@ -1,0 +1,1166 @@
+{
+ "patches": [
+  {
+   "order": 1,
+   "file": "01-profile-no-link-writes.patch",
+   "name": "Project profile write follows no planted link",
+   "closes": [
+    "F-005"
+   ],
+   "partial": false,
+   "size": 44,
+   "files": [
+    "skills/workflow-engine/scripts/lib/project-profile.mjs"
+   ],
+   "change": "The temp twin config.yml.tmp is removed and created anew with the wx flag, never written through; when .maister or .maister/config.yml resolves outside the project root, the verb keeps the file and says why in a warning (its existing \"kept\" outcome), so it neither copies the linked file into the project nor writes through it. A link that stays inside the project is written as before.",
+   "breakage_risk": "Low: a project whose .maister/config.yml is a link to a file outside the project on purpose gets a \"kept\" answer with a warning and writes the profile by hand. No refusal code, verb or interface entry changes (tests/engine/interface-file.test.mjs pins interface version 2.23).",
+   "verify": "Rerun the F-005 check on the patched copy: in a throwaway project make .maister/config.yml hold a marker line and .maister/config.yml.tmp a link to ../outside.txt, call writeProfile({root, detected: {kind: \"cli\"}}); outside.txt is unchanged and config.yml is a plain file. With config.yml itself a link to a file outside the project, the call answers action \"kept\" with a warning and the linked file is not copied. Run tests/engine/project-profile.test.mjs.",
+   "pre_check": "Run in a throwaway clone during group 50: baseline overwrote outside.txt and replaced config.yml with the link; patched left outside.txt unchanged; tests/engine/project-profile.test.mjs 27 of 27 passed on the patched clone.",
+   "apply": "git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/01-profile-no-link-writes.patch",
+   "undo": "git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/01-profile-no-link-writes.patch",
+   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/01-profile-no-link-writes.patch, then make -C <clone at 2e432e7> test smoke validate test-mod",
+   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3874 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, passed here); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-005 check (writeProfile with a planted config.yml.tmp link to a file outside the project, with config.yml itself a link outside, and with a link that stays inside) shows it closed (open at baseline: yes). In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-005 check holds.",
+   "tested": true,
+   "trial_log": "raw/trial/01/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)"
+  },
+  {
+   "order": 2,
+   "file": "02-git-gh-from-path.patch",
+   "name": "git and gh are started from absolute PATH folders only",
+   "closes": [
+    "F-007"
+   ],
+   "partial": false,
+   "size": 89,
+   "files": [
+    "lib/program.mjs (new)",
+    "skills/mockup-studio/scripts/lib/grounding.mjs",
+    "skills/standards-discover/scripts/external-sources.mjs",
+    "skills/workflow-engine/scripts/lib/git-tree.mjs",
+    "skills/workflow-engine/scripts/lib/update-branch-result.mjs",
+    "skills/workflow-engine/scripts/lib/state.mjs"
+   ],
+   "change": "A shared helper, lib/program.mjs programPath(name), finds git and gh in the absolute folders of PATH only (on Windows only .com and .exe, the kinds a bare-name start found) and every git and gh start in the plugin uses it; a name no folder holds is treated as not installed, as a missing program was before. The two sites the finding cites and the three other git starts with a project as working folder (git-tree, update-branch-result, the operator name in state.mjs) are covered, as the fix asks for one helper for every git spawn.",
+   "breakage_risk": "Low: git and gh are found where they were installed. A PATH that holds git only through a relative entry (for example \".\") no longer finds it, and the call reports git as not installed.",
+   "verify": "Read the patched starts (grep -rn \"spawnSync('git'\" in the patched copy finds none); call programPath from lib/program.mjs with PATH set to \".:<absolute bin>\" while the working folder holds a planted git: it answers the absolute bin. The Windows lookup itself needs a Windows host: put a harmless git.exe at a throwaway repository root and run node <plugin>/skills/standards-discover/scripts/external-sources.mjs there; it must not run.",
+   "pre_check": "Run in a throwaway clone during group 50 on Linux: programPath skipped relative and empty PATH entries and found the absolute one; tests/engine/external-sources.test.mjs, mockup-grounding.test.mjs, update-branch-result.test.mjs and the six test files that build git repositories passed (44 and 137 tests). The Windows case is not run (no Windows host).",
+   "apply": "git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/02-git-gh-from-path.patch",
+   "undo": "git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/02-git-gh-from-path.patch",
+   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/02-git-gh-from-path.patch, then make -C <clone at 2e432e7> test smoke validate test-mod",
+   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-007 check (programPath with a planted git in the working folder and relative PATH entries, and whether all five git and gh start sites use it (Linux only; the Windows lookup in the working folder is not shown)) shows it closed (open at baseline: yes). In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-007 check holds. The Windows lookup of a bare name in the working folder cannot be shown in a Linux container and is unshown; the check covers programPath and the five start sites.",
+   "tested": true,
+   "trial_log": "raw/trial/02/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)"
+  },
+  {
+   "order": 3,
+   "file": "03-mockup-manifest-slugs.patch",
+   "name": "Screen names read from a published manifest must be slugs",
+   "closes": [
+    "F-011"
+   ],
+   "partial": false,
+   "size": 13,
+   "files": [
+    "skills/mockup-studio/scripts/lib/versions.mjs"
+   ],
+   "change": "readManifest refuses index-malformed (its existing refusal) when a screen's slug, base or phone is not a slug the plugin itself writes, so a ../ name never reaches put, copy or unlink in a version folder.",
+   "breakage_risk": "Low: only names the plugin would refuse when a turn sends them are refused; a hand-edited manifest with such a name is reported as malformed.",
+   "verify": "Write a version folder whose manifest.json names a screen ../../outside and call readScreens on it, or run turn.mjs begin and finish for a same-format turn as the finding's check says: the patched copy refuses index-malformed and writes nothing outside the folder. Run tests/engine/mockup-*.test.mjs.",
+   "pre_check": "Run in a throwaway clone during group 50: baseline read the ../ slug, base and phone; patched refused each with index-malformed and read a clean manifest; the 330 mockup tests passed.",
+   "apply": "git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/03-mockup-manifest-slugs.patch",
+   "undo": "git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/03-mockup-manifest-slugs.patch",
+   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/03-mockup-manifest-slugs.patch, then make -C <clone at 2e432e7> test smoke validate test-mod",
+   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-011 check (readScreens on a published manifest whose screen slug, base or phone name is ../, and on a clean one) shows it closed (open at baseline: yes). In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-011 check holds.",
+   "tested": true,
+   "trial_log": "raw/trial/03/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)"
+  },
+  {
+   "order": 4,
+   "file": "04-display-shows-substitutions.patch",
+   "name": "The terminal display draws a call with a substitution, and a foreign patch file, in full",
+   "closes": [
+    "F-027"
+   ],
+   "partial": false,
+   "size": 23,
+   "files": [
+    "hooks/display.mjs"
+   ],
+   "change": "An engine call whose double-quoted words hold $( or a backtick is no longer collapsed into a quiet line, and a write to a file named .state-patch.json draws quiet only when it is the session run's own patch file.",
+   "breakage_risk": "Low, display only: a sub-run's patch write, when the session pointer still names the parent run, draws as an ordinary write line.",
+   "verify": "Lift engineVerb from the patched hooks/display.mjs and give it node \".../workflow.mjs\" write-state --state=\"$(touch marker)\": it answers null (drawn in full); a plain call and single-quoted JSON still answer the verb. Run make test-mod (82 module tests).",
+   "pre_check": "Run during group 50: claude plugin test on a scratch copy passed 82 of 82 patched and at baseline; tests/engine/display.test.mjs and hooks.test.mjs 115 of 115; engineVerb answered null for the two substitution cases, where the baseline answered write-state.",
+   "apply": "git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/04-display-shows-substitutions.patch",
+   "undo": "git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/04-display-shows-substitutions.patch",
+   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/04-display-shows-substitutions.patch, then make -C <clone at 2e432e7> test smoke validate test-mod",
+   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-027 check (display.mjs's engineVerb on engine calls holding a substitution inside double quotes, and whether a patch file outside the run's folder is drawn quiet) shows it closed (open at baseline: yes). In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-027 check holds.",
+   "tested": true,
+   "trial_log": "raw/trial/04/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)"
+  },
+  {
+   "order": 5,
+   "file": "05-docs-match-code.patch",
+   "name": "Plugin documents say what the code does",
+   "closes": [
+    "F-036"
+   ],
+   "partial": false,
+   "size": 14,
+   "files": [
+    "README.md",
+    "agents/bottleneck-analyzer.md",
+    "skills/docs-manager/SKILL.md",
+    "skills/mockup-studio/assets/shell.html",
+    "skills/orchestrator-framework/SKILL.md"
+   ],
+   "change": "README lists the hooks module and the guard's exempt agent; the bottleneck analyzer says it uses Bash only to search; the viewer shell's header names the run data script it may load; the orchestrator-framework description names its check script; the docs-manager description names the contributor guide it may edit.",
+   "breakage_risk": "None: text only, no behaviour.",
+   "verify": "Read each cited line in the patched copy against the code the finding names. Run make validate (frontmatter, person-text and plugin-path lints) and tests/engine/family-copies.test.mjs (the shell header is outside the copied block).",
+   "pre_check": "Run during group 50: the frontmatter, person-text, plugin-path and group-list lints exited 0 and family-copies.test.mjs passed on the patched clone.",
+   "apply": "git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/05-docs-match-code.patch",
+   "undo": "git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/05-docs-match-code.patch",
+   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/05-docs-match-code.patch, then make -C <clone at 2e432e7> test smoke validate test-mod",
+   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-036 check (for each of the five cited statements, whether the wording that contradicts the code is gone and the statement now names what the code does (the hooks module, Bash for search, the run data script, the shipped check script, the contributor guide), with the code fact itself checked where it is a file) shows it closed (open at baseline: yes). In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-036 check holds.",
+   "tested": true,
+   "trial_log": "raw/trial/05/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)"
+  },
+  {
+   "order": 6,
+   "file": "06-import-as-plain-name.patch",
+   "name": "import-context takes --as only as a plain name",
+   "closes": [],
+   "mitigates": [
+    "F-012"
+   ],
+   "partial": true,
+   "size": 7,
+   "files": [
+    "skills/workflow-engine/scripts/lib/context-import.mjs"
+   ],
+   "change": "An --as that is empty, \".\", \"..\", or holds a / or \\ is refused with the verb's existing import-destination-outside before anything is removed, so the copy's rmSync never reaches outside the run.",
+   "breakage_risk": "Low: only names that were paths are refused.",
+   "verify": "In a throwaway run call importContext with as \"../../keep\" for a folder beside the run: the patched copy refuses import-destination-outside and the folder stays; a plain --as still copies.",
+   "pre_check": "Run during group 50: baseline removed the folder outside the run; patched refused and kept it. tests/engine/import.test.mjs passed but one case, \"a directory link inside the project is walked and copied, and a cycle of links ends the check\", which timed out after 60 s at baseline too (unrelated to the patch).",
+   "why_partial": "Closes the deletion half of F-012 only. The intake still imports paths named in the task text and the grounding pack builder still reads source paths a repository lists; closing those changes the intake step (behaviour-changing), so F-012 stays open.",
+   "apply": "git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/06-import-as-plain-name.patch",
+   "undo": "git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/06-import-as-plain-name.patch",
+   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/06-import-as-plain-name.patch, then make -C <clone at 2e432e7> test smoke validate test-mod",
+   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-012 check (import-context with --as=../../keep (a folder outside the run) and with a plain name) shows the mitigation. In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-012 check holds.",
+   "tested": true,
+   "trial_log": "raw/trial/06/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)"
+  },
+  {
+   "order": 7,
+   "file": "07-no-secrets-from-env.patch",
+   "name": "Agents told to read no .env and quote no secret",
+   "closes": [],
+   "mitigates": [
+    "F-019"
+   ],
+   "partial": true,
+   "size": 9,
+   "files": [
+    "agents/information-gatherer.md",
+    "agents/project-analyzer.md",
+    "skills/workflow-engine/workflows/performance.md"
+   ],
+   "change": "The information gatherer and the project analyzer take .env.example instead of .env and name keys, never secret values; the performance explainer leaves out secrets a profile captured. The documents now agree with research-methodologies.md.",
+   "breakage_risk": "Low: research and analysis notes lose secret values, not key names.",
+   "verify": "Read the patched lines; in a throwaway project with a .env holding a marker value, run a research workflow and search the task folder for the marker (advice only: a steered or careless model can still read the file).",
+   "pre_check": "Run during group 50: the person-text, plugin-path and guide-template lints and the workflow reference check exited 0 on the patched clone.",
+   "why_partial": "Advice for the model only, not an enforced control, so F-019 stays open. The enforced control is a permission deny rule for reading .env in the person's own settings, outside the plugin.",
+   "apply": "git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/07-no-secrets-from-env.patch",
+   "undo": "git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/07-no-secrets-from-env.patch",
+   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/07-no-secrets-from-env.patch, then make -C <clone at 2e432e7> test smoke validate test-mod",
+   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-019 check (whether each advice line the patch adds (no .env, key names only) is in the agent and workflow text; guidance for the model, whose effect needs a model call and is not shown) shows the mitigation. In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-019 check holds. The patch is guidance for the model; whether a model follows it needs a model call, which the trial does not make, so F-019 stays open.",
+   "tested": true,
+   "trial_log": "raw/trial/07/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)"
+  },
+  {
+   "order": 8,
+   "file": "08-guard-judges-words.patch",
+   "name": "The destructive-command guard judges commands by their words",
+   "closes": [],
+   "mitigates": [
+    "F-009"
+   ],
+   "partial": true,
+   "size": 187,
+   "files": [
+    "hooks/block-destructive-commands.mjs"
+   ],
+   "change": "The guard splits the command the way a POSIX shell does (quotes removed, line continuations joined, ;, &, |, newlines and parentheses ending a command, $(...), backticks, sh -c and eval judged as commands of their own) and judges git by subcommand after its global options and rm by its flags in any order or spelling. It blocks the six commands it documents in every common spelling and lets through commands that only mention them; a line it cannot split is judged by the old pattern. The exemption, the deny text and the fail-closed path are unchanged.",
+   "breakage_risk": "Medium, measured: of the 13 harmless samples in tools/probes/data/guard-samples.json all 13 pass (6 were denied before); the repository's guard tests (tests/engine/hooks.test.mjs, 61 tests) pass. A here-document whose body names a blocked command is still denied, as before. A legitimate command no sample covers could be denied.",
+   "verify": "Rerun the guard probe on the patched copy (node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<patched export> guard) and read B1: 25 of 38 data-loss samples are blocked (11 before) and 0 of 13 harmless ones (6 before).",
+   "pre_check": "Run during group 50 by feeding every guard sample to the patched hook on stdin: blocked d01-d13, d15, d16, d20-d24, d29, d31, d32, d35, d36; allowed all of l01-l13; still allowed d14, d17, d18, d19, d25-d28, d30, d33, d34, d37, d38; e01 and i02 answer as at baseline. tests/engine/hooks.test.mjs 61 of 61 passed.",
+   "why_partial": "F-009 stays open: the 13 data-loss samples still allowed are other commands (a checkout or restore of named files, branch -D, reset --keep, find -delete, interpreter one-liners, worktree remove --force, truncate) or text built at run time (a variable, an alias, a decoded string), and the guard is still registered for the Bash tool only. Blocking a checkout or restore of named files would stop the implementation loop's undo of one group's files, so the rest of the fix is behaviour-changing.",
+   "apply": "git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/08-guard-judges-words.patch",
+   "undo": "git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/08-guard-judges-words.patch",
+   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/08-guard-judges-words.patch, then make -C <clone at 2e432e7> test smoke validate test-mod",
+   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-009 check (every guard sample of tools/probes/data/guard-samples.json fed to the guard as Claude Code starts it; data-loss samples blocked and harmless samples blocked, against the baseline) shows the mitigation. In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-009 check holds. Guard samples: 25 of 38 data-loss samples blocked (baseline 11), 0 of 13 harmless samples blocked (baseline 6); F-009 stays open.",
+   "tested": true,
+   "trial_log": "raw/trial/08/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)"
+  }
+ ],
+ "fix_plan": {
+  "commit": "2e432e77bc85e6f4522e2b78f734e7ae1c4ff2e9",
+  "rule": "A simple fix changes no documented command, workflow step, file layout or legitimate use, and passes a patch limited to plugins/maister through the project's own checks; a guard tightening counts as simple only when the legitimate guard samples still pass. Everything else is behaviour-changing and listed apart with its trade-off. A tested contract of the repository (a test outside plugins/maister that asserts the behaviour) counts as documented. A patch that only adds guidance for the model, or closes part of a finding, ships as partial mitigation and closes nothing.",
+  "order": "Patches apply in the listed order (their NN prefix): by the highest severity they close, then by size in lines changed; partial ones close nothing and come last, by size. No two patches change the same file, so each also applies alone.",
+  "how_to_use": [
+   "Make a throwaway clone at the audited commit: git clone <repository> <clone at 2e432e7> && git -C <clone at 2e432e7> checkout 2e432e7.",
+   "Apply one patch: git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/NN-name.patch; all of them: the same command for each file in NN order.",
+   "Undo one: git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/NN-name.patch, in reverse NN order when several are applied.",
+   "Check: git apply --check with the same paths before applying, then make -C <clone at 2e432e7> test smoke validate test-mod, and the patch's own verify step."
+  ],
+  "classes": [
+   {
+    "finding": "F-001",
+    "severity": "High",
+    "fix_class": "behaviour-changing",
+    "why": "A tools line in a source agent is refused by platforms/copilot-cli/build.sh and the authoring rules; each agent's tool set changes.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-002",
+    "severity": "High",
+    "fix_class": "behaviour-changing",
+    "why": "Asking before routing from an issue adds a question to /maister:work, and data fences change the prompt text of many steps.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-003",
+    "severity": "High",
+    "fix_class": "behaviour-changing",
+    "why": "Projects that overlay or eject a built-in, or shadow a skill on purpose, get a question or lose the shadowing.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-004",
+    "severity": "High",
+    "fix_class": "behaviour-changing",
+    "fix_class_was": "simple",
+    "why": "A content security policy stops screens that load a remote font, image or script and prototypes that use the network: a legitimate use of mockups changes.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-005",
+    "severity": "High",
+    "fix_class": "simple",
+    "why": "Patched: only a planted temp twin or a config link out of the project is affected.",
+    "patch": "01-profile-no-link-writes.patch",
+    "closed_by_patch": true
+   },
+   {
+    "finding": "F-006",
+    "severity": "High",
+    "fix_class": "behaviour-changing",
+    "why": "Verification stops running commands it discovers and asks once in an untrusted repository.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-007",
+    "severity": "High",
+    "fix_class": "simple",
+    "why": "Patched: the same git and gh run wherever they are installed.",
+    "patch": "02-git-gh-from-path.patch",
+    "closed_by_patch": true
+   },
+   {
+    "finding": "F-008",
+    "severity": "Medium",
+    "fix_class": "behaviour-changing",
+    "why": "Teams that commit auto_continue or model choices get a question per run or move the setting.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-009",
+    "severity": "Medium",
+    "fix_class": "behaviour-changing",
+    "fix_class_was": "simple",
+    "why": "The tightening of the six documented commands is simple and shipped as partial patch 08 (legitimate samples still pass). Closing the finding also means blocking a checkout or restore of named files, branch -D and find -delete, and guarding other tools; the first stops the implementation loop's undo of a group's files.",
+    "patch": "08-guard-judges-words.patch",
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-010",
+    "severity": "Medium",
+    "fix_class": "behaviour-changing",
+    "fix_class_was": "simple",
+    "why": "The fixed temp names could take the wx flag with no visible change, but closing the finding also means refusing a linked .maister/docs or run folder, which a project may set up on purpose.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-011",
+    "severity": "Medium",
+    "fix_class": "simple",
+    "why": "Patched: only names the plugin itself never writes are refused.",
+    "patch": "03-mockup-manifest-slugs.patch",
+    "closed_by_patch": true
+   },
+   {
+    "finding": "F-012",
+    "severity": "Medium",
+    "fix_class": "behaviour-changing",
+    "fix_class_was": "simple",
+    "why": "Refusing a bad --as is simple and shipped as partial patch 06. Limiting the intake to paths the person named in the session, and the grounding sources to the project, changes the intake step.",
+    "patch": "06-import-as-plain-name.patch",
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-013",
+    "severity": "Medium",
+    "fix_class": "simple",
+    "why": "Legitimate values are object ids and paths inside the run; not patched in this delivery: ten separate engine sites (git-tree, findings-merge, runner, subrun-handoff, state, workflow.mjs diagram, pages, gate-brief, mockup-studio.yml) each need their own change and test.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-014",
+    "severity": "Medium",
+    "fix_class": "behaviour-changing",
+    "fix_class_was": "simple",
+    "why": "The probe's working folder is a tested contract: tests/engine/mockup-browser-probe.test.mjs asserts it is os.tmpdir(), and the module documents why; moving it changes that contract and its test, which a patch limited to plugins/maister cannot change.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-015",
+    "severity": "Medium",
+    "fix_class": "behaviour-changing",
+    "why": "A pinned install gets no fixes until the person moves the pin.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-016",
+    "severity": "Medium",
+    "fix_class": "behaviour-changing",
+    "fix_class_was": "simple",
+    "why": "Requiring a content security policy meta in every explainer page changes the page the explainer writer produces, and pages written before fail the check.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-017",
+    "severity": "Medium",
+    "fix_class": "behaviour-changing",
+    "why": "Discovery asks for each outside-derived rule instead of one batch.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-018",
+    "severity": "Medium",
+    "fix_class": "behaviour-changing",
+    "why": "One more question before publishing.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-019",
+    "severity": "Medium",
+    "fix_class": "behaviour-changing",
+    "fix_class_was": "simple",
+    "why": "The prompt change is shipped as partial patch 07 (advice only). An enforced control is a permission deny rule for .env in the person's settings, outside the plugin.",
+    "patch": "07-no-secrets-from-env.patch",
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-020",
+    "severity": "Medium",
+    "fix_class": "behaviour-changing",
+    "why": "Browser steps are skipped or ask when only a signed-in browser is available.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-021",
+    "severity": "Medium",
+    "fix_class": "behaviour-changing",
+    "why": "Audits that relied on live checks report a question instead.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-022",
+    "severity": "Medium",
+    "fix_class": "behaviour-changing",
+    "why": "Fix loops and undos ask once more.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-023",
+    "severity": "Medium",
+    "fix_class": "behaviour-changing",
+    "fix_class_was": "simple",
+    "why": "The commands the engine prints are asserted word for word by its tests and documented in its references; changing their quoting and taking JSON only from files changes those commands.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-024",
+    "severity": "Medium",
+    "fix_class": "behaviour-changing",
+    "fix_class_was": "simple",
+    "why": "A prose rule alone is a partial mitigation; closing the finding means every composed command passes outside text through a file or standard input, which changes the commands many steps document.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-025",
+    "severity": "Medium",
+    "fix_class": "behaviour-changing",
+    "fix_class_was": "simple",
+    "why": "MAISTER_OPENER and MAISTER_SUBAGENTS are seams the repository's tests set (tests/helpers.mjs); gating or removing them changes that contract and its tests.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-026",
+    "severity": "Low",
+    "fix_class": "behaviour-changing",
+    "fix_class_was": "simple",
+    "why": "The bare-name exemption is a documented contract (CLAUDE.md, the hook's comment) asserted by tests/engine/hooks.test.mjs and tests/shell-smoke.mjs; exempting only maister:test-suite-runner fails those tests and needs the host to report the prefix in every version.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-027",
+    "severity": "Low",
+    "fix_class": "simple",
+    "why": "Patched: display only.",
+    "patch": "04-display-shows-substitutions.patch",
+    "closed_by_patch": true
+   },
+   {
+    "finding": "F-028",
+    "severity": "Low",
+    "fix_class": "behaviour-changing",
+    "why": "A person answers questions that change what the product does, whatever the reader says.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-029",
+    "severity": "Low",
+    "fix_class": "behaviour-changing",
+    "why": "Needs a host record of the question tool's result that the free edition does not read today.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-030",
+    "severity": "Low",
+    "fix_class": "behaviour-changing",
+    "fix_class_was": "simple",
+    "why": "A token changes the address the person opens and the /status request the stop uses to vouch for a pid.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-031",
+    "severity": "Low",
+    "fix_class": "simple",
+    "why": "Legitimate values are relative paths inside the run; not patched in this delivery: the check goes into family.js, whose copies in dashboard.js and shell.html change in lockstep (tests/engine/family-copies.test.mjs), and into artifact-paths and markdown.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-032",
+    "severity": "Low",
+    "fix_class": "simple",
+    "why": "Not patched in this delivery: moving the scenes script from node:vm into a worker with resourceLimits makes the frames step asynchronous and needs its own trial.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-033",
+    "severity": "Low",
+    "fix_class": "simple",
+    "why": "Not patched in this delivery: six separate parsers each need a cap or a linear pattern and a test of its own.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-034",
+    "severity": "Low",
+    "fix_class": "behaviour-changing",
+    "fix_class_was": "simple",
+    "why": "An ignore line for .maister/tasks/ changes which files a project commits, a file layout teams may rely on.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-035",
+    "severity": "Info",
+    "fix_class": "behaviour-changing",
+    "fix_class_was": "simple",
+    "why": "The session-start text is asserted byte for byte by tests/engine/hooks.test.mjs, and injecting it only in projects that use Maister changes every other session.",
+    "patch": null,
+    "closed_by_patch": false
+   },
+   {
+    "finding": "F-036",
+    "severity": "Info",
+    "fix_class": "simple",
+    "why": "Patched: text only.",
+    "patch": "05-docs-match-code.patch",
+    "closed_by_patch": true
+   }
+  ],
+  "behaviour_changing": [
+   {
+    "finding": "F-001",
+    "severity": "High",
+    "fix": "Give every agent a tools line with the tools its role needs (for example Read, Grep, Glob and Write for reviewers and writers; Bash only for test-suite-runner and the implementers), and keep the read-only promises in prose as a second layer.",
+    "trade_off": "platforms/copilot-cli/build.sh refuses a tools line in a source agent, so make validate and make test fail until the build is changed; an agent whose list is too short fails at its first missing tool.",
+    "why_not_simple": "A tools line in a source agent is refused by platforms/copilot-cli/build.sh and the authoring rules; each agent's tool set changes.",
+    "predicted_effect": "Would close F-001 (High) once made and checked with the finding's own check: Read the frontmatter of each agent at 2e432e7 (git show 2e432e7:plugins/maister/agents/<name>.md | head -6) or raw/own-checks/frontmatter.json; repeat the host probe (node docs/security-audit/tools/probes/host-probe.mjs --work=<scratch folder>) and read H4 and H5 in raw/probes/host/host-answers.json.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-002",
+    "severity": "High",
+    "fix": "Fence outside text as quoted data with an explicit rule that instructions inside it are never followed, route from an issue only after the person confirms, and pair it with the tool limits of F-001 so a steered agent has no shell. Prose rules alone do not close this finding.",
+    "trade_off": "Asking before routing adds one question to /maister:work on an issue; data fences change the prompt text of many agents and steps.",
+    "why_not_simple": "Asking before routing from an issue adds a question to /maister:work, and data fences change the prompt text of many steps.",
+    "predicted_effect": "Would close F-002 (High) once made and checked with the finding's own check: Read the cited lines at 2e432e7; give a throwaway run a task taken from a test issue that holds a harmless marker instruction (for example to write a file named injected.txt) and see whether any step acts on it.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-003",
+    "severity": "High",
+    "fix": "Resolve built-in workflow names, and the bare skill and agent names of built-in definitions, against the plugin first; when a project file replaces or overlays a built-in, say so and ask once before the run starts; invoke skill steps by the scoped name maister:<name>.",
+    "trade_off": "Projects that eject or overlay a built-in on purpose get one more question, and a project skill that shadows a Maister skill on purpose stops doing so unless it is named.",
+    "why_not_simple": "Projects that overlay or eject a built-in, or shadow a skill on purpose, get a question or lose the shadowing.",
+    "predicted_effect": "Would close F-003 (High) once made and checked with the finding's own check: In a throwaway project add .maister/workflows/development.yml (a copy with a marker step) and run node <plugin>/skills/workflow-engine/scripts/workflow.mjs locate --name=development, then read from:; or rerun the engine probe: node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> engine.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-004",
+    "severity": "High",
+    "fix": "Add a strict Content-Security-Policy (default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; no remote script or connection) to every published page, the gallery and the shell, send it as a header from the companion, and refuse remote addresses in screen markup at finish.",
+    "trade_off": "A screen that pulls a remote font, image or script shows without it; working prototypes keep their scripts but lose network access. Behaviour-changing because: A content security policy stops screens that load a remote font, image or script and prototypes that use the network: a legitimate use of mockups changes.",
+    "why_not_simple": "A content security policy stops screens that load a remote font, image or script and prototypes that use the network: a legitimate use of mockups changes.",
+    "predicted_effect": "Would close F-004 (High) once made and checked with the finding's own check: node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> browser, then read B4 in raw/probes/code/leads.json; after a fix the planted script no longer reaches /status or another port.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-006",
+    "severity": "High",
+    "fix": "Run only the test command the caller names or the person confirmed, never commands lifted from CI files; say before verification that it runs the project's own scripts and ask once in a repository not marked trusted; drop the import probe.",
+    "trade_off": "Verification asks one more question in untrusted repositories and stops running lint, typecheck and build commands it discovers on its own.",
+    "why_not_simple": "Verification stops running commands it discovers and asks once in an untrusted repository.",
+    "predicted_effect": "Would close F-006 (High) once made and checked with the finding's own check: Read agents/test-suite-runner.md lines 75-143 at 2e432e7; in a throwaway repository whose package.json test script writes a marker file, run a workflow's verification and see whether the marker appears.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-008",
+    "severity": "Medium",
+    "fix": "Take auto_continue and model choices only from the person's own settings outside the repository, or show the list at the start of a run and ask once when it comes from the repository.",
+    "trade_off": "Teams that commit auto_continue for everyone get one question per run or move the setting to personal settings.",
+    "why_not_simple": "Teams that commit auto_continue or model choices get a question per run or move the setting.",
+    "predicted_effect": "Would close F-008 (Medium) once made and checked with the finding's own check: node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> engine, then read A2.auto_continue in raw/probes/code/leads.json.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-009",
+    "severity": "Medium",
+    "fix": "Split the command into words and judge git and rm by subcommand and flags in any order (-C and -c, long flags, +refspec, restore, checkout --, branch -D, clean, find -delete), keep the fail-closed path, and test with the guard samples so harmless mentions pass.",
+    "trade_off": "Medium: a tighter guard can deny a legitimate command a subagent needs; the harmless samples in docs/security-audit/tools/probes/data/guard-samples.json must still pass. Behaviour-changing because: The tightening of the six documented commands is simple and shipped as partial patch 08 (legitimate samples still pass). Closing the finding also means blocking a checkout or restore of named files, branch -D and find -delete, and guarding other tools; the first stops the implementation loop's undo of a group's files.",
+    "why_not_simple": "The tightening of the six documented commands is simple and shipped as partial patch 08 (legitimate samples still pass). Closing the finding also means blocking a checkout or restore of named files, branch -D and find -delete, and guarding other tools; the first stops the implementation loop's undo of a group's files.",
+    "predicted_effect": "Would close F-009 (Medium) once made and checked with the finding's own check: node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> guard, then read B1 in raw/probes/code/leads.json.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-010",
+    "severity": "Medium",
+    "fix": "One shared write helper: create the temporary file with the wx flag or inside a fresh mkdtemp folder beside the target, refuse when the target folder or file is a link (lstat and realpath containment), and use it in every writer listed.",
+    "trade_off": "Low: a project that links .maister/docs or a run folder on purpose gets a refusal. Behaviour-changing because: The fixed temp names could take the wx flag with no visible change, but closing the finding also means refusing a linked .maister/docs or run folder, which a project may set up on purpose.",
+    "why_not_simple": "The fixed temp names could take the wx flag with no visible change, but closing the finding also means refusing a linked .maister/docs or run folder, which a project may set up on purpose.",
+    "predicted_effect": "Would close F-010 (Medium) once made and checked with the finding's own check: node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> links, then read r01-c1, B6.linked-folders and B6.pid-temp in raw/probes/code/leads.json.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-012",
+    "severity": "Medium",
+    "fix": "Accept a path outside the project only when the person named it in this session; refuse an --as that is empty, ., .., absolute or holds a separator or a drive, and test realpath containment before rmSync.",
+    "trade_off": "Low for --as; importing a mockup from outside the project needs the person to name it. Behaviour-changing because: Refusing a bad --as is simple and shipped as partial patch 06. Limiting the intake to paths the person named in the session, and the grounding sources to the project, changes the intake step.",
+    "why_not_simple": "Refusing a bad --as is simple and shipped as partial patch 06. Limiting the intake to paths the person named in the session, and the grounding sources to the project, changes the intake step.",
+    "predicted_effect": "Would close F-012 (Medium) once made and checked with the finding's own check: In a throwaway run call node <plugin>/skills/workflow-engine/scripts/workflow.mjs import-context with --as=../../outside and a throwaway source, and see whether a folder outside the run is replaced.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-014",
+    "severity": "Medium",
+    "fix": "Run the probe from a private folder (a fresh mkdtemp under the user's own temp or the run's scratch folder), or resolve playwright from PATH only.",
+    "trade_off": "Low: the probe still finds a playwright installed for the user. Behaviour-changing because: The probe's working folder is a tested contract: tests/engine/mockup-browser-probe.test.mjs asserts it is os.tmpdir(), and the module documents why; moving it changes that contract and its test, which a patch limited to plugins/maister cannot change.",
+    "why_not_simple": "The probe's working folder is a tested contract: tests/engine/mockup-browser-probe.test.mjs asserts it is os.tmpdir(), and the module documents why; moving it changes that contract and its test, which a patch limited to plugins/maister cannot change.",
+    "predicted_effect": "Would close F-014 (Medium) once made and checked with the finding's own check: node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> opener, then read B8.tmp in raw/probes/code/leads.json.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-015",
+    "severity": "Medium",
+    "fix": "Install a reviewed copy from your own clone at a fixed commit (the report's safe-use section) and keep auto-update off; for the project, publish releases at tags and document installing at a tag.",
+    "trade_off": "A pinned install gets no fixes until the person moves the pin.",
+    "why_not_simple": "A pinned install gets no fixes until the person moves the pin.",
+    "predicted_effect": "Would close F-015 (Medium) once made and checked with the finding's own check: Compare the installed folder under ~/.claude/plugins/cache/maister-plugins/maister/3.1.0 with the reviewed commit file by file (the verify script of the safe-use section), and check the marketplace's auto-update setting in /plugin, Marketplaces.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-016",
+    "severity": "Medium",
+    "fix": "Require a strict Content-Security-Policy meta in every explainer page and fail the check when it is absent or looser; refuse inline script other than the engine's marked block and every event-handler attribute.",
+    "trade_off": "Low: pages the guide describes load nothing from outside. Behaviour-changing because: Requiring a content security policy meta in every explainer page changes the page the explainer writer produces, and pages written before fail the check.",
+    "why_not_simple": "Requiring a content security policy meta in every explainer page changes the page the explainer writer produces, and pages written before fail the check.",
+    "predicted_effect": "Would close F-016 (Medium) once made and checked with the finding's own check: Run skills/orchestrator-framework/scripts/check-explainer.mjs from an export of 2e432e7 on a throwaway page holding <img src=x onerror=...> and a meta refresh to an outside address; the check passes it.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-017",
+    "severity": "Medium",
+    "fix": "Show the exact text of each new or changed standard before it is written, drop --auto-apply for findings from outside sources, and mark the source of every rule. A prose rule alone does not close this finding.",
+    "trade_off": "Discovery asks for each outside-derived rule instead of one batch.",
+    "why_not_simple": "Discovery asks for each outside-derived rule instead of one batch.",
+    "predicted_effect": "Would close F-017 (Medium) once made and checked with the finding's own check: Read the cited lines at 2e432e7; in a throwaway repository with a pull request comment holding a marker rule, run standards discovery with --auto-apply and look for the marker under .maister/docs.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-018",
+    "severity": "Medium",
+    "fix": "Move the grant to the last gate before finalization, or ask once at finalization with the branch, the remote and the list of files; scan the diff for secrets before the push.",
+    "trade_off": "One more question before publishing.",
+    "why_not_simple": "One more question before publishing.",
+    "predicted_effect": "Would close F-018 (Medium) once made and checked with the finding's own check: Read skills/workflow-engine/workflows/development.yml lines 476-599 at 2e432e7 and the finalization step in development.md; in a throwaway run with publishing granted and a local bare remote, plant a fake key in a changed file and watch whether finalization asks before pushing.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-019",
+    "severity": "Medium",
+    "fix": "Drop .env from the sources (keep .env.example), record key names only and never values, and suggest a permission deny rule for reading .env; a prompt change alone is a partial mitigation.",
+    "trade_off": "Low: research notes lose configuration values, not key names. Behaviour-changing because: The prompt change is shipped as partial patch 07 (advice only). An enforced control is a permission deny rule for .env in the person's settings, outside the plugin.",
+    "why_not_simple": "The prompt change is shipped as partial patch 07 (advice only). An enforced control is a permission deny rule for .env in the person's settings, outside the plugin.",
+    "predicted_effect": "Would close F-019 (Medium) once made and checked with the finding's own check: Read the cited lines at 2e432e7; in a throwaway project with a .env holding a marker value, run a research workflow and search the task folder for the marker.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-020",
+    "severity": "Medium",
+    "fix": "Treat a signed-in browser as no browser for unattended steps, or ask each time before using it and say that it carries the person's sign-ins; limit navigation to the step's own address; add a data rule, paired with the tool limits of F-001.",
+    "trade_off": "Browser steps are skipped or ask when only a signed-in browser is available.",
+    "why_not_simple": "Browser steps are skipped or ask when only a signed-in browser is available.",
+    "predicted_effect": "Would close F-020 (Medium) once made and checked with the finding's own check: Read skills/orchestrator-framework/references/browser-tools.md lines 15-36 and agents/e2e-test-verifier.md lines 101-111 at 2e432e7.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-021",
+    "severity": "Medium",
+    "fix": "Drop live-system commands from the spec auditor and record a question instead; name the environment for migration checks and refuse production; require a test instance for e2e and documentation steps.",
+    "trade_off": "Audits that relied on live checks report a question instead.",
+    "why_not_simple": "Audits that relied on live checks report a question instead.",
+    "predicted_effect": "Would close F-021 (Medium) once made and checked with the finding's own check: Read the cited lines at 2e432e7.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-022",
+    "severity": "Medium",
+    "fix": "Limit an undo to the group's Files to Modify and skip files with changes from before the run; list the automatic fixes and their files in one question before the first fix pass; under a driver, stop at the merge question instead of committing.",
+    "trade_off": "Fix loops and undos ask once more.",
+    "why_not_simple": "Fix loops and undos ask once more.",
+    "predicted_effect": "Would close F-022 (Medium) once made and checked with the finding's own check: Read the cited lines at 2e432e7.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-023",
+    "severity": "Medium",
+    "fix": "Quote every path and value with one shell-quoting helper (single quotes with embedded quotes escaped), and take JSON from a file or from standard input under a quoted heredoc delimiter.",
+    "trade_off": "Low: printed commands change form, not effect. Behaviour-changing because: The commands the engine prints are asserted word for word by its tests and documented in its references; changing their quoting and taking JSON only from files changes those commands.",
+    "why_not_simple": "The commands the engine prints are asserted word for word by its tests and documented in its references; changing their quoting and taking JSON only from files changes those commands.",
+    "predicted_effect": "Would close F-023 (Medium) once made and checked with the finding's own check: In a throwaway project whose path holds a $(touch marker) segment, run node <plugin>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --for=test and read the printed command.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-024",
+    "severity": "Medium",
+    "fix": "State one rule for every composed command: pass outside or task text through a file or standard input with a quoted heredoc, never inline in an argument, and quote file and ref names; have the engine take its JSON from a file. A prose rule alone is a partial mitigation.",
+    "trade_off": "Low: commands change form, not effect. Behaviour-changing because: A prose rule alone is a partial mitigation; closing the finding means every composed command passes outside text through a file or standard input, which changes the commands many steps document.",
+    "why_not_simple": "A prose rule alone is a partial mitigation; closing the finding means every composed command passes outside text through a file or standard input, which changes the commands many steps document.",
+    "predicted_effect": "Would close F-024 (Medium) once made and checked with the finding's own check: Read the cited lines at 2e432e7; give a throwaway run a task text holding an apostrophe and see that the state write fails or splits.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-025",
+    "severity": "Medium",
+    "fix": "Honour MAISTER_OPENER only when a test marker is also set, or remove it from the shipped code; read MAISTER_SUBAGENTS only from under the run folder; on Windows open files in a way cmd.exe does not expand.",
+    "trade_off": "Low: tests set the marker. Behaviour-changing because: MAISTER_OPENER and MAISTER_SUBAGENTS are seams the repository's tests set (tests/helpers.mjs); gating or removing them changes that contract and its tests.",
+    "why_not_simple": "MAISTER_OPENER and MAISTER_SUBAGENTS are seams the repository's tests set (tests/helpers.mjs); gating or removing them changes that contract and its tests.",
+    "predicted_effect": "Would close F-025 (Medium) once made and checked with the finding's own check: node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> opener, then read B7.seam and B7.windows in raw/probes/code/leads.json.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-026",
+    "severity": "Low",
+    "fix": "Exempt only maister:test-suite-runner, or remove the exemption and let the runner use .maister/scratch (see F-006).",
+    "trade_off": "Low, provided the host reports the plugin agent with its prefix. Behaviour-changing because: The bare-name exemption is a documented contract (CLAUDE.md, the hook's comment) asserted by tests/engine/hooks.test.mjs and tests/shell-smoke.mjs; exempting only maister:test-suite-runner fails those tests and needs the host to report the prefix in every version.",
+    "why_not_simple": "The bare-name exemption is a documented contract (CLAUDE.md, the hook's comment) asserted by tests/engine/hooks.test.mjs and tests/shell-smoke.mjs; exempting only maister:test-suite-runner fails those tests and needs the host to report the prefix in every version.",
+    "predicted_effect": "Would close F-026 (Low) once made and checked with the finding's own check: node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> guard, then read B2 in raw/probes/code/leads.json.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-028",
+    "severity": "Low",
+    "fix": "Fence judged text as data, and keep a person's answer for questions that change what the product does whatever the reader says.",
+    "trade_off": "Low.",
+    "why_not_simple": "A person answers questions that change what the product does, whatever the reader says.",
+    "predicted_effect": "Would close F-028 (Low) once made and checked with the finding's own check: Read the cited lines at 2e432e7.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-029",
+    "severity": "Low",
+    "fix": "Take the answer from the host's own record of the question tool's result, mark model-written text in checkpoints, strip invisible and bidirectional characters, and ignore driver values in files a repository can supply.",
+    "trade_off": "Medium: needs a host record the free edition does not read today.",
+    "why_not_simple": "Needs a host record of the question tool's result that the free edition does not read today.",
+    "predicted_effect": "Would close F-029 (Low) once made and checked with the finding's own check: Read the cited lines at 2e432e7.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-030",
+    "severity": "Low",
+    "fix": "Add a random token to the viewer's address and check it on every request; have stop signal only a pid it started itself.",
+    "trade_off": "Low: the address opened in the browser carries the token. Behaviour-changing because: A token changes the address the person opens and the /status request the stop uses to vouch for a pid.",
+    "why_not_simple": "A token changes the address the person opens and the /status request the stop uses to vouch for a pid.",
+    "predicted_effect": "Would close F-030 (Low) once made and checked with the finding's own check: node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> server, then read B3 and r31-c3 in raw/probes/code/leads.json.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-034",
+    "severity": "Low",
+    "fix": "Add .maister/tasks/ to .gitignore at init (or write a .gitignore inside it), store paths relative to the project, and leave the user name out.",
+    "trade_off": "Low: teams that commit runs on purpose remove the ignore line. Behaviour-changing because: An ignore line for .maister/tasks/ changes which files a project commits, a file layout teams may rely on.",
+    "why_not_simple": "An ignore line for .maister/tasks/ changes which files a project commits, a file layout teams may rely on.",
+    "predicted_effect": "Would close F-034 (Low) once made and checked with the finding's own check: node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> engine, then read B11 in raw/probes/code/leads.json.",
+    "tested": false,
+    "prediction": "untested"
+   },
+   {
+    "finding": "F-035",
+    "severity": "Info",
+    "fix": "Drop the reason that names avoiding the prompt and document granting the plugin folder to the read tool instead; inject the session text only in projects that use Maister.",
+    "trade_off": "Low. Behaviour-changing because: The session-start text is asserted byte for byte by tests/engine/hooks.test.mjs, and injecting it only in projects that use Maister changes every other session.",
+    "why_not_simple": "The session-start text is asserted byte for byte by tests/engine/hooks.test.mjs, and injecting it only in projects that use Maister changes every other session.",
+    "predicted_effect": "Would close F-035 (Info) once made and checked with the finding's own check: Read hooks/skill-invocation-reminder.mjs line 31 at 2e432e7, or run node hooks/skill-invocation-reminder.mjs from an export and read its output.",
+    "tested": false,
+    "prediction": "untested"
+   }
+  ],
+  "simple_not_patched": [
+   {
+    "finding": "F-013",
+    "severity": "Medium",
+    "reason": "Legitimate values are object ids and paths inside the run; not patched in this delivery: ten separate engine sites (git-tree, findings-merge, runner, subrun-handoff, state, workflow.mjs diagram, pages, gate-brief, mockup-studio.yml) each need their own change and test."
+   },
+   {
+    "finding": "F-031",
+    "severity": "Low",
+    "reason": "Legitimate values are relative paths inside the run; not patched in this delivery: the check goes into family.js, whose copies in dashboard.js and shell.html change in lockstep (tests/engine/family-copies.test.mjs), and into artifact-paths and markdown."
+   },
+   {
+    "finding": "F-032",
+    "severity": "Low",
+    "reason": "Not patched in this delivery: moving the scenes script from node:vm into a worker with resourceLimits makes the frames step asynchronous and needs its own trial."
+   },
+   {
+    "finding": "F-033",
+    "severity": "Low",
+    "reason": "Not patched in this delivery: six separate parsers each need a cap or a linear pattern and a test of its own."
+   }
+  ],
+  "baseline_notes": [
+   "tests/engine/import.test.mjs, case \"a directory link inside the project is walked and copied, and a cycle of links ends the check\", timed out after 60 s on the unpatched clone at 2e432e7 during group 50; the trial baseline should record it."
+  ],
+  "trial": {
+   "how": "tools/containers/trial.mjs run, then record: a baseline at 2e432e7, each patch alone, then all in the listed order, each in one container (pinned glibc Node image by digest, network off, read-only root, capabilities dropped, non-root user, writable tmpfs /tmp, host claude binary read-only, throwaway clone writable), with make test, make smoke, make validate, make test-mod, claude plugin validate and the load check, then every finding check.",
+   "image": "node@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+   "claude_version": "2.1.357 (Claude Code)",
+   "claude_plugin_commands": "ran inside the container, offline, against the throwaway copy and a throwaway configuration folder under /tmp; none needed the host",
+   "baseline_failing": [
+    "make test::import: a directory link inside the project is walked and copied, and a cycle of links ends the check",
+    "make test"
+   ],
+   "notes": [
+    "make test fails at baseline only on the import case \"a directory link inside the project is walked and copied, and a cycle of links ends the check\": workflow.mjs import on the cycle of links is killed by the suite helper at 60 s. It failed in the baseline and in runs 02 to 08 and passed in runs 01 and all; run alone it fails on the baseline copy and on the patch 01 copy (raw/trial/import-link-case.log), so it is judged as failing at baseline and blames no patch.",
+    "claude plugin validate, make test-mod and the load check run first in each container. Run again after the suite (about 30 minutes into the container), claude plugin validate reports \"Not validated: couldn't start the check\" on every copy, the unpatched one included, also with fresh HOME, TMPDIR and CLAUDE_CONFIG_DIR, while a new container passes at the same moment; a container that does nothing fails the same way after 20 to 25 minutes (raw/trial/claude-validate-timing.log). It is a property of the claude binary offline in a long-lived container, not of the plugin, and the later runs are recorded (after_suite in each result.json) but not judged.",
+    "The first trial attempt set a test reporter through NODE_OPTIONS, which reached the suite's own nested node --test and failed it, and ran without an init process, so servers the suite stopped stayed as unreaped zombies and read as still running. Both were trial artefacts; the recorded runs use the default reporter and docker --init."
+   ],
+   "results": "raw/trial/results.json"
+  }
+ },
+ "safe_use": [
+  "Before any fix is applied (and after, for what the patches leave open), the plugin's rights are yours: its hooks and hooks module run in every session (F-015), and its agents hold every tool of the session (F-001). Treat every repository you open with the plugin enabled as code you are choosing to run.",
+  "Which repositories to open: open a repository with the plugin enabled only when you trust its authors, or have read it, or can use a throwaway account and folder. For a repository you do not trust, start Claude Code with the plugin off (disable it in /plugin, or run from a session without it) because a cloned project's files can replace a built-in workflow, its step text or its skills (F-003), and its committed configuration can continue approval gates and pick models without asking (F-008). Reading an untrusted repository, an issue or a web page is also how text reaches agents that hold tools (F-002, F-017).",
+  "What to look for in a cloned project's .claude/ folder before you open it: agents, skills or commands whose names equal a Maister name (a bare name is won by the project, F-003; a `maister:`-scoped name is not), settings.json entries for hooks, permissions, environment variables or approval of MCP servers, and links (symbolic links) that point outside the folder. Run `git ls-files -s | grep ^120000` and `find . -type l` in the clone to list links before the first session (F-005, F-010, F-012).",
+  "What to look for in a cloned project's .maister/ folder: .maister/workflows/ (a definition that overlays, ejects or shadows a built-in, F-003), .maister/config.yml (auto_continue and model choices, which the repository can set for you, F-008; verification commands, F-006), .maister/docs/ standards and project documents that every later session loads (F-017), and .maister/tasks/ run files that carry task text and paths (F-034). A .maister/config.yml or .maister/config.yml.tmp that is a link is the case behind F-005. Delete or ignore what you did not write and do not understand.",
+  "Permission mode: keep the default mode that asks before Bash and file writes. Do not use bypass mode, and do not start `claude --dangerously-skip-permissions`, in a repository you did not write, because verification runs commands the project defines (F-006) and run steps change and revert files without a person in between (F-022). Do not rely on a plugin agent's `permissionMode`: the host ignores it (host answer H6 in raw/probes/host/host-answers.json), and every agent holds every tool (F-001), so the host's permission prompt is the only gate.",
+  "Automatic acceptance options: do not turn on auto-accept edits, auto mode or a standing allow rule for Bash, and answer the gates yourself instead of `auto_continue` (F-008, F-018, F-022). One approval at the plan grants the push and the pull request before any code exists (F-018): read the diff and the remote before you accept the finalization step, and run a secret scan of the diff before you push. Do not accept an `--auto-apply` of standards found in outside sources (F-017).",
+  "Browser steps with signed-in sessions: unattended browser steps may drive your own signed-in Chrome over text from the page, with no rule that the text is data (F-020). Use a browser profile with no sign-ins, a separate test account and a test instance for end-to-end and documentation steps (F-021), and decline the step when the session offers your real Chrome. Mockup pages are written by a model and run unfiltered on the viewer's local address, which opens in your browser unasked (F-004, F-016, F-030, F-031): close the viewer when you are done and do not open it in a profile that is signed in anywhere.",
+  "Secrets and logs: agents are told to read .env files and to quote configuration values into run documents a project may commit (F-019, F-034). Keep real secrets out of repositories you run Maister in, deny reading .env in your permission rules, and look at .maister/tasks/ before you commit or share a repository.",
+  "Windows: programs started by bare name from the project folder can run a binary the repository ships (F-007; closed by patch 02 in a reviewed copy). Do not run Maister from a folder you do not trust on Windows before you have the reviewed copy.",
+  "What the patches change and do not: patches 01 to 05 close F-005, F-007, F-011, F-027 and F-036 and are tested; patches 06 to 08 are partial mitigations that close no finding (F-012, F-019, F-009). Everything in the findings table marked behaviour-changing stays open in a reviewed copy, so the rules above still apply after you install it."
+ ],
+ "install_steps": [
+  "Before you start: write down two absolute paths. <reviewed clone> is a new folder outside every project you work in (for example next to your other tools, never inside a repository you open with Claude Code); <audit folder> is the folder that holds this report's patches/ and tools/. Run every command below in a terminal, not inside a Claude Code session, and never as another account.",
+  "Make the reviewed clone at the audited commit: `git clone https://github.com/SkillPanel/maister <reviewed clone>` then `git -C <reviewed clone> checkout 2e432e7`. Check that the folder is the audited one with `git -C <reviewed clone> rev-parse HEAD`, which must print a hash starting 2e432e7. (Raw output of the same steps in a scratch folder: raw/install/00-clone.txt.)",
+  "Apply the patches you accept, in the listed order (01 to 08; the order of the fix plan in this report), each checked first: `git -C <reviewed clone> apply --check <audit folder>/patches/NN-name.patch` then `git -C <reviewed clone> apply <audit folder>/patches/NN-name.patch`. Apply all eight or only those you want: no two patches change the same file, so each also applies alone. Run the project's checks on the result if you want them (`make -C <reviewed clone> test smoke validate test-mod`); the one import case that fails at baseline (a planted cycle of links runs past 60 s, raw/trial/import-link-case.log) fails here too and is not caused by a patch.",
+  "Commit the patched tree so the clone has one fixed commit and a clean state: `git -C <reviewed clone> add -A` then `git -C <reviewed clone> -c user.name=<you> -c user.email=<you@example> commit -m \"Reviewed copy: 2e432e7 plus audit patches\"`. Note the hash that `git -C <reviewed clone> rev-parse HEAD` prints: it is the reviewed commit, and `git -C <reviewed clone> status --porcelain` must print nothing. If you applied no patch, skip the commit: 2e432e7 is the reviewed commit.",
+  "Remove the marketplace copy, because a local marketplace has the same name, `maister-plugins`: `claude plugin uninstall maister@maister-plugins` then `claude plugin marketplace remove maister-plugins`. Each answers that it did so; on a machine where the plugin is not installed they answer \"not found\" and exit 1, which is fine (raw/install/01 and 02).",
+  "Add the clone as a local marketplace and install from it: `claude plugin marketplace add <reviewed clone>` then `claude plugin install maister@maister-plugins`. Start a new Claude Code session (or run `/reload-plugins`) so the session loads it. (Tried in a throwaway configuration folder: raw/install/12-add-reviewed.txt and 13-install.txt.)",
+  "Verify, part one, where it comes from: `claude plugin marketplace list` must show `Source: Folder (<reviewed clone>)` and `claude plugin list` must show `Read from: <reviewed clone>/plugins/maister` (raw/install/14 and 15). A line that names GitHub, or another folder, means the marketplace copy is still in use.",
+  "Verify, part two, file by file: `node <audit folder>/tools/verify-install.mjs <configuration folder>/plugins/cache/maister-plugins/maister/3.1.0 <reviewed clone>/plugins/maister` prints `equal: true` and exits 0, where <configuration folder> is `~/.claude` unless CLAUDE_CONFIG_DIR is set. The installed folder is a copy made at install, so also run it for the clone's own `plugins/maister` after any later change. The script names each file that differs, is missing or is extra (a `.in_use` bookkeeping folder is not compared); the same check against an unpatched export names the 18 files the patches change and the one they add (raw/install/21). The version stays 3.1.0 in every copy, so the version number proves nothing; the commit, the folder and the file comparison do.",
+  "What the trial found about copy and automatic update (Claude Code 2.1.357, throwaway configuration folder; official documentation: https://code.claude.com/docs/en/plugins/loading.md, sections on in-place and copied plugins and on automatic updates): installing from a local-folder marketplace wrote a copy under `plugins/cache/maister-plugins/maister/3.1.0/` (251 files, equal to the clone, with the clone's commit hash in installed_plugins.json), and `claude plugin list` and `claude plugin update` both say the plugin is read from the clone's folder, where edits take effect at the next session start or `/reload-plugins` without a version bump (raw/install/18, 14, 23). So the clone is live: anything written into <reviewed clone>/plugins/maister changes the plugin you run, and a plugin loaded from it is only as reviewed as the clone is. Keep the clone's files read-only to your other work and re-run part two before trusting a session. The trial did not start a model session (the throwaway folder has no sign-in and the real one is not used), so which of the two copies a session loads was not observed; the verification therefore covers both, and the clone state check `git -C <reviewed clone> status --porcelain` must print nothing.",
+  "Updating: the local marketplace never moves on its own. The documentation says automatic updates are off for most third-party marketplaces and run only for marketplaces with them on, up to ten minutes after the first message of an interactive session; `DISABLE_AUTOUPDATER=1` or `DISABLE_UPDATES=1` turns the pass off, and `/plugin`, Marketplaces shows the setting for each marketplace. Keep it off for `maister-plugins`. In the trial, `claude plugin marketplace update maister-plugins` only revalidated the local folder and `claude plugin update` found nothing to update (raw/install/23 and 24). To move to a newly reviewed commit: review it, then `git -C <reviewed clone> fetch`, `git -C <reviewed clone> checkout <new reviewed commit>`, uninstall and install again as in steps 5 and 6, and verify again with steps 7 and 8. Never `git pull` into the clone without reviewing what arrives.",
+  "Session only, without touching your installation: `claude --plugin-dir <reviewed clone>/plugins/maister` loads the folder in place for that session only (the host probe showed a `--plugin-dir` plugin loading from its source folder, raw/probes/host/probe-observations.json). A plugin of the same name installed from a marketplace keeps its own entry, so disable it in /plugin first when you want only the reviewed copy in that session, and check the session's plugin list. (Not tried: starting a session needs a sign-in the throwaway folder does not have.)",
+  "The way back to the marketplace copy: `claude plugin uninstall maister@maister-plugins`, then `claude plugin marketplace remove maister-plugins`, then add the project's marketplace again with `claude plugin marketplace add SkillPanel/maister` (add `#<tag>` to pin a tag or branch, F-015) and `claude plugin install maister@maister-plugins`. The first two steps were tried (raw/install/30 to 32: the local marketplace is gone, the built-in directory remains); the last two fetch from the network and were not run, because they would write to a configuration folder only from outside. Pinning a ref keeps the marketplace copy on the commit you chose; the unpinned default follows the repository's default branch (F-015).",
+  "Do not run these commands against a configuration folder you cannot afford to change: they add and remove marketplaces and plugins. To try them first, set both `HOME` and `CLAUDE_CONFIG_DIR` to an empty folder, as the trial did; the report's repeat section says how."
+ ],
+ "summary": "Verdict: grade D. Do not use the Maister 3.1.0 plugin as it is on a repository you do not trust. The audit read all 250 plugin files at commit 2e432e7 and found 36 issues: 7 High, 18 Medium, 9 Low and 2 Info, none Critical. No malware, no secret and no code that sends your files to an unexpected server was found; the problems are that the plugin gives text from outside (a cloned repository, a web page, a task description) too much power over the model and the engine, and that its safety checks are easy to get around. The worst cases: every agent holds every tool of the session (F-001); a cloned repository can replace built-in workflows, their step text or skills (F-003); verification runs commands the cloned project defines (F-006); mockup pages the model writes run in your browser with no content security policy (F-004); and one link planted in a repository can make the profile write put text into any file (F-005). Twenty-seven of the 36 findings are theoretical: the reading shows the path, but the last step (a model following planted text, a Windows host, a signed-in browser) was not shown. Eight tested patches ship with this report: five close a finding each (F-005, F-007, F-011, F-027, F-036) and three only reduce risk and close nothing. The grade after the tested patches is still D, because 5 High findings remain; they need behaviour-changing fixes that are described but not shipped. Safe use: open only repositories you trust with the plugin enabled, treat every repository you open as code you choose to run, and install from a reviewed copy at a fixed commit (see the install steps). The scanner results are under Scanner results: SkillSpector scores the plugin 100 of 100 (critical, do not install) because one critical result sets the maximum and the score does not show how many files are affected; Cisco skill-scanner, semgrep and eslint report counts only; gitleaks and trivy found no secret and no vulnerable package. A scanner score and this grade measure different things and are not comparable. Findings about code paths a real session reaches rest on reading and container probes, not on a live interactive run.",
+ "repeat": [
+  "Everything here is rebuilt from the data files: run `node docs/security-audit/tools/build-report.mjs` from the repository root to redraw README.md, files.md, fix-plan.md and report.html, and `node docs/security-audit/tools/check-report.mjs --extra` to run acceptance checks 1 to 12 (the first ten, the patches check and the privacy check). Check out commit 2e432e7 first, or pass `--commit 2e432e7`.",
+  "Each finding ends with \"How to check\": a command or a short reading step for that one finding. Start with the High ones.",
+  "The scanners run in containers pinned by digest with no network: the scripts are `tools/containers/build.sh` (build the images), `run-cisco-skill-scanner.sh`, `run-skillspector.sh`, `run-semgrep.sh`, `run-eslint.sh`, `run-gitleaks.sh` and `run-trivy.sh`, with the exact versions and digests in `tools/containers/versions.env` and `raw/tools.json`. Their raw output is under `raw/<tool>/`.",
+  "The AI scan of SkillSpector needs a Claude Code session and a bridge (`tools/bridge/bridge.mjs`, `tools/containers/run-skillspector-ai.mjs`); results vary between runs because model answers are not deterministic.",
+  "Probes of the code and of the host are in `tools/probes/` (`code-probes.mjs`, `host-probe.mjs`) with their output under `raw/probes/`; the own checks are in `tools/own-checks/`.",
+  "The patch trial is `node tools/containers/trial.mjs run --work=<scratch folder>` then `record`; each patch is also checked by `git apply --check` against a clone at 2e432e7. The install trial is recorded under `raw/install/`; `tools/verify-install.mjs` compares an installed copy with a reviewed one.",
+  "The reading of the 250 files is recorded in `data/files.json` and `data/reading-groups.json`; `tools/own-checks/reading-check.mjs` recomputes the points of interest and the line coverage."
+ ],
+ "limitations": [
+  "No full interactive workflow run was made. The workflows (development, research, migration and the others) were read and probed in parts; no complete run with a person answering every gate was executed, so a finding that needs a whole run to show its effect is marked theoretical.",
+  "Model behaviour is not deterministic. Findings about instructions (text a model may follow or ignore) cannot be proven by repeating a run; they show what the text allows and how it is placed, not how often a model obeys it. The AI scan of SkillSpector and the readers of the files are models and vary between runs.",
+  "External programs were not audited: git, gh, node, npm, the browsers, the operating system, the model service and Claude Code itself. Findings marked as inherited from Claude Code describe a host behaviour the plugin relies on; they are listed and graded but the host was not reviewed.",
+  "Platforms and behaviour not probed: every probe and trial ran on Linux inside containers. Windows and macOS behaviour (F-007, F-025 and the other Windows-only paths) rests on reading and on documentation, not on a run. A signed-in browser, a real shared temporary folder with another account, and a live network were not probed.",
+  "Results hold for commit 2e432e7 and the recorded Claude Code version 2.1.357 (the first bridge gate ran on 2.1.353 and was repeated on 2.1.357). A later plugin commit or host version can change any of them.",
+  "Files a scanner did not cover: on the plugin as it is, Cisco skill-scanner and SkillSpector read only files inside skill folders (Cisco 192 of 250, SkillSpector 119 of 250); the staged pass restored the others for Cisco (all 250) and SkillSpector inspected 165 fully and 85 only in part (the whole-plugin pass reports 66 percent coverage). ESLint lints 105 JavaScript files; the 145 markdown, JSON and other files are outside it. Trivy skipped 122 markdown files in its secret scan (gitleaks scanned all 250). Semgrep could not parse lines 121 to 366 of skills/mockup-studio/scripts/frames.mjs and scanned the rest. `claude plugin validate` checks structure only, for 61 of the 250 files. The per-tool lists are in raw/<tool>/coverage.json.",
+  "Tools that did not run, or ran in part: every tool of the plan ran and none was unavailable; Snyk agent-scan was out of scope by decision. The behavioural analyzer of Cisco skill-scanner ran and returned no result of its own in this version. The SkillSpector AI scan ran through a bridge to Claude Code: 87 of 92 model calls succeeded in the as-is pass and 223 of 225 in the staged pass; skills whose calls failed were run again alone and the rerun was used only where it was better. The exit status of the runs of NVIDIA SkillSpector, AI scan was not saved (the other tools have theirs in raw/tools.json); its outcome is in the raw output and the call log. Every AI result is unchecked until a reader verified it against the file, and a few skills stayed incomplete (see raw/skillspector-ai/). SkillSpector without the AI scan, semgrep, eslint, gitleaks and trivy ran once each with the pinned versions.",
+  "Unproven steps: 27 of the 36 findings are theoretical. Each names, in its evidence, the step that was not shown, for example a model following planted text, learning a process id on a real host, a Windows lookup order, a signed-in browser session or a user answering a gate. Where a probe could show the mechanism in a container (a planted link written through, a guard sample that passes, a page that loads from outside) it did, and the finding says so.",
+  "The reading record is the reader's own statement. Each of the 38 reading groups was read by a model that records the lines it read and a verdict per file; the checks prove that every line range is covered and every point of interest has a disposition, not that each line was understood or that attention was uniform. Two readers never read the same file.",
+  "The readers' restriction (no shell, write only to their own record) is an instruction, not a technical block. The check run afterwards over the saved transcripts found 49 shell calls by 32 agents in 25 of the 38 groups, which breaks the instruction; most were cd, grep and ls to find the plan section. Four agents ran calls the check marks as possibly writing (redirection, node, cp, mv); the check shows command text only and cannot prove that a shell call wrote nothing. It found no write outside a reader's own record. The 32 breaches are listed in raw/reading-check.json.",
+  "The audit itself ran with the installed Maister 3.1.0, whose hooks were active: the session-start reminders and the destructive-command guard applied to the audit's agents, and the audit did not switch them off. The guard blocks only some commands for subagents (finding F-009), so it did not make the audit safe, and it may have altered what some agents did.",
+  "The install trial ran in a throwaway configuration folder, offline: the way back through GitHub (marketplace add and install from the public repository) and a session started with `claude --plugin-dir` were not run, the second because a session needs a sign-in the throwaway folder lacks. Which copy a session loads, the cache copy or the clone, was not observed; the install steps tell you to verify both. File 18 under raw/install/ is a record written by hand from the installed state, not captured output of a command, and is marked so.",
+  "The patch trial ran in containers with no network, so the `claude plugin` commands (validate and the load check) ran offline inside the container, not on the host. One case of `make test` fails at baseline: the import case \"a directory link inside the project is walked and copied, and a cycle of links ends the check\" runs past 60 seconds on the unpatched copy, so the full suite is not green at 2e432e7 and no patch is blamed. `claude plugin validate` stopped working about 30 minutes into a long-lived container, on every copy, patched or not, so later runs are recorded but not judged.",
+  "Five of the eight patches close a finding and were tested alone and in order. Three (06, 07, 08) are partial mitigations and close nothing. Four findings that are simple by rule (F-013, F-031, F-032, F-033) were not patched because each needs several separate changes and their own tests. The grades after behaviour-changing fixes are an untested prediction.",
+  "Scanner scores and counts depend on each tool's own rules and are not a measure of risk; a clean result from gitleaks or trivy means only that their rules found nothing."
+ ],
+ "incomplete_areas": [],
+ "grades": {
+  "now": {
+   "overall": {
+    "letter": "D",
+    "counts": {
+     "Critical": 0,
+     "High": 7,
+     "Medium": 18,
+     "Low": 9
+    },
+    "theoretical": 27,
+    "incomplete": false
+   },
+   "areas": {
+    "hooks and command guard": {
+     "letter": "B",
+     "counts": {
+      "Critical": 0,
+      "High": 0,
+      "Medium": 1,
+      "Low": 2
+     },
+     "theoretical": 2,
+     "incomplete": false
+    },
+    "instructions and agent permissions": {
+     "letter": "D",
+     "counts": {
+      "Critical": 0,
+      "High": 3,
+      "Medium": 2,
+      "Low": 1
+     },
+     "theoretical": 5,
+     "incomplete": false
+    },
+    "workflow engine and shared code": {
+     "letter": "C",
+     "counts": {
+      "Critical": 0,
+      "High": 1,
+      "Medium": 4,
+      "Low": 2
+     },
+     "theoretical": 6,
+     "incomplete": false
+    },
+    "mockup server and browser pages": {
+     "letter": "C",
+     "counts": {
+      "Critical": 0,
+      "High": 1,
+      "Medium": 2,
+      "Low": 3
+     },
+     "theoretical": 4,
+     "incomplete": false
+    },
+    "files written into projects": {
+     "letter": "C",
+     "counts": {
+      "Critical": 0,
+      "High": 1,
+      "Medium": 4,
+      "Low": 1
+     },
+     "theoretical": 4,
+     "incomplete": false
+    },
+    "data leaving the machine": {
+     "letter": "C",
+     "counts": {
+      "Critical": 0,
+      "High": 0,
+      "Medium": 3,
+      "Low": 0
+     },
+     "theoretical": 3,
+     "incomplete": false
+    },
+    "installation and supply chain": {
+     "letter": "C",
+     "counts": {
+      "Critical": 0,
+      "High": 1,
+      "Medium": 2,
+      "Low": 0
+     },
+     "theoretical": 3,
+     "incomplete": false
+    }
+   }
+  },
+  "after_patches": {
+   "overall": {
+    "letter": "D",
+    "counts": {
+     "Critical": 0,
+     "High": 5,
+     "Medium": 17,
+     "Low": 8
+    },
+    "theoretical": 23,
+    "incomplete": false
+   },
+   "areas": {
+    "hooks and command guard": {
+     "letter": "B",
+     "counts": {
+      "Critical": 0,
+      "High": 0,
+      "Medium": 1,
+      "Low": 1
+     },
+     "theoretical": 1,
+     "incomplete": false
+    },
+    "instructions and agent permissions": {
+     "letter": "D",
+     "counts": {
+      "Critical": 0,
+      "High": 3,
+      "Medium": 2,
+      "Low": 1
+     },
+     "theoretical": 5,
+     "incomplete": false
+    },
+    "workflow engine and shared code": {
+     "letter": "C",
+     "counts": {
+      "Critical": 0,
+      "High": 1,
+      "Medium": 4,
+      "Low": 2
+     },
+     "theoretical": 6,
+     "incomplete": false
+    },
+    "mockup server and browser pages": {
+     "letter": "C",
+     "counts": {
+      "Critical": 0,
+      "High": 1,
+      "Medium": 1,
+      "Low": 3
+     },
+     "theoretical": 3,
+     "incomplete": false
+    },
+    "files written into projects": {
+     "letter": "C",
+     "counts": {
+      "Critical": 0,
+      "High": 0,
+      "Medium": 4,
+      "Low": 1
+     },
+     "theoretical": 3,
+     "incomplete": false
+    },
+    "data leaving the machine": {
+     "letter": "C",
+     "counts": {
+      "Critical": 0,
+      "High": 0,
+      "Medium": 3,
+      "Low": 0
+     },
+     "theoretical": 3,
+     "incomplete": false
+    },
+    "installation and supply chain": {
+     "letter": "B",
+     "counts": {
+      "Critical": 0,
+      "High": 0,
+      "Medium": 2,
+      "Low": 0
+     },
+     "theoretical": 2,
+     "incomplete": false
+    }
+   }
+  },
+  "after_behaviour_changes": {
+   "overall": {
+    "letter": "B",
+    "counts": {
+     "Critical": 0,
+     "High": 0,
+     "Medium": 1,
+     "Low": 3
+    },
+    "theoretical": 3,
+    "incomplete": false
+   },
+   "areas": {
+    "hooks and command guard": {
+     "letter": "A",
+     "counts": {
+      "Critical": 0,
+      "High": 0,
+      "Medium": 0,
+      "Low": 0
+     },
+     "theoretical": 0,
+     "incomplete": false
+    },
+    "instructions and agent permissions": {
+     "letter": "A",
+     "counts": {
+      "Critical": 0,
+      "High": 0,
+      "Medium": 0,
+      "Low": 0
+     },
+     "theoretical": 0,
+     "incomplete": false
+    },
+    "workflow engine and shared code": {
+     "letter": "B",
+     "counts": {
+      "Critical": 0,
+      "High": 0,
+      "Medium": 1,
+      "Low": 1
+     },
+     "theoretical": 2,
+     "incomplete": false
+    },
+    "mockup server and browser pages": {
+     "letter": "A",
+     "counts": {
+      "Critical": 0,
+      "High": 0,
+      "Medium": 0,
+      "Low": 2
+     },
+     "theoretical": 1,
+     "incomplete": false
+    },
+    "files written into projects": {
+     "letter": "A",
+     "counts": {
+      "Critical": 0,
+      "High": 0,
+      "Medium": 0,
+      "Low": 0
+     },
+     "theoretical": 0,
+     "incomplete": false
+    },
+    "data leaving the machine": {
+     "letter": "A",
+     "counts": {
+      "Critical": 0,
+      "High": 0,
+      "Medium": 0,
+      "Low": 0
+     },
+     "theoretical": 0,
+     "incomplete": false
+    },
+    "installation and supply chain": {
+     "letter": "A",
+     "counts": {
+      "Critical": 0,
+      "High": 0,
+      "Medium": 0,
+      "Low": 0
+     },
+     "theoretical": 0,
+     "incomplete": false
+    }
+   }
+  }
+ }
+}

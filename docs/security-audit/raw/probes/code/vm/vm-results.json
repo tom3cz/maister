@@ -1,0 +1,78 @@
+{
+  "container_memory_max": "1073741824",
+  "node": "v24.24.0",
+  "cases": {
+    "baseline": {
+      "exit": 0,
+      "signal": null,
+      "ms": 75,
+      "peak_rss_mb": 51,
+      "stdout": "{\n  \"ok\": true,\n  \"scenes\": 1,\n  \"frames\": \".frames.json\"\n}\n",
+      "stderr": "",
+      "frames_html": "<p>ok</p>"
+    },
+    "globals": {
+      "exit": 0,
+      "signal": null,
+      "ms": 49,
+      "peak_rss_mb": 53,
+      "stdout": "{\n  \"ok\": true,\n  \"scenes\": 1,\n  \"frames\": \".frames.json\"\n}\n",
+      "stderr": "",
+      "frames_html": "{\"process\":\"undefined\",\"require\":\"undefined\",\"module\":\"undefined\",\"globalThisProcess\":\"undefined\",\"fetch\":\"undefined\",\"fromCtor\":{\"keys\":[\"parseFloat\",\"parseInt\",\"undefined\",\"globalThis\",\"decodeURI\",\"decodeURIComponent\",\"encodeURI\",\"encodeURIComponent\",\"escape\",\"unescape\",\"eval\",\"isFinite\",\"isNaN\",\"console\",\"__mockupHeld\",\"scenes\",\"render\"],\"process\":\"undefined\"}}"
+    },
+    "dynamic-import": {
+      "exit": 0,
+      "signal": null,
+      "ms": 51,
+      "peak_rss_mb": 53,
+      "stdout": "{\n  \"ok\": true,\n  \"scenes\": 1,\n  \"frames\": \".frames.json\"\n}\n",
+      "stderr": "",
+      "frames_html": "refused:ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING:A dynamic import callback was not specified."
+    },
+    "stack-frames": {
+      "exit": 0,
+      "signal": null,
+      "ms": 51,
+      "peak_rss_mb": 53,
+      "stdout": "{\n  \"ok\": true,\n  \"scenes\": 1,\n  \"frames\": \".frames.json\"\n}\n",
+      "stderr": "",
+      "frames_html": "[{\"name\":\"render\",\"file\":\"mockup-scenes\",\"self\":\"object\",\"fn\":\"function\",\"process\":\"no process\"},{\"name\":null,\"file\":\"mockup-scenes\",\"self\":\"object\",\"fn\":\"undefined\",\"process\":\"no process\"},{\"name\":\"runInContext\",\"file\":\"node:vm\",\"self\":\"undefined\",\"fn\":\"undefined\",\"process\":\"n/a\"},{\"name\":\"runInContext\",\"file\":\"node:vm\",\"self\":\"undefined\",\"fn\":\"undefined\",\"process\":\"n/a\"},{\"name\":\"evaluate\",\"file\":\"file:///plugin/skills/mockup-studio/scripts/frames.mjs\",\"self\":\"undefined\",\"fn\":\"undefined\",\"process\":\"n/a\"},{\"name\":null,\"file\":\"file:///plugin/skills/mockup-studio/scripts/frames.mjs\",\"self\":\"undefined\",\"fn\":\"undefined\",\"process\":\"n/a\"},{\"name\":\"map\",\"file\":null,\"self\":\"undefined\",\"fn\":\"undefined\",\"process\":\"n/a\"},{\"name\":\"frames\",\"file\":\"file:///plugin/skills/mockup-studio/scripts/frames.mjs\",\"self\":\"undefined\",\"fn\":\"undefined\",\"process\":\"n/a\"},{\"name\":\"exportFrames\",\"file\":\"file:///plugin/skills/mockup-studio/scripts/frames.mjs\",\"self\":\"undefined\",\"fn\":\"undefined\",\"process\":\"n/a\"},{\"name\":\"main\",\"file\":\"file:///plugin/skills/mockup-studio/scripts/frames.mjs\",\"self\":\"undefined\",\"fn\":\"undefined\",\"process\":\"n/a\"}]"
+    },
+    "proxy-throw": {
+      "exit": 1,
+      "signal": null,
+      "ms": 2045,
+      "peak_rss_mb": 58,
+      "stdout": "{\n  \"ok\": false,\n  \"code\": \"render-timeout\",\n  \"message\": \"render for scene \\\"probe\\\" ran past the 2 s limit, as a loop that never ends or an async render that keeps running after an await would. Nothing was written; the turn falls back to sketch screens drawn from the same scenes. Make render return its markup synchronously.\"\n}\n",
+      "stderr": "",
+      "frames_html": null
+    },
+    "endless-loop": {
+      "exit": 1,
+      "signal": null,
+      "ms": 2049,
+      "peak_rss_mb": 58,
+      "stdout": "{\n  \"ok\": false,\n  \"code\": \"render-timeout\",\n  \"message\": \"render for scene \\\"probe\\\" ran past the 2 s limit, as a loop that never ends or an async render that keeps running after an await would. Nothing was written; the turn falls back to sketch screens drawn from the same scenes. Make render return its markup synchronously.\"\n}\n",
+      "stderr": "",
+      "frames_html": null
+    },
+    "heap-growth": {
+      "exit": 1,
+      "signal": null,
+      "ms": 2076,
+      "peak_rss_mb": 461,
+      "stdout": "{\n  \"ok\": false,\n  \"code\": \"render-timeout\",\n  \"message\": \"The mockup-scenes script ran past the 2 s limit, as a loop that never ends or an async render that keeps running after an await would. Nothing was written; the turn falls back to sketch screens drawn from the same scenes. Make render return its markup synchronously.\"\n}\n",
+      "stderr": "",
+      "frames_html": null
+    },
+    "buffer-growth": {
+      "exit": null,
+      "signal": "SIGKILL",
+      "ms": 223,
+      "peak_rss_mb": 991,
+      "stdout": "",
+      "stderr": "",
+      "frames_html": null
+    }
+  }
+}

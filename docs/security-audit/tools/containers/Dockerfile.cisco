@@ -1,0 +1,7 @@
+ARG PY_BASE
+FROM ${PY_BASE}
+# Offline install from the vendored wheels; every file is checked against the hash lock.
+RUN --mount=from=vendor,target=/vendor --mount=type=bind,source=locks,target=/locks \
+    pip install --no-index --find-links /vendor/wheels/cisco --require-hashes --no-cache-dir -r /locks/cisco.lock \
+    && pip check
+ENV PYTHONDONTWRITEBYTECODE=1

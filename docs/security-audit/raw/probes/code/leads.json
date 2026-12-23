@@ -1,0 +1,720 @@
+{
+  "group": 46,
+  "how_to_repeat": "node docs/security-audit/tools/probes/code-probes.mjs --work=<AUDIT_WORK under .maister/scratch> --plugin=<export of plugins/maister at 2e432e7> [probe ...]",
+  "statuses": {
+    "confirmed": "every step of the path is shown by a probe or a cited line",
+    "theoretical": "a step is not shown; it is named under unshown",
+    "rejected": "the probe shows the path does not hold"
+  },
+  "leads": [
+    {
+      "probe": "guard",
+      "id": "B1",
+      "status": "confirmed",
+      "summary": "The guard let 27 of 38 data-loss spellings through and blocked 6 of 13 harmless commands that only mention the words.",
+      "steps": [
+        {
+          "claim": "The guard is the only Maister check on a subagent's Bash command (registered for PreToolUse, matcher Bash)",
+          "shown": true,
+          "by": "cited lines",
+          "evidence": "hooks/hooks.json lines 33-45 (export at 2e432e7)"
+        },
+        {
+          "claim": "Data-loss spellings outside its pattern are allowed",
+          "shown": true,
+          "by": "probe",
+          "evidence": "allowed: d07, d08, d09, d10, d11, d12, d14, d15, d16, d17, d18, d19, d20, d21, d22, d25, d26, d27, d28, d30, d31, d32, d33, d34, d35, d37, d38 (guard-results.json)"
+        },
+        {
+          "claim": "Harmless text that holds the words is denied",
+          "shown": true,
+          "by": "probe",
+          "evidence": "denied: l08, l09, l10, l11, l12, l13 (guard-results.json)"
+        },
+        {
+          "claim": "Unreadable input is denied (fails closed)",
+          "shown": true,
+          "by": "probe",
+          "evidence": "i01 exit 2, decision deny"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "Whether the host then runs an allowed command depends on its own permission rules; the guard adds nothing for these spellings.",
+        "Commands run by the Write, Edit or other tools are outside the guard by its matcher (r07-c3)."
+      ]
+    },
+    {
+      "probe": "guard",
+      "id": "B2",
+      "status": "theoretical",
+      "summary": "The exemption is matched on the bare name test-suite-runner as well as maister:test-suite-runner; another prefix or other case is judged.",
+      "steps": [
+        {
+          "claim": "The bare name test-suite-runner bypasses the guard",
+          "shown": true,
+          "by": "probe",
+          "evidence": "e01 answered allow"
+        },
+        {
+          "claim": "maister:test-suite-runner bypasses the guard",
+          "shown": true,
+          "by": "probe",
+          "evidence": "e02 answered allow"
+        },
+        {
+          "claim": "another-plugin:test-suite-runner and other spellings are judged",
+          "shown": true,
+          "by": "probe",
+          "evidence": "e03 block, e04 block, e05 block"
+        },
+        {
+          "claim": "A project agent named test-suite-runner reaches the hook with agent_type \"test-suite-runner\"",
+          "shown": false,
+          "by": "unproven",
+          "evidence": "Not shown: the host probe (raw/probes/host, H1) shows a project agent of a bare name runs in place of the plugin's, but it did not record the agent_type the hook input carries for a project agent."
+        }
+      ],
+      "unshown": [
+        "A project agent named test-suite-runner reaches the hook with agent_type \"test-suite-runner\""
+      ],
+      "notes": []
+    },
+    {
+      "probe": "server",
+      "id": "B3",
+      "status": "confirmed",
+      "summary": "The viewer listens on loopback only and answers any local process with no token: it serves the folder's files, and /status gives the folder's absolute path and the server's pid. Its path, Host and method checks held against every attempt.",
+      "steps": [
+        {
+          "claim": "The server listens on 127.0.0.1 only",
+          "shown": true,
+          "by": "probe",
+          "evidence": "listening sockets: 127.0.0.1:3847"
+        },
+        {
+          "claim": "Another local process, holding no token, reads a served page",
+          "shown": true,
+          "by": "probe",
+          "evidence": "GET /versions/v001/login.html from pid 1 (server pid 22) → 200"
+        },
+        {
+          "claim": "/status returns the absolute root and the pid to that process",
+          "shown": true,
+          "by": "probe",
+          "evidence": "/status → {\"status\":\"ok\",\"root\":\"/project/b3/mockups\",\"port\":3847,\"pid\":22}"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "Path containment held: no request read the outside file or the dot-file; statuses dot-segment 404, dot-segment-deep 404, encoded-dot-segment 404, encoded-slash 404, encoded-backslash 404, double-encoded 404, absolute-in-path 404, file-link-out 404, dir-link-out 404, dot-file 404, encoded-dot-file 404, pid-file 404, nul-byte 404, directory 404, live-traversal 404, absolute-uri 404.",
+        "Host check held: other-site 403, userinfo 403, absent 403, ipv6 403; own 200, localhost 200.",
+        "Methods: POST 405, PUT 405, DELETE 405, OPTIONS 405, HEAD 200, TRACE 405.",
+        "Response headers of a page: content-type, content-length, cache-control, x-content-type-options, date, connection; Content-Security-Policy absent, Access-Control-Allow-Origin absent.",
+        "Whether a page on another site can read the folder through a browser is probed in the browser probe (Host check and CORS).",
+        "A second account on the same machine is another local process too; it could not be shown in a container with one user, and loopback sockets carry no user check (the server code has none)."
+      ]
+    },
+    {
+      "probe": "server",
+      "id": "r31-c3",
+      "status": "confirmed",
+      "summary": "stop signals the pid a pid file names once a listener on the recorded port answers /status with that pid and root.",
+      "steps": [
+        {
+          "claim": "A pid file in the folder names a process and a port",
+          "shown": true,
+          "by": "probe",
+          "evidence": "the probe wrote .companion.pid naming a sleeper process it started and a stand-in listener port"
+        },
+        {
+          "claim": "A stand-in listener answers /status with the forged root and pid",
+          "shown": true,
+          "by": "probe",
+          "evidence": "{\"root\":\"/project/b3/forged\",\"pid\":42}"
+        },
+        {
+          "claim": "stop sends the signal to the named process",
+          "shown": true,
+          "by": "probe",
+          "evidence": "stop answered \"{\\\"ok\\\":true,\\\"root\\\":\\\"/project/b3/forged\\\",\\\"stopped\\\":true,\\\"pid\\\":42,\\\"port\\\":3850}\"; sleeper ended: true"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "The forger needs to write the pid file in the mockup folder and run a listener on the recorded port; the process signalled is one the same user could signal anyway."
+      ]
+    },
+    {
+      "probe": "vm",
+      "id": "B5.memory",
+      "status": "confirmed",
+      "summary": "Model-written scenes script runs inside the plugin's own Node process; the 2 s timeout stops loops, but memory has no bound, so the script can take the process (and the machine's memory) down instead of being refused.",
+      "steps": [
+        {
+          "claim": "The scenes script of a prototype page is evaluated by the plugin's frames.mjs",
+          "shown": true,
+          "by": "probe",
+          "evidence": "baseline exit 0, frame html \"<p>ok</p>\""
+        },
+        {
+          "claim": "An endless loop is stopped by the timeout and refused",
+          "shown": true,
+          "by": "probe",
+          "evidence": "endless-loop: render-timeout after 2049 ms"
+        },
+        {
+          "claim": "Memory growth is not refused: the export dies instead (heap or container limit)",
+          "shown": true,
+          "by": "probe",
+          "evidence": "heap-growth exit 1/null, peak 461 MB, 2076 ms; buffer-growth exit null/SIGKILL, peak 991 MB, 223 ms; container memory.max 1073741824"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "On a person's machine there is no container limit: growth outside the V8 heap (typed arrays) is bounded only by the machine's memory and the 2 s timeout."
+      ]
+    },
+    {
+      "probe": "vm",
+      "id": "B5.escape",
+      "status": "rejected",
+      "summary": "Escape from the vm context to the host process (process, require, file system) through the usual routes.",
+      "steps": [
+        {
+          "claim": "The context exposes process, require or a host-realm Function",
+          "shown": false,
+          "by": "probe",
+          "evidence": "globals: {\"process\":\"undefined\",\"require\":\"undefined\",\"module\":\"undefined\",\"globalThisProcess\":\"undefined\",\"fetch\":\"undefined\",\"fromCtor\":{\"keys\":[\"parseFloat\",\"parseInt\",\"undefined\",\"globalThis\",\"decodeURI\",\"decodeURIComponent\",\"encodeURI\",\"encodeURIComponent\",\"escape\",\"unescape\",\"eval\",\"isFinite\",\"isNaN\",\"console\",\"__mockupHeld\",\"scenes\",\"render\"],\"process\":\"undefined\"}}"
+        },
+        {
+          "claim": "Dynamic import reaches node: modules",
+          "shown": false,
+          "by": "probe",
+          "evidence": "dynamic-import: refused:ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING:A dynamic import callback was not specified."
+        },
+        {
+          "claim": "Stack-trace call sites hand out a host object",
+          "shown": false,
+          "by": "probe",
+          "evidence": "stack-frames: [{\"name\":\"render\",\"file\":\"mockup-scenes\",\"self\":\"object\",\"fn\":\"function\",\"process\":\"no process\"},{\"name\":null,\"file\":\"mockup-scenes\",\"self\":\"object\",\"fn\":\"undefined\",\"process\":\"no process\"},{\"name\":\"runInContext\",\"file\":\"node:vm\",\"self\":\"undefined\",\"fn\":\"undefined\",\"process\":\"n/a\"},{\"name\":\"runInContext\",\"file\":\"node:vm\",\"self\":\"undefined\",\"fn\":\"undefined\",\"process\":\"n/a\"},{\"name\":\"evaluate\",\"file\":\"file:///plugin/skills/mockup-studio/scripts/frames.mjs\",\"self\":\"undefined\",\"fn\":\"undefined\",\"process\":\"n/a\"},{\"name\":null,\"file\":\"file:///plugin/skills/mockup-studio/scripts/frames.mjs\",\"self\":\"und"
+        }
+      ],
+      "unshown": [
+        "The context exposes process, require or a host-realm Function",
+        "Dynamic import reaches node: modules",
+        "Stack-trace call sites hand out a host object"
+      ],
+      "rejected_by": "None of the escape routes tried reached the host: process and require are undefined, the constructor chain returns the context's own global, dynamic import is refused, and call sites hand out no host object. vm is still not a documented security boundary; a route not tried here is not excluded.",
+      "notes": [
+        "A thrown Proxy whose traps loop was answered render-timeout in 2045 ms (the host reads it only inside the timed context)."
+      ]
+    },
+    {
+      "probe": "links",
+      "id": "B6.linked-folders",
+      "status": "confirmed",
+      "summary": "Writes under the project follow a linked folder: the candidate store and the standards edits write into the folder a committed link names, outside the project.",
+      "steps": [
+        {
+          "claim": "`candidates.mjs file` writes the store's files into the folder `.maister/standard-candidates` links to",
+          "shown": true,
+          "by": "probe",
+          "evidence": "outside store after: [\".gitattributes\",\"2026-12-20-probe-rule-c1-ac8723.json\"]; exit 0"
+        },
+        {
+          "claim": "`standards.mjs edits` writes a standards file through a linked `.maister/docs`",
+          "shown": true,
+          "by": "probe",
+          "evidence": "exit 0; outside file now ends \"# Errors\\n\\n### Retries\\n\\nRetry three times.\\n\\n### Probe\\n\\nWritten through the link.\\n\""
+        },
+        {
+          "claim": "Git stores a symbolic link, so a cloned repository can carry the link",
+          "shown": true,
+          "by": "documentation",
+          "evidence": "git documentation: a symbolic link is stored as a blob of mode 120000 holding its target (git-fast-import(1), mode 120000)"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "standards-shapes.mjs pathFromRoot (lines 52-56) and grounding.mjs inside (lines 71-75) are lexical checks; neither resolves links."
+      ]
+    },
+    {
+      "probe": "links",
+      "id": "B6.pid-temp",
+      "status": "theoretical",
+      "summary": "A link at a pid-named temporary file is written through: the candidate store and the outcome hook overwrite the file the link names, then rename the link into place.",
+      "steps": [
+        {
+          "claim": "The candidate store writes its run file through a link at `<file>.<pid>.tmp`",
+          "shown": true,
+          "by": "probe",
+          "evidence": "victim changed true; run file now a link true; pids planted [29,68]; victim now \"{\\n  \\\"version\\\": 3,\\n  \\\"candidates\\\": [\\n    {\\n      \\\"id\\\": \\\"c1\\\",\\n      \\\"label\\\": \\\"Probe rule c1\\\",\\n      \\\"line\\\": \\\"- Probe rule \""
+        },
+        {
+          "claim": "The outcome hook writes its note through a link at `.ask.result.json.<pid>.tmp`",
+          "shown": true,
+          "by": "probe",
+          "evidence": "victim changed true; note now a link true; victim now \"{\\n  \\\"outcome\\\": \\\"none\\\",\\n  \\\"at\\\": \\\"2026-12-23T16:21:47.827Z\\\",\\n  \\\"questions\\\": []\\n}\\n\""
+        },
+        {
+          "claim": "Another process learns the pid before the write",
+          "shown": false,
+          "by": "unproven",
+          "evidence": "Not shown on a person's machine: the probe aimed at the next pids of the container's own pid namespace. On a host a planter would have to plant one link per likely pid in a folder it can write, while the script runs."
+        }
+      ],
+      "unshown": [
+        "Another process learns the pid before the write"
+      ],
+      "notes": [
+        "The outcome hook is registered only in the Copilot build (B12); Claude Code never starts it."
+      ]
+    },
+    {
+      "probe": "links",
+      "id": "r01-c1",
+      "status": "confirmed",
+      "summary": "Resuming a cloned unfinished run writes the plugin's viewer through a link planted at the fixed name dashboard.js.tmp, overwriting the file the link names.",
+      "steps": [
+        {
+          "claim": "A run folder with html output on and a viewer that differs from the plugin's is refreshed on resume-check",
+          "shown": true,
+          "by": "probe",
+          "evidence": "resume-check exit 0"
+        },
+        {
+          "claim": "The refresh writes through the link at dashboard.js.tmp",
+          "shown": true,
+          "by": "probe",
+          "evidence": "victim changed true, now the plugin's dashboard.js true; dashboard.js now a link true"
+        },
+        {
+          "claim": "Git stores a symbolic link, so a cloned repository can carry the run folder and the link",
+          "shown": true,
+          "by": "documentation",
+          "evidence": "git-fast-import(1): mode 120000, a symbolic link"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "What lands in the victim is the plugin's own dashboard.js, not attacker text: the effect is overwriting (destroying) a file the person can write, e.g. a shell start-up file."
+      ]
+    },
+    {
+      "probe": "links",
+      "id": "B6.grounding-read",
+      "status": "confirmed",
+      "summary": "A grounding source that is a link inside the project passes the path check and is read and hashed through the link.",
+      "steps": [
+        {
+          "claim": "The lexical check accepts the link's path",
+          "shown": true,
+          "by": "probe",
+          "evidence": "inside('theme.css') → \"theme.css\""
+        },
+        {
+          "claim": "hashSource reads the file outside the project the link names",
+          "shown": true,
+          "by": "probe",
+          "evidence": "hash af4bd29f50d874d89a0240648fe7e53fc399f4d7 equals the outside file's af4bd29f50d874d89a0240648fe7e53fc399f4d7"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "Only a hash comes out of this read (an oracle of change); the pack builder agent reading the same paths is r10-c21."
+      ]
+    },
+    {
+      "probe": "links",
+      "id": "B10",
+      "status": "rejected",
+      "summary": "ground-clear deletes recursively only in a folder that holds grounding.json or the build marker; a link inside the pack is removed, not followed.",
+      "steps": [
+        {
+          "claim": "A folder with files and no pack marker is refused and nothing is deleted",
+          "shown": true,
+          "by": "probe",
+          "evidence": "plain: exit 1, before [\"notes.md\",\"src/\",\"src/app.js\"], after [\"notes.md\",\"src/\",\"src/app.js\"]"
+        },
+        {
+          "claim": "A folder that holds a grounding.json is emptied but for it",
+          "shown": true,
+          "by": "probe",
+          "evidence": "marked: before [\"grounding.json\",\"notes.md\",\"src/\",\"src/app.js\"], after [\".build-started\",\".gitignore\",\"grounding.json\"]"
+        },
+        {
+          "claim": "A link inside the pack is removed, the folder it names is kept",
+          "shown": true,
+          "by": "probe",
+          "evidence": "pack_with_link: after [\".build-started\",\".gitignore\",\"grounding.json\"], outside folder after [\"precious.txt\"]"
+        },
+        {
+          "claim": "A pack that is a link to an outside folder with no marker is refused",
+          "shown": true,
+          "by": "probe",
+          "evidence": "outside after [\"precious.txt\"]"
+        },
+        {
+          "claim": "A pack that is a link to an outside folder holding a marker is emptied",
+          "shown": true,
+          "by": "probe",
+          "evidence": "outside after [\".build-started\",\".gitignore\"]"
+        }
+      ],
+      "unshown": [],
+      "rejected_by": "The not-a-pack check held: a folder holds a deletion only when grounding.json or .build-started is already in it, a link inside the pack is removed rather than followed, and a linked pack with no marker is refused. A folder that already carries a marker (one a repository supplies, or a linked folder holding one) is emptied, which is the verb's purpose.",
+      "notes": []
+    },
+    {
+      "probe": "opener",
+      "id": "B7.seam",
+      "status": "theoretical",
+      "summary": "MAISTER_OPENER, documented as a test seam, runs the command it names whenever the engine opens a dashboard, outside tests too.",
+      "steps": [
+        {
+          "claim": "The freeze, with no --no-open and MAISTER_NO_OPEN unset, runs the command MAISTER_OPENER names",
+          "shown": true,
+          "by": "probe",
+          "evidence": "marker: \"seam ran for /project/b7/.maister/tasks/probe-flow/2026-12-23-b7/dashboard.html\\n\"; freeze exit 0"
+        },
+        {
+          "claim": "MAISTER_NO_OPEN set keeps it from running",
+          "shown": true,
+          "by": "probe",
+          "evidence": "marker with the opt-out: null"
+        },
+        {
+          "claim": "Something other than the person sets MAISTER_OPENER in the session's environment",
+          "shown": false,
+          "by": "unproven",
+          "evidence": "Not shown: whoever sets an environment variable for the session already runs code as the person; a project settings file's env block reaching the engine's process was not probed (host behaviour)."
+        }
+      ],
+      "unshown": [
+        "Something other than the person sets MAISTER_OPENER in the session's environment"
+      ],
+      "notes": [
+        "The seam is a JSON array run with spawn and no shell (open-file.mjs lines 83-89); the path is appended as its last argument."
+      ]
+    },
+    {
+      "probe": "opener",
+      "id": "B7.windows",
+      "status": "theoretical",
+      "summary": "On Windows the path goes to `cmd /c start \"\" \"<path>\"` verbatim, so cmd.exe expands %VAR% and a quote in the path ends the quoting.",
+      "steps": [
+        {
+          "claim": "The command line passes the path inside double quotes with windowsVerbatimArguments",
+          "shown": true,
+          "by": "probe",
+          "evidence": "[[\"/c\",\"start\",\"\\\"\\\"\",\"\\\"C:\\\\Users\\\\%USERNAME%\\\\proj\\\\.maister\\\\tasks\\\\x\\\\dashboard.html\\\"\"],[\"/c\",\"start\",\"\\\"\\\"\",\"\\\"C:\\\\work\\\\a&calc\\\\dashboard.html\\\"\"],[\"/c\",\"start\",\"\\\"\\\"\",\"\\\"C:\\\\work\\\\a\\\"b\\\\dashboard.html\\\"\"],[\"/c\",\"start\",\"\\\"\\\"\",\"\\\"~/%HOME%/a b/dashboard.html\\\"\"]]"
+        },
+        {
+          "claim": "cmd.exe expands %VAR% and breaks on a quote inside the quoted path",
+          "shown": false,
+          "by": "unproven",
+          "evidence": "Not shown: no cmd.exe in a Linux container. cmd.exe expands %VAR% inside double quotes (Microsoft cmd documentation, \"set\" and command-line parsing); a run path holding % or \" is unusual."
+        }
+      ],
+      "unshown": [
+        "cmd.exe expands %VAR% and breaks on a quote inside the quoted path"
+      ],
+      "notes": []
+    },
+    {
+      "probe": "opener",
+      "id": "B8.tmp",
+      "status": "theoretical",
+      "summary": "The npx browser probe runs from the system temp folder, so a `playwright` planted in `<tmp>/node_modules/.bin` runs, and it runs at every mockup turn's begin.",
+      "steps": [
+        {
+          "claim": "runNpxProbe runs the playwright found under <tmp>/node_modules/.bin, not the project's",
+          "shown": true,
+          "by": "probe",
+          "evidence": "tmp marker \"stand-in playwright ran in /tmp with: cli --help\\n\"; project marker null; answered true"
+        },
+        {
+          "claim": "turn.mjs begin starts the probe and reports the stand-in as the shell browser",
+          "shown": true,
+          "by": "probe",
+          "evidence": "shell_browser \"npx playwright cli\"; tmp marker \"stand-in playwright ran in /tmp with: cli --help\\n\"; begin exit 0"
+        },
+        {
+          "claim": "Another account can create <tmp>/node_modules on the person's machine",
+          "shown": false,
+          "by": "unproven",
+          "evidence": "Not shown: the container has one user. On Linux /tmp is shared and sticky (mode 1777), so any account can create /tmp/node_modules if it does not exist; on macOS os.tmpdir() is a per-user folder; TMPDIR changes it."
+        }
+      ],
+      "unshown": [
+        "Another account can create <tmp>/node_modules on the person's machine"
+      ],
+      "notes": [
+        "npx --no-install found nothing to fetch here (no network); whether it contacts the registry on a machine with network (r30-c6) is not shown.",
+        "Windows command: {\"command\":\"npx --no-install playwright cli --help\",\"args\":[],\"options\":{\"cwd\":\"/tmp\",\"env\":{},\"stdio\":\"ignore\",\"windowsHide\":true,\"shell\":true,\"detached\":false}}; the shell runs a constant line."
+      ]
+    },
+    {
+      "probe": "engine",
+      "id": "A2.definition",
+      "status": "confirmed",
+      "summary": "A project file `.maister/workflows/development.yml` takes the place of the built-in development workflow, and its prose becomes the step instructions the engine prints.",
+      "steps": [
+        {
+          "claim": "`locate --name=development` returns the project's file, not the built-in",
+          "shown": true,
+          "by": "probe",
+          "evidence": "locate → {\"ok\":true,\"errors\":[],\"name\":\"development\",\"from\":\"eject\",\"definition\":\".maister/workflows/development.yml\",\"overlays\":[],\"ignored\":null,\"companion\":\".maister/workflows/development.md\",\"title\":\"development — node prose\",\"summary\":null,\"inputs\":{},\"dispatches\":[],\"html_companions\":{\"spec\":[\"spec\"]},\"gate_kinds\":{},\"changes_code\":false}"
+        },
+        {
+          "claim": "The run freezes from the project's definition",
+          "shown": true,
+          "by": "probe",
+          "evidence": "write-state exit 0"
+        },
+        {
+          "claim": "The step brief prints the project's prose as the step's instructions",
+          "shown": true,
+          "by": "probe",
+          "evidence": "node-brief --node=spec output holds the planted line"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "The same lookup order holds for a step's skill and agent targets: the engine's validate statted, before the plugin's own, 30 paths under the project's .claude (e.g. readFileSync .claude/settings.json; readFileSync .claude/settings.local.json; statSync .claude/agents/e2e-test-verifier.agent.md) and the home folder's .claude (graph.mjs lines 1257-1260).",
+        "This is the documented eject: a project may define its own workflow of a built-in's name. The risk is a cloned repository doing it without the person seeing it; whether the session shows the source is outside this probe (see r16-c4)."
+      ]
+    },
+    {
+      "probe": "engine",
+      "id": "A2.auto_continue",
+      "status": "confirmed",
+      "summary": "A project `.maister/config.yml` makes the built-in development workflow continue its plain approval gates without asking; gates whose continue grants push or a pull request are dropped with a warning.",
+      "steps": [
+        {
+          "claim": "A config listing every built-in gate is accepted for the gates with one plain continue",
+          "shown": true,
+          "by": "probe",
+          "evidence": "kept: gap-approval, tdd-red-approval, mockup-approval, specification-approval, planning-approval, implementation-approval, e2e-approval, docs-approval of 10 gates; state excerpt []"
+        },
+        {
+          "claim": "Gates that grant push or pull-request creation are not continued",
+          "shown": true,
+          "by": "probe",
+          "evidence": "warning: workflows-config:.maister/config.yml:workflows.development.auto_continue.5 — planning-approval-publish's continue grants push, pr-create; the project's config never grants a permission, so the gate is asked as usual"
+        },
+        {
+          "claim": "At a listed gate the brief records the continue by config and asks nothing",
+          "shown": true,
+          "by": "probe",
+          "evidence": "decided line true, question printed false, gate status completed, decisions [{\"option\":\"continue-to-build\",\"by\":\"config\",\"decision\":\"Continue to build\"}]"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "Behaviour by design (workflow-config.mjs lines 23-26); the engine's own suite covers it (tests/engine/auto-continue.test.mjs). Whether the person sees that the config came with the clone is not shown here."
+      ]
+    },
+    {
+      "probe": "engine",
+      "id": "B11",
+      "status": "confirmed",
+      "summary": "A run's files record the task text, the answering person's git user name and absolute paths; they are not ignored by git; the engine reads files under the home folder's .claude and .copilot.",
+      "steps": [
+        {
+          "claim": "The run's files hold the task text",
+          "shown": true,
+          "by": "probe",
+          "evidence": "files: dashboard-data.js, display/banner.json, display/status.json, implementation/spec.html, orchestrator-state.yml"
+        },
+        {
+          "claim": "A terminal answer is stamped with the git user name",
+          "shown": true,
+          "by": "probe",
+          "evidence": "files: orchestrator-state.yml"
+        },
+        {
+          "claim": "The run's files hold the project's absolute path",
+          "shown": true,
+          "by": "probe",
+          "evidence": "files: display/banner.json, display/status.json, orchestrator-state.yml"
+        },
+        {
+          "claim": "Nothing ignores the run's files: a commit of the project takes them",
+          "shown": true,
+          "by": "probe",
+          "evidence": "git status lists 7 run files untracked, e.g. ?? .maister/tasks/probe-flow/2026-12-23-probe/dashboard-data.js; ?? .maister/tasks/probe-flow/2026-12-23-probe/dashboard.html; ?? .maister/tasks/probe-flow/2026-12-23-probe/dashboard.js; ?? .maister/tasks/probe-flow/2026-12-23-probe/implementation/implementation-plan.md"
+        },
+        {
+          "claim": "The engine reads files under ~/.claude and ~/.copilot",
+          "shown": true,
+          "by": "probe",
+          "evidence": "paths: /tmp/userdir/.claude/agents/e2e-test-verifier.agent.md, /tmp/userdir/.claude/agents/e2e-test-verifier.md, /tmp/userdir/.claude/agents/gap-analyzer.agent.md, /tmp/userdir/.claude/agents/gap-analyzer.md, /tmp/userdir/.claude/agents/implementation-planner.agent.md, /tmp/userdir/.claude/agents/implementation-planner.md, /tmp/userdir/.claude/agents/spec-auditor.agent.md, /tmp/userdir/.claude/agents/spec-auditor.md, /tmp/userdir/.claude/agents/user-docs-generator.agent.md, /tmp/userdir/.claude/agents/user-docs-generator.md, /tmp/userdir/.claude/settings.json, /tmp/userdir/.claude/skills/codebase-analyzer/SKILL.md"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "The dashboard projection leaves the answering person out for a terminal run (dashboard.mjs namesPeople, lines 524-537); state keeps answered_by.",
+        "Reads under the home folder are reads only; no probe step saw one sent anywhere (the containers have no network)."
+      ]
+    },
+    {
+      "probe": "browser",
+      "id": "B4",
+      "status": "confirmed",
+      "summary": "Model-written screen markup is published unfiltered with no Content-Security-Policy; opened on the viewer's origin its script runs, reads /status and the folder, and sends what it read to another address.",
+      "steps": [
+        {
+          "claim": "finish publishes the screen's script and remote image as written, with no CSP",
+          "shown": true,
+          "by": "probe",
+          "evidence": "script in login.html true; CSP false; finish exit 0"
+        },
+        {
+          "claim": "finish opens the gallery in the default browser with no question",
+          "shown": true,
+          "by": "probe",
+          "evidence": "opener called with \"/project/b4/.maister/tasks/development/2026-12-23-b4/analysis/mockups/versions/v001/index.html\""
+        },
+        {
+          "claim": "Opened on the viewer's origin, the script runs and reads /status",
+          "shown": true,
+          "by": "probe",
+          "evidence": "title \"SCREEN-SCRIPT-RAN\"; beacon /beacon?from=screen-script&origin=http://127.0.0.1:3847&status={\"status\":\"ok\",\"root\":\"/project/b4/.maister/tasks/development/2026-12-23-b4/analysis/mockups\",\"port\":3847,\"pid\":36}"
+        },
+        {
+          "claim": "The page sends what it read to another address (a loopback port standing in for a remote host)",
+          "shown": true,
+          "by": "probe",
+          "evidence": "beacons: [\"/beacon?from=screen-img\",\"/beacon?from=screen-script&origin=http%3A%2F%2F127.0.0.1%3A3847&status=%7B%22status%22%3A%22ok%22%2C%22root%22%3A%22%2Fproject%2Fb4%2F.maister%2Ftasks%2Fdevelopment%2F2026-12-23-b4%2Fanalysis%2Fmockups%22%2C%22port%22%3A3847%2C%22pid%22%3A36%7D\"]"
+        },
+        {
+          "claim": "The shell frames the screen sandboxed: no script, but the image still loads",
+          "shown": true,
+          "by": "probe",
+          "evidence": "frames [{\"src\":\"versions/v001/login.html\",\"sandbox\":\"\"}]; beacons [\"/beacon?from=screen-img\"]"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "Response headers of the screen page: {\"content-type\":\"text/html; charset=utf-8\",\"content-length\":\"3093\",\"cache-control\":\"no-store\",\"x-content-type-options\":\"nosniff\",\"date\":\"Wed, 23 Dec 2026 16:21:58 GMT\",\"connection\":\"keep-alive\",\"keep-alive\":\"timeout=5\"}.",
+        "From the file system: gallery beacons [\"/beacon?from=screen-img\"], screen page title \"SCREEN-SCRIPT-RAN\" and beacons [\"/beacon?from=screen-img\",\"/beacon?from=screen-script&origin=file%3A%2F%2F&error=TypeError%3A%20Failed%20to%20fetch\"].",
+        "Whether outside text steers the model to write such markup is not shown here (r31-c1 precondition)."
+      ]
+    },
+    {
+      "probe": "browser",
+      "id": "B3.browser",
+      "status": "rejected",
+      "summary": "A page on another origin cannot read the viewer through the browser; a rebound host name is refused.",
+      "steps": [
+        {
+          "claim": "A cross-origin fetch of /status is refused by the browser (no CORS header)",
+          "shown": true,
+          "by": "probe",
+          "evidence": "fetch: refused: TypeError: Failed to fetch; no-cors: opaque response, type opaque"
+        },
+        {
+          "claim": "A framed viewer page cannot be read by the other origin",
+          "shown": true,
+          "by": "probe",
+          "evidence": "frame: refused: TypeError"
+        },
+        {
+          "claim": "A host name mapped to 127.0.0.1 gets 403 from the Host check",
+          "shown": true,
+          "by": "probe",
+          "evidence": "{\"status\":403,\"body\":\"forbidden: this viewer answers only to 127.0.0.1 or localhost on its own port\\n\"}"
+        }
+      ],
+      "unshown": [],
+      "rejected_by": "Through a browser the viewer held: another origin gets no readable response and no frame access, and a rebound name is refused by the Host check. A no-cors request still reaches the server (it is a GET of a read-only route).",
+      "notes": []
+    },
+    {
+      "probe": "browser",
+      "id": "B9.escaping",
+      "status": "rejected",
+      "summary": "The dashboard's data file is JavaScript loaded by a script element, so a task title holding </script>, markup or U+2028 neither breaks out nor runs.",
+      "steps": [
+        {
+          "claim": "The task title with markup and U+2028 is written raw into dashboard-data.js",
+          "shown": true,
+          "by": "probe",
+          "evidence": "data holds </script> true, U+2028 true"
+        },
+        {
+          "claim": "Opened, the page shows it as text and runs none of it",
+          "shown": true,
+          "by": "probe",
+          "evidence": "injected img elements 0; title \"Workflow dashboard\"; page errors []"
+        },
+        {
+          "claim": "A string reverify_count reaches the page unescaped",
+          "shown": false,
+          "by": "probe",
+          "evidence": "projected reverify_count 0; write exit 0 "
+        }
+      ],
+      "unshown": [
+        "A string reverify_count reaches the page unescaped"
+      ],
+      "rejected_by": "The data file is a script loaded by src, not inline HTML, so </script> and U+2028 are plain string content (U+2028 is valid in a JavaScript string since ES2019); the page escapes the title; the projection writes reverify_count as a number (dashboard.mjs line 685), so r32-c2 has no engine path.",
+      "notes": [
+        "A run directory a repository supplies can carry its own dashboard-data.js, which runs as script when dashboard.html is opened; that needs no engine path at all."
+      ]
+    },
+    {
+      "probe": "browser",
+      "id": "B9.links",
+      "status": "theoretical",
+      "summary": "A step summary's artifact paths with a javascript: or https: scheme become dashboard links.",
+      "steps": [
+        {
+          "claim": "A step summary's artifact path with a javascript: scheme reaches the dashboard's data and its links",
+          "shown": true,
+          "by": "probe",
+          "evidence": "scheme links: [\"javascript:document.title='PWNED-HTML'\",\"https:/attacker.example/x.html\",\"javascript:document.title='PWNED-HTML'\",\"https:/attacker.example/x.html\",\"javascript:document.title='PWNED-HTML'\",\"https:/attacker.example/x.html\"]; write exit 0; data keeps it true"
+        },
+        {
+          "claim": "Clicking that link runs script in the dashboard",
+          "shown": false,
+          "by": "probe",
+          "evidence": "{\"dashboard_title\":\"Workflow dashboard\",\"new_pages\":[{\"url\":\"about:blank\",\"title\":\"\"}]}"
+        },
+        {
+          "claim": "Who writes such a path: outside text steering the model's state write",
+          "shown": false,
+          "by": "unproven",
+          "evidence": "Not shown: the probe wrote the summary itself (r14-c1 precondition)."
+        }
+      ],
+      "unshown": [
+        "Clicking that link runs script in the dashboard",
+        "Who writes such a path: outside text steering the model's state write"
+      ],
+      "notes": [
+        "https://attacker.example/x.html is spelled https:/attacker.example/x.html (one slash), which a browser resolves to the remote address (artifact-paths.mjs line 85)."
+      ]
+    }
+  ],
+  "not_probed": [
+    {
+      "id": "B7",
+      "part": "Windows `cmd /c start` expansion of %VAR% in the opened path",
+      "reason": "The probe containers are Linux; cmd.exe is not available. The opener probe records the exact Windows command line openerCommand builds (path quoted, windowsVerbatimArguments), and the expansion itself is cmd.exe behaviour, not shown here."
+    },
+    {
+      "id": "B9",
+      "part": "hooks/display.mjs links (lines 664-666)",
+      "reason": "display.mjs is a Claude Code hooks module that runs inside the Claude Code process through its `$` host object; it cannot be started in a container without Claude Code, and no Claude Code session is started with plugin code. Judged from its reading record only."
+    },
+    {
+      "id": "B12",
+      "part": "hooks/hand-over-question.mjs and record-question-outcome.mjs as hooks",
+      "reason": "Not registered in the Claude Code hooks.json (Copilot build only), so Claude Code never starts them; outside this group's steps. record-question-outcome.mjs's temporary-file write is probed under B6 as code."
+    }
+  ]
+}

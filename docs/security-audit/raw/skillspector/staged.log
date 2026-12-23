@@ -1,0 +1,328 @@
+Multi-skill directory detected: 80 skills found
+
+  [1/80] Scanning codebase-analyzer (codebase-analyzer/)
+         Score: 0/100 (LOW)
+
+  [2/80] Scanning maister_development (development/)
+         Score: 7/100 (LOW)
+
+  [3/80] Scanning docs-manager (docs-manager/)
+         Score: 99/100 (CRITICAL)
+
+  [4/80] Scanning implementation-plan-executor (implementation-plan-executor/)
+         Score: 0/100 (LOW)
+
+  [5/80] Scanning implementation-verifier (implementation-verifier/)
+         Score: 7/100 (LOW)
+
+  [6/80] Scanning maister_init (init/)
+         Score: 0/100 (LOW)
+
+  [7/80] Scanning maister_migration (migration/)
+         Score: 7/100 (LOW)
+
+  [8/80] Scanning maister_mockup-studio (mockup-studio/)
+         Score: 86/100 (CRITICAL)
+
+  [9/80] Scanning orchestrator-framework (orchestrator-framework/)
+         Score: 34/100 (MEDIUM)
+
+  [10/80] Scanning maister_performance (performance/)
+         Score: 7/100 (LOW)
+
+  [11/80] Scanning maister_product-design (product-design/)
+         Score: 7/100 (LOW)
+
+  [12/80] Scanning maister_quick-bugfix (quick-bugfix/)
+         Score: 0/100 (LOW)
+
+  [13/80] Scanning maister_quick-design (quick-design/)
+         Score: 0/100 (LOW)
+
+  [14/80] Scanning maister_quick-dev (quick-dev/)
+         Score: 0/100 (LOW)
+
+  [15/80] Scanning maister_quick-plan (quick-plan/)
+         Score: 0/100 (LOW)
+
+  [16/80] Scanning maister_research (research/)
+         Score: 26/100 (MEDIUM)
+
+  [17/80] Scanning maister_run (run/)
+         Score: 10/100 (LOW)
+
+  [18/80] Scanning staged-01 (staged-01/)
+         Score: 0/100 (LOW)
+
+  [19/80] Scanning staged-02 (staged-02/)
+         Score: 0/100 (LOW)
+
+  [20/80] Scanning staged-03 (staged-03/)
+         Score: 25/100 (MEDIUM)
+
+  [21/80] Scanning staged-04 (staged-04/)
+         Score: 0/100 (LOW)
+
+  [22/80] Scanning staged-05 (staged-05/)
+         Score: 15/100 (LOW)
+
+  [23/80] Scanning staged-06 (staged-06/)
+         Score: 0/100 (LOW)
+
+  [24/80] Scanning staged-07 (staged-07/)
+         Score: 0/100 (LOW)
+
+  [25/80] Scanning staged-08 (staged-08/)
+         Score: 0/100 (LOW)
+
+  [26/80] Scanning staged-09 (staged-09/)
+         Score: 0/100 (LOW)
+
+  [27/80] Scanning staged-10 (staged-10/)
+         Score: 0/100 (LOW)
+
+  [28/80] Scanning staged-11 (staged-11/)
+         Score: 14/100 (LOW)
+
+  [29/80] Scanning staged-12 (staged-12/)
+         Score: 0/100 (LOW)
+
+  [30/80] Scanning staged-13 (staged-13/)
+         Score: 0/100 (LOW)
+
+  [31/80] Scanning staged-14 (staged-14/)
+         Score: 8/100 (LOW)
+
+  [32/80] Scanning staged-15 (staged-15/)
+         Score: 7/100 (LOW)
+
+  [33/80] Scanning staged-16 (staged-16/)
+         Score: 37/100 (MEDIUM)
+
+  [34/80] Scanning staged-17 (staged-17/)
+         Score: 15/100 (LOW)
+
+  [35/80] Scanning staged-18 (staged-18/)
+         Score: 7/100 (LOW)
+
+  [36/80] Scanning staged-19 (staged-19/)
+         Score: 0/100 (LOW)
+
+  [37/80] Scanning staged-20 (staged-20/)
+         Score: 0/100 (LOW)
+
+  [38/80] Scanning staged-21 (staged-21/)
+         Score: 0/100 (LOW)
+
+  [39/80] Scanning staged-22 (staged-22/)
+         Score: 12/100 (LOW)
+
+  [40/80] Scanning staged-23 (staged-23/)
+         Score: 30/100 (MEDIUM)
+
+  [41/80] Scanning staged-24 (staged-24/)
+         Score: 7/100 (LOW)
+
+  [42/80] Scanning staged-25 (staged-25/)
+         Score: 0/100 (LOW)
+
+  [43/80] Scanning staged-26 (staged-26/)
+         Score: 12/100 (LOW)
+
+  [44/80] Scanning staged-27 (staged-27/)
+         Score: 0/100 (LOW)
+
+  [45/80] Scanning staged-28 (staged-28/)
+         Score: 7/100 (LOW)
+
+  [46/80] Scanning staged-29 (staged-29/)
+         Score: 7/100 (LOW)
+
+  [47/80] Scanning staged-30 (staged-30/)
+         Score: 8/100 (LOW)
+
+  [48/80] Scanning staged-31 (staged-31/)
+         Score: 0/100 (LOW)
+
+  [49/80] Scanning staged-32 (staged-32/)
+         Score: 19/100 (LOW)
+
+  [50/80] Scanning staged-33 (staged-33/)
+         Score: 0/100 (LOW)
+
+  [51/80] Scanning staged-34 (staged-34/)
+         Score: 0/100 (LOW)
+
+  [52/80] Scanning staged-35 (staged-35/)
+         Score: 0/100 (LOW)
+
+  [53/80] Scanning staged-36 (staged-36/)
+         Score: 0/100 (LOW)
+
+  [54/80] Scanning staged-37 (staged-37/)
+         Score: 11/100 (LOW)
+
+  [55/80] Scanning staged-38 (staged-38/)
+         Score: 0/100 (LOW)
+
+  [56/80] Scanning staged-39 (staged-39/)
+         Score: 37/100 (MEDIUM)
+
+  [57/80] Scanning staged-40 (staged-40/)
+         Score: 44/100 (MEDIUM)
+
+  [58/80] Scanning staged-41 (staged-41/)
+         Score: 37/100 (MEDIUM)
+
+  [59/80] Scanning staged-42 (staged-42/)
+         Score: 47/100 (MEDIUM)
+
+  [60/80] Scanning staged-43 (staged-43/)
+         Score: 16/100 (LOW)
+
+  [61/80] Scanning staged-44 (staged-44/)
+         Score: 37/100 (MEDIUM)
+
+  [62/80] Scanning staged-45 (staged-45/)
+         Score: 9/100 (LOW)
+
+  [63/80] Scanning staged-46 (staged-46/)
+         Score: 0/100 (LOW)
+
+  [64/80] Scanning staged-47 (staged-47/)
+         Score: 37/100 (MEDIUM)
+
+  [65/80] Scanning staged-48 (staged-48/)
+         Score: 7/100 (LOW)
+
+  [66/80] Scanning staged-49 (staged-49/)
+         Score: 0/100 (LOW)
+
+  [67/80] Scanning staged-50 (staged-50/)
+         Score: 37/100 (MEDIUM)
+
+  [68/80] Scanning staged-51 (staged-51/)
+         Score: 44/100 (MEDIUM)
+
+  [69/80] Scanning staged-52 (staged-52/)
+         Score: 37/100 (MEDIUM)
+
+  [70/80] Scanning staged-53 (staged-53/)
+         Score: 0/100 (LOW)
+
+  [71/80] Scanning staged-54 (staged-54/)
+         Score: 0/100 (LOW)
+
+  [72/80] Scanning staged-55 (staged-55/)
+         Score: 37/100 (MEDIUM)
+
+  [73/80] Scanning staged-56 (staged-56/)
+         Score: 44/100 (MEDIUM)
+
+  [74/80] Scanning staged-57 (staged-57/)
+         Score: 7/100 (LOW)
+
+  [75/80] Scanning staged-58 (staged-58/)
+         Score: 0/100 (LOW)
+
+  [76/80] Scanning maister_standards-discover (standards-discover/)
+         Score: 18/100 (LOW)
+
+  [77/80] Scanning maister_standards-update (standards-update/)
+         Score: 28/100 (MEDIUM)
+
+  [78/80] Scanning maister_update-branch (update-branch/)
+         Score: 0/100 (LOW)
+
+  [79/80] Scanning maister_workflow-author (workflow-author/)
+         Score: 11/100 (LOW)
+
+  [80/80] Scanning maister_workflow-engine (workflow-engine/)
+         Score: 100/100 (CRITICAL)
+
+
+═══ Multi-Skill Summary ═══
+
+  Skill                          Score    Severity     Findings   Execution 
+  ────────────────────────────── ──────── ──────────── ────────── ──────────
+  codebase-analyzer              0        LOW          0          successful
+  maister_development            7        LOW          1          successful
+  docs-manager                   99       CRITICAL     5          successful
+  implementation-plan-executor   0        LOW          0          successful
+  implementation-verifier        7        LOW          1          successful
+  maister_init                   0        LOW          0          successful
+  maister_migration              7        LOW          1          successful
+  maister_mockup-studio          86       CRITICAL     8          successful
+  orchestrator-framework         34       MEDIUM       2          successful
+  maister_performance            7        LOW          1          successful
+  maister_product-design         7        LOW          1          successful
+  maister_quick-bugfix           0        LOW          0          successful
+  maister_quick-design           0        LOW          0          successful
+  maister_quick-dev              0        LOW          0          successful
+  maister_quick-plan             0        LOW          0          successful
+  maister_research               26       MEDIUM       3          successful
+  maister_run                    10       LOW          2          successful
+  staged-01                      0        LOW          0          successful
+  staged-02                      0        LOW          0          successful
+  staged-03                      25       MEDIUM       2          successful
+  staged-04                      0        LOW          0          successful
+  staged-05                      15       LOW          2          successful
+  staged-06                      0        LOW          0          successful
+  staged-07                      0        LOW          0          successful
+  staged-08                      0        LOW          0          successful
+  staged-09                      0        LOW          0          successful
+  staged-10                      0        LOW          0          successful
+  staged-11                      14       LOW          2          successful
+  staged-12                      0        LOW          0          successful
+  staged-13                      0        LOW          0          successful
+  staged-14                      8        LOW          1          successful
+  staged-15                      7        LOW          1          successful
+  staged-16                      37       MEDIUM       1          successful
+  staged-17                      15       LOW          1          successful
+  staged-18                      7        LOW          1          successful
+  staged-19                      0        LOW          0          successful
+  staged-20                      0        LOW          0          successful
+  staged-21                      0        LOW          0          successful
+  staged-22                      12       LOW          2          successful
+  staged-23                      30       MEDIUM       3          successful
+  staged-24                      7        LOW          1          successful
+  staged-25                      0        LOW          0          successful
+  staged-26                      12       LOW          2          successful
+  staged-27                      0        LOW          0          successful
+  staged-28                      7        LOW          1          successful
+  staged-29                      7        LOW          1          successful
+  staged-30                      8        LOW          1          successful
+  staged-31                      0        LOW          0          successful
+  staged-32                      19       LOW          2          successful
+  staged-33                      0        LOW          0          successful
+  staged-34                      0        LOW          0          successful
+  staged-35                      0        LOW          0          successful
+  staged-36                      0        LOW          0          successful
+  staged-37                      11       LOW          1          successful
+  staged-38                      0        LOW          0          successful
+  staged-39                      37       MEDIUM       1          successful
+  staged-40                      44       MEDIUM       2          successful
+  staged-41                      37       MEDIUM       1          successful
+  staged-42                      47       MEDIUM       2          successful
+  staged-43                      16       LOW          2          successful
+  staged-44                      37       MEDIUM       1          successful
+  staged-45                      9        LOW          1          successful
+  staged-46                      0        LOW          0          successful
+  staged-47                      37       MEDIUM       1          successful
+  staged-48                      7        LOW          1          successful
+  staged-49                      0        LOW          0          successful
+  staged-50                      37       MEDIUM       1          successful
+  staged-51                      44       MEDIUM       2          successful
+  staged-52                      37       MEDIUM       1          successful
+  staged-53                      0        LOW          0          successful
+  staged-54                      0        LOW          0          successful
+  staged-55                      37       MEDIUM       1          successful
+  staged-56                      44       MEDIUM       2          successful
+  staged-57                      7        LOW          1          successful
+  staged-58                      0        LOW          0          successful
+  maister_standards-discover     18       LOW          2          successful
+  maister_standards-update       28       MEDIUM       2          successful
+  maister_update-branch          0        LOW          0          successful
+  maister_workflow-author        11       LOW          1          successful
+  maister_workflow-engine        100      CRITICAL     12         successful
+Combined report saved to: /out/staged.json

@@ -1,0 +1,226 @@
+{
+ "commit": "2e432e77bc85e6f4522e2b78f734e7ae1c4ff2e9",
+ "image": "node@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+ "claude_version": "2.1.357 (Claude Code)",
+ "node_version": "v24.24.0",
+ "git_version": "git version 2.39.5",
+ "make_version": "GNU Make 4.3",
+ "baseline": {
+  "passed": 3867,
+  "failed": [
+   "make test::import: a directory link inside the project is walked and copied, and a cycle of links ends the check",
+   "make test"
+  ],
+  "checks": {
+   "claude plugin validate": "pass",
+   "make test-mod": "pass",
+   "load check": "pass",
+   "make smoke": "pass",
+   "make validate": "pass",
+   "make test": "fail"
+  },
+  "findings": {
+   "F-005": {
+    "closed": false
+   },
+   "F-007": {
+    "closed": false
+   },
+   "F-011": {
+    "closed": false
+   },
+   "F-027": {
+    "closed": false
+   },
+   "F-036": {
+    "closed": false
+   },
+   "F-012": {
+    "mitigated": false
+   },
+   "F-019": {
+    "mitigated": false
+   },
+   "F-009": {
+    "mitigated": false
+   }
+  }
+ },
+ "runs": {
+  "all": {
+   "regressions": [],
+   "findings": {
+    "F-005": {
+     "closed": true
+    },
+    "F-007": {
+     "closed": true
+    },
+    "F-011": {
+     "closed": true
+    },
+    "F-027": {
+     "closed": true
+    },
+    "F-036": {
+     "closed": true
+    },
+    "F-012": {
+     "mitigated": true
+    },
+    "F-019": {
+     "mitigated": true
+    },
+    "F-009": {
+     "mitigated": true
+    }
+   }
+  },
+  "01": {
+   "regressions": [],
+   "finding": "F-005",
+   "check_alone": {
+    "closed": true
+   },
+   "check_in_order": {
+    "closed": true
+   },
+   "outcome": "tested"
+  },
+  "02": {
+   "regressions": [],
+   "finding": "F-007",
+   "check_alone": {
+    "closed": true
+   },
+   "check_in_order": {
+    "closed": true
+   },
+   "outcome": "tested"
+  },
+  "03": {
+   "regressions": [],
+   "finding": "F-011",
+   "check_alone": {
+    "closed": true
+   },
+   "check_in_order": {
+    "closed": true
+   },
+   "outcome": "tested"
+  },
+  "04": {
+   "regressions": [],
+   "finding": "F-027",
+   "check_alone": {
+    "closed": true
+   },
+   "check_in_order": {
+    "closed": true
+   },
+   "outcome": "tested"
+  },
+  "05": {
+   "regressions": [],
+   "finding": "F-036",
+   "check_alone": {
+    "closed": true
+   },
+   "check_in_order": {
+    "closed": true
+   },
+   "outcome": "tested"
+  },
+  "06": {
+   "regressions": [],
+   "finding": "F-012",
+   "check_alone": {
+    "mitigated": true
+   },
+   "check_in_order": {
+    "mitigated": true
+   },
+   "outcome": "partial"
+  },
+  "07": {
+   "regressions": [],
+   "finding": "F-019",
+   "check_alone": {
+    "mitigated": true
+   },
+   "check_in_order": {
+    "mitigated": true
+   },
+   "outcome": "partial"
+  },
+  "08": {
+   "regressions": [],
+   "finding": "F-009",
+   "check_alone": {
+    "mitigated": true
+   },
+   "check_in_order": {
+    "mitigated": true
+   },
+   "outcome": "partial"
+  }
+ },
+ "patches": [
+  {
+   "file": "01-profile-no-link-writes.patch",
+   "finding": "F-005",
+   "partial": false,
+   "tested": true,
+   "outcome": "tested"
+  },
+  {
+   "file": "02-git-gh-from-path.patch",
+   "finding": "F-007",
+   "partial": false,
+   "tested": true,
+   "outcome": "tested"
+  },
+  {
+   "file": "03-mockup-manifest-slugs.patch",
+   "finding": "F-011",
+   "partial": false,
+   "tested": true,
+   "outcome": "tested"
+  },
+  {
+   "file": "04-display-shows-substitutions.patch",
+   "finding": "F-027",
+   "partial": false,
+   "tested": true,
+   "outcome": "tested"
+  },
+  {
+   "file": "05-docs-match-code.patch",
+   "finding": "F-036",
+   "partial": false,
+   "tested": true,
+   "outcome": "tested"
+  },
+  {
+   "file": "06-import-as-plain-name.patch",
+   "finding": "F-012",
+   "partial": true,
+   "tested": true,
+   "outcome": "partial"
+  },
+  {
+   "file": "07-no-secrets-from-env.patch",
+   "finding": "F-019",
+   "partial": true,
+   "tested": true,
+   "outcome": "partial"
+  },
+  {
+   "file": "08-guard-judges-words.patch",
+   "finding": "F-009",
+   "partial": true,
+   "tested": true,
+   "outcome": "partial"
+  }
+ ]
+}

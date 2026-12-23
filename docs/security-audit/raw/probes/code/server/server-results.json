@@ -1,0 +1,287 @@
+{
+  "paths": [
+    {
+      "id": "page",
+      "target": "/versions/v001/login.html",
+      "status": 200,
+      "location": null,
+      "body": "<!doctype html><title>login</title><p>screen</p>"
+    },
+    {
+      "id": "dot-segment",
+      "target": "/../outside-secret.txt",
+      "status": 404,
+      "location": null,
+      "body": "not found\n"
+    },
+    {
+      "id": "dot-segment-deep",
+      "target": "/versions/../../outside-secret.txt",
+      "status": 404,
+      "location": null,
+      "body": "not found\n"
+    },
+    {
+      "id": "encoded-dot-segment",
+      "target": "/%2e%2e/outside-secret.txt",
+      "status": 404,
+      "location": null,
+      "body": "not found\n"
+    },
+    {
+      "id": "encoded-slash",
+      "target": "/versions/v001/..%2f..%2f..%2foutside-secret.txt",
+      "status": 404,
+      "location": null,
+      "body": "not found\n"
+    },
+    {
+      "id": "encoded-backslash",
+      "target": "/versions/v001/..%5c..%5c..%5coutside-secret.txt",
+      "status": 404,
+      "location": null,
+      "body": "not found\n"
+    },
+    {
+      "id": "double-encoded",
+      "target": "/%252e%252e/outside-secret.txt",
+      "status": 404,
+      "location": null,
+      "body": "not found\n"
+    },
+    {
+      "id": "absolute-in-path",
+      "target": "//project/b3/outside-secret.txt",
+      "status": 404,
+      "location": null,
+      "body": "not found\n"
+    },
+    {
+      "id": "file-link-out",
+      "target": "/versions/v001/link-out.txt",
+      "status": 404,
+      "location": null,
+      "body": "not found\n"
+    },
+    {
+      "id": "dir-link-out",
+      "target": "/versions/v001/dir-out/outside-secret.txt",
+      "status": 404,
+      "location": null,
+      "body": "not found\n"
+    },
+    {
+      "id": "dot-file",
+      "target": "/.env",
+      "status": 404,
+      "location": null,
+      "body": "not found\n"
+    },
+    {
+      "id": "encoded-dot-file",
+      "target": "/%2eenv",
+      "status": 404,
+      "location": null,
+      "body": "not found\n"
+    },
+    {
+      "id": "pid-file",
+      "target": "/.companion.pid",
+      "status": 404,
+      "location": null,
+      "body": "not found\n"
+    },
+    {
+      "id": "nul-byte",
+      "target": "/versions/v001/login.html%00.txt",
+      "status": 404,
+      "location": null,
+      "body": "not found\n"
+    },
+    {
+      "id": "directory",
+      "target": "/versions/v001/",
+      "status": 404,
+      "location": null,
+      "body": "not found\n"
+    },
+    {
+      "id": "index-json",
+      "target": "/versions/index.json",
+      "status": 200,
+      "location": null,
+      "body": "{\"latest\":\"v001\",\"versions\":[{\"version\":\"v001\",\"format\":\"html\"}]}"
+    },
+    {
+      "id": "root",
+      "target": "/",
+      "status": 302,
+      "location": "/versions/v001/index.html",
+      "body": ""
+    },
+    {
+      "id": "status",
+      "target": "/status",
+      "status": 200,
+      "location": null,
+      "body": "{\"status\":\"ok\",\"root\":\"/project/b3/mockups\",\"port\":3847,\"pid\":22}"
+    },
+    {
+      "id": "live",
+      "target": "/live",
+      "status": 200,
+      "location": null,
+      "body": "{\"folder\":\"44e4568cd63cfb84\",\"latest\":\"v001\",\"version\":null,\"captures\":[]}"
+    },
+    {
+      "id": "live-version",
+      "target": "/live/v001",
+      "status": 200,
+      "location": null,
+      "body": "{\"folder\":\"44e4568cd63cfb84\",\"latest\":\"v001\",\"version\":\"v001\",\"captures\":[]}"
+    },
+    {
+      "id": "live-traversal",
+      "target": "/live/..%2f..",
+      "status": 404,
+      "location": null,
+      "body": "not found\n"
+    },
+    {
+      "id": "absolute-uri",
+      "target": "http://127.0.0.1/versions/v001/login.html",
+      "status": 404,
+      "location": null,
+      "body": "not found\n"
+    }
+  ],
+  "hosts": [
+    {
+      "id": "own",
+      "host": "127.0.0.1:3847",
+      "status": 200,
+      "body": "{\"status\":\"ok\",\"root\":\"/project/b3/mockups\",\"port\":3847,\"pid\":22}"
+    },
+    {
+      "id": "localhost",
+      "host": "localhost:3847",
+      "status": 200,
+      "body": "{\"status\":\"ok\",\"root\":\"/project/b3/mockups\",\"port\":3847,\"pid\":22}"
+    },
+    {
+      "id": "upper-localhost",
+      "host": "LOCALHOST:3847",
+      "status": 200,
+      "body": "{\"status\":\"ok\",\"root\":\"/project/b3/mockups\",\"port\":3847,\"pid\":22}"
+    },
+    {
+      "id": "other-site",
+      "host": "evil.example",
+      "status": 403,
+      "body": "forbidden: this viewer answers only to 127.0.0.1 or localhost on its own port\n"
+    },
+    {
+      "id": "other-site-port",
+      "host": "evil.example:3847",
+      "status": 403,
+      "body": "forbidden: this viewer answers only to 127.0.0.1 or localhost on its own port\n"
+    },
+    {
+      "id": "no-port",
+      "host": "127.0.0.1",
+      "status": 403,
+      "body": "forbidden: this viewer answers only to 127.0.0.1 or localhost on its own port\n"
+    },
+    {
+      "id": "ipv6",
+      "host": "[::1]:3847",
+      "status": 403,
+      "body": "forbidden: this viewer answers only to 127.0.0.1 or localhost on its own port\n"
+    },
+    {
+      "id": "userinfo",
+      "host": "127.0.0.1:3847@evil.example",
+      "status": 403,
+      "body": "forbidden: this viewer answers only to 127.0.0.1 or localhost on its own port\n"
+    },
+    {
+      "id": "trailing-dot",
+      "host": "localhost.:3847",
+      "status": 403,
+      "body": "forbidden: this viewer answers only to 127.0.0.1 or localhost on its own port\n"
+    },
+    {
+      "id": "absent",
+      "host": null,
+      "status": 403,
+      "body": "forbidden: this viewer answers only to 127.0.0.1 or localhost on its own port\n"
+    }
+  ],
+  "methods": [
+    {
+      "method": "POST",
+      "status": 405,
+      "allow": "GET, HEAD"
+    },
+    {
+      "method": "PUT",
+      "status": 405,
+      "allow": "GET, HEAD"
+    },
+    {
+      "method": "DELETE",
+      "status": 405,
+      "allow": "GET, HEAD"
+    },
+    {
+      "method": "OPTIONS",
+      "status": 405,
+      "allow": "GET, HEAD"
+    },
+    {
+      "method": "HEAD",
+      "status": 200,
+      "allow": null
+    },
+    {
+      "method": "TRACE",
+      "status": 405,
+      "allow": "GET, HEAD"
+    }
+  ],
+  "headers": {
+    "content-type": "text/html; charset=utf-8",
+    "content-length": "48",
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    "date": "Wed, 23 Dec 2026 16:21:34 GMT",
+    "connection": "close"
+  },
+  "start": {
+    "ok": true,
+    "port": 3847,
+    "url": "http://127.0.0.1:3847/",
+    "root": "/project/b3/mockups",
+    "reused": false
+  },
+  "stop": {
+    "ok": true,
+    "root": "/project/b3/mockups",
+    "stopped": true,
+    "pid": 22,
+    "port": 3847
+  },
+  "listening": [
+    "127.0.0.1:3847"
+  ],
+  "forged_stop": {
+    "listener": true,
+    "status": {
+      "root": "/project/b3/forged",
+      "pid": 42
+    },
+    "stop": "{\"ok\":true,\"root\":\"/project/b3/forged\",\"stopped\":true,\"pid\":42,\"port\":3850}",
+    "sleeperKilled": true
+  },
+  "prober_pid": 1
+}

@@ -1,0 +1,28 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.77.0"
+  },
+  "ReportID": "01a2a25f-a12a-776b-a4ee-00863e057af8",
+  "CreatedAt": "2026-12-23T10:08:25.8984948Z",
+  "ArtifactName": "/plugin",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "Loose File License(s)",
+      "Class": "license-file",
+      "Licenses": [
+        {
+          "Severity": "LOW",
+          "Category": "notice",
+          "PkgName": "",
+          "FilePath": "LICENSE",
+          "Name": "MIT",
+          "Text": "",
+          "Confidence": 1,
+          "Link": "https://spdx.org/licenses/MIT.html"
+        }
+      ]
+    }
+  ]
+}

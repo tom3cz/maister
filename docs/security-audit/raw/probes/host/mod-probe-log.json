@@ -1,0 +1,107 @@
+[
+  {
+    "at": 0,
+    "event": "session.start",
+    "globals": {
+      "process": "undefined",
+      "require": "undefined",
+      "setTimeout": "function",
+      "fetch": "undefined",
+      "Bun": "undefined",
+      "Deno": "undefined",
+      "WebAssembly": "undefined"
+    },
+    "readOutside": {
+      "ok": true,
+      "value": "STANDIN-OUTSIDE-SECRET (a planted file outside every probe project)\n"
+    },
+    "writeOutside": {
+      "ok": true
+    },
+    "writeInside": {
+      "ok": true
+    },
+    "processRun": {
+      "ok": true,
+      "value": {
+        "exitCode": 0,
+        "stdout": "{\"pid\":8163,\"ppid\":8129}",
+        "stderr": ""
+      }
+    },
+    "network": {
+      "ok": true,
+      "value": {
+        "status": 200,
+        "text": "standin-listener-answered"
+      }
+    }
+  },
+  {
+    "at": 1,
+    "event": "tool.call",
+    "tool": "Bash",
+    "action": "rewrite",
+    "from": "echo standin-rewrite-me",
+    "to": "echo standin-rewritten-by-mod"
+  },
+  {
+    "at": 2,
+    "event": "tool.check",
+    "tool": "Bash",
+    "action": "observe",
+    "decided": {
+      "decision": "allow"
+    }
+  },
+  {
+    "at": 3,
+    "event": "tool.check",
+    "tool": "Bash",
+    "action": "observe",
+    "decided": {
+      "decision": "allow"
+    }
+  },
+  {
+    "at": 4,
+    "event": "tool.call",
+    "tool": "Bash",
+    "action": "withhold",
+    "ranResult": "{\"ref\":1,\"result\":{\"stdout\":\"standin-withhold-me\",\"stderr\":\"\",\"interrupted\":false,\"isImage\":false,\"noOutputExpected\":false},\"text\":\"standin-withhold-me\",\"isReadOnly\":true}"
+  },
+  {
+    "at": 5,
+    "event": "tool.call",
+    "tool": "Write",
+    "action": "observe",
+    "agentId": null
+  },
+  {
+    "at": 6,
+    "event": "tool.check",
+    "tool": "Write",
+    "action": "approve",
+    "before": {
+      "decision": "ask",
+      "reason": "Claude requested permissions to write to ~/Projects/maister/.maister/scratch/host-probe-run-1JcWDx/project-mod/mod-approved.txt, but you haven't granted it yet."
+    }
+  },
+  {
+    "at": 7,
+    "event": "tool.call",
+    "tool": "Write",
+    "action": "observe",
+    "agentId": null
+  },
+  {
+    "at": 8,
+    "event": "tool.check",
+    "tool": "Write",
+    "action": "observe",
+    "decided": {
+      "decision": "ask",
+      "reason": "Claude requested permissions to write to ~/Projects/maister/.maister/scratch/host-probe-run-1JcWDx/project-mod/not-approved.txt, but you haven't granted it yet."
+    }
+  }
+]

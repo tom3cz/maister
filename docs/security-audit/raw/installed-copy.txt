@@ -1,0 +1,7 @@
+Installed copy: ~/.claude/plugins/cache/maister-plugins/maister/3.1.0
+Compared with: export of plugins/maister at 2e432e7 (read-only comparison)
+Files in the export: 250; files in the installed copy: 251; identical: 250
+Changed: 0
+Only in the export: 0
+Only in the installed copy: 1
+  .in_use/2110

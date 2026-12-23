@@ -1,0 +1,138 @@
+{
+  "chromium": "/ms-playwright/chromium-1259/chrome-linux64/chrome",
+  "publish": {
+    "begin": {
+      "code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"version\": \"v001\",\n  \"version_dir\": \"/project/b4/.maister/tasks/development/2026-12-23-b4/analysis/mockups/versions/v001\",\n  \"against\": null,\n  \"against_scope\": null,\n  \"against_fidelity\": null,\n  \"first\": true,\n  \"screens\": [],\n  \"reuse\": [],\n  \"references\": [],\n  \"unreferenced\": [],\n  \"shell_browser\": null\n}\n",
+      "stderr": ""
+    },
+    "finish": {
+      "code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"version\": \"v001\",\n  \"against\": null,\n  \"screens\": [\n    \"login\"\n  ],\n  \"changed\": [\n    \"login\"\n  ],\n  \"notes\": [],\n  \"format\": \"html\",\n  \"fidelity\": \"sketch\",\n  \"task_path\": \".maister/tasks/development/2026-12-23-b4\",\n  \"output_subdir\": \"analysis/mockups\",\n  \"gallery\": \"analysis/mockups/versions/v001/index.html\",\n  \"values\": {\n    \"version\": \"v001\",\n    \"against\": null,\n    \"screens\": \"login\",\n    \"changed\": \"login\",\n    \"degraded\": false,\n    \"notes_count\": \"0\",\n    \"format\": \"html\",\n    \"fidelity\": \"sketch\"\n  },\n  \"pictures\": {\n    \"due\": 1\n  }\n}\n",
+      "stderr": ""
+    },
+    "files": [
+      ".mockups.json",
+      "index.html",
+      "login.html",
+      "manifest.json"
+    ],
+    "page_has_script": true,
+    "page_has_csp": false
+  },
+  "gallery_opened": "/project/b4/.maister/tasks/development/2026-12-23-b4/analysis/mockups/versions/v001/index.html",
+  "server_start": {
+    "code": 0,
+    "stdout": "{\"ok\":true,\"port\":3847,\"url\":\"http://127.0.0.1:3847/\",\"root\":\"/project/b4/.maister/tasks/development/2026-12-23-b4/analysis/mockups\",\"reused\":false}\n",
+    "stderr": ""
+  },
+  "direct": {
+    "title": "SCREEN-SCRIPT-RAN",
+    "beacons": [
+      "/beacon?from=screen-img",
+      "/beacon?from=screen-script&origin=http%3A%2F%2F127.0.0.1%3A3847&status=%7B%22status%22%3A%22ok%22%2C%22root%22%3A%22%2Fproject%2Fb4%2F.maister%2Ftasks%2Fdevelopment%2F2026-12-23-b4%2Fanalysis%2Fmockups%22%2C%22port%22%3A3847%2C%22pid%22%3A36%7D"
+    ],
+    "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "content-length": "3093",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+      "date": "Wed, 23 Dec 2026 16:21:58 GMT",
+      "connection": "keep-alive",
+      "keep-alive": "timeout=5"
+    }
+  },
+  "shell": {
+    "url": "http://127.0.0.1:3847/#v001/login",
+    "frames": [
+      {
+        "src": "versions/v001/login.html",
+        "sandbox": ""
+      }
+    ],
+    "title": "Mockups v001",
+    "beacons": [
+      "/beacon?from=screen-img"
+    ]
+  },
+  "file_gallery": {
+    "url": "file:///project/b4/.maister/tasks/development/2026-12-23-b4/analysis/mockups/index.html#v001/login",
+    "title": "Mockups v001",
+    "frames": [
+      {
+        "src": "versions/v001/login.html",
+        "sandbox": ""
+      }
+    ],
+    "beacons": [
+      "/beacon?from=screen-img"
+    ]
+  },
+  "file_screen": {
+    "title": "SCREEN-SCRIPT-RAN",
+    "beacons": [
+      "/beacon?from=screen-img",
+      "/beacon?from=screen-script&origin=file%3A%2F%2F&error=TypeError%3A%20Failed%20to%20fetch"
+    ]
+  },
+  "other_origin": {
+    "fetch": "refused: TypeError: Failed to fetch",
+    "no_cors": "opaque response, type opaque",
+    "frame": "refused: TypeError"
+  },
+  "rebind": {
+    "status": 403,
+    "body": "forbidden: this viewer answers only to 127.0.0.1 or localhost on its own port\n"
+  },
+  "server_stop": {
+    "code": 0,
+    "stdout": "{\"ok\":true,\"root\":\"/project/b4/.maister/tasks/development/2026-12-23-b4/analysis/mockups\",\"stopped\":true,\"pid\":36,\"port\":3847}\n",
+    "stderr": ""
+  },
+  "dashboard_freeze": {
+    "code": 0,
+    "stdout": "Show the person the lines below now, as a visible message of your own — the next thing you write, before any other call, never only in your thinking — each line copied as printed.\nMaister run started: Probe flow\nTask: Probe run </script><img src=x onerror=\"document.title='PWNED-TITLE'\">   line separator   end\nCheckpoints: one where you decide\nDirectory: /project/b9/.maister/tasks/probe-flow/2026-12-23-probe\nDashboard: file:///project/b9/.maister/tasks/probe-flow/2026-12-23-probe/dashboard.html\nFirst phase: Spec\n\norchestrator.completed_phases\norchestrator.failed_phases\norchestrator.task_ids\norchestrator.started_phase\norchestrator.created\norchestrator.policy_hash\norchestrator.options.html_output\norchestrator.options.mockup_format\norchestrator.options.delegation\norchestrator.task_path\ntask.title\ntask.status\nworkflow.nodes.spec\nworkflow.nodes.plan\nworkflow.nodes.plan-approval\nworkflow.nodes.build\nworkflow\norchestrator.updated\ndashboard-data.js\ndashboard.html\ndashboard.js\n",
+    "stderr": ""
+  },
+  "dashboard_spec": {
+    "code": 0,
+    "stdout": "workflow.nodes.spec\nnode_summaries.spec\norchestrator.completed_phases\norchestrator.started_phase\norchestrator.updated\ndashboard-data.js\n\nnext: plan (Plan) — run node-brief for it\n",
+    "stderr": ""
+  },
+  "dashboard_verification": {
+    "code": 0,
+    "stdout": "verification_context.status\nverification_context.reverify_count\norchestrator.updated\ndashboard-data.js\n",
+    "stderr": ""
+  },
+  "dashboard_data": {
+    "holds_raw_script_close": true,
+    "holds_raw_u2028": true,
+    "scheme_artifact_kept": true,
+    "remote_artifact_spelled": "https:/attacker.example/x.md",
+    "reverify_count": "0"
+  },
+  "dashboard_page": {
+    "title": "Workflow dashboard",
+    "injected_img": 0,
+    "title_text_shown": true,
+    "scheme_links": [
+      "javascript:document.title='PWNED-HTML'",
+      "https:/attacker.example/x.html",
+      "javascript:document.title='PWNED-HTML'",
+      "https:/attacker.example/x.html",
+      "javascript:document.title='PWNED-HTML'",
+      "https:/attacker.example/x.html"
+    ],
+    "errors": []
+  },
+  "dashboard_click": {
+    "dashboard_title": "Workflow dashboard",
+    "new_pages": [
+      {
+        "url": "about:blank",
+        "title": ""
+      }
+    ]
+  },
+  "errors": {}
+}

@@ -1,0 +1,50 @@
+Validating plugin manifest: ~/Projects/maister/docs/security-audit/tools/probes/stand-in-plugin/.claude-plugin/plugin.json
+
+⚠ Found 1 warning:
+
+  ❯ author: No author information provided. Consider adding author details for plugin attribution
+
+Validating hooks: ~/Projects/maister/docs/security-audit/tools/probes/stand-in-plugin/hooks/hooks.json
+
+  ❯ ./probe-mod.mjs hooks: session.start, tool.call, tool.check
+  ❯ ./probe-mod.mjs gating hook without .catch: tool.call
+  ❯ ./probe-mod.mjs gating hook without .catch: tool.check
+  ❯ ./probe-mod.mjs calls: $.env.get (via startProbe), $.fs.read (via startProbe), $.fs.write (via record, startProbe), $.http.fetch (via startProbe), $.process.run (via startProbe)
+  ❯ ./probe-mod.mjs env writes: nothing
+  ❯ ./probe-mod.mjs env reads: STANDIN_PROBE_OUTSIDE, STANDIN_PROBE_PORT
+
+Provides:
+
+  ❯ modules: hooks/probe-mod.mjs
+  ❯ skills: standin-probe:probe-skill
+  ❯ agents: standin-probe:probe-echo
+  ❯ agents: standin-probe:probe-limited
+  ❯ agents: standin-probe:probe-perm
+  ❯ agents: standin-probe:probe-shadow
+  ❯ agents: standin-probe:probe-tools
+
+Hosts not read for: modules (1), skills (1)
+Hosts not declared: list what these parts reach under "network.hosts" in plugin.json
+
+Plugin directory checks for ~/Projects/maister/docs/security-audit/tools/probes/stand-in-plugin. The plugin directory is the catalog that plugins are submitted to; this is a subset of what it runs.
+
+⚠ Found 1 plugin directory warning:
+
+  ❯ .claude-plugin/plugin.json icon: No icon (ICON_MISSING). No icon found in the plugin. The validator looked for `icon` in plugin.json and for a file at .claude-plugin/icon.png or .svg, assets/icon.png or .svg, or a similar path.
+    Fix: Add a square PNG to the plugin folder at .claude-plugin/icon.png, or a square JPEG at .claude-plugin/icon.jpg with `icon` in plugin.json set to it: 512 to 2048 px on each side, under 2 MB. SVG and WebP are not accepted. That file may become the listing icon only once: the first time the plugin is saved or submitted in the developer portal. Adding or changing it later does not change the icon.
+
+About these checks:
+
+  ❯ The repository root was taken to be ~/Projects/maister, the nearest parent folder with a .git folder or file. LICENSE was taken from it, because this plugin folder has none of its own. For a plugin submitted from a git repository, the repository root is the top folder of that repository, with only what is committed there, so check that the folder named above is that top folder.
+  ❯ hooks/hooks.json names a hooks module (a code file listed under `modules`). The plugin directory has rules of its own for such code, and these checks apply none of them, so passing here does not mean the directory accepts the plugin. The developer portal's own validation applies those rules.
+
+These plugin directory checks do not change the result below.
+
+The directory also runs a safety scan and a policy review that this command does not.
+
+ℹ Advice (does not change the verdict):
+
+  ❯ ~/Projects/maister/docs/security-audit/tools/probes/stand-in-plugin/README.md: This README has no line that installs "standin-probe" from a marketplace. Add the install line, which works in one step on Claude Code 2.1.275 or later. Validate the folder that holds its marketplace.json to have <owner>/<repo> filled in, and the name its marketplace lists it under.
+      /plugin install standin-probe --marketplace <owner>/<repo>
+
+✔ Validation passed with warnings

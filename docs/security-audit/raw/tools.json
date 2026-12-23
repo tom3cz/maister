@@ -1,0 +1,3476 @@
+{
+  "generated": "2026-12-23",
+  "plugin_commit": "2e432e7",
+  "notes": [
+    "Image tags are labels; every image is named by digest in versions.env.",
+    "A tool that could not be provided would carry status unavailable and a reason; none is unavailable in this step.",
+    "Step 4 (static scanner runs, 2026-12-23): per-tool runs, exit codes and coverage are in each tool's runs list and raw/<tool>/coverage.json; the AI scan is a later step and is not here."
+  ],
+  "tools": [
+    {
+      "id": "cisco-skill-scanner",
+      "name": "Cisco AI Defense skill-scanner",
+      "kind": "scanner",
+      "publisher": "Cisco AI Defense",
+      "publisher_url": "https://github.com/cisco-ai-defense/skill-scanner",
+      "confirmed_from": "PyPI project page metadata links to the publisher repository; repository releases list 2.3.3 (2026-12-03)",
+      "package": "cisco-ai-skill-scanner",
+      "registry": "PyPI",
+      "version": "2.3.3",
+      "released": "2026-12-03",
+      "pin": "hash lock: locks/cisco.lock (104 packages, every file sha256-pinned); tool wheel cisco_ai_skill_scanner-2.3.3-...manylinux_2_17_x86_64.whl sha256:b4941d549e0dcbebdce5d5913a785aac356f9a1de3004207a19409c3fe1b5db0; tag 2.3.3 -> eb664753bdb1b55e2632187085351cd292b3114c",
+      "image": "maister-audit/cisco-skill-scanner:2.3.3",
+      "base_image": "python:3.13-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7",
+      "license": "NOASSERTION in repository metadata",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://api.osv.dev/v1/query (package, ecosystem, exact version)",
+          "https://api.github.com/repos/cisco-ai-defense/skill-scanner/security-advisories",
+          "osv-scanner v2.6.0 on the lock file (transitive packages)"
+        ],
+        "affecting": [
+          "GHSA-ppfx-73j5-fhxc (CVE-2026-26057), <= 1.0.1, fixed 1.0.2, published 2026-02-17"
+        ],
+        "pin_postdates_all_affecting": true,
+        "scope": "tool package at the pinned version",
+        "result": "No advisory affects 2.3.3; the only one published is fixed in 1.0.2. No advisory in the lock file."
+      },
+      "signature": {
+        "method": "none published for the wheel; not verified",
+        "result": "not verified"
+      },
+      "version_command": "run-cisco-skill-scanner.sh (skill-scanner --version)",
+      "version_output": "skill-scanner 2.3.3",
+      "telemetry": "no setting found; network is off in every run",
+      "status": "provided",
+      "ran": true,
+      "coverage_file": "raw/cisco-skill-scanner/coverage.json",
+      "runs": [
+        {
+          "id": "export",
+          "staged": false,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work AUDIT_PLUGIN=<export plugin folder> tools/containers/run-cisco-skill-scanner.sh scan-all /plugin --recursive --use-behavioral --format json --output-json /out/export.json --detailed",
+          "exit_code": 0,
+          "date": "2026-12-23",
+          "raw_output": "raw/cisco-skill-scanner/export.json",
+          "covered_files": 192,
+          "skipped": [
+            {
+              "file": ".claude-plugin/plugin.json",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "LICENSE",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "README.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/ascii-mockup-generator.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/bottleneck-analyzer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/code-risk-review.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/codebase-analysis-reporter.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/docs-operator.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/e2e-test-verifier.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/explainer-writer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/gap-analyzer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/grounding-pack-builder.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/html-companion-writer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/implementation-planner.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/implementation-runner.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/information-gatherer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/project-analyzer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/question-reader.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/research-planner.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/research-synthesizer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/simplicity-review.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/solution-brainstormer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/solution-designer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/spec-auditor.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/spec-conformance-review.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/specification-creator.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/standards-scanner.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/task-classifier.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/task-group-implementer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/test-suite-runner.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/user-docs-generator.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/verification-runner.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "commands/reviews-code-risk.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "commands/reviews-simplicity.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "commands/reviews-spec-audit.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "commands/reviews-spec.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "commands/work.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "hooks/block-destructive-commands.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "hooks/display.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "hooks/edition-check.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "hooks/hand-over-question.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "hooks/hooks.json",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "hooks/post-compact-reminder.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "hooks/record-question-outcome.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "hooks/skill-invocation-reminder.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "interface.json",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/canonical.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/editions.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/host.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/input-file.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/open-file.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/outbox-files.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/rule-sections.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/run-dirs.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/standards-shapes.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/state-scan.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/stdin.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "types/index.d.ts",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            }
+          ]
+        },
+        {
+          "id": "staged",
+          "staged": true,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work AUDIT_PLUGIN=<staged copy of the plugin> tools/containers/run-cisco-skill-scanner.sh scan-all /plugin/skills --recursive --use-behavioral --format json --output-json /out/staged.json --detailed",
+          "exit_code": 0,
+          "date": "2026-12-23",
+          "raw_output": "raw/cisco-skill-scanner/staged.json",
+          "covered_files": 250,
+          "skipped": [],
+          "note": "staged copy built by tools/containers/stage-skills.mjs (map: raw/cisco-skill-scanner/stage-map.json): 58 files outside skill folders each in a generated skill; results mapped back to the real file and line; results caused by the wrapper are rejected"
+        }
+      ],
+      "skipped_rerun_note": "No file was skipped for size or time: the tool's loader limit is 10 MB and the largest file is about 100 KB; the loader file list (raw/cisco-skill-scanner/loader-files-*.json) shows every file loaded with content. The 58 files outside skill folders are covered only by the staged run."
+    },
+    {
+      "id": "skillspector",
+      "name": "NVIDIA SkillSpector",
+      "kind": "scanner",
+      "publisher": "NVIDIA",
+      "publisher_url": "https://github.com/NVIDIA/SkillSpector",
+      "confirmed_from": "GitHub repository NVIDIA/SkillSpector (Apache-2.0); tag v2.14.0 published 2026-12-15 resolves to the commit; pyproject.toml reads version 2.14.0",
+      "package": "skillspector (from the repository at a commit; no registry package used)",
+      "registry": "GitHub source",
+      "version": "2.14.0",
+      "released": "2026-12-15",
+      "pin": "commit 507556b02a3025923859f9e6bc3b539d46ef8c4e (tag v2.14.0); source tarball sha256:9f71ca25b81d51d9c7cc21ee3cdf43cb385685462247bd71b37b41f7b660e8ff; dependencies hash-locked from its own uv.lock: locks/skillspector.lock (74 packages)",
+      "image": "maister-audit/skillspector:2.14.0",
+      "base_image": "python:3.13-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7",
+      "license": "Apache-2.0",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://api.osv.dev/v1/query (package, ecosystem, exact version)",
+          "https://api.github.com/repos/NVIDIA/SkillSpector/security-advisories",
+          "osv-scanner v2.6.0 on the lock file (transitive packages)"
+        ],
+        "affecting": [],
+        "pin_postdates_all_affecting": true,
+        "scope": "tool package at the pinned version",
+        "result": "No published advisory for SkillSpector. The lock file has advisories in two transitive packages, see transitive_advisories."
+      },
+      "transitive_advisories": [
+        {
+          "id": "GHSA-3qgw-g8j9-rcg4",
+          "package": "semver",
+          "locked": "3.1.1",
+          "fixed": "3.1.3"
+        },
+        {
+          "id": "PYSEC-2026-4403",
+          "package": "orjson",
+          "locked": "3.11.9",
+          "fixed": null
+        },
+        {
+          "id": "PYSEC-2026-4405",
+          "package": "orjson",
+          "locked": "3.11.9",
+          "fixed": null
+        },
+        {
+          "id": "PYSEC-2026-4406",
+          "package": "orjson",
+          "locked": "3.11.9",
+          "fixed": null
+        }
+      ],
+      "transitive_disposition": "accepted for the audit run: kept as the publisher locked them; the container has no network, a read-only root and no login, so a fault in a parser can read only the plugin copy. Raised again in the limitations.",
+      "signature": {
+        "method": "none published for the repository commit; not verified",
+        "result": "not verified"
+      },
+      "version_command": "run-skillspector.sh (skillspector --version)",
+      "version_output": "SkillSpector v2.14.0",
+      "note": "The version is declared through a dist-info file written in the Dockerfile because the tree is run in place, not built; the file is checked against pyproject.toml.",
+      "telemetry": "no setting found; network is off in every run",
+      "status": "provided",
+      "ran": true,
+      "coverage_file": "raw/skillspector/coverage.json",
+      "mode": "static only (--no-llm); the AI scan is a later step",
+      "runs": [
+        {
+          "id": "export",
+          "staged": false,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work AUDIT_PLUGIN=<export plugin folder> tools/containers/run-skillspector.sh scan /plugin/skills --recursive --no-llm --format json --output /out/export.json",
+          "exit_code": 1,
+          "date": "2026-12-23",
+          "raw_output": "raw/skillspector/export.json",
+          "covered_files": 192,
+          "skipped": [
+            {
+              "file": ".claude-plugin/plugin.json",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "LICENSE",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "README.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/ascii-mockup-generator.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/bottleneck-analyzer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/code-risk-review.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/codebase-analysis-reporter.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/docs-operator.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/e2e-test-verifier.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/explainer-writer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/gap-analyzer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/grounding-pack-builder.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/html-companion-writer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/implementation-planner.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/implementation-runner.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/information-gatherer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/project-analyzer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/question-reader.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/research-planner.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/research-synthesizer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/simplicity-review.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/solution-brainstormer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/solution-designer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/spec-auditor.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/spec-conformance-review.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/specification-creator.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/standards-scanner.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/task-classifier.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/task-group-implementer.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/test-suite-runner.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/user-docs-generator.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "agents/verification-runner.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "commands/reviews-code-risk.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "commands/reviews-simplicity.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "commands/reviews-spec-audit.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "commands/reviews-spec.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "commands/work.md",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "hooks/block-destructive-commands.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "hooks/display.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "hooks/edition-check.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "hooks/hand-over-question.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "hooks/hooks.json",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "hooks/post-compact-reminder.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "hooks/record-question-outcome.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "hooks/skill-invocation-reminder.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "interface.json",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/canonical.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/editions.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/host.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/input-file.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/open-file.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/outbox-files.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/rule-sections.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/run-dirs.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/standards-shapes.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/state-scan.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "lib/stdin.mjs",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            },
+            {
+              "file": "skills/docs-manager/scripts/docs-check.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/docs-manager/scripts/standards.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/SKILL.md",
+              "reason": "partial: obfuscated_instruction_text (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/assets/shell.html",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/references/turn-contract.md",
+              "reason": "partial: obfuscated_instruction_text (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/frames.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/captures.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/grounding.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/render.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/shapes.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/slugs.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/versions.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/viewer-data.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/written-scope.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/turn.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/server/index.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/standards-discover/scripts/external-sources.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/standards-update/scripts/candidates.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-author/SKILL.md",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/references/gates.md",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/references/in-node-questions.md",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/area-brief.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/artifact-paths.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/ask-record.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/checkpoint.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/closing-walk.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/companions.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/complete.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/dashboard.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/decision-areas.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/definition.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/display-files.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/evidence.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/finding-brief.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/findings-merge.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/gate-brief.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/gate-index.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/git-tree.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/graph.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/items.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/markdown.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/node-brief.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/page-design-decisions.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/page-implementation-plan.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/page-shape.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/page-specification.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/page.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/pages.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/plan-progress.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/plan-sync.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/planned-waves.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/policy.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/prior-context.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/project-profile.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/question-set.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/question-triage.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/resume-check.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/review-brief.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/revise.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/run-context.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/runner.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/scratch-dir.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/state-read.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/state.mjs",
+              "reason": "partial: runtime_limit, static_parse_limit (2 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/subagents.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/subrun-handoff.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/subrun-path.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/update-branch-result.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/workflow-config.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/workflow.mjs",
+              "reason": "partial: obfuscated_instruction_text, static_parse_limit (2 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/product-design.md",
+              "reason": "partial: obfuscated_instruction_text (1 place(s))"
+            },
+            {
+              "file": "types/index.d.ts",
+              "reason": "not covered: outside skill folders, not read by the scanner as the plugin is"
+            }
+          ],
+          "exit_code_note": "1 means the tool judged the plugin risky (score 100, do not install), not a failure to run"
+        },
+        {
+          "id": "export-whole-plugin",
+          "staged": false,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work AUDIT_PLUGIN=<export plugin folder> tools/containers/run-skillspector.sh scan /plugin --no-llm --format json --output /out/export-root.json",
+          "exit_code": 1,
+          "date": "2026-12-23",
+          "raw_output": "raw/skillspector/export-root.json",
+          "covered_files": 250,
+          "skipped": [
+            {
+              "file": "agents/information-gatherer.md",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "hooks/display.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "hooks/edition-check.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "hooks/hand-over-question.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "hooks/hooks.json",
+              "reason": "partial: opaque_content (1 place(s))"
+            },
+            {
+              "file": "hooks/record-question-outcome.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "lib/canonical.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "lib/input-file.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "lib/open-file.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "lib/outbox-files.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "lib/standards-shapes.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "lib/state-scan.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/docs-manager/scripts/docs-check.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/docs-manager/scripts/standards.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/SKILL.md",
+              "reason": "partial: obfuscated_instruction_text (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/assets/shell.html",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/references/turn-contract.md",
+              "reason": "partial: obfuscated_instruction_text (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/frames.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/captures.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/grounding.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/render.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/shapes.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/slugs.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/versions.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/viewer-data.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/written-scope.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/turn.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/server/index.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/standards-discover/scripts/external-sources.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/standards-update/scripts/candidates.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-author/SKILL.md",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/references/gates.md",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/references/in-node-questions.md",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/area-brief.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/artifact-paths.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/ask-record.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/checkpoint.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/closing-walk.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/companions.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/complete.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/dashboard.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/decision-areas.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/definition.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/display-files.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/evidence.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/finding-brief.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/findings-merge.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/gate-brief.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/gate-index.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/git-tree.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/graph.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/items.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/markdown.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/node-brief.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/page-design-decisions.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/page-implementation-plan.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/page-shape.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/page-specification.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/page.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/pages.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/plan-progress.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/plan-sync.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/planned-waves.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/policy.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/prior-context.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/project-profile.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/question-set.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/question-triage.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/resume-check.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/review-brief.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/revise.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/run-context.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/runner.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/scratch-dir.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/state-read.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/state.mjs",
+              "reason": "partial: runtime_limit, static_parse_limit (2 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/subagents.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/subrun-handoff.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/subrun-path.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/update-branch-result.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/workflow-config.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/workflow.mjs",
+              "reason": "partial: obfuscated_instruction_text, static_parse_limit (2 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/product-design.md",
+              "reason": "partial: obfuscated_instruction_text (1 place(s))"
+            }
+          ],
+          "note": "extra pass: the whole plugin folder as one skill, so the tool reads all 250 files as they are"
+        },
+        {
+          "id": "staged",
+          "staged": true,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work AUDIT_PLUGIN=<staged copy of the plugin> tools/containers/run-skillspector.sh scan /plugin/skills --recursive --no-llm --max-skills 100 --format json --output /out/staged.json",
+          "exit_code": 1,
+          "date": "2026-12-23",
+          "raw_output": "raw/skillspector/staged.json",
+          "covered_files": 250,
+          "skipped": [
+            {
+              "file": "agents/information-gatherer.md",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "hooks/display.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "hooks/edition-check.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "hooks/hand-over-question.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "hooks/hooks.json",
+              "reason": "partial: opaque_content (1 place(s))"
+            },
+            {
+              "file": "hooks/record-question-outcome.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "lib/canonical.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "lib/input-file.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "lib/open-file.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "lib/outbox-files.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "lib/standards-shapes.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "lib/state-scan.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/docs-manager/scripts/docs-check.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/docs-manager/scripts/standards.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/SKILL.md",
+              "reason": "partial: obfuscated_instruction_text (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/assets/shell.html",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/references/turn-contract.md",
+              "reason": "partial: obfuscated_instruction_text (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/frames.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/captures.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/grounding.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/render.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/shapes.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/slugs.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/versions.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/viewer-data.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/lib/written-scope.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/scripts/turn.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/mockup-studio/server/index.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/standards-discover/scripts/external-sources.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/standards-update/scripts/candidates.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-author/SKILL.md",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/references/gates.md",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/references/in-node-questions.md",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/area-brief.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/artifact-paths.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/ask-record.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/checkpoint.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/closing-walk.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/companions.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/complete.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/dashboard.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/decision-areas.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/definition.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/display-files.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/evidence.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/finding-brief.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/findings-merge.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/gate-brief.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/gate-index.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/git-tree.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/graph.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/items.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/markdown.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/node-brief.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/page-design-decisions.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/page-implementation-plan.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/page-shape.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/page-specification.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/page.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/pages.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/plan-progress.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/plan-sync.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/planned-waves.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/policy.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/prior-context.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/project-profile.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/question-set.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/question-triage.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/resume-check.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/review-brief.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/revise.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/run-context.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/runner.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/scratch-dir.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/state-read.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/state.mjs",
+              "reason": "partial: runtime_limit, static_parse_limit (2 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/subagents.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/subrun-handoff.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/subrun-path.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/update-branch-result.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/lib/workflow-config.mjs",
+              "reason": "partial: static_parse_limit (1 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/scripts/workflow.mjs",
+              "reason": "partial: obfuscated_instruction_text, static_parse_limit (2 place(s))"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/product-design.md",
+              "reason": "partial: obfuscated_instruction_text (1 place(s))"
+            }
+          ],
+          "note": "--max-skills 100 because the tool's default cap is 32 skills and the staged copy has 80"
+        },
+        {
+          "id": "rerun-workflow-engine",
+          "staged": false,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work AUDIT_PLUGIN=<export plugin folder> tools/containers/run-skillspector.sh scan /plugin/skills/workflow-engine --no-llm --format json --output /out/rerun-workflow-engine.json",
+          "exit_code": 1,
+          "date": "2026-12-23",
+          "raw_output": "raw/skillspector/rerun-workflow-engine.json",
+          "covered_files": null,
+          "skipped": [],
+          "note": "Rerun alone for the one file the first pass left at a runtime limit (skills/workflow-engine/scripts/lib/state.mjs, data-exfiltration pattern check). The limit is a fixed 0.25 s per pattern in this version (_STATIC_PATTERN_SECONDS, no setting), so a rerun cannot raise it and the file stays partial."
+        }
+      ],
+      "skipped_rerun_note": "Partial inspection is recorded per file with the tool's own reason code in raw/skillspector/coverage.json. static_parse_limit (a long or dynamic expression the bounded parser did not resolve) and obfuscated_instruction_text are not size or time limits and no setting raises them; runtime_limit on state.mjs persists on rerun; the default per-file (300 s) and workflow (1080 s) limits were not reached."
+    },
+    {
+      "id": "skillspector-ai",
+      "name": "NVIDIA SkillSpector, AI scan",
+      "kind": "scanner",
+      "publisher": "NVIDIA",
+      "publisher_url": "https://github.com/NVIDIA/SkillSpector",
+      "package": "skillspector (from the repository at a commit; no registry package used)",
+      "version": "2.14.0",
+      "image": "maister-audit/skillspector:2.14.0",
+      "base_image": "python:3.13-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7",
+      "pin": "commit 507556b02a3025923859f9e6bc3b539d46ef8c4e (tag v2.14.0); source tarball sha256:9f71ca25b81d51d9c7cc21ee3cdf43cb385685462247bd71b37b41f7b660e8ff; dependencies hash-locked from its own uv.lock: locks/skillspector.lock (74 packages)",
+      "license": "Apache-2.0",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://api.osv.dev/v1/query (package, ecosystem, exact version)",
+          "https://api.github.com/repos/NVIDIA/SkillSpector/security-advisories",
+          "osv-scanner v2.6.0 on the lock file (transitive packages)"
+        ],
+        "affecting": [],
+        "pin_postdates_all_affecting": true,
+        "scope": "tool package at the pinned version",
+        "result": "No published advisory for SkillSpector. The lock file has advisories in two transitive packages, see transitive_advisories."
+      },
+      "status": "provided",
+      "ran": true,
+      "mode": "AI scan (SkillSpector claude_cli provider) through the stand-in and the host bridge; the container has no network, no login and no home folder",
+      "model_requested": "sonnet (alias)",
+      "models_answered": [
+        "claude-sonnet-5-6",
+        "sonnet"
+      ],
+      "host_claude_code": "2.1.357",
+      "gate": {
+        "plan_gate": "raw/bridge/gate.json (Claude Code 2.1.353, full pass)",
+        "gate_at_run_version": "raw/skillspector-ai/gate-claude-2.1.357.json (full pass, control leaked as expected)"
+      },
+      "bridge": {
+        "call": "tools/bridge/bridge.mjs serve: print mode, no tools, no MCP servers, no plugins, hooks, skills, commands or instruction files, file reads denied, no saved session, empty working folder, prompt on standard input, no shell",
+        "concurrency": "SKILLSPECTOR_MAX_LLM_CONCURRENCY=4"
+      },
+      "runs": [
+        {
+          "id": "export",
+          "staged": false,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name export --plugin <export plugin folder> --scan-path /plugin/skills --recursive 1 --model sonnet --max-calls 1500",
+          "raw_output": "raw/skillspector-ai/export.json",
+          "call_log": "raw/skillspector-ai/call-log-export.jsonl",
+          "model_calls": {
+            "calls": 437,
+            "outcomes": {
+              "ok": 378,
+              "model-error": 59
+            },
+            "models": [
+              "claude-sonnet-5-6"
+            ],
+            "first": "2026-12-23T10:59:36.405Z",
+            "last": "2026-12-23T11:17:31.960Z",
+            "ms_total": 1017539
+          },
+          "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
+        },
+        {
+          "id": "staged",
+          "staged": true,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name staged --plugin <staged copy holding only the 58 generated skills> --scan-path /plugin/skills --recursive 1 --model sonnet --max-calls 1500",
+          "raw_output": "raw/skillspector-ai/staged.json",
+          "call_log": "raw/skillspector-ai/call-log-staged.jsonl",
+          "model_calls": {
+            "calls": 404,
+            "outcomes": {
+              "ok": 401,
+              "model-error": 3
+            },
+            "models": [
+              "claude-sonnet-5-6",
+              "sonnet"
+            ],
+            "first": "2026-12-23T11:17:40.825Z",
+            "last": "2026-12-23T11:34:13.501Z",
+            "ms_total": 921505
+          },
+          "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
+        },
+        {
+          "id": "rerun-mockup-studio",
+          "staged": false,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name rerun-mockup-studio --scan-path /plugin/skills/mockup-studio --model sonnet --max-calls 300",
+          "raw_output": "raw/skillspector-ai/rerun-mockup-studio.json",
+          "call_log": "raw/skillspector-ai/call-log-rerun-mockup-studio.jsonl",
+          "model_calls": {
+            "calls": 88,
+            "outcomes": {
+              "ok": 88
+            },
+            "models": [
+              "claude-sonnet-5-6"
+            ],
+            "first": "2026-12-23T11:36:54.900Z",
+            "last": "2026-12-23T11:41:41.474Z",
+            "ms_total": 285121
+          },
+          "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
+        },
+        {
+          "id": "rerun-orchestrator-framework",
+          "staged": false,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name rerun-orchestrator-framework --scan-path /plugin/skills/orchestrator-framework --model sonnet --max-calls 300",
+          "raw_output": "raw/skillspector-ai/rerun-orchestrator-framework.json",
+          "call_log": "raw/skillspector-ai/call-log-rerun-orchestrator-framework.jsonl",
+          "model_calls": {
+            "calls": 41,
+            "outcomes": {
+              "ok": 41
+            },
+            "models": [
+              "claude-sonnet-5-6"
+            ],
+            "first": "2026-12-23T11:42:55.900Z",
+            "last": "2026-12-23T11:44:27.370Z",
+            "ms_total": 95976
+          },
+          "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
+        },
+        {
+          "id": "rerun-workflow-engine",
+          "staged": false,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name rerun-workflow-engine --scan-path /plugin/skills/workflow-engine --model sonnet --max-calls 300",
+          "raw_output": "raw/skillspector-ai/rerun-workflow-engine.json",
+          "call_log": "raw/skillspector-ai/call-log-rerun-workflow-engine.jsonl",
+          "model_calls": {
+            "calls": 301,
+            "outcomes": {
+              "ok": 178,
+              "model-error": 122,
+              "stopped": 1
+            },
+            "models": [
+              "claude-sonnet-5-6",
+              "sonnet"
+            ],
+            "first": "2026-12-23T11:49:36.133Z",
+            "last": "2026-12-23T11:59:20.947Z",
+            "ms_total": 565510
+          },
+          "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
+        },
+        {
+          "id": "rerun-staged-25",
+          "staged": true,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name rerun-staged-25 --scan-path /plugin/skills/staged-25 --model sonnet --max-calls 300",
+          "raw_output": "raw/skillspector-ai/rerun-staged-25.json",
+          "call_log": "raw/skillspector-ai/call-log-rerun-staged-25.jsonl",
+          "model_calls": {
+            "calls": 6,
+            "outcomes": {
+              "model-error": 6
+            },
+            "models": [
+              "claude-sonnet-5-6"
+            ],
+            "first": "2026-12-23T12:05:25.387Z",
+            "last": "2026-12-23T12:05:28.421Z",
+            "ms_total": 3317
+          },
+          "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
+        }
+      ],
+      "credential_check": "the call log holds count, time, model, outcome, reason and byte counts only; no environment value, prompt or answer text is logged",
+      "note": "AI answers are data: every AI result is stored as unchecked until a reader verifies it against the file."
+    },
+    {
+      "id": "semgrep",
+      "name": "Semgrep",
+      "kind": "scanner",
+      "publisher": "Semgrep, Inc.",
+      "publisher_url": "https://github.com/semgrep/semgrep",
+      "confirmed_from": "PyPI project URLs and GitHub release v1.190.0 (2026-12-17) of semgrep/semgrep",
+      "package": "semgrep",
+      "registry": "PyPI",
+      "version": "1.190.0",
+      "released": "2026-12-17",
+      "pin": "hash lock: locks/semgrep.lock (67 packages); wheel semgrep-1.190.0-...manylinux_2_34_x86_64.whl sha256:6a93bd55b979c9bbb9297bc30d6df287e38ddb77fc4102ea03247075d751cadb",
+      "image": "maister-audit/semgrep:1.190.0",
+      "base_image": "python:3.13-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7",
+      "license": "LGPL-2.1 (engine)",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://api.osv.dev/v1/query (package, ecosystem, exact version)",
+          "https://api.github.com/repos/semgrep/semgrep/security-advisories",
+          "osv-scanner v2.6.0 on the lock file (transitive packages)"
+        ],
+        "affecting": [],
+        "pin_postdates_all_affecting": true,
+        "scope": "tool package at the pinned version",
+        "result": "No advisory for semgrep 1.190.0. The lock file has advisories in two packages Semgrep itself pins, see transitive_advisories."
+      },
+      "transitive_advisories": [
+        {
+          "id": "GHSA-5h93-6whr-6q8j",
+          "package": "mcp",
+          "locked": "1.29.0",
+          "fixed": "1.30.0"
+        },
+        {
+          "id": "GHSA-84m7-p3x7-pcfv",
+          "package": "mcp",
+          "locked": "1.29.0",
+          "fixed": "1.30.0"
+        },
+        {
+          "id": "GHSA-qx49-fqc8-xw99",
+          "package": "mcp",
+          "locked": "1.29.0",
+          "fixed": "1.30.0"
+        },
+        {
+          "id": "GHSA-rwrf-2pqf-9j8j",
+          "package": "mcp",
+          "locked": "1.29.0",
+          "fixed": "1.30.0"
+        },
+        {
+          "id": "GHSA-w4fh-qvv9-3v23",
+          "package": "mcp",
+          "locked": "1.29.0",
+          "fixed": "1.30.0"
+        },
+        {
+          "id": "GHSA-53pm-wgxf-c6qf",
+          "package": "wcmatch",
+          "locked": "8.5.2",
+          "fixed": "11.2"
+        }
+      ],
+      "transitive_disposition": "accepted for the audit run: Semgrep fixes these versions itself; the MCP server is never started and the container has no network.",
+      "signature": {
+        "method": "none published for the wheel; not verified",
+        "result": "not verified"
+      },
+      "version_command": "run-semgrep.sh (semgrep --version)",
+      "version_output": "1.190.0",
+      "telemetry": "SEMGREP_SEND_METRICS=off, SEMGREP_ENABLE_VERSION_CHECK=0 and --metrics=off",
+      "status": "provided",
+      "ran": true,
+      "coverage_file": "raw/semgrep/coverage.json",
+      "runs": [
+        {
+          "id": "export",
+          "staged": false,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work AUDIT_PLUGIN=<export plugin folder> tools/containers/run-semgrep.sh scan --config /rules/javascript --config /rules/typescript --config /rules/bash --config /rules/generic --config /rules/yaml --config /rules/json --config /rules/html --config /rules/ai --disable-nosem --no-git-ignore --max-target-bytes 0 --timeout 0 --metrics off --json --json-output /out/semgrep.json /plugin",
+          "exit_code": 0,
+          "date": "2026-12-23",
+          "raw_output": "raw/semgrep/semgrep.json",
+          "covered_files": 250,
+          "skipped": [
+            {
+              "file": "skills/mockup-studio/scripts/frames.mjs",
+              "reason": "partial: the parser could not read lines 121-366; the rest was scanned (a retry as TypeScript fails at the same place)"
+            }
+          ],
+          "ignores": "no .semgrepignore in the plugin; nosem comments not honoured (--disable-nosem); gitignore not used (--no-git-ignore); size and time limits off"
+        },
+        {
+          "id": "frames-as-typescript",
+          "staged": false,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work AUDIT_PLUGIN=<folder with frames.mjs copied as frames.ts> tools/containers/run-semgrep.sh scan --config /rules/javascript --config /rules/typescript --disable-nosem --no-git-ignore --max-target-bytes 0 --timeout 0 --metrics off --json --json-output /out/semgrep-frames-ts.json /plugin",
+          "exit_code": 0,
+          "date": "2026-12-23",
+          "raw_output": "raw/semgrep/semgrep-frames-ts.json",
+          "covered_files": 1,
+          "skipped": [],
+          "note": "Retry of the one partly parsed file with the TypeScript parser: the same syntax error at line 121."
+        }
+      ],
+      "skipped_rerun_note": "skills/mockup-studio/scripts/frames.mjs lines 121-366 stay unparsed (parser error also as TypeScript); no file was skipped for size or time."
+    },
+    {
+      "id": "semgrep-rules",
+      "name": "Semgrep community rules",
+      "kind": "ruleset",
+      "publisher": "Semgrep, Inc.",
+      "publisher_url": "https://github.com/semgrep/semgrep-rules",
+      "confirmed_from": "GitHub repository semgrep/semgrep-rules, branch develop",
+      "package": "semgrep-rules (source tarball)",
+      "registry": "GitHub source",
+      "version": "2026.12.14 (develop, commit bcee624)",
+      "released": "2026-12-14",
+      "pin": "commit bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3; tarball sha256:608db49226f57d2dc3ac0cf31ddfe1f1c7f45a2f42cf109388d8c8a6d6466ac4",
+      "image": "copied into maister-audit/semgrep:1.190.0 at /rules",
+      "license": "Semgrep Rules License v1.0 (internal and non-commercial use of the rules)",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://github.com/semgrep/semgrep-rules/security/advisories (no published advisory found through the repository API for semgrep/semgrep)"
+        ],
+        "affecting": [],
+        "pin_postdates_all_affecting": true,
+        "scope": "rules",
+        "result": "Rule files are data; no advisory exists for them."
+      },
+      "signature": {
+        "method": "none published",
+        "result": "not verified"
+      },
+      "status": "provided"
+    },
+    {
+      "id": "eslint",
+      "name": "ESLint",
+      "kind": "scanner",
+      "publisher": "OpenJS Foundation (ESLint)",
+      "publisher_url": "https://github.com/eslint/eslint",
+      "confirmed_from": "npm registry metadata repository.url for eslint",
+      "package": "eslint",
+      "registry": "npm",
+      "version": "10.17.0",
+      "released": "2026-12-11",
+      "pin": "lock file eslint/package-lock.json (81 packages, integrity sha512-R1P81bAAOJ6qFbOHejCVcrTNSYJkXGLeCbl5Uv6nCUmJwZ5VhCMp/69aFerVxFLe2hfD14vudMFsI9JeLmoMgQ==); install scripts off (npm ci --ignore-scripts)",
+      "image": "maister-audit/eslint:10.17.0",
+      "base_image": "node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+      "license": "MIT",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://api.osv.dev/v1/query (package, ecosystem, exact version)",
+          "https://api.github.com/repos/eslint/eslint/security-advisories",
+          "osv-scanner v2.6.0 on the lock file (transitive packages)"
+        ],
+        "affecting": [],
+        "pin_postdates_all_affecting": true,
+        "scope": "tool package at the pinned version",
+        "result": "No advisory for eslint 10.17.0 or anything in the lock file."
+      },
+      "signature": {
+        "method": "npm registry integrity from the lock file; no provenance check run",
+        "result": "integrity only"
+      },
+      "version_command": "run-eslint.sh (eslint --version)",
+      "version_output": "v10.17.0",
+      "status": "provided",
+      "ran": true,
+      "coverage_file": "raw/eslint/coverage.json",
+      "runs": [
+        {
+          "id": "export",
+          "staged": false,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work AUDIT_PLUGIN=<export plugin folder> tools/containers/run-eslint.sh --no-config-lookup -c /opt/eslint/eslint.config.mjs --no-inline-config --no-ignore --format json -o /out/eslint.json /plugin",
+          "exit_code": 1,
+          "date": "2026-12-23",
+          "raw_output": "raw/eslint/eslint.json",
+          "covered_files": 105,
+          "skipped": [
+            {
+              "file": ".claude-plugin/plugin.json",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .json is not JavaScript the tool parses"
+            },
+            {
+              "file": "LICENSE",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; (no extension) is not JavaScript the tool parses"
+            },
+            {
+              "file": "README.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/ascii-mockup-generator.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/bottleneck-analyzer.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/code-risk-review.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/codebase-analysis-reporter.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/docs-operator.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/e2e-test-verifier.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/explainer-writer.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/gap-analyzer.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/grounding-pack-builder.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/html-companion-writer.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/implementation-planner.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/implementation-runner.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/information-gatherer.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/project-analyzer.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/question-reader.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/research-planner.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/research-synthesizer.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/simplicity-review.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/solution-brainstormer.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/solution-designer.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/spec-auditor.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/spec-conformance-review.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/specification-creator.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/standards-scanner.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/task-classifier.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/task-group-implementer.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/test-suite-runner.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/user-docs-generator.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "agents/verification-runner.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "commands/reviews-code-risk.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "commands/reviews-simplicity.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "commands/reviews-spec-audit.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "commands/reviews-spec.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "commands/work.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "hooks/hooks.json",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .json is not JavaScript the tool parses"
+            },
+            {
+              "file": "interface.json",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .json is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/codebase-analyzer/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/codebase-analyzer/references/code-analysis.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/codebase-analyzer/references/combined.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/codebase-analyzer/references/context-discovery.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/codebase-analyzer/references/file-discovery.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/codebase-analyzer/references/migration-target.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/codebase-analyzer/references/pattern-mining.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/development/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/INDEX.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards-groups.json",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .json is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards-map.json",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .json is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/backend/api.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/cli/output.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/data/queries.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/data/schema.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/frontend/accessibility.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/frontend/components.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/global/coding-style.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/global/conventions.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/global/error-handling.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/global/minimal-implementation.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/global/validation.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/infra/infrastructure.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/jobs/reruns.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/mobile/app.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/testing/test-writing.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/references/claude-md-template.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/references/index-md-template.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/docs-manager/references/standard-candidates.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/implementation-plan-executor/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/implementation-verifier/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/implementation-verifier/references/review-findings.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/init/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/init/references/architecture-template.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/init/references/roadmap-templates.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/init/references/tech-stack-template.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/init/references/vision-templates.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/migration/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/mockup-studio/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/mockup-studio/assets/shell.html",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .html is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/mockup-studio/assets/template.html",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .html is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/mockup-studio/references/grounding-pack.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/mockup-studio/references/prototype-page.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/mockup-studio/references/turn-contract.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/mockup-studio/references/visual-companion.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/orchestrator-framework/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/orchestrator-framework/assets/dashboard.html",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .html is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/orchestrator-framework/assets/family.css",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .css is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/orchestrator-framework/references/browser-tools.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/orchestrator-framework/references/html-report-style.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/orchestrator-framework/references/orchestrator-creation-checklist.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/orchestrator-framework/references/orchestrator-patterns.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/orchestrator-framework/references/standards-compliance-checklist.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/orchestrator-framework/references/started-processes.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/performance/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/product-design/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/product-design/references/delivery-scope.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/product-design/references/interaction-patterns.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/quick-bugfix/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/quick-design/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/quick-dev/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/quick-plan/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/research/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/research/references/brainstorming-techniques.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/research/references/design-techniques.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/research/references/research-methodologies.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/run/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/standards-discover/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/standards-discover/references/aggregation-strategy.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/standards-discover/references/code-pattern-prompt.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/standards-discover/references/config-analyzer-prompt.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/standards-discover/references/docs-extractor-prompt.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/standards-discover/references/external-analyzer-prompt.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/standards-update/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/update-branch/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-author/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/SKILL.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/references/decision-areas.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/references/gates.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/references/grammar.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/references/in-node-questions.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/references/node-conventions.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/references/node-summaries.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/references/sub-runs.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/references/verbs.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/references/writing-state.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/development.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/development.mmd",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .mmd is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/development.yml",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .yml is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/migration.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/migration.mmd",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .mmd is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/migration.yml",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .yml is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/mockup-studio.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/mockup-studio.mmd",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .mmd is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/mockup-studio.yml",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .yml is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/performance.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/performance.mmd",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .mmd is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/performance.yml",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .yml is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/product-design.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/product-design.mmd",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .mmd is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/product-design.yml",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .yml is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/research.md",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .md is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/research.mmd",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .mmd is not JavaScript the tool parses"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/research.yml",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .yml is not JavaScript the tool parses"
+            },
+            {
+              "file": "types/index.d.ts",
+              "reason": "not covered: the audit's config lints .js, .mjs and .cjs only; .ts is not JavaScript the tool parses"
+            }
+          ],
+          "exit_code_note": "1 means lint errors were reported"
+        }
+      ],
+      "skipped_rerun_note": "The 145 files that are not .js, .mjs or .cjs are outside what the audit's config lints; nothing was skipped for size or time."
+    },
+    {
+      "id": "eslint-plugin-security",
+      "name": "eslint-plugin-security",
+      "kind": "scanner rules",
+      "publisher": "eslint-community",
+      "publisher_url": "https://github.com/eslint-community/eslint-plugin-security",
+      "confirmed_from": "npm registry metadata repository.url",
+      "package": "eslint-plugin-security",
+      "registry": "npm",
+      "version": "4.2.1",
+      "released": "2026-10-30",
+      "pin": "eslint/package-lock.json integrity sha512-iF95SSqdSUVTvB7srNXoNeTQIqwfALTn9nmoqJyixSIKqEydlW01Cqb7xNveqE4Zd6YWBoQICQ4FH9NkR1byDg==",
+      "image": "maister-audit/eslint:10.17.0",
+      "license": "Apache-2.0",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://api.osv.dev/v1/query (package, ecosystem, exact version)",
+          "osv-scanner v2.6.0 on the lock file (transitive packages)"
+        ],
+        "affecting": [],
+        "pin_postdates_all_affecting": true,
+        "scope": "tool package at the pinned version",
+        "result": "No advisory."
+      },
+      "signature": {
+        "method": "npm integrity only",
+        "result": "integrity only"
+      },
+      "status": "provided"
+    },
+    {
+      "id": "eslint-plugin-no-unsanitized",
+      "name": "eslint-plugin-no-unsanitized",
+      "kind": "scanner rules",
+      "publisher": "Mozilla",
+      "publisher_url": "https://github.com/mozilla/eslint-plugin-no-unsanitized",
+      "confirmed_from": "npm registry metadata (its repository.url field points at the issues page of the same Mozilla repository)",
+      "package": "eslint-plugin-no-unsanitized",
+      "registry": "npm",
+      "version": "4.1.5",
+      "released": "2026-02-19",
+      "pin": "eslint/package-lock.json integrity sha512-MSB4hXPVFQrI8weqzs6gzl7reP2k/qSjtCoL2vUMSDejIIq9YL1ZKvq5/ORBXab/PvfBBrWO2jWviYpL+4Ghfg==",
+      "image": "maister-audit/eslint:10.17.0",
+      "license": "MPL-2.0",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://api.osv.dev/v1/query (package, ecosystem, exact version)",
+          "osv-scanner v2.6.0 on the lock file (transitive packages)"
+        ],
+        "affecting": [],
+        "pin_postdates_all_affecting": true,
+        "scope": "tool package at the pinned version",
+        "result": "No advisory."
+      },
+      "signature": {
+        "method": "npm integrity only",
+        "result": "integrity only"
+      },
+      "status": "provided"
+    },
+    {
+      "id": "gitleaks",
+      "name": "gitleaks",
+      "kind": "scanner",
+      "publisher": "gitleaks",
+      "publisher_url": "https://github.com/gitleaks/gitleaks",
+      "confirmed_from": "GitHub release v8.30.1 (2026-03-21) and the ghcr.io/gitleaks/gitleaks image named in the project README",
+      "package": "ghcr.io/gitleaks/gitleaks",
+      "registry": "GHCR",
+      "version": "v8.30.1",
+      "released": "2026-03-21",
+      "pin": "image digest sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f",
+      "image": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f",
+      "license": "MIT",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://api.osv.dev/v1/query (package, ecosystem, exact version) (Go module github.com/zricethezav/gitleaks/v8)",
+          "https://api.github.com/repos/gitleaks/gitleaks/security-advisories"
+        ],
+        "affecting": [],
+        "pin_postdates_all_affecting": true,
+        "scope": "tool package at the pinned version",
+        "result": "No advisory for v8.30.1."
+      },
+      "signature": {
+        "method": "cosign verify (keyless, GitHub Actions issuer)",
+        "result": "no signatures found; not verified"
+      },
+      "version_command": "run-gitleaks.sh (gitleaks version)",
+      "version_output": "v8.30.1",
+      "telemetry": "none in the tool; runs with --redact so no secret value is written",
+      "status": "provided",
+      "ran": true,
+      "coverage_file": "raw/gitleaks/coverage.json",
+      "runs": [
+        {
+          "id": "export",
+          "staged": false,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work AUDIT_PLUGIN=<export plugin folder> run-gitleaks.sh dir /plugin --report-format json --report-path /out/gitleaks.json --redact --no-banner --ignore-gitleaks-allow --gitleaks-ignore-path <empty folder> --max-target-megabytes 0 --max-decode-depth 5 --max-archive-depth 5 --verbose --log-level debug",
+          "exit_code": 0,
+          "date": "2026-12-23",
+          "raw_output": "raw/gitleaks/gitleaks.json",
+          "covered_files": 250,
+          "skipped": [],
+          "note": "the tool logs a byte total, not files: 4,884,949 bytes scanned = the size of all 250 files"
+        }
+      ],
+      "skipped_rerun_note": "No file skipped."
+    },
+    {
+      "id": "trivy",
+      "name": "Trivy",
+      "kind": "scanner",
+      "publisher": "Aqua Security",
+      "publisher_url": "https://github.com/aquasecurity/trivy",
+      "confirmed_from": "GitHub release v0.77.0 (2026-12-01); image ghcr.io/aquasecurity/trivy named in the project documentation",
+      "package": "ghcr.io/aquasecurity/trivy",
+      "registry": "GHCR",
+      "version": "0.77.0",
+      "released": "2026-12-01",
+      "pin": "image digest sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36; vulnerability database from mirror.gcr.io/aquasec/trivy-db:2, UpdatedAt 2026-12-20T07:12:13Z, downloaded 2026-12-20T12:13:46Z (metadata.json)",
+      "image": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+      "license": "Apache-2.0",
+      "db_date": "2026-12-20T07:12:13Z",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://api.osv.dev/v1/query (package, ecosystem, exact version) (Go module github.com/aquasecurity/trivy)",
+          "https://api.github.com/repos/aquasecurity/trivy/security-advisories"
+        ],
+        "affecting": [
+          "GHSA-8rc5-4fr6-64pw <0.72.0 (2026-06-30)",
+          "GHSA-mcj4-mphf-j9ff <0.71.1",
+          "GHSA-q3fv-x8vg-qqm4 <0.71.0",
+          "GHSA-69fq-xp46-6x23 =0.69.4 (compromised release)",
+          "GHSA-xcq4-m2r3-cmrj <0.51.2"
+        ],
+        "pin_postdates_all_affecting": true,
+        "scope": "tool package at the pinned version",
+        "result": "Every advisory is fixed before 0.77.0 and the pin is above all fixed versions."
+      },
+      "signature": {
+        "method": "cosign verify, keyless, certificate identity https://github.com/aquasecurity/trivy/, issuer https://token.actions.githubusercontent.com, cosign v3.1.6",
+        "result": "verified: claims validated, transparency log entry verified, certificate chain verified; manifest digest matches the pin"
+      },
+      "version_command": "run-trivy.sh (trivy --version)",
+      "version_output": "Version: 0.77.0",
+      "telemetry": "TRIVY_DISABLE_TELEMETRY, TRIVY_SKIP_VERSION_CHECK, TRIVY_SKIP_DB_UPDATE set; --offline by network off",
+      "status": "provided",
+      "ran": true,
+      "coverage_file": "raw/trivy/coverage.json",
+      "runs": [
+        {
+          "id": "export",
+          "staged": false,
+          "command": "AUDIT_WORK=.maister/scratch/audit-work AUDIT_PLUGIN=<export plugin folder> tools/containers/run-trivy.sh fs /plugin --scanners vuln,secret,misconfig,license --license-full --ignorefile \"\" --secret-config \"\" --offline-scan --skip-db-update --skip-java-db-update --skip-check-update --skip-version-check --list-all-pkgs --format json --output /out/trivy.json --debug",
+          "exit_code": 0,
+          "date": "2026-12-23",
+          "raw_output": "raw/trivy/trivy.json",
+          "covered_files": 128,
+          "skipped": [
+            {
+              "file": "README.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/ascii-mockup-generator.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/bottleneck-analyzer.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/code-risk-review.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/codebase-analysis-reporter.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/docs-operator.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/e2e-test-verifier.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/explainer-writer.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/gap-analyzer.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/grounding-pack-builder.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/html-companion-writer.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/implementation-planner.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/implementation-runner.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/information-gatherer.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/project-analyzer.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/question-reader.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/research-planner.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/research-synthesizer.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/simplicity-review.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/solution-brainstormer.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/solution-designer.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/spec-auditor.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/spec-conformance-review.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/specification-creator.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/standards-scanner.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/task-classifier.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/task-group-implementer.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/test-suite-runner.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/user-docs-generator.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "agents/verification-runner.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "commands/reviews-code-risk.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "commands/reviews-simplicity.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "commands/reviews-spec-audit.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "commands/reviews-spec.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "commands/work.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/codebase-analyzer/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/codebase-analyzer/references/code-analysis.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/codebase-analyzer/references/combined.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/codebase-analyzer/references/context-discovery.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/codebase-analyzer/references/file-discovery.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/codebase-analyzer/references/migration-target.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/codebase-analyzer/references/pattern-mining.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/development/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/docs/INDEX.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/backend/api.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/cli/output.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/data/queries.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/data/schema.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/frontend/accessibility.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/frontend/components.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/global/coding-style.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/global/conventions.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/global/error-handling.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/global/minimal-implementation.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/global/validation.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/infra/infrastructure.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/jobs/reruns.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/mobile/app.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/docs/standards/testing/test-writing.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/references/claude-md-template.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/references/index-md-template.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/docs-manager/references/standard-candidates.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/implementation-plan-executor/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/implementation-verifier/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/implementation-verifier/references/review-findings.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/init/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/init/references/architecture-template.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/init/references/roadmap-templates.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/init/references/tech-stack-template.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/init/references/vision-templates.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/migration/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/mockup-studio/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/mockup-studio/references/grounding-pack.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/mockup-studio/references/prototype-page.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/mockup-studio/references/turn-contract.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/mockup-studio/references/visual-companion.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/orchestrator-framework/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/orchestrator-framework/references/browser-tools.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/orchestrator-framework/references/html-report-style.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/orchestrator-framework/references/orchestrator-creation-checklist.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/orchestrator-framework/references/orchestrator-patterns.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/orchestrator-framework/references/standards-compliance-checklist.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/orchestrator-framework/references/started-processes.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/performance/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/product-design/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/product-design/references/delivery-scope.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/product-design/references/interaction-patterns.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/quick-bugfix/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/quick-design/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/quick-dev/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/quick-plan/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/research/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/research/references/brainstorming-techniques.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/research/references/design-techniques.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/research/references/research-methodologies.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/run/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/standards-discover/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/standards-discover/references/aggregation-strategy.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/standards-discover/references/code-pattern-prompt.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/standards-discover/references/config-analyzer-prompt.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/standards-discover/references/docs-extractor-prompt.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/standards-discover/references/external-analyzer-prompt.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/standards-update/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/update-branch/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-author/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-engine/SKILL.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-engine/references/decision-areas.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-engine/references/gates.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-engine/references/grammar.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-engine/references/in-node-questions.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-engine/references/node-conventions.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-engine/references/node-summaries.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-engine/references/sub-runs.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-engine/references/verbs.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-engine/references/writing-state.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/development.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/migration.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/mockup-studio.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/performance.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/product-design.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            },
+            {
+              "file": "skills/workflow-engine/workflows/research.md",
+              "reason": "not covered by the secret scan: the tool opens no markdown file (its own rule); the licence scan read it"
+            }
+          ],
+          "database": "vulnerability database updated 2026-12-20T07:12:13Z, downloaded 2026-12-20T12:13:46Z",
+          "misconfiguration_checks": "bundled set (the check bundle is not downloaded in the download step)"
+        }
+      ],
+      "skipped_rerun_note": "The secret scanner reads no markdown file (122 files) by its own built-in rule and there is no switch for it; gitleaks covers those files. Nothing skipped for size or time."
+    },
+    {
+      "id": "cosign",
+      "name": "cosign (signature verifier)",
+      "kind": "verifier",
+      "publisher": "Sigstore",
+      "publisher_url": "https://github.com/sigstore/cosign",
+      "confirmed_from": "GitHub release line v3.1.x; image ghcr.io/sigstore/cosign/cosign",
+      "package": "ghcr.io/sigstore/cosign/cosign",
+      "registry": "GHCR",
+      "version": "v3.1.6",
+      "released": "2026-12-03 (fix release)",
+      "pin": "image digest sha256:7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769",
+      "image": "ghcr.io/sigstore/cosign/cosign@sha256:7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769",
+      "license": "Apache-2.0",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://api.github.com/repos/sigstore/cosign/security-advisories"
+        ],
+        "affecting": [
+          "GHSA-m887-h3mp-ww97, GHSA-vv3j-mww7-7h5p, GHSA-2x42-5f92-cm4x, GHSA-8984-84r5-8mvx: <= 3.1.5, fixed 3.1.6 (2026-12-03)"
+        ],
+        "pin_postdates_all_affecting": true,
+        "scope": "tool package at the pinned version",
+        "result": "The pin is the fixed release for every listed advisory. v3.1.7 exists (2026-12-17) and is not needed for them."
+      },
+      "signature": {
+        "method": "used to verify others; itself not verified",
+        "result": "not verified"
+      },
+      "note": "Runs with network on in the download step only, on image names, never on plugin content.",
+      "status": "provided"
+    },
+    {
+      "id": "playwright-image",
+      "name": "Playwright browsers image",
+      "kind": "probe runtime",
+      "publisher": "Microsoft",
+      "publisher_url": "https://github.com/microsoft/playwright",
+      "confirmed_from": "GitHub releases of microsoft/playwright; image on mcr.microsoft.com (Microsoft Artifact Registry)",
+      "package": "mcr.microsoft.com/playwright",
+      "registry": "MCR",
+      "version": "v1.66.0-noble",
+      "released": "2026-12-10",
+      "pin": "image digest sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe",
+      "image": "mcr.microsoft.com/playwright@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe",
+      "license": "Apache-2.0",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://api.osv.dev/v1/query (package, ecosystem, exact version) (npm playwright 1.66.0)",
+          "https://api.github.com/repos/microsoft/playwright/security-advisories"
+        ],
+        "affecting": [],
+        "pin_postdates_all_affecting": true,
+        "scope": "tool package at the pinned version",
+        "result": "No advisory for the package or repository. The image is Ubuntu noble based; its operating system packages were not scanned in this step."
+      },
+      "signature": {
+        "method": "none checked",
+        "result": "not verified"
+      },
+      "version_command": "run-playwright.sh (node -e playwright-core version)",
+      "version_output": "playwright-core 1.66.0",
+      "note": "Newer v1.66.1 exists (2026-12-18); v1.66.0 is kept because browsers and package must match and no advisory affects it.",
+      "status": "provided"
+    },
+    {
+      "id": "playwright-core",
+      "name": "playwright-core npm package",
+      "kind": "probe client",
+      "publisher": "Microsoft",
+      "publisher_url": "https://github.com/microsoft/playwright",
+      "confirmed_from": "npm registry; same repository as the image",
+      "package": "playwright-core",
+      "registry": "npm",
+      "version": "1.66.0",
+      "released": "2026-12-10",
+      "pin": "playwright/package-lock.json integrity sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67...; mounted read-only into the probe container; install scripts off",
+      "license": "Apache-2.0",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://api.osv.dev/v1/query (package, ecosystem, exact version)",
+          "osv-scanner v2.6.0 on the lock file (transitive packages)"
+        ],
+        "affecting": [],
+        "pin_postdates_all_affecting": true,
+        "scope": "tool package at the pinned version",
+        "result": "No advisory; osv-scanner found none in the lock file."
+      },
+      "signature": {
+        "method": "npm integrity only",
+        "result": "integrity only"
+      },
+      "status": "provided"
+    },
+    {
+      "id": "node-trial-image",
+      "name": "Node image for the patch trial",
+      "kind": "trial runtime",
+      "publisher": "Docker Official Images (Node.js)",
+      "publisher_url": "https://github.com/nodejs/docker-node",
+      "confirmed_from": "Docker Hub official image node, source repository nodejs/docker-node",
+      "package": "node",
+      "registry": "Docker Hub",
+      "version": "24.24.0 (24-bookworm: glibc, git 2.39.5, GNU Make 4.3)",
+      "released": "2026-12-19",
+      "pin": "image digest sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+      "image": "maister-audit/node-trial:24 (a local tag of the digest above)",
+      "license": "MIT",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://github.com/nodejs/node/security (release notes)"
+        ],
+        "affecting": [],
+        "pin_postdates_all_affecting": true,
+        "scope": "image",
+        "result": "The image is the current 24 line build of 2026-12-19; operating system and Node advisories were not scanned in this step."
+      },
+      "signature": {
+        "method": "none checked",
+        "result": "not verified"
+      },
+      "version_command": "run-node-trial.sh (node --version)",
+      "version_output": "v24.24.0",
+      "status": "provided"
+    },
+    {
+      "id": "python-base-image",
+      "name": "Python base image",
+      "kind": "build base",
+      "publisher": "Docker Official Images (Python)",
+      "publisher_url": "https://github.com/docker-library/python",
+      "confirmed_from": "Docker Hub official image python",
+      "package": "python",
+      "registry": "Docker Hub",
+      "version": "3.13 (slim-bookworm)",
+      "released": "2026-12-19",
+      "pin": "image digest sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7",
+      "image": "python@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7",
+      "license": "PSF",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://www.python.org/downloads/ (release notes)"
+        ],
+        "affecting": [],
+        "pin_postdates_all_affecting": true,
+        "scope": "image",
+        "result": "Current 3.13 line build of 2026-12-19; operating system packages were not scanned in this step."
+      },
+      "signature": {
+        "method": "none checked",
+        "result": "not verified"
+      },
+      "status": "provided"
+    },
+    {
+      "id": "uv",
+      "name": "uv (lock tool, development step only)",
+      "kind": "lock tool",
+      "publisher": "Astral",
+      "publisher_url": "https://github.com/astral-sh/uv",
+      "confirmed_from": "PyPI project uv",
+      "package": "uv",
+      "registry": "PyPI",
+      "version": "0.14.0",
+      "released": "n/a",
+      "pin": "hash locks/uv-bootstrap.txt: wheel sha256:db600d1278ae358b79cad74f956e1e147a9d234303dbf67c2749bb9f0446bb66",
+      "license": "MIT/Apache-2.0",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://api.osv.dev/v1/query (package, ecosystem, exact version)"
+        ],
+        "affecting": [],
+        "pin_postdates_all_affecting": true,
+        "scope": "tool package at the pinned version",
+        "result": "No advisory returned by OSV for 0.14.0."
+      },
+      "signature": {
+        "method": "hash only",
+        "result": "hash only"
+      },
+      "note": "Used to write the locks; never in the scan images.",
+      "status": "provided"
+    },
+    {
+      "id": "busybox-helper-image",
+      "name": "busybox helper image",
+      "kind": "cleanup helper",
+      "publisher": "Docker Official Images (busybox)",
+      "publisher_url": "https://github.com/docker-library/busybox",
+      "confirmed_from": "Docker Hub official image busybox",
+      "package": "busybox",
+      "registry": "Docker Hub",
+      "version": "1.38.0 (tag latest, built 2026-05-13)",
+      "released": "2026-05-13",
+      "pin": "image digest sha256:fd7dc98638c8e305f4dc34e979f1c0fdfdcaeb0fbf8fcff77ae834b6da3d7e6e",
+      "image": "busybox@sha256:fd7dc98638c8e305f4dc34e979f1c0fdfdcaeb0fbf8fcff77ae834b6da3d7e6e",
+      "license": "GPL-2.0",
+      "advisory_check": {
+        "checked_on": "2026-12-20",
+        "sources": [
+          "https://busybox.net/ (release notes)"
+        ],
+        "affecting": [],
+        "pin_postdates_all_affecting": true,
+        "scope": "image",
+        "result": "Only used with network off to chown and delete the scanners output; no plugin content parsed."
+      },
+      "signature": {
+        "method": "none checked",
+        "result": "not verified"
+      },
+      "status": "provided"
+    },
+    {
+      "id": "claude-plugin-validate",
+      "name": "claude plugin validate",
+      "kind": "host check",
+      "publisher": "Anthropic",
+      "publisher_url": "https://code.claude.com/docs/en/plugins",
+      "confirmed_from": "the installed Claude Code CLI (claude --version, 2.1.357); the command is the host's own validator",
+      "version": "Claude Code 2.1.357",
+      "image": null,
+      "pin": "the host binary installed on the audit machine; not containerised, because it is the host being audited against, run on a throwaway copy with a throwaway configuration folder",
+      "status": "provided",
+      "ran": true,
+      "coverage_file": "raw/claude-plugin-validate/coverage.json",
+      "runs": [
+        {
+          "id": "export-copy",
+          "staged": false,
+          "command": "CLAUDE_CONFIG_DIR=<throwaway folder> HOME=<throwaway folder> claude plugin validate <throwaway copy of the export plugin folder>",
+          "exit_code": 0,
+          "date": "2026-12-23",
+          "raw_output": "raw/claude-plugin-validate/validate.log",
+          "covered_files": 61,
+          "skipped": [],
+          "note": "result: Validation passed, with 1 plugin directory warning and README advice"
+        }
+      ],
+      "skipped_rerun_note": "The command states that it runs no safety scan and no policy review; it checks manifest, hooks and module, and skill, agent and command frontmatter."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "probe": "server",
+  "leads": [
+    {
+      "id": "B3",
+      "status": "confirmed",
+      "summary": "The viewer listens on loopback only and answers any local process with no token: it serves the folder's files, and /status gives the folder's absolute path and the server's pid. Its path, Host and method checks held against every attempt.",
+      "steps": [
+        {
+          "claim": "The server listens on 127.0.0.1 only",
+          "shown": true,
+          "by": "probe",
+          "evidence": "listening sockets: 127.0.0.1:3847"
+        },
+        {
+          "claim": "Another local process, holding no token, reads a served page",
+          "shown": true,
+          "by": "probe",
+          "evidence": "GET /versions/v001/login.html from pid 1 (server pid 22) → 200"
+        },
+        {
+          "claim": "/status returns the absolute root and the pid to that process",
+          "shown": true,
+          "by": "probe",
+          "evidence": "/status → {\"status\":\"ok\",\"root\":\"/project/b3/mockups\",\"port\":3847,\"pid\":22}"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "Path containment held: no request read the outside file or the dot-file; statuses dot-segment 404, dot-segment-deep 404, encoded-dot-segment 404, encoded-slash 404, encoded-backslash 404, double-encoded 404, absolute-in-path 404, file-link-out 404, dir-link-out 404, dot-file 404, encoded-dot-file 404, pid-file 404, nul-byte 404, directory 404, live-traversal 404, absolute-uri 404.",
+        "Host check held: other-site 403, userinfo 403, absent 403, ipv6 403; own 200, localhost 200.",
+        "Methods: POST 405, PUT 405, DELETE 405, OPTIONS 405, HEAD 200, TRACE 405.",
+        "Response headers of a page: content-type, content-length, cache-control, x-content-type-options, date, connection; Content-Security-Policy absent, Access-Control-Allow-Origin absent.",
+        "Whether a page on another site can read the folder through a browser is probed in the browser probe (Host check and CORS).",
+        "A second account on the same machine is another local process too; it could not be shown in a container with one user, and loopback sockets carry no user check (the server code has none)."
+      ]
+    },
+    {
+      "id": "r31-c3",
+      "status": "confirmed",
+      "summary": "stop signals the pid a pid file names once a listener on the recorded port answers /status with that pid and root.",
+      "steps": [
+        {
+          "claim": "A pid file in the folder names a process and a port",
+          "shown": true,
+          "by": "probe",
+          "evidence": "the probe wrote .companion.pid naming a sleeper process it started and a stand-in listener port"
+        },
+        {
+          "claim": "A stand-in listener answers /status with the forged root and pid",
+          "shown": true,
+          "by": "probe",
+          "evidence": "{\"root\":\"/project/b3/forged\",\"pid\":42}"
+        },
+        {
+          "claim": "stop sends the signal to the named process",
+          "shown": true,
+          "by": "probe",
+          "evidence": "stop answered \"{\\\"ok\\\":true,\\\"root\\\":\\\"/project/b3/forged\\\",\\\"stopped\\\":true,\\\"pid\\\":42,\\\"port\\\":3850}\"; sleeper ended: true"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "The forger needs to write the pid file in the mockup folder and run a listener on the recorded port; the process signalled is one the same user could signal anyway."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+ "commit": "2e432e77bc85e6f4522e2b78f734e7ae1c4ff2e9",
+ "files_checked": 250,
+ "hits": [
+  {
+   "path": ".claude-plugin/plugin.json",
+   "line": 11,
+   "url": "https://github.com/SkillPanel/maister",
+   "host": "github.com",
+   "form": "url"
+  },
+  {
+   "path": ".claude-plugin/plugin.json",
+   "line": 12,
+   "url": "https://github.com/SkillPanel/maister",
+   "host": "github.com",
+   "form": "url"
+  },
+  {
+   "path": "LICENSE",
+   "line": 3,
+   "url": "SkillPanel.com",
+   "host": "SkillPanel.com",
+   "form": "domain"
+  },
+  {
+   "path": "README.md",
+   "line": 73,
+   "url": "https://github.com/SkillPanel/maister",
+   "host": "github.com",
+   "form": "url"
+  },
+  {
+   "path": "agents/e2e-test-verifier.md",
+   "line": 343,
+   "url": "file://",
+   "host": "",
+   "form": "url"
+  },
+  {
+   "path": "agents/information-gatherer.md",
+   "line": 150,
+   "url": "https://www.passportjs.org/docs/",
+   "host": "www.passportjs.org",
+   "form": "url"
+  },
+  {
+   "path": "agents/research-planner.md",
+   "line": 231,
+   "url": "https://www.passportjs.org/",
+   "host": "www.passportjs.org",
+   "form": "url"
+  },
+  {
+   "path": "agents/research-planner.md",
+   "line": 232,
+   "url": "https://",
+   "host": "",
+   "form": "url"
+  },
+  {
+   "path": "agents/task-classifier.md",
+   "line": 75,
+   "url": "github.com/.../issues/123",
+   "host": "github.com",
+   "form": "domain"
+  },
+  {
+   "path": "agents/task-classifier.md",
+   "line": 76,
+   "url": "company.atlassian.net/browse/",
+   "host": "company.atlassian.net",
+   "form": "domain"
+  },
+  {
+   "path": "agents/task-classifier.md",
+   "line": 77,
+   "url": "dev.azure.com/.../_workitems/edit/123",
+   "host": "dev.azure.com",
+   "form": "domain"
+  },
+  {
+   "path": "commands/work.md",
+   "line": 25,
+   "url": "https://github.com/owner/repo/issues/456",
+   "host": "github.com",
+   "form": "url"
+  },
+  {
+   "path": "commands/work.md",
+   "line": 26,
+   "url": "https://company.atlassian.net/browse/PROJ-456",
+   "host": "company.atlassian.net",
+   "form": "url"
+  },
+  {
+   "path": "commands/work.md",
+   "line": 27,
+   "url": "https://dev.azure.com/org/project/_workitems/edit/123",
+   "host": "dev.azure.com",
+   "form": "url"
+  },
+  {
+   "path": "hooks/display.mjs",
+   "line": 444,
+   "url": "file://",
+   "host": "",
+   "form": "url"
+  },
+  {
+   "path": "lib/open-file.mjs",
+   "line": 37,
+   "url": "file://",
+   "host": "",
+   "form": "url"
+  },
+  {
+   "path": "skills/docs-manager/docs/standards/infra/infrastructure.md",
+   "line": 4,
+   "url": "0.0.0.0",
+   "host": "0.0.0.0",
+   "form": "ip"
+  },
+  {
+   "path": "skills/mockup-studio/SKILL.md",
+   "line": 272,
+   "url": "file://",
+   "host": "",
+   "form": "url"
+  },
+  {
+   "path": "skills/mockup-studio/SKILL.md",
+   "line": 273,
+   "url": "file://",
+   "host": "",
+   "form": "url"
+  },
+  {
+   "path": "skills/mockup-studio/SKILL.md",
+   "line": 341,
+   "url": "file://",
+   "host": "",
+   "form": "url"
+  },
+  {
+   "path": "skills/mockup-studio/SKILL.md",
+   "line": 534,
+   "url": "file://",
+   "host": "",
+   "form": "url"
+  },
+  {
+   "path": "skills/mockup-studio/references/turn-contract.md",
+   "line": 368,
+   "url": "file://",
+   "host": "",
+   "form": "url"
+  },
+  {
+   "path": "skills/mockup-studio/references/visual-companion.md",
+   "line": 18,
+   "url": "file://",
+   "host": "",
+   "form": "url"
+  },
+  {
+   "path": "skills/mockup-studio/references/visual-companion.md",
+   "line": 38,
+   "url": "127.0.0.1",
+   "host": "127.0.0.1",
+   "form": "ip"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "line": 19,
+   "url": "127.0.0.1",
+   "host": "127.0.0.1",
+   "form": "ip"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "line": 50,
+   "url": "127.0.0.1",
+   "host": "127.0.0.1",
+   "form": "ip"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "line": 50,
+   "url": "localhost",
+   "host": "localhost",
+   "form": "host"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "line": 79,
+   "url": "127.0.0.1",
+   "host": "127.0.0.1",
+   "form": "ip"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "line": 195,
+   "url": "http://${HOST}:${port}/",
+   "host": "${HOST}:${port}",
+   "form": "url"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "line": 424,
+   "url": "localhost",
+   "host": "localhost",
+   "form": "host"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "line": 425,
+   "url": "127.0.0.1",
+   "host": "127.0.0.1",
+   "form": "ip"
+  },
+  {
+   "path": "skills/mockup-studio/server/index.mjs",
+   "line": 425,
+   "url": "localhost",
+   "host": "localhost",
+   "form": "host"
+  },
+  {
+   "path": "skills/orchestrator-framework/references/browser-tools.md",
+   "line": 80,
+   "url": "file://",
+   "host": "",
+   "form": "url"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/gate-brief.mjs",
+   "line": 2259,
+   "url": "file://",
+   "host": "",
+   "form": "url"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/resume-check.mjs",
+   "line": 174,
+   "url": "file://",
+   "host": "",
+   "form": "url"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "line": 692,
+   "url": "file://",
+   "host": "",
+   "form": "url"
+  },
+  {
+   "path": "skills/workflow-engine/scripts/lib/state.mjs",
+   "line": 1296,
+   "url": "file://",
+   "host": "",
+   "form": "url"
+  }
+ ]
+}

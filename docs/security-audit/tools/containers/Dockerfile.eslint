@@ -1,0 +1,5 @@
+ARG NODE_BASE
+FROM ${NODE_BASE}
+COPY --from=vendor /eslint/node_modules /opt/eslint/node_modules
+COPY eslint/package.json eslint/eslint.config.mjs /opt/eslint/
+ENV NODE_PATH=/opt/eslint/node_modules PATH=/opt/eslint/node_modules/.bin:$PATH NO_UPDATE_NOTIFIER=1

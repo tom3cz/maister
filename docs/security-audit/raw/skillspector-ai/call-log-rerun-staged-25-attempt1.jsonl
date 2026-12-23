@@ -1,0 +1,6 @@
+{"at":"2026-12-23T12:02:47.374Z","n":1,"ms":1346,"model":"claude-sonnet-5-6","outcome":"model-error","reason":"api_error","prompt_bytes":17653}
+{"at":"2026-12-23T12:02:47.973Z","n":2,"ms":598,"model":"claude-sonnet-5-6","outcome":"model-error","reason":"api_error","prompt_bytes":9084}
+{"at":"2026-12-23T12:02:48.487Z","n":3,"ms":514,"model":"claude-sonnet-5-6","outcome":"model-error","reason":"api_error","prompt_bytes":8619}
+{"at":"2026-12-23T12:02:49.098Z","n":4,"ms":610,"model":"claude-sonnet-5-6","outcome":"model-error","reason":"api_error","prompt_bytes":5637}
+{"at":"2026-12-23T12:02:50.019Z","n":5,"ms":668,"model":"claude-sonnet-5-6","outcome":"model-error","reason":"api_error","prompt_bytes":17188}
+{"at":"2026-12-23T12:02:50.529Z","n":6,"ms":510,"model":"claude-sonnet-5-6","outcome":"model-error","reason":"api_error","prompt_bytes":14206}

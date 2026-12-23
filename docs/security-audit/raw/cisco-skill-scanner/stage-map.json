@@ -1,0 +1,354 @@
+{
+ "entries": [
+  {
+   "id": "staged-01",
+   "real": ".claude-plugin/plugin.json",
+   "staged": "skills/staged-01/.claude-plugin/plugin.json",
+   "wrapper": "skills/staged-01/SKILL.md"
+  },
+  {
+   "id": "staged-02",
+   "real": "LICENSE",
+   "staged": "skills/staged-02/LICENSE",
+   "wrapper": "skills/staged-02/SKILL.md"
+  },
+  {
+   "id": "staged-03",
+   "real": "README.md",
+   "staged": "skills/staged-03/README.md",
+   "wrapper": "skills/staged-03/SKILL.md"
+  },
+  {
+   "id": "staged-04",
+   "real": "agents/ascii-mockup-generator.md",
+   "staged": "skills/staged-04/agents/ascii-mockup-generator.md",
+   "wrapper": "skills/staged-04/SKILL.md"
+  },
+  {
+   "id": "staged-05",
+   "real": "agents/bottleneck-analyzer.md",
+   "staged": "skills/staged-05/agents/bottleneck-analyzer.md",
+   "wrapper": "skills/staged-05/SKILL.md"
+  },
+  {
+   "id": "staged-06",
+   "real": "agents/code-risk-review.md",
+   "staged": "skills/staged-06/agents/code-risk-review.md",
+   "wrapper": "skills/staged-06/SKILL.md"
+  },
+  {
+   "id": "staged-07",
+   "real": "agents/codebase-analysis-reporter.md",
+   "staged": "skills/staged-07/agents/codebase-analysis-reporter.md",
+   "wrapper": "skills/staged-07/SKILL.md"
+  },
+  {
+   "id": "staged-08",
+   "real": "agents/docs-operator.md",
+   "staged": "skills/staged-08/agents/docs-operator.md",
+   "wrapper": "skills/staged-08/SKILL.md"
+  },
+  {
+   "id": "staged-09",
+   "real": "agents/e2e-test-verifier.md",
+   "staged": "skills/staged-09/agents/e2e-test-verifier.md",
+   "wrapper": "skills/staged-09/SKILL.md"
+  },
+  {
+   "id": "staged-10",
+   "real": "agents/explainer-writer.md",
+   "staged": "skills/staged-10/agents/explainer-writer.md",
+   "wrapper": "skills/staged-10/SKILL.md"
+  },
+  {
+   "id": "staged-11",
+   "real": "agents/gap-analyzer.md",
+   "staged": "skills/staged-11/agents/gap-analyzer.md",
+   "wrapper": "skills/staged-11/SKILL.md"
+  },
+  {
+   "id": "staged-12",
+   "real": "agents/grounding-pack-builder.md",
+   "staged": "skills/staged-12/agents/grounding-pack-builder.md",
+   "wrapper": "skills/staged-12/SKILL.md"
+  },
+  {
+   "id": "staged-13",
+   "real": "agents/html-companion-writer.md",
+   "staged": "skills/staged-13/agents/html-companion-writer.md",
+   "wrapper": "skills/staged-13/SKILL.md"
+  },
+  {
+   "id": "staged-14",
+   "real": "agents/implementation-planner.md",
+   "staged": "skills/staged-14/agents/implementation-planner.md",
+   "wrapper": "skills/staged-14/SKILL.md"
+  },
+  {
+   "id": "staged-15",
+   "real": "agents/implementation-runner.md",
+   "staged": "skills/staged-15/agents/implementation-runner.md",
+   "wrapper": "skills/staged-15/SKILL.md"
+  },
+  {
+   "id": "staged-16",
+   "real": "agents/information-gatherer.md",
+   "staged": "skills/staged-16/agents/information-gatherer.md",
+   "wrapper": "skills/staged-16/SKILL.md"
+  },
+  {
+   "id": "staged-17",
+   "real": "agents/project-analyzer.md",
+   "staged": "skills/staged-17/agents/project-analyzer.md",
+   "wrapper": "skills/staged-17/SKILL.md"
+  },
+  {
+   "id": "staged-18",
+   "real": "agents/question-reader.md",
+   "staged": "skills/staged-18/agents/question-reader.md",
+   "wrapper": "skills/staged-18/SKILL.md"
+  },
+  {
+   "id": "staged-19",
+   "real": "agents/research-planner.md",
+   "staged": "skills/staged-19/agents/research-planner.md",
+   "wrapper": "skills/staged-19/SKILL.md"
+  },
+  {
+   "id": "staged-20",
+   "real": "agents/research-synthesizer.md",
+   "staged": "skills/staged-20/agents/research-synthesizer.md",
+   "wrapper": "skills/staged-20/SKILL.md"
+  },
+  {
+   "id": "staged-21",
+   "real": "agents/simplicity-review.md",
+   "staged": "skills/staged-21/agents/simplicity-review.md",
+   "wrapper": "skills/staged-21/SKILL.md"
+  },
+  {
+   "id": "staged-22",
+   "real": "agents/solution-brainstormer.md",
+   "staged": "skills/staged-22/agents/solution-brainstormer.md",
+   "wrapper": "skills/staged-22/SKILL.md"
+  },
+  {
+   "id": "staged-23",
+   "real": "agents/solution-designer.md",
+   "staged": "skills/staged-23/agents/solution-designer.md",
+   "wrapper": "skills/staged-23/SKILL.md"
+  },
+  {
+   "id": "staged-24",
+   "real": "agents/spec-auditor.md",
+   "staged": "skills/staged-24/agents/spec-auditor.md",
+   "wrapper": "skills/staged-24/SKILL.md"
+  },
+  {
+   "id": "staged-25",
+   "real": "agents/spec-conformance-review.md",
+   "staged": "skills/staged-25/agents/spec-conformance-review.md",
+   "wrapper": "skills/staged-25/SKILL.md"
+  },
+  {
+   "id": "staged-26",
+   "real": "agents/specification-creator.md",
+   "staged": "skills/staged-26/agents/specification-creator.md",
+   "wrapper": "skills/staged-26/SKILL.md"
+  },
+  {
+   "id": "staged-27",
+   "real": "agents/standards-scanner.md",
+   "staged": "skills/staged-27/agents/standards-scanner.md",
+   "wrapper": "skills/staged-27/SKILL.md"
+  },
+  {
+   "id": "staged-28",
+   "real": "agents/task-classifier.md",
+   "staged": "skills/staged-28/agents/task-classifier.md",
+   "wrapper": "skills/staged-28/SKILL.md"
+  },
+  {
+   "id": "staged-29",
+   "real": "agents/task-group-implementer.md",
+   "staged": "skills/staged-29/agents/task-group-implementer.md",
+   "wrapper": "skills/staged-29/SKILL.md"
+  },
+  {
+   "id": "staged-30",
+   "real": "agents/test-suite-runner.md",
+   "staged": "skills/staged-30/agents/test-suite-runner.md",
+   "wrapper": "skills/staged-30/SKILL.md"
+  },
+  {
+   "id": "staged-31",
+   "real": "agents/user-docs-generator.md",
+   "staged": "skills/staged-31/agents/user-docs-generator.md",
+   "wrapper": "skills/staged-31/SKILL.md"
+  },
+  {
+   "id": "staged-32",
+   "real": "agents/verification-runner.md",
+   "staged": "skills/staged-32/agents/verification-runner.md",
+   "wrapper": "skills/staged-32/SKILL.md"
+  },
+  {
+   "id": "staged-33",
+   "real": "commands/reviews-code-risk.md",
+   "staged": "skills/staged-33/commands/reviews-code-risk.md",
+   "wrapper": "skills/staged-33/SKILL.md"
+  },
+  {
+   "id": "staged-34",
+   "real": "commands/reviews-simplicity.md",
+   "staged": "skills/staged-34/commands/reviews-simplicity.md",
+   "wrapper": "skills/staged-34/SKILL.md"
+  },
+  {
+   "id": "staged-35",
+   "real": "commands/reviews-spec-audit.md",
+   "staged": "skills/staged-35/commands/reviews-spec-audit.md",
+   "wrapper": "skills/staged-35/SKILL.md"
+  },
+  {
+   "id": "staged-36",
+   "real": "commands/reviews-spec.md",
+   "staged": "skills/staged-36/commands/reviews-spec.md",
+   "wrapper": "skills/staged-36/SKILL.md"
+  },
+  {
+   "id": "staged-37",
+   "real": "commands/work.md",
+   "staged": "skills/staged-37/commands/work.md",
+   "wrapper": "skills/staged-37/SKILL.md"
+  },
+  {
+   "id": "staged-38",
+   "real": "hooks/block-destructive-commands.mjs",
+   "staged": "skills/staged-38/hooks/block-destructive-commands.mjs",
+   "wrapper": "skills/staged-38/SKILL.md"
+  },
+  {
+   "id": "staged-39",
+   "real": "hooks/display.mjs",
+   "staged": "skills/staged-39/hooks/display.mjs",
+   "wrapper": "skills/staged-39/SKILL.md"
+  },
+  {
+   "id": "staged-40",
+   "real": "hooks/edition-check.mjs",
+   "staged": "skills/staged-40/hooks/edition-check.mjs",
+   "wrapper": "skills/staged-40/SKILL.md"
+  },
+  {
+   "id": "staged-41",
+   "real": "hooks/hand-over-question.mjs",
+   "staged": "skills/staged-41/hooks/hand-over-question.mjs",
+   "wrapper": "skills/staged-41/SKILL.md"
+  },
+  {
+   "id": "staged-42",
+   "real": "hooks/hooks.json",
+   "staged": "skills/staged-42/hooks/hooks.json",
+   "wrapper": "skills/staged-42/SKILL.md"
+  },
+  {
+   "id": "staged-43",
+   "real": "hooks/post-compact-reminder.mjs",
+   "staged": "skills/staged-43/hooks/post-compact-reminder.mjs",
+   "wrapper": "skills/staged-43/SKILL.md"
+  },
+  {
+   "id": "staged-44",
+   "real": "hooks/record-question-outcome.mjs",
+   "staged": "skills/staged-44/hooks/record-question-outcome.mjs",
+   "wrapper": "skills/staged-44/SKILL.md"
+  },
+  {
+   "id": "staged-45",
+   "real": "hooks/skill-invocation-reminder.mjs",
+   "staged": "skills/staged-45/hooks/skill-invocation-reminder.mjs",
+   "wrapper": "skills/staged-45/SKILL.md"
+  },
+  {
+   "id": "staged-46",
+   "real": "interface.json",
+   "staged": "skills/staged-46/interface.json",
+   "wrapper": "skills/staged-46/SKILL.md"
+  },
+  {
+   "id": "staged-47",
+   "real": "lib/canonical.mjs",
+   "staged": "skills/staged-47/lib/canonical.mjs",
+   "wrapper": "skills/staged-47/SKILL.md"
+  },
+  {
+   "id": "staged-48",
+   "real": "lib/editions.mjs",
+   "staged": "skills/staged-48/lib/editions.mjs",
+   "wrapper": "skills/staged-48/SKILL.md"
+  },
+  {
+   "id": "staged-49",
+   "real": "lib/host.mjs",
+   "staged": "skills/staged-49/lib/host.mjs",
+   "wrapper": "skills/staged-49/SKILL.md"
+  },
+  {
+   "id": "staged-50",
+   "real": "lib/input-file.mjs",
+   "staged": "skills/staged-50/lib/input-file.mjs",
+   "wrapper": "skills/staged-50/SKILL.md"
+  },
+  {
+   "id": "staged-51",
+   "real": "lib/open-file.mjs",
+   "staged": "skills/staged-51/lib/open-file.mjs",
+   "wrapper": "skills/staged-51/SKILL.md"
+  },
+  {
+   "id": "staged-52",
+   "real": "lib/outbox-files.mjs",
+   "staged": "skills/staged-52/lib/outbox-files.mjs",
+   "wrapper": "skills/staged-52/SKILL.md"
+  },
+  {
+   "id": "staged-53",
+   "real": "lib/rule-sections.mjs",
+   "staged": "skills/staged-53/lib/rule-sections.mjs",
+   "wrapper": "skills/staged-53/SKILL.md"
+  },
+  {
+   "id": "staged-54",
+   "real": "lib/run-dirs.mjs",
+   "staged": "skills/staged-54/lib/run-dirs.mjs",
+   "wrapper": "skills/staged-54/SKILL.md"
+  },
+  {
+   "id": "staged-55",
+   "real": "lib/standards-shapes.mjs",
+   "staged": "skills/staged-55/lib/standards-shapes.mjs",
+   "wrapper": "skills/staged-55/SKILL.md"
+  },
+  {
+   "id": "staged-56",
+   "real": "lib/state-scan.mjs",
+   "staged": "skills/staged-56/lib/state-scan.mjs",
+   "wrapper": "skills/staged-56/SKILL.md"
+  },
+  {
+   "id": "staged-57",
+   "real": "lib/stdin.mjs",
+   "staged": "skills/staged-57/lib/stdin.mjs",
+   "wrapper": "skills/staged-57/SKILL.md"
+  },
+  {
+   "id": "staged-58",
+   "real": "types/index.d.ts",
+   "staged": "skills/staged-58/types/index.d.ts",
+   "wrapper": "skills/staged-58/SKILL.md"
+  }
+ ],
+ "skill_files": 192,
+ "staged_files": 58
+}

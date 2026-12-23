@@ -1,0 +1,3 @@
+# Installs the lock tool itself, with network on and no plugin content mounted.
+uv==0.14.0 \
+    --hash=sha256:db600d1278ae358b79cad74f956e1e147a9d234303dbf67c2749bb9f0446bb66

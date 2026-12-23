@@ -1,0 +1,4 @@
+# tests/engine/import.test.mjs, case 'import: a directory link inside the project is walked and copied, and a cycle of links ends the check', run alone (node --test --test-name-pattern='directory link inside') in the trial image with 1 CPU, on the baseline copy and on the patch 01 copy.
+baseline copy: ✖ (60721.739417ms) — workflow.mjs import on the cycle of links did not exit within the 60000 ms the helper allows
+patch 01 copy: ✖ (60794.941643ms) — the same
+In the full suite the case failed in the baseline and in runs 02 to 06 and passed in runs 01 and all; run alone it fails on both copies, so its result does not follow patch 01 (which does not touch the import code).

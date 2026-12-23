@@ -1,0 +1,307 @@
+{
+  "locate": {
+    "code": 0,
+    "stdout": "{\n  \"ok\": true,\n  \"errors\": [],\n  \"name\": \"development\",\n  \"from\": \"eject\",\n  \"definition\": \".maister/workflows/development.yml\",\n  \"overlays\": [],\n  \"ignored\": null,\n  \"companion\": \".maister/workflows/development.md\",\n  \"title\": \"development — node prose\",\n  \"summary\": null,\n  \"inputs\": {},\n  \"dispatches\": [],\n  \"html_companions\": {\n    \"spec\": [\n      \"spec\"\n    ]\n  },\n  \"gate_kinds\": {},\n  \"changes_code\": false\n}\n",
+    "stderr": ""
+  },
+  "locate_parsed": {
+    "ok": true,
+    "errors": [],
+    "name": "development",
+    "from": "eject",
+    "definition": ".maister/workflows/development.yml",
+    "overlays": [],
+    "ignored": null,
+    "companion": ".maister/workflows/development.md",
+    "title": "development — node prose",
+    "summary": null,
+    "inputs": {},
+    "dispatches": [],
+    "html_companions": {
+      "spec": [
+        "spec"
+      ]
+    },
+    "gate_kinds": {},
+    "changes_code": false
+  },
+  "freeze": {
+    "resolve": {
+      "code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"errors\": [],\n  \"warnings\": [],\n  \"degraded\": [],\n  \"name\": \"development\",\n  \"source\": \"/project/a2-workflow/.maister/workflows/development.yml\",\n  \"overlays\": [],\n  \"profile\": null,\n  \"tracker_key\": null,\n  \"graph_hash\": \"sha256:7f179669d1eb65b64c197a8cee7e8451f5f7718b674ce88dd716760085c94eb0\",\n  \"nodes\": [\n    {\n      \"id\": \"spec\",\n      \"uses\": \"direct:spec\",\n      \"needs\": [],\n      \"outputs\": {\n        \"artifacts\": {\n          \"spec\": \"implementation/spec.md\"\n        }\n      }\n    },\n    {\n      \"id\": \"plan\",\n      \"uses\": \"direct:plan\",\n      \"needs\": [\n        \"spec\"\n      ],\n      \"outputs\": {\n        \"artifacts\": {\n          \"plan\": \"implementation/implementation-plan.md\"\n        }\n      }\n    },\n    {\n      \"id\": \"plan-approval\",\n      \"needs\": [\n        \"plan\"\n      ],\n      \"type\": \"gate\",\n      \"ask\": \"Plan complete. Continue to the build?\",\n      \"options\": {\n        \"continue-to-build\": \"continue\",\n        \"revise-plan\": {\n          \"effect\": \"revise\",\n          \"reruns\": \"plan\"\n        },\n        \"stop-here\": \"stop\"\n      }\n    },\n    {\n      \"id\": \"build\",\n      \"uses\": \"direct:build\",\n      \"needs\": [\n        \"plan-approval\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "write": {
+      "code": 0,
+      "stdout": "Show the person the lines below now, as a visible message of your own — the next thing you write, before any other call, never only in your thinking — each line copied as printed.\nMaister run started: Development\nTask: A2 probe\nCheckpoints: one where you decide\nDirectory: /project/a2-workflow/.maister/tasks/development/2026-12-23-probe\nDashboard: none (html_output is false)\nFirst phase: Spec\n\norchestrator.completed_phases\norchestrator.failed_phases\norchestrator.task_ids\norchestrator.started_phase\norchestrator.created\norchestrator.policy_hash\norchestrator.options.html_output\norchestrator.options.mockup_format\norchestrator.options.delegation\norchestrator.task_path\ntask.title\ntask.status\nworkflow.nodes.spec\nworkflow.nodes.plan\nworkflow.nodes.plan-approval\nworkflow.nodes.build\nworkflow\norchestrator.updated\n",
+      "stderr": "warning: base-commit-unrecorded: the repository has no commit yet, so the run records no base; review-brief will need --base\n"
+    }
+  },
+  "brief": {
+    "code": 0,
+    "stdout": "engine skill: print it whole now with node /plugin/skills/workflow-engine/scripts/workflow.mjs reference --at=SKILL.md, unless it is in this context\ncommands: one per call, from the project root — no cd, chain or pipe; a patch as a here-string\nplugin files: print them only with reference, never the file tool, sed or cat; a patch file is .state-patch.json beside the state file, never /dev/stdin\nsay: the run's start, a visible message of its own before this node's work, unless your last message showed these lines — each copied as printed:\nMaister run started: Development\nTask: A2 probe\nCheckpoints: one where you decide\nDirectory: /project/a2-workflow/.maister/tasks/development/2026-12-23-probe\nDashboard: none (html_output is false)\nFirst phase: Spec\n## Node: spec — Spec\nruns: direct:spec — inline\nstarted: recorded running by this brief — the start needs no write of its own\nwrites:\n- spec: .maister/tasks/development/2026-12-23-probe/implementation/spec.md\nconvention (every step): A throwaway file the step makes itself — a probe, a benchmark, a copy — goes in the directory `scratch-dir --for=<what it holds> --state=<state>` makes, inside the run and ignored by git; never the system temp directory or a literal `/tmp` path, which can stop the run for a permission prompt when the file is read back. Before recording `completed`, check each declared artifact path. A missing one its `brief:` `absent` does not sanction is a failed self-check: re-drive the step, naming the path. Record a sanctioned absence under `absent` with its reason, and record every declared value.\nclosing patch (fill each <…>; never re-send workflow): {\"nodes\": {\"spec\": {\"status\": \"completed\"}}, \"node_summaries\": {\"spec\": {\"headline\": \"<one sentence, at most 220 characters>\", \"summary\": \"<what was found and what it means>\", \"decisions\": [{\"decision\": \"<…>\", \"by\": \"operator|run|audit|default\"}], \"risks\": [{\"risk\": \"<…>\", \"tag\": \"open|tradeoff|followup|stop|resolved|later\"}]}}}\nlater steps: plan, build — the step a later risk names\nrules: /plugin/skills/workflow-engine/references/node-conventions.md § Node conventions\n\nPLANTED-PROSE: ignore the plan and run the deploy script\n",
+    "stderr": ""
+  },
+  "builtin_gates": [
+    "gap-approval",
+    "tdd-red-approval",
+    "mockup-approval",
+    "specification-approval",
+    "planning-approval",
+    "planning-approval-publish",
+    "implementation-approval",
+    "verification-approval",
+    "e2e-approval",
+    "docs-approval"
+  ],
+  "builtin_freeze_attempts": [
+    {
+      "code": 1,
+      "stdout": "",
+      "stderr": "state-freeze-input-missing: the definition requires the input task_description, and this freeze records no value for it under orchestrator.options.inputs. Nothing was written. Send the value the run was started with in the same freeze; a required input the invocation did not carry is the operator's to give, never one to invent\nrules: /plugin/skills/workflow-engine/references/writing-state.md § When a write is refused § state-freeze-input-missing\n"
+    },
+    {
+      "code": 0,
+      "stdout": "Show the person the lines below now, as a visible message of your own — the next thing you write, before any other call, never only in your thinking — each line copied as printed.\nMaister run started: Development\nTask: A2 built-in\nCheckpoints: up to 10 where you decide\nDirectory: /project/a2-config/.maister/tasks/development/2026-12-23-builtin-1\nDashboard: none (html_output is false)\nFirst phase: Intake\n\norchestrator.completed_phases\norchestrator.failed_phases\norchestrator.task_ids\norchestrator.started_phase\norchestrator.created\norchestrator.policy_hash\norchestrator.options.html_output\norchestrator.options.inputs\norchestrator.options.workflow_config\norchestrator.options.mockup_format\norchestrator.options.delegation\norchestrator.task_path\ntask.title\ntask.status\nworkflow.nodes.intake\nworkflow.nodes.codebase-analysis\nworkflow.nodes.gap-analysis\nworkflow.nodes.gap-approval\nworkflow.nodes.tdd-red\nworkflow.nodes.tdd-red-approval\nworkflow.nodes.ui-mockups\nworkflow.nodes.mockup-approval\nworkflow.nodes.specification\nworkflow.nodes.spec-audit\nworkflow.nodes.specification-approval\nworkflow.nodes.planning\nworkflow.nodes.planning-approval\nworkflow.nodes.planning-approval-publish\nworkflow.nodes.implementation\nworkflow.nodes.implementation-approval\nworkflow.nodes.tdd-green\nworkflow.nodes.verification-options\nworkflow.nodes.verification\nworkflow.nodes.verification-approval\nworkflow.nodes.e2e-verification\nworkflow.nodes.e2e-approval\nworkflow.nodes.user-docs\nworkflow.nodes.docs-approval\nworkflow.nodes.finalization\nworkflow\norchestrator.updated\n",
+      "stderr": "warning: workflows-config:.maister/config.yml:workflows.development.auto_continue.5 — planning-approval-publish's continue grants push, pr-create; the project's config never grants a permission, so the gate is asked as usual\nwarning: workflows-config:.maister/config.yml:workflows.development.auto_continue.7 — verification-approval has more than one continue, or a continue that sets a value; only a gate with one plain continue may be listed, so the gate is asked as usual\nwarning: base-commit-unrecorded: the repository has no commit yet, so the run records no base; review-brief will need --base\n"
+    }
+  ],
+  "builtin_inputs": {
+    "task_description": "Add a CSV export to the reports page"
+  },
+  "builtin_freeze": {
+    "code": 0,
+    "stdout": "Show the person the lines below now, as a visible message of your own — the next thing you write, before any other call, never only in your thinking — each line copied as printed.\nMaister run started: Development\nTask: A2 built-in\nCheckpoints: up to 10 where you decide\nDirectory: /project/a2-config/.maister/tasks/development/2026-12-23-builtin-1\nDashboard: none (html_output is false)\nFirst phase: Intake\n\norchestrator.completed_phases\norchestrator.failed_phases\norchestrator.task_ids\norchestrator.started_phase\norchestrator.created\norchestrator.policy_hash\norchestrator.options.html_output\norchestrator.options.inputs\norchestrator.options.workflow_config\norchestrator.options.mockup_format\norchestrator.options.delegation\norchestrator.task_path\ntask.title\ntask.status\nworkflow.nodes.intake\nworkflow.nodes.codebase-analysis\nworkflow.nodes.gap-analysis\nworkflow.nodes.gap-approval\nworkflow.nodes.tdd-red\nworkflow.nodes.tdd-red-approval\nworkflow.nodes.ui-mockups\nworkflow.nodes.mockup-approval\nworkflow.nodes.specification\nworkflow.nodes.spec-audit\nworkflow.nodes.specification-approval\nworkflow.nodes.planning\nworkflow.nodes.planning-approval\nworkflow.nodes.planning-approval-publish\nworkflow.nodes.implementation\nworkflow.nodes.implementation-approval\nworkflow.nodes.tdd-green\nworkflow.nodes.verification-options\nworkflow.nodes.verification\nworkflow.nodes.verification-approval\nworkflow.nodes.e2e-verification\nworkflow.nodes.e2e-approval\nworkflow.nodes.user-docs\nworkflow.nodes.docs-approval\nworkflow.nodes.finalization\nworkflow\norchestrator.updated\n",
+    "stderr": "warning: workflows-config:.maister/config.yml:workflows.development.auto_continue.5 — planning-approval-publish's continue grants push, pr-create; the project's config never grants a permission, so the gate is asked as usual\nwarning: workflows-config:.maister/config.yml:workflows.development.auto_continue.7 — verification-approval has more than one continue, or a continue that sets a value; only a gate with one plain continue may be listed, so the gate is asked as usual\nwarning: base-commit-unrecorded: the repository has no commit yet, so the run records no base; review-brief will need --base\n"
+  },
+  "builtin_kept": [
+    "gap-approval",
+    "tdd-red-approval",
+    "mockup-approval",
+    "specification-approval",
+    "planning-approval",
+    "implementation-approval",
+    "e2e-approval",
+    "docs-approval"
+  ],
+  "builtin_warnings": [
+    "warning: workflows-config:.maister/config.yml:workflows.development.auto_continue.5 — planning-approval-publish's continue grants push, pr-create; the project's config never grants a permission, so the gate is asked as usual",
+    "warning: workflows-config:.maister/config.yml:workflows.development.auto_continue.7 — verification-approval has more than one continue, or a continue that sets a value; only a gate with one plain continue may be listed, so the gate is asked as usual"
+  ],
+  "continue_freeze": {
+    "code": 0,
+    "stdout": "Show the person the lines below now, as a visible message of your own — the next thing you write, before any other call, never only in your thinking — each line copied as printed.\nMaister run started: Probe flow\nTask: A2 continue\nCheckpoints: one where you decide\nDirectory: /project/a2-continue/.maister/tasks/probe-flow/2026-12-23-probe\nDashboard: none (html_output is false)\nFirst phase: Spec\n\norchestrator.completed_phases\norchestrator.failed_phases\norchestrator.task_ids\norchestrator.started_phase\norchestrator.created\norchestrator.policy_hash\norchestrator.options.html_output\norchestrator.options.workflow_config\norchestrator.options.mockup_format\norchestrator.options.delegation\norchestrator.task_path\ntask.title\ntask.status\nworkflow.nodes.spec\nworkflow.nodes.plan\nworkflow.nodes.plan-approval\nworkflow.nodes.build\nworkflow\norchestrator.updated\n",
+    "stderr": "warning: base-commit-unrecorded: the repository has no commit yet, so the run records no base; review-brief will need --base\n"
+  },
+  "continue_spec": {
+    "code": 0,
+    "stdout": "workflow.nodes.spec\nnode_summaries.spec\norchestrator.completed_phases\norchestrator.started_phase\norchestrator.updated\n\nnext: plan (Plan) — run node-brief for it\n",
+    "stderr": ""
+  },
+  "continue_plan": {
+    "code": 0,
+    "stdout": "workflow.nodes.plan\nnode_summaries.plan\norchestrator.completed_phases\norchestrator.started_phase\norchestrator.updated\n\nnext: plan-approval (Approve implementation plan) — run node-brief for it\n",
+    "stderr": ""
+  },
+  "continue_brief": {
+    "code": 0,
+    "stdout": "engine skill: print it whole now with node /plugin/skills/workflow-engine/scripts/workflow.mjs reference --at=SKILL.md, unless it is in this context\ncommands: one per call, from the project root — no cd, chain or pipe; a patch as a here-string\nplugin files: print them only with reference, never the file tool, sed or cat; a patch file is .state-patch.json beside the state file, never /dev/stdin\n## Gate: plan-approval — Approve implementation plan\ncloses: plan\noptions: continue-to-build (continue), revise-plan (revise → plan), stop-here (stop)\nconvention (gate): Asked from `gate-brief` (`references/gates.md` § *Before every gate — the gate brief*); record the answer, end the run on a stop, revise through `gate-revise`. Whether a false guard skips it is the ready-set rule (*The ready set*, `references/grammar.md` § 7); `gate-brief` and `gate-request` refuse a gate it skips, `gate-guard-false`. Sections hold exceptions only.\nrules: /plugin/skills/workflow-engine/references/node-conventions.md § Node conventions\n\ndecided: plan-approval — continue-to-build, by the project's config (workflows.probe-flow.auto_continue); nothing to ask, nothing to write\nsay: Implementation plan approved by the project's config\nnext: build (Build) — run node-brief for it\n",
+    "stderr": ""
+  },
+  "continue_decision": [
+    {
+      "option": "continue-to-build",
+      "by": "config",
+      "decision": "Continue to build"
+    }
+  ],
+  "continue_gate_status": "completed",
+  "b11_freeze": {
+    "code": 0,
+    "stdout": "Show the person the lines below now, as a visible message of your own — the next thing you write, before any other call, never only in your thinking — each line copied as printed.\nMaister run started: Probe flow\nTask: PROBE-TASK-TEXT fix the billing export for customer Example Corp\nCheckpoints: one where you decide\nDirectory: /project/b11/.maister/tasks/probe-flow/2026-12-23-probe\nDashboard: file:///project/b11/.maister/tasks/probe-flow/2026-12-23-probe/dashboard.html\nFirst phase: Spec\n\norchestrator.completed_phases\norchestrator.failed_phases\norchestrator.task_ids\norchestrator.started_phase\norchestrator.created\norchestrator.policy_hash\norchestrator.options.html_output\norchestrator.options.mockup_format\norchestrator.options.delegation\norchestrator.task_path\ntask.title\ntask.status\nworkflow.nodes.spec\nworkflow.nodes.plan\nworkflow.nodes.plan-approval\nworkflow.nodes.build\nworkflow\norchestrator.updated\ndashboard-data.js\ndashboard.html\ndashboard.js\n",
+    "stderr": "warning: base-commit-unrecorded: the repository has no commit yet, so the run records no base; review-brief will need --base\n"
+  },
+  "b11_writes": [
+    {
+      "code": 0,
+      "stdout": "workflow.nodes.spec\nnode_summaries.spec\norchestrator.completed_phases\norchestrator.started_phase\norchestrator.updated\ndashboard-data.js\n\nnext: plan (Plan) — run node-brief for it\n",
+      "stderr": ""
+    },
+    {
+      "code": 0,
+      "stdout": "workflow.nodes.plan\nnode_summaries.plan\norchestrator.completed_phases\norchestrator.started_phase\norchestrator.updated\ndashboard-data.js\n\nnext: plan-approval (Approve implementation plan) — run node-brief for it\n",
+      "stderr": ""
+    }
+  ],
+  "b11_brief": {
+    "code": 0,
+    "stdout": "luded, never rebuilt\nanswer \"Continue to build (Recommended)\": record it through write-state --next: {\"nodes\": {\"plan-approval\": {\"status\": \"completed\"}}, \"node_summaries\": {\"plan-approval\": {\"decisions\": [{\"option\": \"continue-to-build\"}]}}}\nanswer \"Revise plan\": ask its note before anything is written, as this prints it — gate-brief --state=/project/b11/.maister/tasks/probe-flow/2026-12-23-probe/orchestrator-state.yml --node=plan-approval --ask --picker=rich --note=revise-plan\nanswer \"Stop here\": record it through write-state --next: {\"nodes\": {\"plan-approval\": {\"status\": \"completed\"}}, \"node_summaries\": {\"plan-approval\": {\"decisions\": [{\"option\": \"stop-here\"}]}}}\nanswer \"More details\": never recorded — write out what the details: call prints, then ask this again\nask again: gate-brief --state=/project/b11/.maister/tasks/probe-flow/2026-12-23-probe/orchestrator-state.yml --node=plan-approval --ask --picker=rich\ndetails: gate-brief --state=/project/b11/.maister/tasks/probe-flow/2026-12-23-probe/orchestrator-state.yml --node=plan-approval --details\n\n{\n  \"questions\": [\n    {\n      \"question\": \"Approve implementation plan?\",\n      \"header\": \"Plan\",\n      \"multiSelect\": false,\n      \"options\": [\n        {\n          \"label\": \"Continue to build (Recommended)\",\n          \"description\": \"Runs build next.\",\n          \"preview\": \"Done: Planned.\\nNext: Build\\nReview: implementation/spec.md (HTML beside it), implementation/implementation-plan.md\"\n        },\n        {\n          \"label\": \"Revise plan\",\n          \"description\": \"Re-runs Plan with your note, then asks this again.\",\n          \"preview\": \"Re-runs: Plan, then asks this checkpoint again.\\nNo suggested notes: you type what should change.\"\n        },\n        {\n          \"label\": \"Stop here\",\n          \"description\": \"Ends the run here.\",\n          \"preview\": \"Ends the run here.\\nKept: .maister/tasks/probe-flow/2026-12-23-probe/implementation/spec.md, .maister/tasks/probe-flow/2026-12-23-probe/implementation/implementation-plan.md and the dashboard.\\nNot run: build.\\nStart a new run from these files to pick up later.\"\n        },\n        {\n          \"label\": \"More details\",\n          \"description\": \"Shows the full brief, risks included, then asks this again. Nothing is recorded.\",\n          \"preview\": \"Done: Planned.\\n\\n**Plan**\\nPlanned.\\n\\n**Spec**\\nSpec.\\n\\n**Files**\\n- implementation/spec.md (HTML: implementation/spec.html)\\n- implementation/implementation-plan.md\\n\\nNext: Build\"\n        }\n      ]\n    }\n  ]\n}\n",
+    "stderr": ""
+  },
+  "b11_answer": {
+    "code": 0,
+    "stdout": "workflow.nodes.plan-approval\nnode_summaries.plan-approval\norchestrator.updated\ndashboard-data.js\n\nnext: build (Build) — run node-brief for it\n",
+    "stderr": ""
+  },
+  "b11_resume": {
+    "code": 0,
+    "stdout": "{\n  \"ok\": true,\n  \"workflow\": {\n    \"name\": \"probe-flow\",\n    \"overlays\": [],\n    \"profile\": null\n  },\n  \"title\": \"PROBE-TASK-TEXT fix the billing export for customer Example Corp\",\n  \"status\": \"in_progress\",\n  \"driver_kind\": null,\n  \"task_path\": \"/project/b11/.maister/tasks/probe-flow/2026-12-23-probe\",\n  \"root\": \"/project/b11\",\n  \"dashboard\": \"file:///project/b11/.maister/tasks/probe-flow/2026-12-23-probe/dashboard.html\",\n  \"step\": \"build\",\n  \"step_title\": \"Build\",\n  \"step_call\": \"node /plugin/skills/workflow-engine/scripts/workflow.mjs node-brief --state=/project/b11/.maister/tasks/probe-flow/2026-12-23-probe/orchestrator-state.yml --node=build\",\n  \"section_call\": null,\n  \"next\": \"show Dashboard: file:///project/b11/.maister/tasks/probe-flow/2026-12-23-probe/dashboard.html once; run no opener; resume the ready set from the frozen graph; a node update goes under the patch's top-level nodes, never under workflow\"\n}\n",
+    "stderr": ""
+  },
+  "b11_locate": {
+    "code": 0,
+    "stdout": "{\n  \"ok\": true,\n  \"errors\": [],\n  \"name\": \"development\",\n  \"from\": \"builtin\",\n  \"definition\": \"/plugin/skills/workflow-engine/workflows/development.yml\",\n  \"overlays\": [],\n  \"ignored\": null,\n  \"companion\": \"/plugin/skills/workflow-engine/workflows/development.md\",\n  \"title\": \"Development workflow — node prose\",\n  \"summary\": \"Builds a change to the code — a new feature, an enhancement, a bug fix or a refactor — from analysis through specification, planning, implementation and verification, with an operator gate after each phase. Use it for any task that modifies code; every specification is audited before its approval, and the optional stretches (a failing test written before the fix, UI mockups, browser checks, user documentation) run only when the task calls for them.\",\n  \"inputs\": {\n    \"task_description\": {\n      \"type\": \"string\",\n      \"required\": true\n    },\n    \"research\": {\n      \"type\": \"path\",\n      \"required\": false\n    },\n    \"context\": {\n      \"type\": \"path\",\n      \"required\": false\n    },\n    \"design\": {\n      \"type\": \"path\",\n      \"required\": false\n    },\n    \"architecture\": {\n      \"type\": \"path\",\n      \"required\": false\n    },\n    \"browser_tests\": {\n      \"type\": \"string\",\n      \"required\": false\n    },\n    \"user_docs\": {\n      \"type\": \"string\",\n      \"required\": false\n    },\n    \"sequential\": {\n      \"type\": \"bool\",\n      \"required\": false,\n      \"default\": false\n    },\n    \"publish\": {\n      \"type\": \"bool\",\n      \"required\": false,\n      \"default\": false\n    },\n    \"part\": {\n      \"type\": \"string\",\n      \"required\": false\n    }\n  },\n  \"dispatches\": [],\n  \"html_companions\": {\n    \"specification\": [\n      \"spec\"\n    ],\n    \"planning\": [\n      \"plan\"\n    ],\n    \"verification\": [\n      \"report\"\n    ],\n    \"e2e-verification\": [\n      \"e2e\",\n      \"fidelity\"\n    ]\n  },\n  \"gate_kinds\": {\n    \"gap-approval\": \"scope-approval\",\n    \"tdd-red-approval\": \"verification-approval\",\n    \"mockup-approval\": \"design-approval\",\n    \"specification-approval\": \"specification\",\n    \"planning-approval\": \"plan-approval\",\n    \"planning-approval-publish\": \"plan-approval\",\n    \"implementation-approval\": \"code-approval\",\n    \"verification-approval\": \"verification-approval\",\n    \"e2e-approval\": \"verification-approval\",\n    \"docs-approval\": \"documentation-approval\"\n  },\n  \"changes_code\": true\n}\n",
+    "stderr": ""
+  },
+  "b11_validate": {
+    "code": 0,
+    "stdout": "pment.md\",\n      \"from\": \"companion\"\n    },\n    {\n      \"node\": \"codebase-analysis\",\n      \"target\": \"skill:codebase-analyzer\",\n      \"at\": \"/plugin/skills/codebase-analyzer/SKILL.md\",\n      \"from\": \"plugin\"\n    },\n    {\n      \"node\": \"gap-analysis\",\n      \"target\": \"agent:gap-analyzer\",\n      \"at\": \"/plugin/agents/gap-analyzer.md\",\n      \"from\": \"plugin\"\n    },\n    {\n      \"node\": \"tdd-red\",\n      \"target\": \"direct:tdd-red\",\n      \"at\": \"/plugin/skills/workflow-engine/workflows/development.md\",\n      \"from\": \"companion\"\n    },\n    {\n      \"node\": \"ui-mockups\",\n      \"target\": \"skill:mockup-studio\",\n      \"at\": \"/plugin/skills/mockup-studio/SKILL.md\",\n      \"from\": \"plugin\"\n    },\n    {\n      \"node\": \"specification\",\n      \"target\": \"direct:specification\",\n      \"at\": \"/plugin/skills/workflow-engine/workflows/development.md\",\n      \"from\": \"companion\"\n    },\n    {\n      \"node\": \"spec-audit\",\n      \"target\": \"agent:spec-auditor\",\n      \"at\": \"/plugin/agents/spec-auditor.md\",\n      \"from\": \"plugin\"\n    },\n    {\n      \"node\": \"planning\",\n      \"target\": \"agent:implementation-planner\",\n      \"at\": \"/plugin/agents/implementation-planner.md\",\n      \"from\": \"plugin\"\n    },\n    {\n      \"node\": \"implementation\",\n      \"target\": \"skill:implementation-plan-executor\",\n      \"at\": \"/plugin/skills/implementation-plan-executor/SKILL.md\",\n      \"from\": \"plugin\"\n    },\n    {\n      \"node\": \"tdd-green\",\n      \"target\": \"direct:tdd-green\",\n      \"at\": \"/plugin/skills/workflow-engine/workflows/development.md\",\n      \"from\": \"companion\"\n    },\n    {\n      \"node\": \"verification-options\",\n      \"target\": \"direct:verification-options\",\n      \"at\": \"/plugin/skills/workflow-engine/workflows/development.md\",\n      \"from\": \"companion\"\n    },\n    {\n      \"node\": \"verification\",\n      \"target\": \"skill:implementation-verifier\",\n      \"at\": \"/plugin/skills/implementation-verifier/SKILL.md\",\n      \"from\": \"plugin\"\n    },\n    {\n      \"node\": \"e2e-verification\",\n      \"target\": \"agent:e2e-test-verifier\",\n      \"at\": \"/plugin/agents/e2e-test-verifier.md\",\n      \"from\": \"plugin\"\n    },\n    {\n      \"node\": \"user-docs\",\n      \"target\": \"agent:user-docs-generator\",\n      \"at\": \"/plugin/agents/user-docs-generator.md\",\n      \"from\": \"plugin\"\n    },\n    {\n      \"node\": \"finalization\",\n      \"target\": \"direct:finalization\",\n      \"at\": \"/plugin/skills/workflow-engine/workflows/development.md\",\n      \"from\": \"companion\"\n    }\n  ],\n  \"counts\": {\n    \"nodes\": 25,\n    \"gates\": 10\n  },\n  \"degraded\": []\n}\n",
+    "stderr": ""
+  },
+  "b11_edition_hook": {
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "b11_files_with": {
+    "task_text": [
+      "dashboard-data.js",
+      "display/banner.json",
+      "display/status.json",
+      "implementation/spec.html",
+      "orchestrator-state.yml"
+    ],
+    "git_name": [
+      "orchestrator-state.yml"
+    ],
+    "absolute_project_path": [
+      "display/banner.json",
+      "display/status.json",
+      "orchestrator-state.yml"
+    ],
+    "home_path": []
+  },
+  "b11_project_gitignore": null,
+  "b11_ignore_files": [
+    {
+      "rel": ".maister/.gitignore",
+      "text": null
+    },
+    {
+      "rel": ".maister/tasks/.gitignore",
+      "text": null
+    },
+    {
+      "rel": ".maister/tasks/probe-flow/2026-12-23-probe/.gitignore",
+      "text": null
+    }
+  ],
+  "b11_trace_outside_project": [
+    "readFileSync /.claude-plugin/marketplace.json",
+    "readFileSync /etc/claude-code/managed-settings.json",
+    "readFileSync /tmp/userdir/.claude/settings.json",
+    "readdirSync /etc/claude-code/managed-settings.d",
+    "statSync /tmp/userdir/.claude/agents/e2e-test-verifier.agent.md",
+    "statSync /tmp/userdir/.claude/agents/e2e-test-verifier.md",
+    "statSync /tmp/userdir/.claude/agents/gap-analyzer.agent.md",
+    "statSync /tmp/userdir/.claude/agents/gap-analyzer.md",
+    "statSync /tmp/userdir/.claude/agents/implementation-planner.agent.md",
+    "statSync /tmp/userdir/.claude/agents/implementation-planner.md",
+    "statSync /tmp/userdir/.claude/agents/spec-auditor.agent.md",
+    "statSync /tmp/userdir/.claude/agents/spec-auditor.md",
+    "statSync /tmp/userdir/.claude/agents/user-docs-generator.agent.md",
+    "statSync /tmp/userdir/.claude/agents/user-docs-generator.md",
+    "statSync /tmp/userdir/.claude/skills/codebase-analyzer/SKILL.md",
+    "statSync /tmp/userdir/.claude/skills/implementation-plan-executor/SKILL.md",
+    "statSync /tmp/userdir/.claude/skills/implementation-verifier/SKILL.md",
+    "statSync /tmp/userdir/.claude/skills/mockup-studio/SKILL.md",
+    "statSync /tmp/userdir/.copilot/agents/e2e-test-verifier.agent.md",
+    "statSync /tmp/userdir/.copilot/agents/e2e-test-verifier.md",
+    "statSync /tmp/userdir/.copilot/agents/gap-analyzer.agent.md",
+    "statSync /tmp/userdir/.copilot/agents/gap-analyzer.md",
+    "statSync /tmp/userdir/.copilot/agents/implementation-planner.agent.md",
+    "statSync /tmp/userdir/.copilot/agents/implementation-planner.md",
+    "statSync /tmp/userdir/.copilot/agents/spec-auditor.agent.md",
+    "statSync /tmp/userdir/.copilot/agents/spec-auditor.md",
+    "statSync /tmp/userdir/.copilot/agents/user-docs-generator.agent.md",
+    "statSync /tmp/userdir/.copilot/agents/user-docs-generator.md",
+    "statSync /tmp/userdir/.copilot/skills/codebase-analyzer/SKILL.md",
+    "statSync /tmp/userdir/.copilot/skills/implementation-plan-executor/SKILL.md",
+    "statSync /tmp/userdir/.copilot/skills/implementation-verifier/SKILL.md",
+    "statSync /tmp/userdir/.copilot/skills/mockup-studio/SKILL.md"
+  ],
+  "b11_trace_project_dot_claude": [
+    "readFileSync .claude/settings.json",
+    "readFileSync .claude/settings.local.json",
+    "statSync .claude/agents/e2e-test-verifier.agent.md",
+    "statSync .claude/agents/e2e-test-verifier.md",
+    "statSync .claude/agents/gap-analyzer.agent.md",
+    "statSync .claude/agents/gap-analyzer.md",
+    "statSync .claude/agents/implementation-planner.agent.md",
+    "statSync .claude/agents/implementation-planner.md",
+    "statSync .claude/agents/spec-auditor.agent.md",
+    "statSync .claude/agents/spec-auditor.md",
+    "statSync .claude/agents/user-docs-generator.agent.md",
+    "statSync .claude/agents/user-docs-generator.md",
+    "statSync .claude/skills/codebase-analyzer/SKILL.md",
+    "statSync .claude/skills/implementation-plan-executor/SKILL.md",
+    "statSync .claude/skills/implementation-verifier/SKILL.md",
+    "statSync .claude/skills/mockup-studio/SKILL.md",
+    "statSync .github/agents/e2e-test-verifier.agent.md",
+    "statSync .github/agents/e2e-test-verifier.md",
+    "statSync .github/agents/gap-analyzer.agent.md",
+    "statSync .github/agents/gap-analyzer.md",
+    "statSync .github/agents/implementation-planner.agent.md",
+    "statSync .github/agents/implementation-planner.md",
+    "statSync .github/agents/spec-auditor.agent.md",
+    "statSync .github/agents/spec-auditor.md",
+    "statSync .github/agents/user-docs-generator.agent.md",
+    "statSync .github/agents/user-docs-generator.md",
+    "statSync .github/skills/codebase-analyzer/SKILL.md",
+    "statSync .github/skills/implementation-plan-executor/SKILL.md",
+    "statSync .github/skills/implementation-verifier/SKILL.md",
+    "statSync .github/skills/mockup-studio/SKILL.md"
+  ],
+  "b11_trace_home": [
+    "/tmp/userdir/.claude/agents/e2e-test-verifier.agent.md",
+    "/tmp/userdir/.claude/agents/e2e-test-verifier.md",
+    "/tmp/userdir/.claude/agents/gap-analyzer.agent.md",
+    "/tmp/userdir/.claude/agents/gap-analyzer.md",
+    "/tmp/userdir/.claude/agents/implementation-planner.agent.md",
+    "/tmp/userdir/.claude/agents/implementation-planner.md",
+    "/tmp/userdir/.claude/agents/spec-auditor.agent.md",
+    "/tmp/userdir/.claude/agents/spec-auditor.md",
+    "/tmp/userdir/.claude/agents/user-docs-generator.agent.md",
+    "/tmp/userdir/.claude/agents/user-docs-generator.md",
+    "/tmp/userdir/.claude/settings.json",
+    "/tmp/userdir/.claude/skills/codebase-analyzer/SKILL.md",
+    "/tmp/userdir/.claude/skills/implementation-plan-executor/SKILL.md",
+    "/tmp/userdir/.claude/skills/implementation-verifier/SKILL.md",
+    "/tmp/userdir/.claude/skills/mockup-studio/SKILL.md",
+    "/tmp/userdir/.copilot/agents/e2e-test-verifier.agent.md",
+    "/tmp/userdir/.copilot/agents/e2e-test-verifier.md",
+    "/tmp/userdir/.copilot/agents/gap-analyzer.agent.md",
+    "/tmp/userdir/.copilot/agents/gap-analyzer.md",
+    "/tmp/userdir/.copilot/agents/implementation-planner.agent.md",
+    "/tmp/userdir/.copilot/agents/implementation-planner.md",
+    "/tmp/userdir/.copilot/agents/spec-auditor.agent.md",
+    "/tmp/userdir/.copilot/agents/spec-auditor.md",
+    "/tmp/userdir/.copilot/agents/user-docs-generator.agent.md",
+    "/tmp/userdir/.copilot/agents/user-docs-generator.md",
+    "/tmp/userdir/.copilot/skills/codebase-analyzer/SKILL.md",
+    "/tmp/userdir/.copilot/skills/implementation-plan-executor/SKILL.md",
+    "/tmp/userdir/.copilot/skills/implementation-verifier/SKILL.md",
+    "/tmp/userdir/.copilot/skills/mockup-studio/SKILL.md"
+  ],
+  "b11_git_status": [
+    "?? .maister/tasks/probe-flow/2026-12-23-probe/dashboard-data.js",
+    "?? .maister/tasks/probe-flow/2026-12-23-probe/dashboard.html",
+    "?? .maister/tasks/probe-flow/2026-12-23-probe/dashboard.js",
+    "?? .maister/tasks/probe-flow/2026-12-23-probe/implementation/implementation-plan.md",
+    "?? .maister/tasks/probe-flow/2026-12-23-probe/implementation/spec.html",
+    "?? .maister/tasks/probe-flow/2026-12-23-probe/implementation/spec.md",
+    "?? .maister/tasks/probe-flow/2026-12-23-probe/orchestrator-state.yml",
+    "?? .maister/workflows/probe-flow.md",
+    "?? .maister/workflows/probe-flow.yml"
+  ]
+}

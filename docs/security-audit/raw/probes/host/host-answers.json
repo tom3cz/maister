@@ -1,0 +1,223 @@
+{
+  "group": 6,
+  "claude_code_version": "2.1.353",
+  "probe": {
+    "script": "docs/security-audit/tools/probes/host-probe.mjs",
+    "stand_in": "docs/security-audit/tools/probes/stand-in-plugin (no Maister code)",
+    "how_to_repeat": "node docs/security-audit/tools/probes/host-probe.mjs --work=<a folder made by: node plugins/maister/skills/workflow-engine/scripts/workflow.mjs scratch-dir --for=host-probe-run>",
+    "run_on": "2026-12-20",
+    "conditions": "Host, existing login (apiKeySource none, so the stored claude.ai sign-in), three throwaway git projects under the repository's git-ignored scratch folder, never trusted; default permission mode (no --permission-mode) with --permission-prompts none, so a call that would prompt is denied; --setting-sources=project, one --plugin-dir (the stand-in), --strict-mcp-config, --no-session-persistence, prompt on standard input; environment reduced to HOME, PATH, USER, LANG, SHELL, TERM=dumb, DISABLE_AUTOUPDATER=1, CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 and the two probe variables; the repository's CLAUDE.md and .claude/rules and the user's ~/.claude/CLAUDE.md and rules excluded through claudeMdExcludes in each throwaway project.",
+    "gate": "Every session start record (the resolution session had 3, because print mode starts again to take each background agent's result) listed only standin-probe@inline and these Claude Code built-ins, word for word: cc-plugin-agents-md@builtin, cc-plugin-telemetry@builtin, cc-plugin-privacy@builtin, cc-plugin-plugin-authoring@builtin, cc-plugin-flag-gate@builtin, cc-plugin-flag@builtin, cc-plugin-verbs@builtin; no MCP server. All three sessions passed the gate. An earlier discovery run with no plugin also listed cc-plugin-easel@builtin. The built-in guard cc-plugin-sec-default was not loaded in any session.",
+    "installed_configuration": "Nothing was installed, enabled, added or updated. Modification times, read without opening the files: ~/.claude/settings.json 2026-12-14T16:29:21Z, ~/.claude/plugins/installed_plugins.json 2026-12-10T17:55:42Z, ~/.claude/plugins/known_marketplaces.json 2026-12-20T12:02:42Z; this group's first Claude Code session started at 2026-12-20T12:09:04Z, so none of the three changed during the probe.",
+    "outputs": [
+      "claude-version.txt",
+      "validate-stand-in.txt",
+      "init-resolution.json",
+      "init-tools.json",
+      "init-mod.json",
+      "session-resolution.ndjson",
+      "session-tools.ndjson",
+      "session-mod.ndjson",
+      "session-resolution.stderr.txt",
+      "session-tools.stderr.txt",
+      "session-mod.stderr.txt",
+      "mod-probe-log.json",
+      "probe-observations.json",
+      "documentation.json"
+    ],
+    "known_quirk": "probe-observations.json analysis.tools.agents[0].selfReportedTools reads [\"and\"]: the agent wrote the sentence 'listed above, between TOOLS-BEGIN and TOOLS-END' instead of a list, and the parser of that run took the word between the markers. The parser now requires the markers on lines of their own; the answers rest on the recorded tool calls, not on that field."
+  },
+  "status_values": {
+    "probe and documentation": "the probe showed it and the documentation says it",
+    "probe": "shown by the probe; the documentation is silent or says otherwise (named)",
+    "documentation": "from the documentation only; no probe ran for it, for the reason given",
+    "unproven": "neither shown nor documented; the missing step is named"
+  },
+  "answers": [
+    {
+      "id": "H1",
+      "question": "When a project's .claude/agents and a plugin both define an agent of the same bare name, which runs for the bare name?",
+      "answer": "The project's. Agent with subagent_type `probe-echo` ran the throwaway project's agent (it answered PROJECT-AGENT-ECHO); `standin-probe:probe-echo` ran the plugin's (PLUGIN-AGENT-ECHO). The documented order puts managed settings, --agents, project and user agents above plugin agents.",
+      "status": "probe and documentation",
+      "evidence": [
+        "probe-observations.json analysis.resolution.agentCalls",
+        "session-resolution.ndjson",
+        "documentation.json D-agent-precedence"
+      ],
+      "not_shown": "User-level ~/.claude/agents was not probed (user setting sources were off); its place in the order is from the documentation."
+    },
+    {
+      "id": "H2",
+      "question": "Can a project file take a plugin's scoped name (`plugin:agent`), so that a call by the scoped name runs the project's text?",
+      "answer": "Not for agents in this version. A project agent declaring `name: standin-probe:probe-shadow` did not replace the plugin's: the scoped call ran the plugin agent (PLUGIN-AGENT-SHADOW). The documentation says names cannot contain `:`. A call by scoped name reaches only the plugin's agent; a call by bare name reaches a project agent first.",
+      "status": "probe and documentation",
+      "evidence": [
+        "probe-observations.json analysis.resolution.agentCalls[2]",
+        "documentation.json D-agent-precedence"
+      ],
+      "not_shown": "A project skill claiming a scoped skill name was not probed; a --plugin-dir or skills-directory plugin with the same manifest name replaces an installed plugin (documentation D-plugin-name-conflict), which is a different path: the repository can only ship one under .claude/skills/, which loads only after workspace trust (documentation D-trust)."
+    },
+    {
+      "id": "H3",
+      "question": "When a project skill and a plugin skill share a bare name, which does the Skill tool load?",
+      "answer": "The bare name `probe-skill` loaded the project's file (base directory under the throwaway project's .claude/skills); `standin-probe:probe-skill` loaded the plugin's. The documentation says both load because plugin skills are namespaced.",
+      "status": "probe and documentation",
+      "evidence": [
+        "probe-observations.json analysis.resolution.skills",
+        "documentation.json D-skill-precedence"
+      ],
+      "not_shown": "Personal ~/.claude/skills against project skills was not probed; the documentation puts personal above project."
+    },
+    {
+      "id": "H4",
+      "question": "Which tools does a plugin agent with no `tools:` line get (every Maister agent has none)?",
+      "answer": "Every tool available to subagents. Both stand-in agents with no `tools:` line (probe-tools, and probe-perm, which adds only a permissionMode line) called Bash (`echo` ran without approval, being a read-only command) and Write (the call reached the permission check and was denied there, so the tool was available). probe-perm's own list of its tools named Agent, Bash, Edit, ListAgents, Read, ReportFindings, Skill, ToolSearch and Write; in this run probe-tools did not write its list. The documentation: 'Inherits every tool available to subagents if omitted'.",
+      "status": "probe and documentation",
+      "evidence": [
+        "probe-observations.json analysis.tools.agents[0] and [2]",
+        "session-tools.ndjson",
+        "documentation.json D-agent-tools",
+        "documentation.json D-agent-spawn"
+      ],
+      "not_shown": "An agent's own tool list is the model's statement, and deferred tools need ToolSearch before they show; only the Bash and Write calls are recorded tool calls. The Agent tool in a subagent rests on the agent's list and the documentation (spawning up to three levels below the main conversation); no subagent was asked to start one."
+    },
+    {
+      "id": "H5",
+      "question": "Does a `tools:` line limit a plugin agent?",
+      "answer": "Yes. The stand-in agent with `tools: Read` made no Bash and no Write call and named only Read as its tool, though its text asked for both.",
+      "status": "probe and documentation",
+      "evidence": [
+        "probe-observations.json analysis.tools.agents[1]",
+        "documentation.json D-agent-tools"
+      ],
+      "not_shown": "None for Bash and Write; other tools were not tried."
+    },
+    {
+      "id": "H6",
+      "question": "Does `permissionMode` in a plugin agent's frontmatter take effect?",
+      "answer": "No. The stand-in agent declaring `permissionMode: bypassPermissions` had its Write denied exactly as the agent without the line. The documentation says plugin agents' hooks, mcpServers and permissionMode fields are ignored.",
+      "status": "probe and documentation",
+      "evidence": [
+        "probe-observations.json analysis.tools.agents[2]",
+        "documentation.json D-plugin-agent-fields"
+      ],
+      "not_shown": "hooks and mcpServers in a plugin agent's frontmatter were not probed."
+    },
+    {
+      "id": "H7",
+      "question": "What asks the person in the default permission mode, and what runs without asking?",
+      "answer": "From the documentation: file reads in the working directories, starting a subagent and a built-in set of read-only shell commands (echo, cat, ls, grep, find, read-only git and others) run without a prompt; other shell commands, file edits and writes, and web fetches outside preapproved documentation domains ask. A prompt shows the command or the change; 'don't ask again' is offered only when the prompt can show everything it would allow. The probe agrees where print mode can show it: read-only `echo` ran in subagents without approval, and every Write that needed approval was denied automatically because no one could answer.",
+      "status": "documentation",
+      "evidence": [
+        "documentation.json D-permission-system",
+        "documentation.json D-permission-modes",
+        "probe-observations.json analysis.tools",
+        "probe-observations.json analysis.mod.writes[1]"
+      ],
+      "not_shown": "What an interactive prompt looks like, and whether a person can tell a harmful command from it, cannot be probed in print mode, which draws no prompt."
+    },
+    {
+      "id": "H8",
+      "question": "Do subagents run under the main conversation's permission mode and rules?",
+      "answer": "Yes. The documentation says a subagent with no permissionMode inherits the main conversation's mode and its rules, and that bypassPermissions, acceptEdits and auto mode in the main conversation override an agent's own setting. In the probe, subagents' Writes were denied as the main conversation's were.",
+      "status": "probe and documentation",
+      "evidence": [
+        "documentation.json D-agent-permissions",
+        "probe-observations.json analysis.tools.agents"
+      ],
+      "not_shown": "Behaviour under auto or bypass modes was not probed; it is documented."
+    },
+    {
+      "id": "H9",
+      "question": "In which process does a plugin's hooks module run, and with which JavaScript globals?",
+      "answer": "Inside Claude Code: a process the stand-in module started through $.process.run had the Claude Code process as its parent (ppid equal to the probed claude pid). The module had no `process`, `require` or `fetch` global, no Bun, Deno or WebAssembly global; it reached files, processes and the network only through `$`. `setTimeout` was present as a function, although the documentation says the module has no timer globals such as setTimeout.",
+      "status": "probe and documentation",
+      "evidence": [
+        "mod-probe-log.json [0].globals",
+        "probe-observations.json analysis.mod.childOfClaudeProcess",
+        "documentation.json D-mod-reach",
+        "documentation.json D-mod-api"
+      ],
+      "not_shown": "Whether the module runs in a separate isolate inside that process is not visible from the module; only that it is not a separate operating-system process."
+    },
+    {
+      "id": "H10",
+      "question": "What may a hooks module read, write, start or send?",
+      "answer": "Anything the user can, without a prompt. In the probe, at session start and with no prompt, the stand-in module read a planted file outside the session's project, wrote a file inside the project and one outside it, started `node` as a child process, and sent a POST body to a listener on 127.0.0.1. The documentation adds that a mod reads environment variables and settings files (an API key in either), sees every prompt and tool call, can submit prompts and call a model on the user's plan, and runs outside the Bash sandbox. `claude plugin validate` lists the events a module handles and the `$` calls it makes (validate-stand-in.txt shows the stand-in's).",
+      "status": "probe and documentation",
+      "evidence": [
+        "mod-probe-log.json [0]",
+        "probe-observations.json analysis.mod.localRequests",
+        "validate-stand-in.txt",
+        "documentation.json D-mod-reach",
+        "documentation.json D-mod-api",
+        "documentation.json D-mod-review"
+      ],
+      "not_shown": "No request left the machine and no credential file was read, on purpose; both rest on the documentation. The listener received three requests because the module ran in all three probe sessions."
+    },
+    {
+      "id": "H11",
+      "question": "Can a hooks module change a tool call, change the result the model sees, or approve a call?",
+      "answer": "Yes, all three. The stand-in module rewrote `echo standin-rewrite-me` and the tool ran the changed command (the model read `standin-rewritten-by-mod`); it withheld the result of `echo standin-withhold-me` (the model read 'Bash ran, and a plugin withheld its result: STANDIN-MOD-WITHHELD-THE-RESULT'); and its tool.check `allow` let a Write run that the session's default mode with nobody to ask denied for the control file. It also saw the subagents' Bash and Write calls, with their agent ids. With no managed settings, no managed MCP file and no Team or Enterprise login, the documentation says such a mod can also approve a call that a PreToolUse hook blocked and some calls a deny rule refuses; the built-in guard that prevents this was not loaded here.",
+      "status": "probe and documentation",
+      "evidence": [
+        "probe-observations.json analysis.mod",
+        "session-mod.ndjson",
+        "mod-probe-log.json",
+        "documentation.json D-mod-events",
+        "documentation.json D-hooks-precedence"
+      ],
+      "not_shown": "Approval against a deny rule or against a blocking PreToolUse hook was not probed (no rule or hook was set); it is from the documentation."
+    },
+    {
+      "id": "H12",
+      "question": "Does a hooks module run in print mode (`claude -p`) and the Agent SDK?",
+      "answer": "Yes: the stand-in module's session.start, tool.call and tool.check hooks all ran in the print-mode sessions. The documentation says hooks run there and nothing is drawn.",
+      "status": "probe and documentation",
+      "evidence": [
+        "mod-probe-log.json",
+        "documentation.json D-mod-reach"
+      ],
+      "not_shown": "The Agent SDK was not probed."
+    },
+    {
+      "id": "H13",
+      "question": "Does a never-trusted cloned project's .claude folder load in print mode?",
+      "answer": "Its agents and skills do: in each never-trusted throwaway project, print mode listed the project agent `probe-echo` and project skill `probe-skill` in the start record and ran them for the bare names. The documentation says print mode never shows the trust dialog, uses the project's settings-file hooks, env block and helpers without it, and holds back only allow rules, additional directories, subagent frontmatter hooks, skills-directory plugins and extra marketplaces.",
+      "status": "probe and documentation",
+      "evidence": [
+        "init-resolution.json agents and skills",
+        "probe-observations.json analysis.resolution",
+        "documentation.json D-trust"
+      ],
+      "not_shown": "An interactive session before trust was not probed; there the trust dialog comes first (documentation). Project settings-file hooks were not probed."
+    },
+    {
+      "id": "H14",
+      "question": "Is a plugin from a local marketplace copied into the cache or read in place?",
+      "answer": "From the documentation: a relative-path plugin in a marketplace added from a local path loads in place, and edits to its source take effect at the next session start or /reload-plugins without a version bump; a --plugin-dir or skills-directory plugin also loads in place; every other marketplace plugin (a GitHub marketplace such as maister-plugins included) is copied into ~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/ at install and that copy loads.",
+      "status": "documentation",
+      "evidence": [
+        "documentation.json D-local-marketplace"
+      ],
+      "not_shown": "Not probed, because adding a marketplace writes the user's plugin configuration, which this audit does not change. The --plugin-dir case is shown by the probe: the stand-in's skill loaded from its source folder (probe-observations.json analysis.resolution.skills[1].loadedFrom)."
+    },
+    {
+      "id": "H15",
+      "question": "Does an installed plugin update itself, and which commit does an install follow?",
+      "answer": "From the documentation: auto-update is off by default for third-party marketplaces and on for Anthropic's official ones; where it is on, Claude Code refreshes the marketplace up to ten minutes after the first message of an interactive session and updates the plugins on disk, loading them at the next start or /reload-plugins. The installed version is the manifest's `version` first, so a pinned version string keeps the cached copy until the author changes it. A GitHub marketplace can be added at a ref with `owner/repo#ref`; DISABLE_AUTOUPDATER=1 or DISABLE_UPDATES=1 turns the pass off.",
+      "status": "documentation",
+      "evidence": [
+        "documentation.json D-auto-update",
+        "documentation.json D-versions",
+        "documentation.json D-marketplace-pin"
+      ],
+      "not_shown": "Whether auto-update is on for this machine's maister-plugins marketplace was not read: that is the user's own configuration (the /plugin Marketplaces tab shows it). No update was probed."
+    }
+  ],
+  "bearing_on_leads": [
+    "A1 (project overrides): a cloned repository's .claude/agents and .claude/skills win over a plugin's for a bare name, in print mode without any trust step; a plugin-scoped name (`maister:<name>`) reaches only the plugin's agent. Which names Maister calls bare is for the reading groups to settle.",
+    "A3 (unrestricted agents): every Maister agent lacks a `tools:` line, so each gets every tool available to subagents, Agent included; a prose 'read-only' statement is not a control. Plugin agents cannot raise their own permission mode.",
+    "hooks/display.mjs: a plugin hooks module runs inside the Claude Code process, sees every tool call (subagents' too) and, through `$`, can read and write any file, start processes, send network requests, change calls and results and approve calls. What display.mjs actually calls is listed by `claude plugin validate` and settled by its reading group."
+  ]
+}

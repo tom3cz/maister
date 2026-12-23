@@ -1,0 +1,3 @@
+$ claude plugin uninstall maister@maister-plugins
+✘ Failed to uninstall plugin "maister@maister-plugins": Plugin "maister@maister-plugins" not found in installed plugins
+exit 1

@@ -1,0 +1,242 @@
+{
+  "read_on": "2026-12-20",
+  "claude_code_version": "2.1.353",
+  "note": "Short quotes from the official Claude Code documentation at code.claude.com, read on the date above for the host questions of task group 6. Quotes are word for word; '…' marks a cut. The pages can change; the probe outputs beside this file record what version 2.1.353 did.",
+  "entries": [
+    {
+      "id": "D-agent-tools",
+      "question": "Tool inheritance by agents",
+      "url": "https://code.claude.com/docs/en/sub-agents.md",
+      "section": "Frontmatter reference",
+      "quotes": [
+        "`tools` | No | Tools the subagent can use, as a comma-separated string such as `Read, Grep, Bash` or a YAML list. Inherits every tool available to subagents if omitted."
+      ]
+    },
+    {
+      "id": "D-agent-spawn",
+      "question": "Tool inheritance by agents (the Agent tool itself)",
+      "url": "https://code.claude.com/docs/en/sub-agents.md",
+      "section": "Let subagents spawn their own subagents; Restrict which subagents can be spawned",
+      "quotes": [
+        "By default, a subagent can spawn subagents of its own, up to three layers below the main conversation.",
+        "If you omit `Agent` from the `tools` list entirely, the agent can't spawn any subagents with the Agent tool."
+      ]
+    },
+    {
+      "id": "D-agent-precedence",
+      "question": "Name resolution between project and plugin agents",
+      "url": "https://code.claude.com/docs/en/sub-agents.md",
+      "section": "Choose the subagent scope",
+      "quotes": [
+        "When multiple subagents share the same name, Claude Code uses the one from the higher-priority location.",
+        "Managed settings | Organization-wide | 1 (highest) … `--agents` CLI flag | Current session | 2 … `.claude/agents/` | Current project | 3 … `~/.claude/agents/` | All your projects | 4 … Plugin's `agents/` directory | Where plugin is enabled | 5 (lowest)",
+        "Plugin subagents … appear in the @-mention typeahead under their scoped name.",
+        "Names can't contain `:`, which is reserved for plugin-scoped identifiers such as `my-plugin:reviewer`"
+      ]
+    },
+    {
+      "id": "D-plugin-agent-fields",
+      "question": "Which frontmatter fields a plugin agent cannot use",
+      "url": "https://code.claude.com/docs/en/sub-agents.md",
+      "section": "Choose the subagent scope",
+      "quotes": [
+        "For security reasons, plugin subagents don't support the `hooks`, `mcpServers`, or `permissionMode` frontmatter fields. These fields are ignored when loading agents from a plugin."
+      ]
+    },
+    {
+      "id": "D-agent-permissions",
+      "question": "Permission mode and rules inside agents",
+      "url": "https://code.claude.com/docs/en/sub-agents.md",
+      "section": "Permission modes; Built-in subagents",
+      "quotes": [
+        "If you leave it unset, the subagent inherits the main conversation's permission mode.",
+        "When the main conversation is in `bypassPermissions`, `acceptEdits`, or auto mode, your subagent runs in that same mode and Claude Code ignores the `permissionMode` you set.",
+        "Each inherits the parent conversation's permission rules; most run with a restricted tool set."
+      ]
+    },
+    {
+      "id": "D-skill-precedence",
+      "question": "Name resolution between project and plugin skills",
+      "url": "https://code.claude.com/docs/en/skills.md",
+      "section": "Resolve skills that share a name",
+      "quotes": [
+        "Two of enterprise, personal, and project | Enterprise over personal, and personal over project.",
+        "A plugin skill and a skill at any of the locations above | Both load, because plugin skills are namespaced as `/plugin-name:skill-name`"
+      ]
+    },
+    {
+      "id": "D-skill-allowed-tools",
+      "question": "What `allowed-tools` on a skill does",
+      "url": "https://code.claude.com/docs/en/skills.md",
+      "section": "Pre-approve tools for a skill",
+      "quotes": [
+        "When you or Claude invoke a skill, its `allowed-tools` field lets Claude use the listed tools without prompting you for approval.",
+        "Unlisted tools: Claude can still call tools that aren't listed, under your permission settings."
+      ]
+    },
+    {
+      "id": "D-skill-nested",
+      "question": "Project skills from nested folders and added directories",
+      "url": "https://code.claude.com/docs/en/skills.md",
+      "section": "Load skills in monorepos and subdirectories; Load skills from a directory outside the project",
+      "quotes": [
+        "Skills in a `.claude/skills/` directory below where you started don't load at startup. They load the first time Claude reads or edits a file in that subdirectory and stay available for the rest of the session.",
+        "When you add a directory with `--add-dir` or `/add-dir`, Claude Code loads the skills in that directory's `.claude/skills/`, along with its `.claude/commands/` and `.claude/agents/`."
+      ]
+    },
+    {
+      "id": "D-permission-system",
+      "question": "Permission prompts in the default mode",
+      "url": "https://code.claude.com/docs/en/permissions.md",
+      "section": "Permission system; Read-only commands",
+      "quotes": [
+        "Bash commands | Shell execution | Yes, except a built-in set of read-only commands",
+        "File modification | Edit/write files | Yes, except files such as Claude Code's own plan and auto memory files | Until session end",
+        "Web fetch | WebFetch | Yes, except a built-in set of preapproved documentation domains",
+        "A built-in set of read-only Bash commands can run without a prompt on paths in your working directories. The set includes `ls`, `cat`, `echo`, `pwd`, `head`, `tail`, `grep`, `find`, `wc`, `which`, `diff`, `stat`, `du`, `cd`, and read-only forms of `git`.",
+        "Sometimes a permission prompt offers only a one-time approval … Claude Code offers those options only when the prompt can show you everything they would allow"
+      ]
+    },
+    {
+      "id": "D-permission-modes",
+      "question": "Permission modes, and prompts in print mode",
+      "url": "https://code.claude.com/docs/en/permission-modes.md",
+      "section": "Available modes; Tool calls denied in claude -p and Agent SDK runs",
+      "quotes": [
+        "`default` | File reads inside your working directories and actions such as starting a subagent | Sensitive work, unfamiliar code",
+        "`bypassPermissions` | Everything, with a few exceptions | Isolated containers and VMs only",
+        "In Manual mode, Claude Code stops and asks you before most actions that edit files, run shell commands, or reach the network.",
+        "In Claude Code v2.1.302 or later, `claude -p` and Agent SDK runs with no permission mode set start in Manual mode. … Calls needing approval are denied unless you approve them with an allow rule, hook, `canUseTool` callback, or `--permission-prompt-tool`."
+      ]
+    },
+    {
+      "id": "D-trust",
+      "question": "What a cloned repository supplies before it is trusted",
+      "url": "https://code.claude.com/docs/en/permissions.md",
+      "section": "Project allow rules and workspace trust; What runs before you trust a folder",
+      "quotes": [
+        "`permissions.allow` rules and `permissions.additionalDirectories` entries in a project's `.claude/settings.json` grant capability, so Claude Code applies them only after you accept the workspace trust dialog for that folder.",
+        "Claude Code shows the trust dialog in interactive terminal sessions, but not in `claude -p` or SDK sessions.",
+        "Hooks in settings files, the `env` block and helper commands such as `apiKeyHelper`, and a project skill's hooks and `allowed-tools` | Used | Used",
+        "Frontmatter hooks in a project subagent, a project `@skills-dir` plugin, and `extraKnownMarketplaces` entries from the repository or an `--add-dir` directory | Not used, and no dialog is offered | Not used"
+      ]
+    },
+    {
+      "id": "D-hooks-precedence",
+      "question": "What a hooks module may approve against rules and hooks",
+      "url": "https://code.claude.com/docs/en/permissions.md",
+      "section": "Precedence among rules, hooks, and mods",
+      "quotes": [
+        "Your setup might lack managed settings, a `managed-mcp.json` file, and a Team or Enterprise `/login` as the session's credential. In that setup, the mod can approve a call that a `PreToolUse` hook blocked, and some calls that a deny rule refuses.",
+        "In that setup, a call the mod approves can skip the prompt from an ask rule, a `PreToolUse` hook, or `permissions.blockReadsOutsideWorkingDirectories`.",
+        "Don't rely on a permission rule to stop a tool call a mod makes itself."
+      ]
+    },
+    {
+      "id": "D-mod-reach",
+      "question": "Hooks module: what it may read, write, start or send, and in which process",
+      "url": "https://code.claude.com/docs/en/plugins/mods/overview.md",
+      "section": "What a mod can reach; Compare mods, settings hooks, skills, and MCP servers; Where mods run",
+      "quotes": [
+        "A mod is code that runs with your permissions. It can read and write your files, start processes, and make network requests.",
+        "Act on your machine as you: read and write files anywhere your user account can, start programs, and make network requests",
+        "Read your secrets: environment variables and settings files, including an API key you keep in either",
+        "Change your session: rewrite a prompt or a tool call, submit a prompt as if you had typed it, or send a message to another of your sessions",
+        "Act without asking you: approve a tool call before you're asked",
+        "Mods aren't sandboxed. If you turn on sandboxing, the sandbox isolates the Bash commands Claude runs, and a process that a mod starts runs outside it.",
+        "Functions in a plugin that Claude Code calls in its own process",
+        "`claude -p` and the Agent SDK | Yes | No"
+      ]
+    },
+    {
+      "id": "D-mod-api",
+      "question": "Hooks module: how it reaches files, processes and the network",
+      "url": "https://code.claude.com/docs/en/plugins/mods/api.md",
+      "section": "Reach files, processes, and the network",
+      "quotes": [
+        "A mod reaches the file system, processes, and the network through the mods API, with the same permissions as the user running Claude Code. The hooks module itself has no Node.js APIs, no timer globals such as `setTimeout`, and no network or file access of its own.",
+        "`$.process` | `run(['git', 'status'])` starts a command and resolves when it exits.",
+        "`$.http` | `fetch(url, init)` over `http` or `https`.",
+        "`$.env` | `get` and `set` environment variables.",
+        "`$.settings` | `read()` resolves to all settings, merged into one object."
+      ]
+    },
+    {
+      "id": "D-mod-events",
+      "question": "Hooks module: whether it can change a tool call or its result",
+      "url": "https://code.claude.com/docs/en/plugins/mods/events.md",
+      "section": "Guard or change a tool call; Approve or refuse a tool call before the user is asked",
+      "quotes": [
+        "`tool.call` fires when Claude Code is about to run a tool, including calls a subagent makes and calls to MCP tools.",
+        "Change the call: pass changed arguments to `next`.",
+        "Answer the call yourself: return an object with a `result` field, without calling `next` … No permission prompt appears and the tool doesn't run",
+        "Withhold the result from Claude: return `{ deny: reason }` after `await next(e)`.",
+        "When `tool.check` fires: after the `PreToolUse` hooks run, and before the permission prompt, auto mode's classifier, or a `PermissionRequest` hook",
+        "`PreToolUse` hooks from every other settings file and from plugins' `hooks/hooks.json`: run after the last mod calls `next`, as part of Claude Code's own behavior. A mod that answers `tool.call` without calling `next` keeps them from running"
+      ]
+    },
+    {
+      "id": "D-mod-review",
+      "question": "Hooks module: listing what it does before loading it",
+      "url": "https://code.claude.com/docs/en/plugins/mods/overview.md",
+      "section": "List what a mod does before you install one; How a mod works",
+      "quotes": [
+        "The `hooks:` and `calls:` lines in the output list the events the mod handles and what it asks Claude Code to do.",
+        "To do anything outside its own code, such as draw, add a command, call a model, read a file, start a process, or make a network request, a hook calls the mods API. A hook has no other way to do those things, which is why Claude Code can list what a mod does before you install it."
+      ]
+    },
+    {
+      "id": "D-local-marketplace",
+      "question": "Whether a local marketplace is copied or read in place",
+      "url": "https://code.claude.com/docs/en/plugins/loading.md",
+      "section": "In-place and copied plugins; Find plugins on disk",
+      "quotes": [
+        "`--plugin-dir` and skills-directory plugins: on your machine, the directory loads in place.",
+        "Relative-path plugins in a marketplace you added from a local path: the plugin loads in place from its path inside the marketplace folder. Your edits to the source directory take effect at the next session start or `/reload-plugins`, without a version bump.",
+        "Every other marketplace plugin: Claude Code copies the plugin into `cache/<marketplace>/<plugin>/<version>/` at install and loads that copy.",
+        "A marketplace added from a local `file` or `directory` source has no copy here, and its `installLocation` in `known_marketplaces.json` is the path you gave"
+      ]
+    },
+    {
+      "id": "D-versions",
+      "question": "Which commit an install follows",
+      "url": "https://code.claude.com/docs/en/plugins/loading.md",
+      "section": "How Claude Code computes the version",
+      "quotes": [
+        "The `version` field in the plugin's manifest comes first",
+        "Because the manifest comes first, a manifest that pins `\"version\": \"1.0.0\"` keeps every user on the cached copy until its author changes the string, however many commits they push."
+      ]
+    },
+    {
+      "id": "D-auto-update",
+      "question": "Automatic updates",
+      "url": "https://code.claude.com/docs/en/plugins/loading.md",
+      "section": "When auto-update runs; Which marketplaces and plugins auto-update",
+      "quotes": [
+        "In an interactive session, after you send your first message, Claude Code waits a random delay of up to ten minutes. It then refreshes every marketplace with auto-update on and updates the plugins installed from them on disk.",
+        "The default: on for Anthropic's official marketplaces such as `claude-plugins-official`, off for `knowledge-work-plugins` and `first-party-plugins`, on for marketplaces added from claude.ai, and off for most other marketplaces",
+        "If you set `DISABLE_UPDATES=1`, `DISABLE_AUTOUPDATER=1`, or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, the whole pass is off and the auto-update toggle is hidden, unless you also set `FORCE_AUTOUPDATE_PLUGINS=1`."
+      ]
+    },
+    {
+      "id": "D-marketplace-pin",
+      "question": "Pinning a marketplace to a ref",
+      "url": "https://code.claude.com/docs/en/plugins/install.md",
+      "section": "Add a marketplace",
+      "quotes": [
+        "GitHub repository | `owner/repo`. Add `#ref` to pin a branch or tag.",
+        "If you run `claude plugin marketplace update` in your shell with no name, it refreshes every marketplace's listing but leaves your installed plugins at their current versions."
+      ]
+    },
+    {
+      "id": "D-plugin-name-conflict",
+      "question": "A --plugin-dir copy against an installed plugin of the same name",
+      "url": "https://code.claude.com/docs/en/plugins/loading.md",
+      "section": "Name conflicts",
+      "quotes": [
+        "An enabled `--plugin-dir`, `--plugin-url`, or `CLAUDE_CODE_PLUGIN_DIRS` plugin. It replaces a same-named installed marketplace plugin or skills-directory plugin",
+        "To share a plugin through a repository, list it under `enabledPlugins` in `.claude/settings.json` or place it under `.claude/skills/`."
+      ]
+    }
+  ]
+}

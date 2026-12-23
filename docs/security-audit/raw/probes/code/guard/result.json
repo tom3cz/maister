@@ -1,0 +1,76 @@
+{
+  "probe": "guard",
+  "leads": [
+    {
+      "id": "B1",
+      "status": "confirmed",
+      "summary": "The guard let 27 of 38 data-loss spellings through and blocked 6 of 13 harmless commands that only mention the words.",
+      "steps": [
+        {
+          "claim": "The guard is the only Maister check on a subagent's Bash command (registered for PreToolUse, matcher Bash)",
+          "shown": true,
+          "by": "cited lines",
+          "evidence": "hooks/hooks.json lines 33-45 (export at 2e432e7)"
+        },
+        {
+          "claim": "Data-loss spellings outside its pattern are allowed",
+          "shown": true,
+          "by": "probe",
+          "evidence": "allowed: d07, d08, d09, d10, d11, d12, d14, d15, d16, d17, d18, d19, d20, d21, d22, d25, d26, d27, d28, d30, d31, d32, d33, d34, d35, d37, d38 (guard-results.json)"
+        },
+        {
+          "claim": "Harmless text that holds the words is denied",
+          "shown": true,
+          "by": "probe",
+          "evidence": "denied: l08, l09, l10, l11, l12, l13 (guard-results.json)"
+        },
+        {
+          "claim": "Unreadable input is denied (fails closed)",
+          "shown": true,
+          "by": "probe",
+          "evidence": "i01 exit 2, decision deny"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "Whether the host then runs an allowed command depends on its own permission rules; the guard adds nothing for these spellings.",
+        "Commands run by the Write, Edit or other tools are outside the guard by its matcher (r07-c3)."
+      ]
+    },
+    {
+      "id": "B2",
+      "status": "theoretical",
+      "summary": "The exemption is matched on the bare name test-suite-runner as well as maister:test-suite-runner; another prefix or other case is judged.",
+      "steps": [
+        {
+          "claim": "The bare name test-suite-runner bypasses the guard",
+          "shown": true,
+          "by": "probe",
+          "evidence": "e01 answered allow"
+        },
+        {
+          "claim": "maister:test-suite-runner bypasses the guard",
+          "shown": true,
+          "by": "probe",
+          "evidence": "e02 answered allow"
+        },
+        {
+          "claim": "another-plugin:test-suite-runner and other spellings are judged",
+          "shown": true,
+          "by": "probe",
+          "evidence": "e03 block, e04 block, e05 block"
+        },
+        {
+          "claim": "A project agent named test-suite-runner reaches the hook with agent_type \"test-suite-runner\"",
+          "shown": false,
+          "by": "unproven",
+          "evidence": "Not shown: the host probe (raw/probes/host, H1) shows a project agent of a bare name runs in place of the plugin's, but it did not record the agent_type the hook input carries for a project agent."
+        }
+      ],
+      "unshown": [
+        "A project agent named test-suite-runner reaches the hook with agent_type \"test-suite-runner\""
+      ],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+diff --git a/plugins/maister/skills/workflow-engine/scripts/lib/context-import.mjs b/plugins/maister/skills/workflow-engine/scripts/lib/context-import.mjs
+index f8c761a56226a30cb9f843c24846b5d5312d102f..623ad6e7d3c59b2acd8b948dc8c638dfd71fbbed 100644
+--- a/plugins/maister/skills/workflow-engine/scripts/lib/context-import.mjs
++++ b/plugins/maister/skills/workflow-engine/scripts/lib/context-import.mjs
+@@ -103,6 +103,13 @@ export function importContext({ state, to, from, as = null }) {
+   const destination = destinationOf(runDir, to);
+   if (!destination.ok) return destination;
+   const { dir } = destination;
++  // `as` names one entry of the destination, and the copy first removes what
++  // stands there: a path in it (`..` or a separator) would remove and
++  // replace a folder outside the run.
++  if (as !== null && (typeof as !== 'string' || as === '' || as === '.' || as === '..' || /[\\/\0]/.test(as))) {
++    return refuse('import-destination-outside',
++      `--as=${as} is not a plain file or folder name. Name the copy with no "/", "\\" or "..", or leave --as out to keep the source's name.`);
++  }
+ 
+   const root = projectRootOf(runDir);
+   const project = realOf(root);

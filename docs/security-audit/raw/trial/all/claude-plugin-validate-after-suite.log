@@ -1,0 +1,54 @@
+$ claude plugin validate plugins/maister
+Validating plugin manifest: /project/plugins/maister
+
+✘ Found 1 error:
+
+  ❯ file: Not validated: couldn't start the check
+
+✘ Validation failed
+
+--- stderr ---
+
+[exit 1]
+
+$ claude plugin validate --json plugins/maister
+{
+  "success": false,
+  "strict": false,
+  "target": "/project/plugins/maister",
+  "manifest": {
+    "file": "/project/plugins/maister",
+    "type": "plugin",
+    "errors": [
+      {
+        "path": "file",
+        "message": "Not validated: couldn't start the check",
+        "code": null
+      }
+    ],
+    "warnings": [],
+    "notes": [],
+    "gatingHooks": [],
+    "wasm": [],
+    "modules": null
+  },
+  "contents": [],
+  "provides": null,
+  "hosts": null,
+  "runs": null,
+  "advice": [],
+  "directory": {
+    "profile": null,
+    "findings": [],
+    "undecided": [],
+    "incomplete": true,
+    "failure": null,
+    "notes": [
+      "The plugin directory checks did not run because of a problem inside this command, not in your plugin."
+    ]
+  }
+}
+
+--- stderr ---
+
+[exit 1]

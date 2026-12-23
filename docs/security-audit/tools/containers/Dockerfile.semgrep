@@ -1,0 +1,8 @@
+ARG PY_BASE
+FROM ${PY_BASE}
+RUN --mount=from=vendor,target=/vendor --mount=type=bind,source=locks,target=/locks \
+    pip install --no-index --find-links /vendor/wheels/semgrep --require-hashes --no-cache-dir -r /locks/semgrep.lock \
+    && pip check
+# Rules at the pinned commit; nothing is fetched at run time.
+COPY --from=vendor /semgrep-rules /rules
+ENV PYTHONDONTWRITEBYTECODE=1 SEMGREP_SEND_METRICS=off SEMGREP_ENABLE_VERSION_CHECK=0 SEMGREP_FORCE_COLOR=0

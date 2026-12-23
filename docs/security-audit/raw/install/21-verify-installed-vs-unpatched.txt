@@ -1,0 +1,22 @@
+$ node <repo>/docs/security-audit/tools/verify-install.mjs <scratch>/home/.claude/plugins/cache/maister-plugins/maister/3.1.0 <scratch>/original/plugins/maister
+Files compared: 250; equal: false
+  differs: README.md
+  differs: agents/bottleneck-analyzer.md
+  differs: agents/information-gatherer.md
+  differs: agents/project-analyzer.md
+  differs: hooks/block-destructive-commands.mjs
+  differs: hooks/display.mjs
+  differs: skills/docs-manager/SKILL.md
+  differs: skills/mockup-studio/assets/shell.html
+  differs: skills/mockup-studio/scripts/lib/grounding.mjs
+  differs: skills/mockup-studio/scripts/lib/versions.mjs
+  differs: skills/orchestrator-framework/SKILL.md
+  differs: skills/standards-discover/scripts/external-sources.mjs
+  differs: skills/workflow-engine/scripts/lib/context-import.mjs
+  differs: skills/workflow-engine/scripts/lib/git-tree.mjs
+  differs: skills/workflow-engine/scripts/lib/project-profile.mjs
+  differs: skills/workflow-engine/scripts/lib/state.mjs
+  differs: skills/workflow-engine/scripts/lib/update-branch-result.mjs
+  differs: skills/workflow-engine/workflows/performance.md
+  only in installed copy: lib/program.mjs
+exit 1

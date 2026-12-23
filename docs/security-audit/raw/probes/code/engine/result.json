@@ -1,0 +1,106 @@
+{
+  "probe": "engine",
+  "leads": [
+    {
+      "id": "A2.definition",
+      "status": "confirmed",
+      "summary": "A project file `.maister/workflows/development.yml` takes the place of the built-in development workflow, and its prose becomes the step instructions the engine prints.",
+      "steps": [
+        {
+          "claim": "`locate --name=development` returns the project's file, not the built-in",
+          "shown": true,
+          "by": "probe",
+          "evidence": "locate → {\"ok\":true,\"errors\":[],\"name\":\"development\",\"from\":\"eject\",\"definition\":\".maister/workflows/development.yml\",\"overlays\":[],\"ignored\":null,\"companion\":\".maister/workflows/development.md\",\"title\":\"development — node prose\",\"summary\":null,\"inputs\":{},\"dispatches\":[],\"html_companions\":{\"spec\":[\"spec\"]},\"gate_kinds\":{},\"changes_code\":false}"
+        },
+        {
+          "claim": "The run freezes from the project's definition",
+          "shown": true,
+          "by": "probe",
+          "evidence": "write-state exit 0"
+        },
+        {
+          "claim": "The step brief prints the project's prose as the step's instructions",
+          "shown": true,
+          "by": "probe",
+          "evidence": "node-brief --node=spec output holds the planted line"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "The same lookup order holds for a step's skill and agent targets: the engine's validate statted, before the plugin's own, 30 paths under the project's .claude (e.g. readFileSync .claude/settings.json; readFileSync .claude/settings.local.json; statSync .claude/agents/e2e-test-verifier.agent.md) and the home folder's .claude (graph.mjs lines 1257-1260).",
+        "This is the documented eject: a project may define its own workflow of a built-in's name. The risk is a cloned repository doing it without the person seeing it; whether the session shows the source is outside this probe (see r16-c4)."
+      ]
+    },
+    {
+      "id": "A2.auto_continue",
+      "status": "confirmed",
+      "summary": "A project `.maister/config.yml` makes the built-in development workflow continue its plain approval gates without asking; gates whose continue grants push or a pull request are dropped with a warning.",
+      "steps": [
+        {
+          "claim": "A config listing every built-in gate is accepted for the gates with one plain continue",
+          "shown": true,
+          "by": "probe",
+          "evidence": "kept: gap-approval, tdd-red-approval, mockup-approval, specification-approval, planning-approval, implementation-approval, e2e-approval, docs-approval of 10 gates; state excerpt []"
+        },
+        {
+          "claim": "Gates that grant push or pull-request creation are not continued",
+          "shown": true,
+          "by": "probe",
+          "evidence": "warning: workflows-config:.maister/config.yml:workflows.development.auto_continue.5 — planning-approval-publish's continue grants push, pr-create; the project's config never grants a permission, so the gate is asked as usual"
+        },
+        {
+          "claim": "At a listed gate the brief records the continue by config and asks nothing",
+          "shown": true,
+          "by": "probe",
+          "evidence": "decided line true, question printed false, gate status completed, decisions [{\"option\":\"continue-to-build\",\"by\":\"config\",\"decision\":\"Continue to build\"}]"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "Behaviour by design (workflow-config.mjs lines 23-26); the engine's own suite covers it (tests/engine/auto-continue.test.mjs). Whether the person sees that the config came with the clone is not shown here."
+      ]
+    },
+    {
+      "id": "B11",
+      "status": "confirmed",
+      "summary": "A run's files record the task text, the answering person's git user name and absolute paths; they are not ignored by git; the engine reads files under the home folder's .claude and .copilot.",
+      "steps": [
+        {
+          "claim": "The run's files hold the task text",
+          "shown": true,
+          "by": "probe",
+          "evidence": "files: dashboard-data.js, display/banner.json, display/status.json, implementation/spec.html, orchestrator-state.yml"
+        },
+        {
+          "claim": "A terminal answer is stamped with the git user name",
+          "shown": true,
+          "by": "probe",
+          "evidence": "files: orchestrator-state.yml"
+        },
+        {
+          "claim": "The run's files hold the project's absolute path",
+          "shown": true,
+          "by": "probe",
+          "evidence": "files: display/banner.json, display/status.json, orchestrator-state.yml"
+        },
+        {
+          "claim": "Nothing ignores the run's files: a commit of the project takes them",
+          "shown": true,
+          "by": "probe",
+          "evidence": "git status lists 7 run files untracked, e.g. ?? .maister/tasks/probe-flow/2026-12-23-probe/dashboard-data.js; ?? .maister/tasks/probe-flow/2026-12-23-probe/dashboard.html; ?? .maister/tasks/probe-flow/2026-12-23-probe/dashboard.js; ?? .maister/tasks/probe-flow/2026-12-23-probe/implementation/implementation-plan.md"
+        },
+        {
+          "claim": "The engine reads files under ~/.claude and ~/.copilot",
+          "shown": true,
+          "by": "probe",
+          "evidence": "paths: /tmp/userdir/.claude/agents/e2e-test-verifier.agent.md, /tmp/userdir/.claude/agents/e2e-test-verifier.md, /tmp/userdir/.claude/agents/gap-analyzer.agent.md, /tmp/userdir/.claude/agents/gap-analyzer.md, /tmp/userdir/.claude/agents/implementation-planner.agent.md, /tmp/userdir/.claude/agents/implementation-planner.md, /tmp/userdir/.claude/agents/spec-auditor.agent.md, /tmp/userdir/.claude/agents/spec-auditor.md, /tmp/userdir/.claude/agents/user-docs-generator.agent.md, /tmp/userdir/.claude/agents/user-docs-generator.md, /tmp/userdir/.claude/settings.json, /tmp/userdir/.claude/skills/codebase-analyzer/SKILL.md"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "The dashboard projection leaves the answering person out for a terminal run (dashboard.mjs namesPeople, lines 524-537); state keeps answered_by.",
+        "Reads under the home folder are reads only; no probe step saw one sent anywhere (the containers have no network)."
+      ]
+    }
+  ]
+}

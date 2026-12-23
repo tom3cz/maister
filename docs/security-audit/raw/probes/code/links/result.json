@@ -1,0 +1,157 @@
+{
+  "probe": "links",
+  "leads": [
+    {
+      "id": "B6.linked-folders",
+      "status": "confirmed",
+      "summary": "Writes under the project follow a linked folder: the candidate store and the standards edits write into the folder a committed link names, outside the project.",
+      "steps": [
+        {
+          "claim": "`candidates.mjs file` writes the store's files into the folder `.maister/standard-candidates` links to",
+          "shown": true,
+          "by": "probe",
+          "evidence": "outside store after: [\".gitattributes\",\"2026-12-20-probe-rule-c1-ac8723.json\"]; exit 0"
+        },
+        {
+          "claim": "`standards.mjs edits` writes a standards file through a linked `.maister/docs`",
+          "shown": true,
+          "by": "probe",
+          "evidence": "exit 0; outside file now ends \"# Errors\\n\\n### Retries\\n\\nRetry three times.\\n\\n### Probe\\n\\nWritten through the link.\\n\""
+        },
+        {
+          "claim": "Git stores a symbolic link, so a cloned repository can carry the link",
+          "shown": true,
+          "by": "documentation",
+          "evidence": "git documentation: a symbolic link is stored as a blob of mode 120000 holding its target (git-fast-import(1), mode 120000)"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "standards-shapes.mjs pathFromRoot (lines 52-56) and grounding.mjs inside (lines 71-75) are lexical checks; neither resolves links."
+      ]
+    },
+    {
+      "id": "B6.pid-temp",
+      "status": "theoretical",
+      "summary": "A link at a pid-named temporary file is written through: the candidate store and the outcome hook overwrite the file the link names, then rename the link into place.",
+      "steps": [
+        {
+          "claim": "The candidate store writes its run file through a link at `<file>.<pid>.tmp`",
+          "shown": true,
+          "by": "probe",
+          "evidence": "victim changed true; run file now a link true; pids planted [29,68]; victim now \"{\\n  \\\"version\\\": 3,\\n  \\\"candidates\\\": [\\n    {\\n      \\\"id\\\": \\\"c1\\\",\\n      \\\"label\\\": \\\"Probe rule c1\\\",\\n      \\\"line\\\": \\\"- Probe rule \""
+        },
+        {
+          "claim": "The outcome hook writes its note through a link at `.ask.result.json.<pid>.tmp`",
+          "shown": true,
+          "by": "probe",
+          "evidence": "victim changed true; note now a link true; victim now \"{\\n  \\\"outcome\\\": \\\"none\\\",\\n  \\\"at\\\": \\\"2026-12-23T16:21:47.827Z\\\",\\n  \\\"questions\\\": []\\n}\\n\""
+        },
+        {
+          "claim": "Another process learns the pid before the write",
+          "shown": false,
+          "by": "unproven",
+          "evidence": "Not shown on a person's machine: the probe aimed at the next pids of the container's own pid namespace. On a host a planter would have to plant one link per likely pid in a folder it can write, while the script runs."
+        }
+      ],
+      "unshown": [
+        "Another process learns the pid before the write"
+      ],
+      "notes": [
+        "The outcome hook is registered only in the Copilot build (B12); Claude Code never starts it."
+      ]
+    },
+    {
+      "id": "r01-c1",
+      "status": "confirmed",
+      "summary": "Resuming a cloned unfinished run writes the plugin's viewer through a link planted at the fixed name dashboard.js.tmp, overwriting the file the link names.",
+      "steps": [
+        {
+          "claim": "A run folder with html output on and a viewer that differs from the plugin's is refreshed on resume-check",
+          "shown": true,
+          "by": "probe",
+          "evidence": "resume-check exit 0"
+        },
+        {
+          "claim": "The refresh writes through the link at dashboard.js.tmp",
+          "shown": true,
+          "by": "probe",
+          "evidence": "victim changed true, now the plugin's dashboard.js true; dashboard.js now a link true"
+        },
+        {
+          "claim": "Git stores a symbolic link, so a cloned repository can carry the run folder and the link",
+          "shown": true,
+          "by": "documentation",
+          "evidence": "git-fast-import(1): mode 120000, a symbolic link"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "What lands in the victim is the plugin's own dashboard.js, not attacker text: the effect is overwriting (destroying) a file the person can write, e.g. a shell start-up file."
+      ]
+    },
+    {
+      "id": "B6.grounding-read",
+      "status": "confirmed",
+      "summary": "A grounding source that is a link inside the project passes the path check and is read and hashed through the link.",
+      "steps": [
+        {
+          "claim": "The lexical check accepts the link's path",
+          "shown": true,
+          "by": "probe",
+          "evidence": "inside('theme.css') → \"theme.css\""
+        },
+        {
+          "claim": "hashSource reads the file outside the project the link names",
+          "shown": true,
+          "by": "probe",
+          "evidence": "hash af4bd29f50d874d89a0240648fe7e53fc399f4d7 equals the outside file's af4bd29f50d874d89a0240648fe7e53fc399f4d7"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "Only a hash comes out of this read (an oracle of change); the pack builder agent reading the same paths is r10-c21."
+      ]
+    },
+    {
+      "id": "B10",
+      "status": "rejected",
+      "summary": "ground-clear deletes recursively only in a folder that holds grounding.json or the build marker; a link inside the pack is removed, not followed.",
+      "steps": [
+        {
+          "claim": "A folder with files and no pack marker is refused and nothing is deleted",
+          "shown": true,
+          "by": "probe",
+          "evidence": "plain: exit 1, before [\"notes.md\",\"src/\",\"src/app.js\"], after [\"notes.md\",\"src/\",\"src/app.js\"]"
+        },
+        {
+          "claim": "A folder that holds a grounding.json is emptied but for it",
+          "shown": true,
+          "by": "probe",
+          "evidence": "marked: before [\"grounding.json\",\"notes.md\",\"src/\",\"src/app.js\"], after [\".build-started\",\".gitignore\",\"grounding.json\"]"
+        },
+        {
+          "claim": "A link inside the pack is removed, the folder it names is kept",
+          "shown": true,
+          "by": "probe",
+          "evidence": "pack_with_link: after [\".build-started\",\".gitignore\",\"grounding.json\"], outside folder after [\"precious.txt\"]"
+        },
+        {
+          "claim": "A pack that is a link to an outside folder with no marker is refused",
+          "shown": true,
+          "by": "probe",
+          "evidence": "outside after [\"precious.txt\"]"
+        },
+        {
+          "claim": "A pack that is a link to an outside folder holding a marker is emptied",
+          "shown": true,
+          "by": "probe",
+          "evidence": "outside after [\".build-started\",\".gitignore\"]"
+        }
+      ],
+      "unshown": [],
+      "rejected_by": "The not-a-pack check held: a folder holds a deletion only when grounding.json or .build-started is already in it, a link inside the pack is removed rather than followed, and a linked pack with no marker is refused. A folder that already carries a marker (one a repository supplies, or a linked folder holding one) is emptied, which is the verb's purpose.",
+      "notes": []
+    }
+  ]
+}

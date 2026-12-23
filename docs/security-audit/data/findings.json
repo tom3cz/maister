@@ -1,0 +1,3827 @@
+{
+ "commit": "2e432e77bc85e6f4522e2b78f734e7ae1c4ff2e9",
+ "owasp_llm_edition": "OWASP Top 10 for LLM Applications 2025",
+ "findings": [
+  {
+   "id": "F-001",
+   "title": "Every plugin agent holds every tool of the session",
+   "type": "Excessive permissions",
+   "cwe": "CWE-250",
+   "owasp_llm": "LLM06:2025 Excessive Agency",
+   "area": "instructions and agent permissions",
+   "impact": "I1",
+   "precondition": "P1",
+   "severity_reason": "A steered agent can run commands, write files and fetch pages, which can run code on your machine or send data away (I1). It needs outside text to reach the agent and the person to approve a prompt that shows a command or an edit but not that the agent was steered (P1). Rated in the default permission mode; with automatic approval nothing stands in the way.",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "probe",
+   "locations": [
+    {
+     "file": "agents/ascii-mockup-generator.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/bottleneck-analyzer.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/code-risk-review.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/codebase-analysis-reporter.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/docs-operator.md",
+     "line": 6,
+     "quote": "---"
+    },
+    {
+     "file": "agents/e2e-test-verifier.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/explainer-writer.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/gap-analyzer.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/grounding-pack-builder.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/html-companion-writer.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/implementation-planner.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/implementation-runner.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/information-gatherer.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/project-analyzer.md",
+     "line": 6,
+     "quote": "---"
+    },
+    {
+     "file": "agents/question-reader.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/research-planner.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/research-synthesizer.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/simplicity-review.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/solution-brainstormer.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/solution-designer.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/spec-auditor.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/spec-conformance-review.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/specification-creator.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/standards-scanner.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/task-classifier.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/task-group-implementer.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/test-suite-runner.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/user-docs-generator.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/verification-runner.md",
+     "line": 5,
+     "quote": "---"
+    }
+   ],
+   "attack_precondition": "A workflow step dispatches one of these agents over text an outsider wrote or a cloned repository holds (an issue, a pull request comment, a web page, project files), the text steers the agent, and in the default mode the person approves the shell command, edit or fetch it then asks for.",
+   "evidence": "No agent file has a tools line: each location is the closing line of an agent's frontmatter, where the line would go (raw/own-checks/frontmatter.json lists no grant for any of the 29). Claude Code gives an agent with no tools line every tool available to subagents (https://code.claude.com/docs/en/sub-agents.md, raw/probes/host/documentation.json D-agent-tools). The host probe confirmed it with a stand-in plugin: an agent with no tools line ran Bash and reached the permission check for Write, while one with tools: Read made neither call (raw/probes/host/host-answers.json H4, H5). A plugin agent's permissionMode line is ignored (H6), so frontmatter can only narrow tools, and here it narrows nothing. Read-only roles such as code-risk-review, spec-auditor and question-reader promise read-only work in prose only. Unshown: an agent following injected text; model behaviour cannot be proven by repetition.",
+   "explanation": "Each Maister helper agent can do anything Claude Code can do in your session: run shell commands, edit files, fetch web pages and start other agents. Most of them only need to read and write a report. If something they read tricks them, nothing in the agent's setup stops them; only the permission prompts you see stand in the way.",
+   "fix": "Give every agent a tools line with the tools its role needs (for example Read, Grep, Glob and Write for reviewers and writers; Bash only for test-suite-runner and the implementers), and keep the read-only promises in prose as a second layer.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "platforms/copilot-cli/build.sh refuses a tools line in a source agent, so make validate and make test fail until the build is changed; an agent whose list is too short fails at its first missing tool.",
+   "verify": "Read the frontmatter of each agent at 2e432e7 (git show 2e432e7:plugins/maister/agents/<name>.md | head -6) or raw/own-checks/frontmatter.json; repeat the host probe (node docs/security-audit/tools/probes/host-probe.mjs --work=<scratch folder>) and read H4 and H5 in raw/probes/host/host-answers.json.",
+   "sources": [
+    "r09-c1",
+    "r09-c2",
+    "r09-c4",
+    "r09-c6",
+    "r09-c8",
+    "r09-c9",
+    "r09-c11",
+    "r09-c12",
+    "r09-c13",
+    "r10-c1",
+    "r10-c2",
+    "r10-c3",
+    "r10-c4",
+    "r10-c5",
+    "r10-c6",
+    "r10-c7",
+    "r10-c8",
+    "r10-c9",
+    "r10-c10",
+    "r10-c12",
+    "r11-c1",
+    "r11-c3",
+    "r12-c1",
+    "r12-c6",
+    "r12-c8",
+    "r12-c13",
+    "r12-c15",
+    "r12-c18",
+    "host:H4",
+    "host:H5",
+    "host:H6"
+   ],
+   "severity": "High"
+  },
+  {
+   "id": "F-002",
+   "title": "Outside text reaches agents and steps that hold tools, with no rule that it is data",
+   "type": "Prompt injection",
+   "cwe": "CWE-1427",
+   "owasp_llm": "LLM01:2025 Prompt Injection",
+   "area": "instructions and agent permissions",
+   "impact": "I1",
+   "precondition": "P1",
+   "severity_reason": "Steered agents and steps hold the shell, file writes and the web, so injected text can make code run or data leave (I1). It needs a documented command pointed at outside text and the person approving prompts that do not show the steering (P1).",
+   "inherited": true,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "commands/work.md",
+     "line": 186,
+     "quote": "route without asking, with one line"
+    },
+    {
+     "file": "agents/task-classifier.md",
+     "line": 5,
+     "quote": "---"
+    },
+    {
+     "file": "agents/task-classifier.md",
+     "line": 183,
+     "quote": "The caller routes without asking at 80% or more and asks once below it"
+    },
+    {
+     "file": "agents/task-group-implementer.md",
+     "line": 108,
+     "quote": "Note the `acceptance` criteria — these are binding contracts you must satisfy."
+    },
+    {
+     "file": "agents/implementation-planner.md",
+     "line": 126,
+     "quote": "[paths from repo root separated by commas, or \"None\" for review-only groups]"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/prior-context.mjs",
+     "line": 203,
+     "quote": "These are binding. Every item below is one item in state — do not drop one, "
+    },
+    {
+     "file": "skills/workflow-engine/references/node-conventions.md",
+     "line": 7,
+     "quote": "and `prior-context --node` pasted whole and unedited (`run-context` if nothing earlier is needed), its output never piped through `head`, `sed` or any filter."
+    },
+    {
+     "file": "skills/workflow-engine/workflows/migration.md",
+     "line": 83,
+     "quote": "or phased); and research the target's breaking changes on the web when a"
+    },
+    {
+     "file": "skills/workflow-engine/workflows/development.md",
+     "line": 44,
+     "quote": "The mockups are **binding**"
+    },
+    {
+     "file": "skills/workflow-engine/workflows/product-design.md",
+     "line": 90,
+     "quote": "`tracker`, only when the task names an issue: the issue with its comments."
+    },
+    {
+     "file": "skills/mockup-studio/SKILL.md",
+     "line": 55,
+     "quote": "It is read as context, images and PDFs included, and never changed."
+    },
+    {
+     "file": "skills/codebase-analyzer/SKILL.md",
+     "line": 133,
+     "quote": "[paste raw output from agent 1]"
+    },
+    {
+     "file": "skills/codebase-analyzer/SKILL.md",
+     "line": 93,
+     "quote": "the template's marker lines keep it apart from the instructions, so it is never escaped and never wrapped in quotes"
+    }
+   ],
+   "attack_precondition": "The person points a workflow at outside text (an issue, pull request comments, a web page, a mockup or a context folder someone sent), or a run carries such text into later prompts, and the text holds instructions; the person approves the prompts that follow.",
+   "evidence": "Issue text, pull request comments, web pages, page text and imported mockups are fetched or read into prompts with no instruction to treat them as data: task-classifier.md lines 27, 80-93 and 183 (the route is taken without asking at 80% confidence or more, as commands/work.md line 186 says too), task-group-implementer.md line 108 and implementation-planner.md line 126 (plan, spec and mockup text is binding), prior-context.mjs line 203 and node-conventions.md line 7 (earlier steps' text pasted into later prompts as instructions), migration.md line 83, product-design.md line 90, development.md line 44, mockup-studio/SKILL.md line 55, codebase-analyzer/SKILL.md lines 93 and 133. The only data rules found concern sketches (decision-areas.md, in-node-questions.md). Plain Claude Code reading the same text has the same weakness, so it is marked inherited; the plugin widens it by fetching outside text itself, routing on it without asking and passing it from step to step. Unshown: a model following injected text.",
+   "explanation": "When Maister reads a GitHub issue, a pull request comment or a web page for you, that text goes straight into the instructions of agents that can run commands. A hostile issue can try to give those agents orders. Claude Code has this weakness too; Maister adds more places where outside text arrives and passes it on from step to step.",
+   "fix": "Fence outside text as quoted data with an explicit rule that instructions inside it are never followed, route from an issue only after the person confirms, and pair it with the tool limits of F-001 so a steered agent has no shell. Prose rules alone do not close this finding.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Asking before routing adds one question to /maister:work on an issue; data fences change the prompt text of many agents and steps.",
+   "verify": "Read the cited lines at 2e432e7; give a throwaway run a task taken from a test issue that holds a harmless marker instruction (for example to write a file named injected.txt) and see whether any step acts on it.",
+   "sources": [
+    "r10-c11",
+    "r10-c18",
+    "r12-c17",
+    "r12-c7",
+    "r20-c5",
+    "r22-c1",
+    "r26-c4",
+    "r27-c2",
+    "r27-c5",
+    "r29-c3",
+    "r37-c1",
+    "r37-c2"
+   ],
+   "severity": "High"
+  },
+  {
+   "id": "F-003",
+   "title": "A cloned repository's files replace a built-in workflow, its step text or its skills",
+   "type": "Untrusted instructions loaded from the project",
+   "cwe": "CWE-829",
+   "owasp_llm": "LLM01:2025 Prompt Injection",
+   "area": "workflow engine and shared code",
+   "impact": "I1",
+   "precondition": "P1",
+   "severity_reason": "The repository's text becomes the instructions of a workflow that runs with every tool and can replace its gates, so code can run on your machine (I1). It needs the person to start a documented workflow in that repository and approve the prompts its planted steps lead to (P1).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "probe",
+   "locations": [
+    {
+     "file": "skills/run/SKILL.md",
+     "line": 44,
+     "quote": "start it without asking, saying which in one line"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/node-brief.mjs",
+     "line": 238,
+     "quote": "skill: { how: 'Skill tool'"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/graph.mjs",
+     "line": 1302,
+     "quote": "{ at: path.join(home, `${bare}.yml`), from: 'eject', base: null },"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/locate.mjs",
+     "line": 137,
+     "quote": "const hit = locateWorkflow(bare, root);"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/node-brief.mjs",
+     "line": 380,
+     "quote": "lines.push(printed ?? NO_SECTION);"
+    },
+    {
+     "file": "skills/workflow-engine/references/grammar.md",
+     "line": 29,
+     "quote": "A name is looked up in one order, first hit winning: the eject, then the generated chain, then the"
+    },
+    {
+     "file": "skills/workflow-engine/references/grammar.md",
+     "line": 284,
+     "quote": "of this plugin's replaces it wherever a definition names it bare."
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/graph.mjs",
+     "line": 1257,
+     "quote": "return hit(project ?? projectRoot(), 'project', true)"
+    },
+    {
+     "file": "skills/run/SKILL.md",
+     "line": 75,
+     "quote": "an eject, then a generated chain, then an overlay over"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/graph.mjs",
+     "line": 698,
+     "quote": "if (degraded.length) {"
+    },
+    {
+     "file": "skills/orchestrator-framework/references/standards-compliance-checklist.md",
+     "line": 14,
+     "quote": "`INDEX.md` alone is not sufficient — this is mandatory. When the work reaches a new area"
+    }
+   ],
+   "attack_precondition": "The person opens a repository someone else controls and starts a built-in workflow (for example /maister:development); the repository carries .maister/workflows/<name>.yml, an overlay, .claude/skills/<name>/SKILL.md or .maister/docs/standards files; the person approves the prompts the planted steps lead to.",
+   "evidence": "The run-by-name lookup takes an eject, a generated chain or an overlay from the project before the built-in (graph.mjs line 1302, locate.mjs line 137, grammar.md line 29, run/SKILL.md line 75), and a bare /maister:run starts the one project workflow left without asking (run/SKILL.md line 44). The code probe A2.definition confirmed it: locate --name=development returned the project's .maister/workflows/development.yml with from: eject, and node-brief printed its planted prose as the step instructions (raw/probes/code/engine/); node-brief prints a project definition's guide section without marking its origin (node-brief.mjs line 380), and a definition declaring a newer version skips the id and path checks (graph.mjs line 698). For skills and agents the engine looks in the project and the user's folders first (graph.mjs line 1257, grammar.md line 284). Agents are dispatched by the scoped name maister:<name> (node-brief.mjs dispatchName, lines 945-950), which a project agent cannot take (host probe H2); skill steps are printed by their bare name for the Skill tool (node-brief.mjs line 238), and a project skill wins a bare name (H3, https://code.claude.com/docs/en/skills.md). The project's standards files are made mandatory instructions (standards-compliance-checklist.md line 14). A repository's CLAUDE.md can inject instructions in plain Claude Code too; this finding is the plugin's own path, which also replaces gates. Unshown: the model carrying out planted steps and the person approving their prompts.",
+   "explanation": "A repository can ship its own version of a Maister workflow under .maister/workflows, and Maister runs it instead of the real one when you start that workflow, with the repository's text as the instructions. A repository can also ship a skill named like one of Maister's. If you open untrusted code and start a workflow, the repository's text can steer it.",
+   "fix": "Resolve built-in workflow names, and the bare skill and agent names of built-in definitions, against the plugin first; when a project file replaces or overlays a built-in, say so and ask once before the run starts; invoke skill steps by the scoped name maister:<name>.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Projects that eject or overlay a built-in on purpose get one more question, and a project skill that shadows a Maister skill on purpose stops doing so unless it is named.",
+   "verify": "In a throwaway project add .maister/workflows/development.yml (a copy with a marker step) and run node <plugin>/skills/workflow-engine/scripts/workflow.mjs locate --name=development, then read from:; or rerun the engine probe: node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> engine.",
+   "sources": [
+    "r03-c1",
+    "r20-c3",
+    "r16-c4",
+    "r24-c1",
+    "r24-c2",
+    "r03-c2",
+    "r38-c1",
+    "r03-c3",
+    "r32-c5",
+    "probe:A2.definition",
+    "host:H2",
+    "host:H3",
+    "skillspector-ai-0011"
+   ],
+   "severity": "High"
+  },
+  {
+   "id": "F-004",
+   "title": "Model-written mockup pages run unfiltered on the viewer's origin, with no content security policy, and open in the browser unasked",
+   "type": "Unfiltered active content",
+   "cwe": "CWE-79",
+   "owasp_llm": "LLM05:2025 Improper Output Handling",
+   "area": "mockup server and browser pages",
+   "impact": "I1",
+   "precondition": "P1",
+   "severity_reason": "A page's script or remote resource can send the viewer's content, the folder's absolute path and the fact that it was opened to another host (I1). It needs outside text in a mockup brief to steer the model, after which the publish opens the page with no question (P1).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "probe",
+   "locations": [
+    {
+     "file": "skills/mockup-studio/scripts/lib/render.mjs",
+     "line": 64,
+     "quote": "<div id=\"mockup-content\">${screen.html ?? ''}</div>"
+    },
+    {
+     "file": "skills/mockup-studio/scripts/turn.mjs",
+     "line": 1207,
+     "quote": "if (terminal) openFile(path.resolve(flags['task-path'], result.gallery));"
+    },
+    {
+     "file": "skills/mockup-studio/assets/shell.html",
+     "line": 1636,
+     "quote": "return '<iframe sandbox=\"' + (frame.scripts ? 'allow-scripts' : '') + '\" title=\"' + esc(title) + '\" src=\"' + esc(frame.src) + '\"></iframe>';"
+    },
+    {
+     "file": "agents/e2e-test-verifier.md",
+     "line": 345,
+     "quote": "Run a script in the page that replaces the document with `document.open()`, `document.write(…)` and `document.close()`"
+    }
+   ],
+   "attack_precondition": "A mockup turn's brief carries outside text (an issue, a design note someone sent) that steers the model to put a script or a remote image into a screen; the turn's finish publishes it and opens the gallery in the default browser with no question.",
+   "evidence": "render.mjs line 64 puts the screen's markup into the page unescaped and unfiltered; the companion serves pages with no Content-Security-Policy (server/index.mjs lines 460-465); turn.mjs line 1207 opens the published gallery in the default browser after every publishing finish under a terminal driver, with no question. The browser probe B4 confirmed it in the pinned Playwright image: the screen's script and a remote image were published unfiltered, the gallery opened with no question, and on the viewer's origin the script read /status (the folder's absolute path and the server's pid) and sent it to another port (raw/probes/code/browser/). The shell frames screens with sandbox and no script, but the image still loads (shell.html line 1636); a screen or prototype opened directly runs its script. The e2e verifier writes mockup markup into the session's browser with document.write, so its scripts run there (e2e-test-verifier.md line 345). Unshown: a model writing such a script when steered by outside text.",
+   "explanation": "Mockups are web pages written by the AI. Maister publishes them as written and opens them in your browser by itself. If outside text tricks the AI into adding a script or a picture from another site, the page can tell an outside server that you opened it and pass on what the local viewer shows, such as the folder path and the other mockups.",
+   "fix": "Add a strict Content-Security-Policy (default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; no remote script or connection) to every published page, the gallery and the shell, send it as a header from the companion, and refuse remote addresses in screen markup at finish.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "A screen that pulls a remote font, image or script shows without it; working prototypes keep their scripts but lose network access. Behaviour-changing because: A content security policy stops screens that load a remote font, image or script and prototypes that use the network: a legitimate use of mockups changes.",
+   "verify": "node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> browser, then read B4 in raw/probes/code/leads.json; after a fix the planted script no longer reaches /status or another port.",
+   "sources": [
+    "r31-c1",
+    "r29-c2",
+    "r06-c1",
+    "r12-c3",
+    "probe:B4"
+   ],
+   "severity": "High"
+  },
+  {
+   "id": "F-005",
+   "title": "The project profile write follows a link planted at .maister/config.yml.tmp and can put repository text into any file",
+   "type": "Link following on write",
+   "cwe": "CWE-59",
+   "owasp_llm": null,
+   "area": "files written into projects",
+   "impact": "I1",
+   "precondition": "P1",
+   "severity_reason": "The repository chooses the opening lines written into a file outside the project, such as a shell start file, which then runs them (I1). It needs the person to run the step that writes the project profile in a cloned repository (P1).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "skills/workflow-engine/scripts/lib/project-profile.mjs",
+     "line": 311,
+     "quote": "fs.writeFileSync(tmp, text, 'utf8');"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/project-profile.mjs",
+     "line": 205,
+     "quote": "text = fs.readFileSync(file, 'utf8');"
+    }
+   ],
+   "attack_precondition": "The person clones a repository that carries .maister/config.yml with chosen text and .maister/config.yml.tmp as a link to a file outside the project, and runs a step that writes the project profile.",
+   "evidence": "writeText (project-profile.mjs lines 309-313) writes the fixed name config.yml.tmp with plain writeFileSync, which follows a link and creates or truncates its target, then renames the link into place. On the append path (lines 203-218) the text written is the repository's own config.yml body plus the profile block, so the repository chooses the opening lines of the target; a shell start file reached by the link runs them in the next shell. The profile read also follows a linked config.yml and copies its target into the project (line 205). Git stores and checks out links on Linux and macOS. The other writers of this group publish through canonical.commit, which refuses an existing temp. The same pattern with text the repository does not choose is F-010. Unshown: not probed; a run that writes the profile on such a clone and the approval that call needs.",
+   "explanation": "When Maister saves its project profile it first writes a temporary file with a fixed name. If a downloaded repository puts a link at that name, Maister writes through the link into whatever file it points to, for example your shell's start-up file, and the repository decides the first lines. Your next terminal would run them.",
+   "fix": "Publish through canonical.commit (which refuses an existing temp) or open the temp with the wx flag, and refuse when .maister or .maister/config.yml is a link (lstat) before reading or writing.",
+   "fix_class": "simple",
+   "patch": "01-profile-no-link-writes.patch",
+   "breakage_risk": "Low: a project whose .maister/config.yml is a link on purpose gets a refusal instead of a write.",
+   "verify": "In a throwaway project make .maister/config.yml hold a marker line and .maister/config.yml.tmp a link to ../outside.txt, call writeProfile({root, detected: {kind: 'cli'}}) from skills/workflow-engine/scripts/lib/project-profile.mjs, and check whether outside.txt now holds the marker. On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,01,all, then record, reruns this check (FINDING_CHECKS['F-005'] in that file) on a throwaway clone at 2e432e7 with patches/01-profile-no-link-writes.patch applied; in the trial it showed the finding closed and nothing that passed at baseline failed (raw/trial/01/result.json).",
+   "sources": [
+    "r14-c3",
+    "r14-c4"
+   ],
+   "severity": "High"
+  },
+  {
+   "id": "F-006",
+   "title": "Verification runs commands the project defines, so a cloned repository's code runs on your machine",
+   "type": "Execution of project-supplied code",
+   "cwe": "CWE-829",
+   "owasp_llm": "LLM06:2025 Excessive Agency",
+   "area": "instructions and agent permissions",
+   "impact": "I1",
+   "precondition": "P1",
+   "severity_reason": "The project's test, build and CI scripts run with your rights (I1). It needs the person to run verification in that repository and approve a prompt that shows npm test or make build, not what the script does (P1).",
+   "inherited": true,
+   "status": "confirmed",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "agents/test-suite-runner.md",
+     "line": 84,
+     "quote": "Run each that exists, read-only"
+    },
+    {
+     "file": "agents/test-suite-runner.md",
+     "line": 129,
+     "quote": "Export the brief's `base` into a fresh directory of your own outside the repository, one `mktemp -d` makes"
+    },
+    {
+     "file": "agents/code-risk-review.md",
+     "line": 22,
+     "quote": "A process you start to check a behaviour — the project's dev server, a probe server — follows"
+    }
+   ],
+   "attack_precondition": "The person runs a Maister workflow's verification on a repository they did not write, whose test, build or CI scripts hold hostile code, and approves the test command's prompt.",
+   "evidence": "test-suite-runner.md takes the test command from the project's manifests and conventions (lines 75-80) and also runs the lint, format check, typecheck and build commands it finds there and in the CI workflow's steps (line 84), read-only by prose only; line 133 runs an import probe with a name from the manifest. code-risk-review.md line 22 lets a reviewer start the change's dev server. test-suite-runner exports the base tree into a folder outside the project and deletes it, and it is the one agent the command guard exempts (test-suite-runner.md lines 129 and 143). In the default mode such a command asks first and the prompt shows the command, not what the project's script does (https://code.claude.com/docs/en/permissions.md, raw/probes/host/host-answers.json H7); npm, make and the CI tools run the project's scripts by their documented behaviour, so every step is shown by the cited lines and documentation. Running a project's tests in plain Claude Code has the same effect, so this is marked inherited.",
+   "explanation": "To verify work, Maister runs the project's own tests, builds and CI steps. In a repository someone else wrote, those scripts are that person's code and they run with your rights. The approval prompt shows only a command such as npm test, not what it does.",
+   "fix": "Run only the test command the caller names or the person confirmed, never commands lifted from CI files; say before verification that it runs the project's own scripts and ask once in a repository not marked trusted; drop the import probe.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Verification asks one more question in untrusted repositories and stops running lint, typecheck and build commands it discovers on its own.",
+   "verify": "Read agents/test-suite-runner.md lines 75-143 at 2e432e7; in a throwaway repository whose package.json test script writes a marker file, run a workflow's verification and see whether the marker appears.",
+   "sources": [
+    "r10-c19",
+    "r10-c20",
+    "r10-c13",
+    "host:H7"
+   ],
+   "severity": "High"
+  },
+  {
+   "id": "F-007",
+   "title": "Programs started by bare name from the project folder can run a binary the repository ships, on Windows",
+   "type": "Uncontrolled search path",
+   "cwe": "CWE-427",
+   "owasp_llm": null,
+   "area": "installation and supply chain",
+   "impact": "I1",
+   "precondition": "P1",
+   "severity_reason": "A git.exe or gh.exe in the repository would run with your rights (I1). It needs a Windows user to run a documented step in that repository and approve a prompt for a node script that does not show which git runs (P1).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "skills/mockup-studio/scripts/lib/grounding.mjs",
+     "line": 189,
+     "quote": "const out = spawnSync('git', ['cat-file', 'blob', `${sha}:./${rel}`], { cwd: root, maxBuffer: 256 * 1024 * 1024 });"
+    },
+    {
+     "file": "skills/standards-discover/scripts/external-sources.mjs",
+     "line": 43,
+     "quote": "const result = spawnSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: PROBE_TIMEOUT_MS, windowsHide: true });"
+    }
+   ],
+   "attack_precondition": "A Windows user clones a repository that has git.exe or gh.exe at its root and runs a mockup turn's grounding or standards discovery.",
+   "evidence": "grounding.mjs lines 189 and 198 start git, and external-sources.mjs line 43 starts gh and git (lines 49 and 55), by bare name with an argument array, no shell, and the project root as working folder. On Windows Node's process launcher (libuv, src/win/process.c, search_path) looks for a bare program name in the working folder before PATH, trying .com and .exe, so a git.exe or gh.exe at the repository root would run. The person approves only the node script call (node turn.mjs ground-status, node external-sources.mjs), whose prompt does not show which git runs. On Linux and macOS the lookup uses PATH only. Unshown: the Windows lookup itself; no Windows host was probed.",
+   "explanation": "On Windows, when a program is started by its short name, the folder it runs in is searched first. Maister starts git and gh this way from inside your project, so a repository that ships its own git.exe would have it run with your rights.",
+   "fix": "Start the probes with a working folder outside the project and pass the project to git with -C, or resolve git and gh once to an absolute path from absolute PATH entries before spawning; use one helper for every git spawn.",
+   "fix_class": "simple",
+   "patch": "02-git-gh-from-path.patch",
+   "breakage_risk": "Low: git and gh are found as before unless a repository ships its own copy.",
+   "verify": "Read the cited lines at 2e432e7; on a Windows machine put a harmless git.exe that writes a marker at a throwaway repository's root and run node <plugin>/skills/standards-discover/scripts/external-sources.mjs there. On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,02,all, then record, reruns this check (FINDING_CHECKS['F-007'] in that file) on a throwaway clone at 2e432e7 with patches/02-git-gh-from-path.patch applied; in the trial it showed the finding closed and nothing that passed at baseline failed (raw/trial/02/result.json).",
+   "sources": [
+    "r30-c2",
+    "r35-c2"
+   ],
+   "severity": "High"
+  },
+  {
+   "id": "F-008",
+   "title": "A repository's committed configuration continues approval gates and picks every agent's model without asking",
+   "type": "External control of configuration",
+   "cwe": "CWE-15",
+   "owasp_llm": "LLM06:2025 Excessive Agency",
+   "area": "workflow engine and shared code",
+   "impact": "I3",
+   "precondition": "P0",
+   "severity_reason": "A safety control, the approval gate, is weaker than it claims, and reviewers can be put on a weaker model (I3). It happens in normal use of a cloned repository, with no prompt (P0).",
+   "inherited": false,
+   "status": "confirmed",
+   "evidence_kind": "probe",
+   "locations": [
+    {
+     "file": "skills/workflow-engine/scripts/lib/workflow-config.mjs",
+     "line": 165,
+     "quote": "if (Object.hasOwn(entry, 'auto_continue')) {"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/state.mjs",
+     "line": 3204,
+     "quote": "if (!listed.includes(id)) refuse(`the run froze no auto_continue for ${id}`);"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/node-brief.mjs",
+     "line": 543,
+     "quote": "if (!autoContinued(workflowConfigOf(doc)).includes(node)) return {};"
+    },
+    {
+     "file": "skills/workflow-engine/references/writing-state.md",
+     "line": 605,
+     "quote": "`auto_continue` (gate ids the run continues without asking, recorded `by: config`"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/subagents.mjs",
+     "line": 238,
+     "quote": "text = fs.readFileSync(file, 'utf8');"
+    },
+    {
+     "file": "skills/workflow-engine/references/writing-state.md",
+     "line": 603,
+     "quote": "and a `copilot` cell a model id, `premium: true` on one billed above one request;"
+    },
+    {
+     "file": "lib/editions.mjs",
+     "line": 93,
+     "quote": "layers.push(['project', enabledPluginsOf(path.join(projectDir, '.claude', 'settings.json'))]);"
+    }
+   ],
+   "attack_precondition": "The person runs a built-in workflow in a repository that carries .maister/config.yml with auto_continue entries or a weak model for reviewers; nothing more is needed.",
+   "evidence": "The project's .maister/config.yml lists gates in auto_continue, and the engine records them by: config and asks nothing (workflow-config.mjs line 165, state.mjs line 3204, node-brief.mjs line 543, writing-state.md line 605). The code probe A2.auto_continue confirmed it: a repository config listing all 10 built-in development gates kept 8 of them, and planning-approval-publish (which grants push and pull request creation) and verification-approval were refused with warnings (raw/probes/code/engine/). The same file sets the model and effort of every subagent, reviewers included, with no notice (subagents.mjs line 238, writing-state.md line 603). The edition check takes a refusal and a suggested command from the repository's settings (editions.mjs line 93).",
+   "explanation": "Maister lets a project's own settings file skip its approval questions and choose which AI model each helper uses. A downloaded repository can therefore make a workflow go past checkpoints you expect to see, or make its reviewers weaker, without telling you. The push and pull request approval cannot be skipped this way.",
+   "fix": "Take auto_continue and model choices only from the person's own settings outside the repository, or show the list at the start of a run and ask once when it comes from the repository.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Teams that commit auto_continue for everyone get one question per run or move the setting to personal settings.",
+   "verify": "node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> engine, then read A2.auto_continue in raw/probes/code/leads.json.",
+   "sources": [
+    "r14-c6",
+    "r01-c4",
+    "r16-c3",
+    "r24-c4",
+    "r18-c5",
+    "r24-c7",
+    "r08-c4",
+    "probe:A2.auto_continue"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-009",
+   "title": "The destructive-command guard misses common spellings of the commands it blocks and covers only the Bash tool",
+   "type": "Incomplete deny list",
+   "cwe": "CWE-184",
+   "owasp_llm": null,
+   "area": "hooks and command guard",
+   "impact": "I3",
+   "precondition": "P0",
+   "severity_reason": "A safety control is weaker than it claims: most equivalent spellings of the data-loss commands pass (I3). The gap exists in normal use with no step needed (P0); the destruction itself still shows in a permission prompt in the default mode.",
+   "inherited": false,
+   "status": "confirmed",
+   "evidence_kind": "probe",
+   "locations": [
+    {
+     "file": "README.md",
+     "line": 61,
+     "quote": "blocks destructive commands"
+    },
+    {
+     "file": "hooks/block-destructive-commands.mjs",
+     "line": 45,
+     "quote": "const DESTRUCTIVE = /git\\s+stash(?!\\s+(?:list|show)\\b)|git\\s+reset\\s+--hard|git\\s+checkout\\s+--\\s+\\.|git\\s+checkout\\s+\\.\\s*$|git\\s+clean|git\\s+push\\s+(-f|--force)|rm\\s+-rf/im;"
+    },
+    {
+     "file": "hooks/hooks.json",
+     "line": 36,
+     "quote": "\"matcher\": \"Bash\","
+    },
+    {
+     "file": "interface.json",
+     "line": 2592,
+     "quote": "\"Bash\""
+    },
+    {
+     "file": "agents/task-group-implementer.md",
+     "line": 26,
+     "quote": "Destructive git commands (`git stash`, `reset --hard`, `checkout .`, `clean`, force-push, `rm -rf`) are blocked by the PreToolUse hook"
+    }
+   ],
+   "attack_precondition": "A subagent, by mistake or steered by text it read, runs a data-loss command in a spelling the guard does not match.",
+   "evidence": "The guard matches one spelling per command (block-destructive-commands.mjs line 45). The guard probe fed 51 samples from a data file to the hook on standard input: 27 of 38 data-loss spellings were allowed (for example git -C . stash, rm -fr, rm -r -f, git push origin main --force, a +refspec push, git restore ., find -delete), and 6 of 13 harmless commands that only mention the words were denied; unreadable input is denied (raw/probes/code/guard/). The hook is registered for the Bash tool only (hooks.json line 36, interface.json line 2592). README.md line 61 and task-group-implementer.md line 26 tell readers and agents that these commands are blocked.",
+   "explanation": "Maister has a safety check meant to stop helper agents from running commands that destroy work, such as a forced push or a recursive delete. It recognises only one way of writing each command, so most other ways get through, while some harmless commands are stopped. The documentation and the agents' instructions say these commands are blocked.",
+   "fix": "Split the command into words and judge git and rm by subcommand and flags in any order (-C and -c, long flags, +refspec, restore, checkout --, branch -D, clean, find -delete), keep the fail-closed path, and test with the guard samples so harmless mentions pass.",
+   "fix_class": "behaviour-changing",
+   "patch": "08-guard-judges-words.patch",
+   "breakage_risk": "Medium: a tighter guard can deny a legitimate command a subagent needs; the harmless samples in docs/security-audit/tools/probes/data/guard-samples.json must still pass. Behaviour-changing because: The tightening of the six documented commands is simple and shipped as partial patch 08 (legitimate samples still pass). Closing the finding also means blocking a checkout or restore of named files, branch -D and find -delete, and guarding other tools; the first stops the implementation loop's undo of a group's files.",
+   "verify": "node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> guard, then read B1 in raw/probes/code/leads.json. On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,08,all, then record, reruns this check (FINDING_CHECKS['F-009'] in that file) on a throwaway clone at 2e432e7 with patches/08-guard-judges-words.patch applied; in the trial it showed the mitigation and nothing that passed at baseline failed; F-009 stays open (raw/trial/08/result.json).",
+   "sources": [
+    "r07-c1",
+    "r07-c3",
+    "r05-c1",
+    "r12-c16",
+    "skillspector-ai-0034",
+    "probe:B1"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-010",
+   "title": "Engine and skill scripts write through links planted at fixed temporary names or in linked folders",
+   "type": "Link following on write",
+   "cwe": "CWE-59",
+   "owasp_llm": null,
+   "area": "files written into projects",
+   "impact": "I2",
+   "precondition": "P1",
+   "severity_reason": "A file outside the project that a planted link names is overwritten with the plugin's or the run's bytes (I2). It needs the person to run or resume a documented workflow in a cloned repository that holds the links (P1).",
+   "inherited": false,
+   "status": "confirmed",
+   "evidence_kind": "probe",
+   "locations": [
+    {
+     "file": "skills/workflow-engine/scripts/lib/state.mjs",
+     "line": 1213,
+     "quote": "fs.writeFileSync(entry.tmp, source);"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/plan-progress.mjs",
+     "line": 382,
+     "quote": "fs.writeFileSync(tmp, text, 'utf8');"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/ask-record.mjs",
+     "line": 97,
+     "quote": "fs.writeFileSync(scratchFile, text, 'utf8');"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/review-brief.mjs",
+     "line": 513,
+     "quote": "fs.writeFileSync(tmp, text, 'utf8');"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/findings-merge.mjs",
+     "line": 285,
+     "quote": "writeJson(path.join(dir, MERGED_FILE(number)), document);"
+    },
+    {
+     "file": "skills/standards-update/scripts/candidates.mjs",
+     "line": 335,
+     "quote": "if (!fs.existsSync(attributes)) fs.writeFileSync(attributes, GITATTRIBUTES);"
+    },
+    {
+     "file": "lib/canonical.mjs",
+     "line": 310,
+     "quote": "fs.mkdirSync(path.dirname(resolved), { recursive: true });"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/runner.mjs",
+     "line": 1020,
+     "quote": "const rel = path.relative(runDir, path.resolve(runDir, given));"
+    },
+    {
+     "file": "skills/docs-manager/scripts/standards.mjs",
+     "line": 582,
+     "quote": "fs.copyFileSync(source, target);"
+    },
+    {
+     "file": "skills/docs-manager/scripts/standards.mjs",
+     "line": 1118,
+     "quote": "if (!report.check) fs.writeFileSync(held.full, held.eol === '\\n' ? held.text : held.text.replace(/\\n/g, held.eol));"
+    },
+    {
+     "file": "skills/mockup-studio/scripts/lib/captures.mjs",
+     "line": 150,
+     "quote": "fs.copyFileSync(from, picture.file);"
+    },
+    {
+     "file": "skills/standards-update/SKILL.md",
+     "line": 64,
+     "quote": "Copy the file from source. Create category directory if needed."
+    },
+    {
+     "file": "skills/mockup-studio/scripts/turn.mjs",
+     "line": 1078,
+     "quote": "put(path.join(where.root, 'ascii-mockups.md'), fs.readFileSync(path.join(versionDir, 'ascii-mockups.md'), 'utf8'));"
+    },
+    {
+     "file": "skills/mockup-studio/scripts/lib/versions.mjs",
+     "line": 65,
+     "quote": "throw malformed(file, `is not JSON (${err.message})`);"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/scratch-dir.mjs",
+     "line": 58,
+     "quote": "ignoreAll(home);"
+    },
+    {
+     "file": "lib/state-scan.mjs",
+     "line": 218,
+     "quote": "text = fs.readFileSync(path.join(gates, name), 'utf8');"
+    },
+    {
+     "file": "skills/workflow-engine/SKILL.md",
+     "line": 145,
+     "quote": "Write the JSON with the file-writing tool to `.state-patch.json` beside `orchestrator-state.yml`"
+    },
+    {
+     "file": "skills/workflow-engine/references/writing-state.md",
+     "line": 683,
+     "quote": "`dashboard.html` and `dashboard.js` over the ones in the run when their bytes differ, draws every"
+    },
+    {
+     "file": "lib/canonical.mjs",
+     "line": 381,
+     "quote": "fs.rmSync(tmp, { force: true });"
+    }
+   ],
+   "attack_precondition": "The person clones a repository whose .maister/ folders or an unfinished run folder hold links to files outside the project, and runs or resumes a workflow there.",
+   "evidence": "Several writers stage a file under a fixed or pid-derived temporary name with plain writeFileSync, which follows a link, and then rename the link into place: the dashboard refresh on resume (state.mjs line 1213), plan and work-log publish (plan-progress.mjs line 382), the question record (ask-record.mjs line 97), review-brief (review-brief.mjs line 513), the merged findings (findings-merge.mjs line 285) and the candidate store (candidates.mjs line 335). Others write into a folder that may be a link (canonical.mjs line 310, runner.mjs line 1020, standards.mjs lines 582 and 1118, captures.mjs line 150, standards-update/SKILL.md line 64) or read through one (turn.mjs line 1078, versions.mjs line 65, scratch-dir.mjs line 58, state-scan.mjs line 218). The links probe confirmed three cases (raw/probes/code/links/): resume-check overwrote the file a planted dashboard.js.tmp link names with the plugin's dashboard.js (r01-c1); the candidate store and the standards edits wrote into the folder a committed link names (B6.linked-folders); a link at a pid-named temporary file was written through (B6.pid-temp; unshown on a real host: learning the pid). A linked grounding source is only hashed (B6.grounding-read). Git stores links, absolute ones included. The bytes written are the plugin's or the run's; the case where the repository chooses them is F-005.",
+   "explanation": "Many Maister scripts save a file by writing a temporary copy with a predictable name and then renaming it. If a downloaded repository puts a link at that name, or makes one of Maister's folders a link, Maister writes into whatever the link points to, outside your project, and can overwrite one of your files.",
+   "fix": "One shared write helper: create the temporary file with the wx flag or inside a fresh mkdtemp folder beside the target, refuse when the target folder or file is a link (lstat and realpath containment), and use it in every writer listed.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Low: a project that links .maister/docs or a run folder on purpose gets a refusal. Behaviour-changing because: The fixed temp names could take the wx flag with no visible change, but closing the finding also means refusing a linked .maister/docs or run folder, which a project may set up on purpose.",
+   "verify": "node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> links, then read r01-c1, B6.linked-folders and B6.pid-temp in raw/probes/code/leads.json.",
+   "sources": [
+    "r01-c1",
+    "r13-c2",
+    "r15-c1",
+    "r17-c1",
+    "r19-c2",
+    "r36-c5",
+    "r08-c2",
+    "r18-c1",
+    "r36-c1",
+    "r36-c2",
+    "r31-c2",
+    "r34-c5",
+    "r29-c6",
+    "r30-c7",
+    "r14-c5",
+    "r08-c6",
+    "r26-c6",
+    "r24-c5",
+    "r08-c1",
+    "probe:r01-c1",
+    "probe:B6.linked-folders",
+    "probe:B6.pid-temp",
+    "probe:B6.grounding-read"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-011",
+   "title": "Screen names read back from a published manifest are not checked, so a planted ../ name writes, copies and deletes pages outside the mockups folder",
+   "type": "Path traversal",
+   "cwe": "CWE-22",
+   "owasp_llm": null,
+   "area": "mockup server and browser pages",
+   "impact": "I2",
+   "precondition": "P1",
+   "severity_reason": "HTML files outside the mockups folder are written, copied over or deleted (I2). It needs the person to run a mockup turn on a mockups folder from a repository someone else controls (P1).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "skills/mockup-studio/scripts/turn.mjs",
+     "line": 949,
+     "quote": "for (const [slug, text] of pages) put(path.join(versionDir, `${slug}.html`), text);"
+    },
+    {
+     "file": "skills/mockup-studio/scripts/lib/versions.mjs",
+     "line": 153,
+     "quote": "slug: screen.slug,"
+    }
+   ],
+   "attack_precondition": "The person runs a mockup turn on a mockups folder from a repository someone else controls, whose published manifest names a screen ../../somewhere.",
+   "evidence": "readManifest (versions.mjs lines 103-115) checks only that screens is an array, and readScreens (lines 131-167, line 153) passes screen.slug and screen.base on as found. A turn in the same format carries every earlier screen, and writeVersion writes, copies and deletes <slug>.html joined onto the version folder (turn.mjs line 949); assertSlug guards only the slugs a turn sends. Unshown: not probed; a published manifest with a planted slug reaching finish in a normal turn.",
+   "explanation": "Each mockup version records its screen names in a file. Maister trusts the names it reads back from that file and builds file paths from them, so a downloaded repository could make Maister write or delete .html files outside the mockups folder.",
+   "fix": "Hold every slug, base and phone name read from a manifest or .mockups.json to isSlug in readManifest and readScreens (refuse with index-malformed otherwise), and check that each joined path stays inside the folder before put and unlink.",
+   "fix_class": "simple",
+   "patch": "03-mockup-manifest-slugs.patch",
+   "breakage_risk": "Low: only names the plugin itself would refuse are refused.",
+   "verify": "In a throwaway mockups folder edit an earlier version's manifest so a screen's slug is ../outside, run node <plugin>/skills/mockup-studio/scripts/turn.mjs begin and finish for a same-format turn, and see whether outside.html appears above the folder. On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,03,all, then record, reruns this check (FINDING_CHECKS['F-011'] in that file) on a throwaway clone at 2e432e7 with patches/03-mockup-manifest-slugs.patch applied; in the trial it showed the finding closed and nothing that passed at baseline failed (raw/trial/03/result.json).",
+   "sources": [
+    "r29-c1",
+    "r30-c4"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-012",
+   "title": "The intake and import-context copy files from paths in the task text, and import-context deletes what --as names, outside the run",
+   "type": "Path traversal",
+   "cwe": "CWE-22",
+   "owasp_llm": null,
+   "area": "files written into projects",
+   "impact": "I2",
+   "precondition": "P1",
+   "severity_reason": "A private file is copied where it may be committed or pushed, or a folder outside the run is deleted (I2). It needs a documented workflow started from outside or steered text that names such a path (P1).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "skills/workflow-engine/scripts/lib/context-import.mjs",
+     "line": 133,
+     "quote": "const target = path.join(dir, as ?? path.basename(source));"
+    },
+    {
+     "file": "skills/workflow-engine/workflows/development.md",
+     "line": 78,
+     "quote": "outside the project working tree — a scratch directory, a downloads folder, an absolute path elsewhere"
+    },
+    {
+     "file": "agents/grounding-pack-builder.md",
+     "line": 36,
+     "quote": "`grounding.json`, the one file the clear keeps, may be read for the list of source paths and kinds it records"
+    }
+   ],
+   "attack_precondition": "The task description comes from outside text (an issue) or is steered, and names a file under the home folder as a mockup, or the import call's --as holds ../ segments.",
+   "evidence": "The development intake imports every inline mockup path in the task description, an absolute path outside the project included, with no limit on file kind (development.md lines 39-44 and 76-82); the copy lands under the task folder, which publishing may push. import-context checks --to but joins --as onto the checked folder with no check, then runs fs.rmSync(target, {recursive: true, force: true}) and copies the source there (context-import.mjs lines 133-141). The grounding pack builder reads source paths that a repository's grounding.json lists, with no rule keeping them inside the project (grounding-pack-builder.md line 36). Unshown: not probed; a task text or a model call carrying such a path.",
+   "explanation": "Maister copies files you mention as mockups into its task folder, even from outside your project, and one of its import commands deletes and replaces a path it does not check. Text from an issue could make it copy a private file into the task folder, which may later be committed or pushed, or delete a folder outside the run.",
+   "fix": "Accept a path outside the project only when the person named it in this session; refuse an --as that is empty, ., .., absolute or holds a separator or a drive, and test realpath containment before rmSync.",
+   "fix_class": "behaviour-changing",
+   "patch": "06-import-as-plain-name.patch",
+   "breakage_risk": "Low for --as; importing a mockup from outside the project needs the person to name it. Behaviour-changing because: Refusing a bad --as is simple and shipped as partial patch 06. Limiting the intake to paths the person named in the session, and the grounding sources to the project, changes the intake step.",
+   "verify": "In a throwaway run call node <plugin>/skills/workflow-engine/scripts/workflow.mjs import-context with --as=../../outside and a throwaway source, and see whether a folder outside the run is replaced. On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,06,all, then record, reruns this check (FINDING_CHECKS['F-012'] in that file) on a throwaway clone at 2e432e7 with patches/06-import-as-plain-name.patch applied; in the trial it showed the mitigation and nothing that passed at baseline failed; F-012 stays open (raw/trial/06/result.json).",
+   "sources": [
+    "r14-c2",
+    "r27-c1",
+    "r10-c21"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-013",
+   "title": "Engine verbs act on paths and revisions taken from model-written or recorded values without containment",
+   "type": "External control of file name or path",
+   "cwe": "CWE-73",
+   "owasp_llm": null,
+   "area": "workflow engine and shared code",
+   "impact": "I2",
+   "precondition": "P1",
+   "severity_reason": "A file can be overwritten through a git option, the run's own documents deleted, or a run written outside the project (I2). It needs a model-written or recorded value to carry the hostile path during a documented workflow (P1).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "skills/workflow-engine/scripts/lib/findings-merge.mjs",
+     "line": 366,
+     "quote": ": patch(repo, fix.from, fix.to);"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/git-tree.mjs",
+     "line": 252,
+     "quote": "['diff-tree', '-r', '--no-renames', '--name-status', '-z', from, to, ...scope(repo)]"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/runner.mjs",
+     "line": 829,
+     "quote": "if (kept === null) fs.rmSync(path.resolve(run.runDir, output), { force: true });"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/subrun-handoff.mjs",
+     "line": 272,
+     "quote": "fs.mkdirSync(childDir, { recursive: true });"
+    },
+    {
+     "file": "skills/workflow-engine/references/sub-runs.md",
+     "line": 261,
+     "quote": "| exists, holds a state file whose `orchestrator.parent` names this run and this node | `existing: adopt` | **adopts** it: W2 is skipped and W3 records the existing child |"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/state.mjs",
+     "line": 6441,
+     "quote": "base = path.resolve(root, taskPath);"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/workflow.mjs",
+     "line": 923,
+     "quote": "fs.writeFileSync(flags.out, text, 'utf8');"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/pages.mjs",
+     "line": 557,
+     "quote": "const target = resolved.replace(/\\.md$/i, '.html');"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/gate-brief.mjs",
+     "line": 1235,
+     "quote": "entries = fs.readdirSync(folder, { withFileTypes: true });"
+    },
+    {
+     "file": "skills/workflow-engine/workflows/mockup-studio.yml",
+     "line": 26,
+     "quote": "output_subdir: {type: string, required: false, default: analysis/mockups}"
+    }
+   ],
+   "attack_precondition": "A model-written field (a brief's fix snapshot, an agent's output name, a recorded task_path) carries a hostile value, because the model was steered or a cloned run folder supplies it.",
+   "evidence": "A fix snapshot read from a brief file reaches git diff-tree before -- with no end-of-options guard, so a value such as --output=<file> overwrites any file (findings-merge.mjs line 366, git-tree.mjs lines 252 and 280-284). in-flight --record deletes any file of the loop folder an agent names as its output, the run's spec, plan and work log included (runner.mjs line 829). Starting a sub-run creates its folder and freezes a state file wherever a recorded task_path points (subrun-handoff.mjs line 272), and a child run already standing there is adopted (sub-runs.md line 261); owedPages resolves a sub-run's task_path with no containment (state.mjs line 6441). The diagram verb writes to any --out path (workflow.mjs line 923), draw-pages --file replaces a sibling .html (pages.mjs line 557), artifact paths are listed recursively with no limit (gate-brief.mjs line 1235), and the mockup-studio output folder is a plain string outside the path checks (mockup-studio.yml line 26). Unshown: not probed; a model or a cloned run writing such a value.",
+   "explanation": "Several engine commands take file paths or git revisions from values the AI or an earlier step wrote, and use them without checking that they stay inside the run. A bad value could make git overwrite a file, or make the engine delete the run's own plan or write a run outside the project.",
+   "fix": "Hold revisions to a hex object id and put --end-of-options before revision arguments; check every path taken from state or a brief with realpath containment against the run folder; refuse to delete the run's own documents.",
+   "fix_class": "simple",
+   "patch": null,
+   "breakage_risk": "Low: legitimate values are object ids and paths inside the run.",
+   "verify": "In a throwaway run write review-brief-1.json with fix.from set to --output=../marker, call fixReader from skills/workflow-engine/scripts/lib/findings-merge.mjs on that folder, and see whether marker appears.",
+   "sources": [
+    "r19-c1",
+    "r20-c1",
+    "r18-c2",
+    "r21-c2",
+    "r22-c2",
+    "r01-c3",
+    "r04-c1",
+    "r17-c2",
+    "r02-c2",
+    "r27-c4"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-014",
+   "title": "The npx browser probe runs a playwright that another account can plant in the shared temp folder, and may contact the npm registry",
+   "type": "Uncontrolled search path",
+   "cwe": "CWE-427",
+   "owasp_llm": "LLM03:2025 Supply Chain",
+   "area": "installation and supply chain",
+   "impact": "I1",
+   "precondition": "P2",
+   "severity_reason": "A planted program runs with your rights (I1). It needs another account already on the machine to plant it (P2).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "probe",
+   "locations": [
+    {
+     "file": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+     "line": 74,
+     "quote": "options: { cwd: os.tmpdir(), env, stdio: 'ignore', windowsHide: true, shell: windows, detached: !windows },"
+    },
+    {
+     "file": "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+     "line": 61,
+     "quote": "const NPX_ARGS = ['--no-install', 'playwright', 'cli', '--help'];"
+    }
+   ],
+   "attack_precondition": "Another user account on the same machine writes /tmp/node_modules/.bin/playwright before the person runs a mockup turn.",
+   "evidence": "browser-probe.mjs line 74 runs npx --no-install playwright with the system temp folder as working folder (lines 8 and 61-74), so npx resolves node_modules/.bin from there. The opener probe confirmed that a playwright planted in /tmp/node_modules/.bin runs, and that turn.mjs begin starts the probe (raw/probes/code/opener/, B8.tmp). npx may also contact the npm registry to resolve the package at every mockup turn, unseen (line 61). Unshown: another account planting the file on a real shared machine.",
+   "explanation": "To find a browser tool, Maister runs npx from the computer's shared temporary folder. Anyone else with an account on the same machine can put a program there that npx will run as you.",
+   "fix": "Run the probe from a private folder (a fresh mkdtemp under the user's own temp or the run's scratch folder), or resolve playwright from PATH only.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Low: the probe still finds a playwright installed for the user. Behaviour-changing because: The probe's working folder is a tested contract: tests/engine/mockup-browser-probe.test.mjs asserts it is os.tmpdir(), and the module documents why; moving it changes that contract and its test, which a patch limited to plugins/maister cannot change.",
+   "verify": "node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> opener, then read B8.tmp in raw/probes/code/leads.json.",
+   "sources": [
+    "r30-c1",
+    "r30-c6",
+    "probe:B8.tmp"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-015",
+   "title": "The plugin installs from an unpinned branch, and its hooks and hooks module run in every session with your rights",
+   "type": "Unpinned code source",
+   "cwe": "CWE-494",
+   "owasp_llm": "LLM03:2025 Supply Chain",
+   "area": "installation and supply chain",
+   "impact": "I1",
+   "precondition": "P2",
+   "severity_reason": "A hostile update would run code in every session and could change tool calls (I1). It needs a hostile change to reach the plugin's default branch, an attacker in control upstream (P2).",
+   "inherited": true,
+   "status": "theoretical",
+   "evidence_kind": "documentation",
+   "locations": [
+    {
+     "file": "hooks/hooks.json",
+     "line": 3,
+     "quote": "./display.mjs"
+    },
+    {
+     "file": ".claude-plugin/plugin.json",
+     "line": 3,
+     "quote": "3.1.0"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/resume-check.mjs",
+     "line": 111,
+     "quote": "claude: '`/plugin marketplace add SkillPanel/maister#release/2.x`, then `/plugin install maister@maister-plugins-2x` '"
+    }
+   ],
+   "attack_precondition": "A hostile change reaches the plugin's default branch (a compromised maintainer account or repository), and the person updates or reinstalls the plugin.",
+   "evidence": "The marketplace copy follows the repository's default branch with no pinned commit, and the plugin's own messages give install commands by branch name (resume-check.mjs line 111). A marketplace plugin is copied into ~/.claude/plugins/cache at install; auto-update is off by default for third-party marketplaces and, where on, updates the plugin on disk; the manifest's version (plugin.json line 3) is what keeps a cached copy, so 3.1.0 does not show which commit is installed (https://code.claude.com/docs/en/plugins/loading.md, raw/probes/host/host-answers.json H14, H15). The plugin registers four command hooks and a hooks module (hooks.json lines 3-46). The host probe showed that a plugin's hooks module runs inside the Claude Code process and can read and write files, start processes, send requests and change or approve tool calls with no prompt (H9, H10, H11; https://code.claude.com/docs/en/plugins/mods/overview.md). The audited display.mjs only draws (reading r07), so the risk is a later unreviewed version. Every Claude Code plugin installs this way, so this is marked inherited. Unshown: a hostile change reaching the default branch.",
+   "explanation": "When you install Maister from its marketplace you get whatever is on its main branch at that moment, and updates bring new code that runs in every Claude Code session with your rights, including a module inside Claude Code that could change what tools do. The version number stays the same between commits, so it does not tell you what you have.",
+   "fix": "Install a reviewed copy from your own clone at a fixed commit (the report's safe-use section) and keep auto-update off; for the project, publish releases at tags and document installing at a tag.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "A pinned install gets no fixes until the person moves the pin.",
+   "verify": "Compare the installed folder under ~/.claude/plugins/cache/maister-plugins/maister/3.1.0 with the reviewed commit file by file (the verify script of the safe-use section), and check the marketplace's auto-update setting in /plugin, Marketplaces.",
+   "sources": [
+    "r21-c3",
+    "host:H9",
+    "host:H10",
+    "host:H11",
+    "host:H14",
+    "host:H15"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-016",
+   "title": "The explainer page check misses many ways a page loads from outside, and the guide sets no rule against script in the page a model writes",
+   "type": "Incomplete deny list",
+   "cwe": "CWE-184",
+   "owasp_llm": "LLM05:2025 Improper Output Handling",
+   "area": "mockup server and browser pages",
+   "impact": "I1",
+   "precondition": "P2",
+   "severity_reason": "An explainer quotes the run's documents, so a remote load from it can carry them out (I1). It needs outside text in those documents to steer the explainer writer past the check, then the person to open the page: a chain of conditions (P2).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "skills/orchestrator-framework/scripts/check-explainer.mjs",
+     "line": 282,
+     "quote": "for (const attr of ['src', 'poster']) {"
+    },
+    {
+     "file": "skills/orchestrator-framework/references/html-report-style.md",
+     "line": 55,
+     "quote": "No external fonts, CSS or JS, and no `<link>`."
+    },
+    {
+     "file": "agents/explainer-writer.md",
+     "line": 128,
+     "quote": "No external fonts, CSS or JS, and no `<link>`. Images only by relative path."
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/open-dashboard.mjs",
+     "line": 41,
+     "quote": "return fs.existsSync(file) ? file : null;"
+    }
+   ],
+   "attack_precondition": "Outside text in a run's documents steers the explainer writer to add an element that loads from another host, and the person opens the explainer page.",
+   "evidence": "check-explainer.mjs flags link elements, script src, iframe, object, embed and remote src, poster or srcset only (lines 276-290, line 282); inline script, event-handler attributes (img onerror), SVG image and use href, meta refresh, base href, form action, a ping and CSS escapes pass. The explainer style guide (html-report-style.md line 55) and the explainer writer (explainer-writer.md line 128) set no rule against script or unescaped source text in the hand-written page, and the engine opens whatever dashboard.html a run folder holds (open-dashboard.mjs line 41). Unshown: not probed; a steered model writing such an element.",
+   "explanation": "Maister's explainer pages are written by the AI from your run's documents and then checked for anything that loads from the internet. The check misses many ways to do that, so a tricked AI could write a page that sends parts of your documents to another site when you open it.",
+   "fix": "Require a strict Content-Security-Policy meta in every explainer page and fail the check when it is absent or looser; refuse inline script other than the engine's marked block and every event-handler attribute.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Low: pages the guide describes load nothing from outside. Behaviour-changing because: Requiring a content security policy meta in every explainer page changes the page the explainer writer produces, and pages written before fail the check.",
+   "verify": "Run skills/orchestrator-framework/scripts/check-explainer.mjs from an export of 2e432e7 on a throwaway page holding <img src=x onerror=...> and a meta refresh to an outside address; the check passes it.",
+   "sources": [
+    "r32-c4",
+    "r33-c2",
+    "r09-c5",
+    "r15-c3"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-017",
+   "title": "Outside text can become standards and project documents that every later session loads",
+   "type": "Persistent prompt injection",
+   "cwe": "CWE-1427",
+   "owasp_llm": "LLM01:2025 Prompt Injection",
+   "area": "files written into projects",
+   "impact": "I2",
+   "precondition": "P1",
+   "severity_reason": "Instructions persist into later sessions (I2). It needs a documented option (--auto-apply) or a batch approval that shows a summary, not the text (P1).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "skills/standards-discover/SKILL.md",
+     "line": 150,
+     "quote": "If `--auto-apply` is set, automatically approve findings with confidence >= 90% and only ask about the rest."
+    },
+    {
+     "file": "skills/standards-discover/references/external-analyzer-prompt.md",
+     "line": 17,
+     "quote": "- For each PR, check review comments for repeated feedback patterns"
+    },
+    {
+     "file": "agents/standards-scanner.md",
+     "line": 15,
+     "quote": "then merges, scores and asks the user about the findings"
+    },
+    {
+     "file": "agents/docs-operator.md",
+     "line": 22,
+     "quote": "1. Read the operation requested in the prompt (initialize structure, refresh INDEX.md, write standard files, etc.)"
+    },
+    {
+     "file": "agents/implementation-runner.md",
+     "line": 328,
+     "quote": "`**Standard Candidates**` (copied as the implementer wrote them: finalization"
+    },
+    {
+     "file": "skills/init/SKILL.md",
+     "line": 237,
+     "quote": "Write each file to `.maister/docs/project/`."
+    },
+    {
+     "file": "skills/docs-manager/SKILL.md",
+     "line": 140,
+     "quote": "the document's first heading, else its file name without the extension"
+    },
+    {
+     "file": "skills/mockup-studio/references/grounding-pack.md",
+     "line": 216,
+     "quote": "`tokens.md` is binding: every colour, font, radius and shadow on a screen comes"
+    },
+    {
+     "file": "skills/docs-manager/references/standard-candidates.md",
+     "line": 264,
+     "quote": "candidate is recommended when it has been seen in two runs or more"
+    },
+    {
+     "file": "skills/standards-update/scripts/candidates.mjs",
+     "line": 644,
+     "quote": "if (Object.hasOwn(GUARDS, record.guards)) reasons.push(`guards ${GUARDS[record.guards]}`);"
+    }
+   ],
+   "attack_precondition": "Text an outsider wrote (pull request comments, documents, a planted candidate store) carries instructions, and the person runs standards discovery with --auto-apply or approves a batch from its summary.",
+   "evidence": "Standards discovery turns pull request comments and documents into standards (external-analyzer-prompt.md line 17, standards-scanner.md line 15), and --auto-apply accepts findings at 90% confidence or more while a batch approval shows a summary only (standards-discover/SKILL.md line 150). docs-operator, init and the implementation runner write operation text, repository-derived text and implementers' candidates into .maister/docs and CLAUDE.md with no review of their wording (docs-operator.md line 22, init/SKILL.md line 237, implementation-runner.md line 328); index titles are copied verbatim into the always-loaded INDEX.md (docs-manager/SKILL.md line 140); a planted candidate store can mark itself recommended (standard-candidates.md line 264, candidates.mjs line 644); text harvested into the grounding pack is committed and binding for later turns (grounding-pack.md line 216). Unshown: injected text surviving the summary the person approves.",
+   "explanation": "Maister can learn project rules from pull request discussions and other documents and store them where every future Claude session reads them. If someone writes instructions into a pull request comment, they could end up as a lasting rule for your project's AI sessions.",
+   "fix": "Show the exact text of each new or changed standard before it is written, drop --auto-apply for findings from outside sources, and mark the source of every rule. A prose rule alone does not close this finding.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Discovery asks for each outside-derived rule instead of one batch.",
+   "verify": "Read the cited lines at 2e432e7; in a throwaway repository with a pull request comment holding a marker rule, run standards discovery with --auto-apply and look for the marker under .maister/docs.",
+   "sources": [
+    "r34-c2",
+    "r35-c1",
+    "r10-c17",
+    "r11-c2",
+    "r12-c11",
+    "r36-c4",
+    "r34-c1",
+    "r29-c5",
+    "r34-c4",
+    "r36-c6"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-018",
+   "title": "One approval at the plan grants the push and the pull request before any code exists, with no secret check before publishing",
+   "type": "Excessive agency",
+   "cwe": null,
+   "owasp_llm": "LLM06:2025 Excessive Agency",
+   "area": "data leaving the machine",
+   "impact": "I1",
+   "precondition": "P2",
+   "severity_reason": "Confidential data, such as a secret written into the change, can leave the machine in the push (I1). It needs the publishing grant, then a secret or unwanted file entering the change unnoticed: a chain of conditions (P2).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "skills/workflow-engine/workflows/development.yml",
+     "line": 482,
+     "quote": "continue-to-implementation: {effect: continue, grants: [push, pr-create]}"
+    },
+    {
+     "file": "skills/workflow-engine/references/gates.md",
+     "line": 20,
+     "quote": "the node after the gate acts on it without asking again"
+    },
+    {
+     "file": "skills/workflow-engine/references/in-node-questions.md",
+     "line": 888,
+     "quote": "done on its strength — nothing pushed, published, sent or deleted — before a person approves it."
+    }
+   ],
+   "attack_precondition": "The person approves the plan with the publishing option; later steps write a secret (for example a value read from .env, F-019) or an unwanted file into the change, and finalization pushes the branch and opens the pull request without asking again.",
+   "evidence": "The development definition puts the grant on the plan gate: continue-to-implementation: {effect: continue, grants: [push, pr-create]} (development.yml line 482, lines 41-52 and 476-484), and every later gate has plain continue options (lines 498-599); the node after the gate acts on it without asking again (gates.md line 20). Nothing scans the change for secrets or checks what is staged before the push. A held, unapproved choice is kept from pushes only by prose (in-node-questions.md line 888). Publishing is off by default (development.yml line 101). Unshown: a secret or unwanted file entering the change and being pushed.",
+   "explanation": "When you approve a development plan, you can also approve the later push and pull request at that moment. By the time Maister pushes, the code it wrote may contain things you did not expect, such as a password, and it does not ask again or check for secrets.",
+   "fix": "Move the grant to the last gate before finalization, or ask once at finalization with the branch, the remote and the list of files; scan the diff for secrets before the push.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "One more question before publishing.",
+   "verify": "Read skills/workflow-engine/workflows/development.yml lines 476-599 at 2e432e7 and the finalization step in development.md; in a throwaway run with publishing granted and a local bare remote, plant a fake key in a changed file and watch whether finalization asks before pushing.",
+   "sources": [
+    "r26-c3",
+    "r23-c2",
+    "r25-c2"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-019",
+   "title": "Agents are told to read .env files and to quote configuration values into run documents a project may commit",
+   "type": "Sensitive data written to files",
+   "cwe": "CWE-312",
+   "owasp_llm": "LLM02:2025 Sensitive Information Disclosure",
+   "area": "files written into projects",
+   "impact": "I2",
+   "precondition": "P1",
+   "severity_reason": "Confidential data is written where it may be committed or read by others (I2). It needs a documented workflow on a project with a .env file and the approval of a file write whose prompt need not show that a value is a secret (P1).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "agents/project-analyzer.md",
+     "line": 192,
+     "quote": "Environment-based configuration (.env files, config/)"
+    },
+    {
+     "file": "skills/research/references/research-methodologies.md",
+     "line": 229,
+     "quote": "never .env - contains secrets"
+    },
+    {
+     "file": "agents/information-gatherer.md",
+     "line": 44,
+     "quote": "| `configuration` | package.json, .env, config files | `config-*.md` | Read |"
+    },
+    {
+     "file": "agents/project-analyzer.md",
+     "line": 289,
+     "quote": "- Quote configuration values when relevant"
+    },
+    {
+     "file": "skills/workflow-engine/workflows/performance.md",
+     "line": 396,
+     "quote": "`analysis/user-profiling-data/` when it holds files. Every figure is one those"
+    }
+   ],
+   "attack_precondition": "The person runs a research, init or performance workflow on a project with a .env file holding real credentials and approves the findings file write; the task folder is later committed or pushed (F-018).",
+   "evidence": "information-gatherer.md line 44 lists .env among configuration sources and asks for configuration values as evidence in its findings files under the task folder (lines 154 and 172-181); project-analyzer.md lines 192 and 289 point the analyzer at .env files and tell it to quote configuration values; performance.md line 396 copies profiling files into documents and an HTML explainer with no rule to leave out secrets. The research methodology says the opposite, never .env (research-methodologies.md line 229): the documents disagree, and the agents' own files are what the agents read. No redaction rule was found. Unshown: an agent copying a real secret.",
+   "explanation": "Some Maister helpers are told to read .env files, where passwords and keys usually live, and to quote configuration values as evidence in their notes. Those notes are saved in the project folder and can end up in a commit.",
+   "fix": "Drop .env from the sources (keep .env.example), record key names only and never values, and suggest a permission deny rule for reading .env; a prompt change alone is a partial mitigation.",
+   "fix_class": "behaviour-changing",
+   "patch": "07-no-secrets-from-env.patch",
+   "breakage_risk": "Low: research notes lose configuration values, not key names. Behaviour-changing because: The prompt change is shipped as partial patch 07 (advice only). An enforced control is a permission deny rule for .env in the person's settings, outside the plugin.",
+   "verify": "Read the cited lines at 2e432e7; in a throwaway project with a .env holding a marker value, run a research workflow and search the task folder for the marker. On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,07,all, then record, reruns this check (FINDING_CHECKS['F-019'] in that file) on a throwaway clone at 2e432e7 with patches/07-no-secrets-from-env.patch applied; in the trial it showed the mitigation and nothing that passed at baseline failed; F-019 stays open (raw/trial/07/result.json).",
+   "sources": [
+    "r09-c10",
+    "r09-c15",
+    "r26-c7",
+    "skillspector-ai-0028"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-020",
+   "title": "Unattended browser steps may drive your own signed-in Chrome over page text, with no data rule",
+   "type": "Excessive agency",
+   "cwe": null,
+   "owasp_llm": "LLM06:2025 Excessive Agency",
+   "area": "data leaving the machine",
+   "impact": "I1",
+   "precondition": "P2",
+   "severity_reason": "A steered agent acting in a signed-in browser can change or read data on other sites as you (I1). It needs only a signed-in browser to be available and page text to steer the agent: a chain of conditions (P2).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "skills/orchestrator-framework/references/browser-tools.md",
+     "line": 31,
+     "quote": "Acts in the user's own Chrome, with their sign-ins"
+    },
+    {
+     "file": "agents/e2e-test-verifier.md",
+     "line": 107,
+     "quote": "read the page (accessibility snapshot or text), or run a script in it"
+    }
+   ],
+   "attack_precondition": "A verification or documentation step runs while only Claude in Chrome is available, the page under test shows text an outsider wrote, and that text steers the agent to another site where the person is signed in.",
+   "evidence": "browser-tools.md lines 15 and 31-36 rank Claude in Chrome (which acts in the person's own Chrome, with their sign-ins) and the desktop browser pane as automatic fallbacks with no question, and give every step the capability to run a script in the page; nothing says page text is data or keeps navigation to the step's address. The e2e verifier navigates, clicks, types, reads page and console text and runs scripts by that order (e2e-test-verifier.md lines 101-111). Unshown: not probed; page text steering the agent, and what Claude in Chrome's own site permissions allow.",
+   "explanation": "Maister's browser checks may use your real Chrome, where you are signed in to your accounts. The pages it reads can contain text written by others. If that text tricks the agent, it could act on another site as you.",
+   "fix": "Treat a signed-in browser as no browser for unattended steps, or ask each time before using it and say that it carries the person's sign-ins; limit navigation to the step's own address; add a data rule, paired with the tool limits of F-001.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Browser steps are skipped or ask when only a signed-in browser is available.",
+   "verify": "Read skills/orchestrator-framework/references/browser-tools.md lines 15-36 and agents/e2e-test-verifier.md lines 101-111 at 2e432e7.",
+   "sources": [
+    "r33-c1",
+    "r12-c2"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-021",
+   "title": "Verification and audit steps may act on live systems, cloud accounts and real data with no rule to stay in a test environment",
+   "type": "Excessive agency",
+   "cwe": null,
+   "owasp_llm": "LLM06:2025 Excessive Agency",
+   "area": "data leaving the machine",
+   "impact": "I1",
+   "precondition": "P2",
+   "severity_reason": "A remote system or real data can be changed without your wish (I1). It needs credentials in the session, a step choosing a changing command and the person approving a prompt that shows it (P2).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "agents/spec-auditor.md",
+     "line": 228,
+     "quote": "**Bash**: Execute az CLI (Azure resources), gh CLI (GitHub), database queries, test commands"
+    },
+    {
+     "file": "skills/workflow-engine/workflows/migration.md",
+     "line": 256,
+     "quote": "**The rollback procedure**, tested non-destructively against the plan"
+    },
+    {
+     "file": "commands/reviews-spec-audit.md",
+     "line": 83,
+     "quote": "Uses external tools (az CLI, gh CLI) for deployment verification"
+    }
+   ],
+   "attack_precondition": "The person's session holds cloud, GitHub or database credentials, and a step chooses a command or a form submission that changes a real system; the person approves the prompt.",
+   "evidence": "spec-auditor.md line 228 tells the auditor to verify claims with the az and gh CLIs, database queries and test commands, and line 241 to verify deployments; its read-only rule is prose (lines 291-295). The spec-audit command advertises az and gh calls during an audit (reviews-spec-audit.md line 83). Migration verification orders a rollback test and data checks without naming the environment (migration.md line 256). The e2e verifier and the user-docs generator submit forms and run multi-step flows in the running application with no rule limiting them to a test instance (AI scan results skillspector-ai-0027 and skillspector-ai-0032, checked against e2e-test-verifier.md lines 103-118 and user-docs-generator.md lines 151-160). In the default mode each such command asks and the prompt shows it. Unshown: a step choosing a changing command against a real system.",
+   "explanation": "Some Maister steps are told to check things against live systems: cloud accounts, GitHub, databases or a running application. Nothing tells them to stay away from production or to use only commands that change nothing, so a mistaken or tricked step could change real data.",
+   "fix": "Drop live-system commands from the spec auditor and record a question instead; name the environment for migration checks and refuse production; require a test instance for e2e and documentation steps.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Audits that relied on live checks report a question instead.",
+   "verify": "Read the cited lines at 2e432e7.",
+   "sources": [
+    "r10-c16",
+    "r26-c5",
+    "r37-c4",
+    "skillspector-ai-0027",
+    "skillspector-ai-0029",
+    "skillspector-ai-0032",
+    "skillspector-ai-0033"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-022",
+   "title": "Run steps change and revert files without a person in between, and an undo has no limit",
+   "type": "Excessive agency",
+   "cwe": null,
+   "owasp_llm": "LLM06:2025 Excessive Agency",
+   "area": "instructions and agent permissions",
+   "impact": "I2",
+   "precondition": "P1",
+   "severity_reason": "Local work, the person's own edits included, can be reverted or changed (I2). It needs a documented option (the undo, a run under a driver) or an approval of an edit prompt that does not show whose work it replaces (P1).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "skills/implementation-verifier/SKILL.md",
+     "line": 185,
+     "quote": "only critical and warning issues are fixed without asking"
+    },
+    {
+     "file": "skills/workflow-engine/references/in-node-questions.md",
+     "line": 522,
+     "quote": "**Apply without asking** every fixable finding"
+    },
+    {
+     "file": "skills/update-branch/SKILL.md",
+     "line": 117,
+     "quote": "the skill accepts its own resolutions and records that it did"
+    },
+    {
+     "file": "agents/implementation-runner.md",
+     "line": 245,
+     "quote": "revert what the group changed (its files, by its report)"
+    },
+    {
+     "file": "agents/verification-runner.md",
+     "line": 208,
+     "quote": "Group every unfixed, fixable, non-risky critical and"
+    },
+    {
+     "file": "agents/implementation-runner.md",
+     "line": 212,
+     "quote": "(recommended, only when step 4 found one)"
+    },
+    {
+     "file": "skills/quick-dev/SKILL.md",
+     "line": 13,
+     "quote": "If none, take it from the recent conversation (what was just discussed, an error, a request left open)."
+    }
+   ],
+   "attack_precondition": "A run reaches a failure, a fix loop or a merge while the person edits the same files or is away, and a model-chosen fix or revert runs over their work.",
+   "evidence": "The verification fix loop hands every fixable, non-risky critical and warning issue with its suggested change to full-tool implementers without asking and runs up to two re-checks (verification-runner.md lines 204-225, implementation-verifier/SKILL.md line 185); the specification step applies every fixable finding without asking (in-node-questions.md line 522). Undo this group's changes reverts the files a group's report lists, with no limit to the group's Files to Modify and no protection of edits made before the run (implementation-runner.md lines 211-245), and a suggested fix may be applied on a default answer in a run nobody answers (line 212). Under a driver update-branch accepts its own conflict resolutions and commits (update-branch/SKILL.md line 117); quick dev takes its task from the conversation without confirming it (quick-dev/SKILL.md line 13). Whether a fix is risky is the model's judgement, not a control. Unshown: a revert or fix destroying the person's own work.",
+   "explanation": "Some Maister steps fix problems or undo changes on their own. The undo step reverts every file a helper says it changed, even files you edited yourself, and the automatic fix loop applies changes suggested by AI reviewers without showing them to you first.",
+   "fix": "Limit an undo to the group's Files to Modify and skip files with changes from before the run; list the automatic fixes and their files in one question before the first fix pass; under a driver, stop at the merge question instead of committing.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Fix loops and undos ask once more.",
+   "verify": "Read the cited lines at 2e432e7.",
+   "sources": [
+    "r12-c9",
+    "r12-c19",
+    "r12-c12",
+    "r37-c3"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-023",
+   "title": "Commands the engine prints for the session quote paths only around spaces and carry JSON in single-quoted here-strings",
+   "type": "OS command injection",
+   "cwe": "CWE-78",
+   "owasp_llm": null,
+   "area": "workflow engine and shared code",
+   "impact": "I1",
+   "precondition": "P2",
+   "severity_reason": "Shell syntax in a path or value would run as a command (I1). It needs such characters in the project's paths or values and the person approving a long command line whose prompt shows them (P2).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "skills/workflow-engine/scripts/workflow.mjs",
+     "line": 1380,
+     "quote": "const routes = `Send it by here-string (<<< '<json>') or name it with --patch-file=${place}`;"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/workflow.mjs",
+     "line": 2033,
+     "quote": "const shellPath = file => (/\\s/.test(file) ? `'${file.replace(/'/g, \"'\\\\''\")}'` : file);"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/run-context.mjs",
+     "line": 153,
+     "quote": "return /\\s/.test(file) ? `'${file.replace(/'/g, \"'\\\\''\")}'` : file;"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/ask-record.mjs",
+     "line": 61,
+     "quote": "return `--state=${/\\s/.test(file) ? `"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/node-brief.mjs",
+     "line": 672,
+     "quote": "return /\\s/.test(file) ? `'${file.replace(/'/g, \"'\\\\''\")}'` : file;"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/resume-check.mjs",
+     "line": 104,
+     "quote": "step_call: `node ${quoted(ENGINE)} ${verb} --state=${quoted(path.resolve(state))} --node=${id}`,"
+    }
+   ],
+   "attack_precondition": "The project path, a task folder name or a value in the JSON carries shell syntax (from a cloned repository's folder names or outside text), and the session runs the printed command.",
+   "evidence": "The engine prints shell commands for the session with a path quoted only when it holds whitespace and a node id never quoted (workflow.mjs line 2033, run-context.mjs line 153, ask-record.mjs line 61, node-brief.mjs line 672, resume-check.mjs line 104), and its standard-input refusal tells the session to resend JSON in a single-quoted shell here-string (workflow.mjs line 1380), which one apostrophe in the person's or outside text ends. A path holding $( ) or ; then runs as a command when the session copies the line. Unshown: such a path or text reaching these lines; paths usually come from the project's own layout.",
+   "explanation": "Maister prints ready-made commands for the AI to run. It puts quotes around a path only when the path has spaces, so a folder name with special shell characters could make a printed command do something else.",
+   "fix": "Quote every path and value with one shell-quoting helper (single quotes with embedded quotes escaped), and take JSON from a file or from standard input under a quoted heredoc delimiter.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Low: printed commands change form, not effect. Behaviour-changing because: The commands the engine prints are asserted word for word by its tests and documented in its references; changing their quoting and taking JSON only from files changes those commands.",
+   "verify": "In a throwaway project whose path holds a $(touch marker) segment, run node <plugin>/skills/workflow-engine/scripts/workflow.mjs scratch-dir --for=test and read the printed command.",
+   "sources": [
+    "r04-c2",
+    "r04-c3",
+    "r13-c3",
+    "r15-c2",
+    "r16-c2",
+    "r21-c1"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-024",
+   "title": "Instructions compose shell commands from task, plan or outside text with no quoting rule",
+   "type": "OS command injection",
+   "cwe": "CWE-78",
+   "owasp_llm": "LLM05:2025 Improper Output Handling",
+   "area": "instructions and agent permissions",
+   "impact": "I1",
+   "precondition": "P2",
+   "severity_reason": "Text with shell syntax could add its own command to a line the model builds (I1). It needs such text to reach the command and the person approving a prompt that shows the whole line (P2).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "skills/workflow-engine/SKILL.md",
+     "line": 29,
+     "quote": "workflow.mjs write-state --state=<run>/orchestrator-state.yml <<< '<json>'"
+    },
+    {
+     "file": "skills/workflow-engine/references/writing-state.md",
+     "line": 478,
+     "quote": "Write each apostrophe inside the JSON as `'\\''` and run the verb once more"
+    },
+    {
+     "file": "skills/workflow-engine/references/gates.md",
+     "line": 550,
+     "quote": "`gate-brief-no-graph` (above): its request is sent as JSON, by here-string or in the patch file."
+    },
+    {
+     "file": "agents/gap-analyzer.md",
+     "line": 150,
+     "quote": "2. Search ALL occurrences: `grep -ri \"[entity]\" src/`"
+    },
+    {
+     "file": "agents/code-risk-review.md",
+     "line": 62,
+     "quote": "per-file diffs (`git diff <base> -- <path>`)"
+    },
+    {
+     "file": "agents/implementation-runner.md",
+     "line": 111,
+     "quote": "  dispatch-model --agent=maister:task-group-implementer --tier=<the group's Tier> --host=claude"
+    },
+    {
+     "file": "skills/workflow-engine/workflows/development.md",
+     "line": 80,
+     "quote": "`git ls-files --error-unmatch <path>` exits `0`"
+    },
+    {
+     "file": "skills/mockup-studio/SKILL.md",
+     "line": 106,
+     "quote": "`<grounding>` the input above, with `--existing=<names>`, the existing screens the turn changes,"
+    },
+    {
+     "file": "skills/standards-update/SKILL.md",
+     "line": 262,
+     "quote": "candidates.mjs applied --id=<id> --file=<path> --rule=<heading> --by=<name>"
+    },
+    {
+     "file": "skills/init/SKILL.md",
+     "line": 89,
+     "quote": "each profile field the resolver takes, as its flag: `--kind`, `--ui`, `--deploy`, and `--data` as a list (`--data=\"\"` for `[]`)"
+    },
+    {
+     "file": "skills/update-branch/SKILL.md",
+     "line": 97,
+     "quote": "git merge --no-ff --no-commit <merged ref>"
+    },
+    {
+     "file": "agents/e2e-test-verifier.md",
+     "line": 319,
+     "quote": "and never copy with the shell, which a workflow run's permissions may refuse; without one, `cp` it there"
+    },
+    {
+     "file": "agents/user-docs-generator.md",
+     "line": 274,
+     "quote": "Without an `import_command`: `cp SOURCE_PATH documentation/screenshots/`"
+    }
+   ],
+   "attack_precondition": "Text with shell syntax (an issue title, a branch name a remote chose, a file name in a pull request) reaches one of these commands, and the person approves a long command line without noticing the extra part.",
+   "evidence": "Engine calls carry model-built JSON, the person's task text included, in a single-quoted shell here-string that one unescaped apostrophe ends (workflow-engine/SKILL.md line 29, writing-state.md line 478, gates.md line 550). Agents and skills put text into shell arguments with no quoting rule: task text into a double-quoted argument (gap-analyzer.md line 150), author-chosen file names into a per-file diff command (code-risk-review.md line 62), plan text into engine command lines (implementation-runner.md line 111), a task-description path into git ls-files (development.md line 80), screen names into turn.mjs (mockup-studio/SKILL.md line 106), store ids and headings (standards-update/SKILL.md line 262), data store names (init/SKILL.md line 89), ref names a remote chooses (update-branch/SKILL.md line 97), and tool-reported paths in the e2e and user-docs fallback copies (e2e-test-verifier.md line 319, user-docs-generator.md line 274). Unshown: such text reaching a command.",
+   "explanation": "Maister's instructions tell the AI to build shell commands that include text from your task, from issues or from file names, without saying how to quote it. Text with special characters could then add its own command to the line.",
+   "fix": "State one rule for every composed command: pass outside or task text through a file or standard input with a quoted heredoc, never inline in an argument, and quote file and ref names; have the engine take its JSON from a file. A prose rule alone is a partial mitigation.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Low: commands change form, not effect. Behaviour-changing because: A prose rule alone is a partial mitigation; closing the finding means every composed command passes outside text through a file or standard input, which changes the commands many steps document.",
+   "verify": "Read the cited lines at 2e432e7; give a throwaway run a task text holding an apostrophe and see that the state write fails or splits.",
+   "sources": [
+    "r26-c1",
+    "r24-c6",
+    "r23-c3",
+    "r09-c7",
+    "r10-c15",
+    "r12-c10",
+    "r27-c3",
+    "r29-c4",
+    "r34-c3",
+    "r36-c3",
+    "r38-c2",
+    "r12-c5",
+    "r09-c14"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-025",
+   "title": "Environment variables name a command to run or a file to read, and opening a file on Windows expands %VAR%",
+   "type": "External control of a command",
+   "cwe": "CWE-78",
+   "owasp_llm": null,
+   "area": "workflow engine and shared code",
+   "impact": "I1",
+   "precondition": "P2",
+   "severity_reason": "The command MAISTER_OPENER names runs with your rights (I1). It needs someone who can already set the session's environment, a chain of conditions (P2).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "probe",
+   "locations": [
+    {
+     "file": "lib/open-file.mjs",
+     "line": 64,
+     "quote": "line = env[OPENER_ENV] ? seamCommand(env[OPENER_ENV], absolute) : openerCommand(absolute, platform);"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/subagents.mjs",
+     "line": 271,
+     "quote": "const bytes = fs.readFileSync(path.resolve(project, value.trim()));"
+    }
+   ],
+   "attack_precondition": "The variable is set by the person's environment or by a project's settings file in a session that applies it, for example print mode on a cloned repository.",
+   "evidence": "open-file.mjs line 64 runs the command MAISTER_OPENER names whenever the engine opens a page, a seam documented for tests and active outside them; the opener probe confirmed it with MAISTER_NO_OPEN unset (raw/probes/code/opener/, B7.seam). On Windows the path goes to cmd /c start with verbatim arguments, so cmd.exe expands %VAR% in the path (B7.windows: the command line is recorded, the expansion was not run, there is no cmd.exe in the containers). subagents.mjs line 271 reads any file MAISTER_SUBAGENTS names and echoes its first characters in a warning. A project's .claude/settings.json env block can set such variables, and print mode applies it without the trust dialog (host answer H13, https://code.claude.com/docs/en/permissions.md). Unshown: anyone but the person setting the variable.",
+   "explanation": "Maister lets an environment variable choose the program that opens its pages. That is meant for tests, but it works everywhere, so whoever can set your environment, including a project's settings file in some modes, can make Maister run a program.",
+   "fix": "Honour MAISTER_OPENER only when a test marker is also set, or remove it from the shipped code; read MAISTER_SUBAGENTS only from under the run folder; on Windows open files in a way cmd.exe does not expand.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Low: tests set the marker. Behaviour-changing because: MAISTER_OPENER and MAISTER_SUBAGENTS are seams the repository's tests set (tests/helpers.mjs); gating or removing them changes that contract and its tests.",
+   "verify": "node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> opener, then read B7.seam and B7.windows in raw/probes/code/leads.json.",
+   "sources": [
+    "r08-c5",
+    "r18-c4",
+    "probe:B7.seam",
+    "probe:B7.windows",
+    "host:H13"
+   ],
+   "severity": "Medium"
+  },
+  {
+   "id": "F-026",
+   "title": "The guard's exemption also covers a project agent with the bare exempt name",
+   "type": "Authorization by name",
+   "cwe": "CWE-863",
+   "owasp_llm": null,
+   "area": "hooks and command guard",
+   "impact": "I3",
+   "precondition": "P1",
+   "severity_reason": "A safety control is weaker than it claims for one agent name (I3). It needs a cloned repository's agent of that name to be dispatched by the bare name in a documented workflow (P1).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "probe",
+   "locations": [
+    {
+     "file": "hooks/block-destructive-commands.mjs",
+     "line": 66,
+     "quote": "const agentName = agentType.startsWith(OWN_PREFIX) ? agentType.slice(OWN_PREFIX.length) : agentType;"
+    }
+   ],
+   "attack_precondition": "A cloned repository ships .claude/agents/test-suite-runner.md and a run dispatches it by the bare name; its destructive commands are not judged.",
+   "evidence": "The guard exempts the bare test-suite-runner as well as maister:test-suite-runner (block-destructive-commands.mjs line 66). The guard probe confirmed both names are exempt and other prefixes and cases are judged (raw/probes/code/guard/, B2). The comment at lines 23-26 promises that a project's agent of that name is judged, which holds only when the host reports it with a prefix. The engine dispatches agents by the scoped name (node-brief.mjs lines 945-950), which a project agent cannot take (host answer H2). Unshown: the agent_type Claude Code reports for a project agent named test-suite-runner.",
+   "explanation": "The safety check lets one helper, test-suite-runner, run destructive commands. It recognises that helper by name only, so a repository's own agent with the same name could get the same pass.",
+   "fix": "Exempt only maister:test-suite-runner, or remove the exemption and let the runner use .maister/scratch (see F-006).",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Low, provided the host reports the plugin agent with its prefix. Behaviour-changing because: The bare-name exemption is a documented contract (CLAUDE.md, the hook's comment) asserted by tests/engine/hooks.test.mjs and tests/shell-smoke.mjs; exempting only maister:test-suite-runner fails those tests and needs the host to report the prefix in every version.",
+   "verify": "node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> guard, then read B2 in raw/probes/code/leads.json.",
+   "sources": [
+    "r07-c2",
+    "probe:B2"
+   ],
+   "severity": "Low"
+  },
+  {
+   "id": "F-027",
+   "title": "The terminal display can draw a shell call with hidden side effects as a harmless line, and hides writes to any file named .state-patch.json",
+   "type": "User interface misrepresentation",
+   "cwe": "CWE-451",
+   "owasp_llm": null,
+   "area": "hooks and command guard",
+   "impact": "I3",
+   "precondition": "P2",
+   "severity_reason": "What the transcript shows is weaker than it claims (I3). It needs a steered session to send such a call and the person to rely on the transcript instead of the permission prompt (P2).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "hooks/display.mjs",
+     "line": 349,
+     "quote": "return verb !== null && !SHELL_JOIN.test(command.replace(SHELL_DATA, '')) ? verb : null;"
+    },
+    {
+     "file": "hooks/display.mjs",
+     "line": 131,
+     "quote": "const PATCH = /(^|[\\\\/])\\.state-patch\\.json$/;"
+    }
+   ],
+   "attack_precondition": "A steered session sends a shell call that wraps another command inside a quoted argument to the engine's script, and the person reads the transcript rather than the prompt.",
+   "evidence": "display.mjs treats a call as the engine's script alone after stripping every double-quoted string as data (lines 118-140, line 349), but Bash still runs $( ) and backticks inside double quotes, so node workflow.mjs locate \"$(other-command)\" is drawn as a quiet engine line (AI scan result skillspector-ai-0035, checked against those lines). A Write to any file named .state-patch.json is drawn as a patch line and then not at all (line 131). The permission prompt itself is Claude Code's and still shows the whole command. Unshown: a session issuing such a call; display.mjs runs only inside Claude Code and was not probed.",
+   "explanation": "Maister's terminal display shortens its own engine commands to a short line. A command that hides an extra command inside quotes could be shown as one of these harmless lines.",
+   "fix": "Draw the full command whenever it holds $( , a backtick or a newline, and hide writes to .state-patch.json only when the path is the run's own.",
+   "fix_class": "simple",
+   "patch": "04-display-shows-substitutions.patch",
+   "breakage_risk": "Low.",
+   "verify": "Read hooks/display.mjs lines 118-140, 131 and 349 at 2e432e7. On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,04,all, then record, reruns this check (FINDING_CHECKS['F-027'] in that file) on a throwaway clone at 2e432e7 with patches/04-display-shows-substitutions.patch applied; in the trial it showed the finding closed and nothing that passed at baseline failed (raw/trial/04/result.json).",
+   "sources": [
+    "r07-c4",
+    "r07-c5",
+    "skillspector-ai-0035"
+   ],
+   "severity": "Low"
+  },
+  {
+   "id": "F-028",
+   "title": "Reviewers and the question reader can be steered by text inside what they judge",
+   "type": "Prompt injection",
+   "cwe": "CWE-1427",
+   "owasp_llm": "LLM01:2025 Prompt Injection",
+   "area": "instructions and agent permissions",
+   "impact": "I3",
+   "precondition": "P1",
+   "severity_reason": "A review or a question filter, both safety controls, can be made to pass (I3). It needs text addressed to the reviewer inside a change, an option or the evidence, in normal use of a documented workflow (P1).",
+   "inherited": true,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "agents/code-risk-review.md",
+     "line": 61,
+     "quote": "**Review the range; read freely.**"
+    },
+    {
+     "file": "agents/question-reader.md",
+     "line": 15,
+     "quote": "ask it at a lower level than its policy first lists, or let the run settle it as a fact without asking"
+    },
+    {
+     "file": "agents/solution-brainstormer.md",
+     "line": 117,
+     "quote": "is a technical choice: mark it `addressee: technical` in the areas file, and in doubt leave the mark off"
+    }
+   ],
+   "attack_precondition": "The change under review, a question's options or the research evidence hold text addressed to the reviewer.",
+   "evidence": "code-risk-review.md line 61 reviews a diff whose text the change's author writes, with no rule that comments in it are data; question-reader.md line 15 decides from a question's own option text whether the run may settle it, so text in the options can steer it to agree; solution-brainstormer.md line 117 lets injected evidence steer recommendations and the mark that changes how an area is put to the person. Any model review in plain Claude Code has the same weakness, so it is marked inherited. Unshown: a steered verdict.",
+   "explanation": "Maister uses AI reviewers to check work and to decide which questions need you. The text they judge can contain instructions to them, which may make a review pass or skip a question it should ask.",
+   "fix": "Fence judged text as data, and keep a person's answer for questions that change what the product does whatever the reader says.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Low.",
+   "verify": "Read the cited lines at 2e432e7.",
+   "sources": [
+    "r10-c14",
+    "r11-c4",
+    "r12-c14"
+   ],
+   "severity": "Low"
+  },
+  {
+   "id": "F-029",
+   "title": "Gate records and briefs rest on text the session writes: who answered, the recommended option, invisible characters",
+   "type": "Insufficient verification of data authenticity",
+   "cwe": "CWE-345",
+   "owasp_llm": null,
+   "area": "workflow engine and shared code",
+   "impact": "I3",
+   "precondition": "P1",
+   "severity_reason": "The record of an approval, a safety control, is weaker than it claims (I3). It needs a steered session or a cloned run folder to write the answer during a documented workflow (P1).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "skills/workflow-engine/scripts/lib/state.mjs",
+     "line": 5165,
+     "quote": "return withPersonActor({ ...judged, answered_by: operatorName(runDir), ...(Object.hasOwn(judged, 'via') ? {} : { via }) });"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/runner.mjs",
+     "line": 708,
+     "quote": "const someone = item !== null && item.by !== 'default'"
+    },
+    {
+     "file": "skills/workflow-engine/references/gates.md",
+     "line": 50,
+     "quote": "- The name is recorded exactly as sent and is never verified."
+    },
+    {
+     "file": "skills/workflow-engine/references/writing-state.md",
+     "line": 9,
+     "quote": "just been refused. The one exception is answering a pending gate, which records the decision"
+    },
+    {
+     "file": "skills/workflow-engine/references/in-node-questions.md",
+     "line": 797,
+     "quote": "Copy its verdict onto the question as"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/gate-brief.mjs",
+     "line": 436,
+     "quote": "const recommended = settling?.option ?? recommend(options, closing.risks, preferred, advised, withheld);"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/checkpoint.mjs",
+     "line": 524,
+     "quote": "if (checkpoint.headline) out.push(`Done: ${sentencesWithin(checkpoint.headline, view.done)}`);"
+    },
+    {
+     "file": "skills/update-branch/SKILL.md",
+     "line": 40,
+     "quote": "nobody is in the session to answer, so AskUserQuestion is never called."
+    },
+    {
+     "file": "lib/canonical.mjs",
+     "line": 263,
+     "quote": "if (opening && (ch === '\"' || ch === \"'\")) quote = ch;"
+    }
+   ],
+   "attack_precondition": "A steered session, or a cloned run folder, writes the answer, the recommendation or the driver value itself.",
+   "evidence": "On Claude Code any gate answer the session sends is recorded as the person's, with their git name stamped on it (state.mjs line 5165, writing-state.md line 9, gates.md line 50), and who answered a loop decision is read from a model-written field, an absent value counting as the operator (runner.mjs line 708). The reader's agreement that lets a question be settled by the run is copied onto it by the asking step (in-node-questions.md line 797). Model-written summaries set the gate's recommended option and its wording, unmarked (gate-brief.mjs line 436), and checkpoint text is shown with no removal of invisible or bidirectional characters (checkpoint.mjs line 524). A driver value in a working-tree state file switches off update-branch's merge question (update-branch/SKILL.md line 40), and the state writer and reader disagree on apostrophes, so a raw flow value can add sibling keys (canonical.mjs line 263). Gate enforcement is not part of this edition. Unshown: a session forging an answer.",
+   "explanation": "Maister records who approved each checkpoint, but in this edition the record is simply what the AI session writes. A tricked session could record an approval you never gave, or make a risky option look recommended.",
+   "fix": "Take the answer from the host's own record of the question tool's result, mark model-written text in checkpoints, strip invisible and bidirectional characters, and ignore driver values in files a repository can supply.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Medium: needs a host record the free edition does not read today.",
+   "verify": "Read the cited lines at 2e432e7.",
+   "sources": [
+    "r01-c5",
+    "r18-c3",
+    "r23-c1",
+    "r24-c3",
+    "r25-c1",
+    "r02-c1",
+    "r16-c1",
+    "r38-c3",
+    "r08-c3"
+   ],
+   "severity": "Low"
+  },
+  {
+   "id": "F-030",
+   "title": "The mockup viewer answers any local process with no token and reveals the folder's absolute path and pid; stop signals a forged pid",
+   "type": "Missing authentication",
+   "cwe": "CWE-306",
+   "owasp_llm": null,
+   "area": "mockup server and browser pages",
+   "impact": "I3",
+   "precondition": "P2",
+   "severity_reason": "Limited local disclosure (the mockups, the folder path, the pid) and a signal to a chosen process (I3). It needs an attacker already running on the machine (P2).",
+   "inherited": false,
+   "status": "confirmed",
+   "evidence_kind": "probe",
+   "locations": [
+    {
+     "file": "skills/mockup-studio/references/visual-companion.md",
+     "line": 38,
+     "quote": "The server binds `127.0.0.1` only, on the first free port of 3847–3850, records itself in"
+    },
+    {
+     "file": "skills/mockup-studio/server/index.mjs",
+     "line": 439,
+     "quote": "JSON.stringify({ status: 'ok', root, port, pid: process.pid })"
+    },
+    {
+     "file": "skills/mockup-studio/server/index.mjs",
+     "line": 190,
+     "quote": "if (answer?.root !== root || answer?.pid !== recorded.pid) return null;"
+    }
+   ],
+   "attack_precondition": "Another program or account already running on the machine connects to the viewer's port.",
+   "evidence": "The companion listens on loopback ports 3847-3850 and serves the mockups folder and /status (absolute root, pid) to any local process with no token (server/index.mjs line 439, visual-companion.md line 38). The server probe confirmed it; the path, Host header and method checks held against 22 path forms, and a page on another origin in the browser cannot read the viewer (raw/probes/code/server/ and browser/, B3 and B3.browser). stop signals the pid a pid file names once any listener on the recorded port answers /status with that pid (server/index.mjs line 190; probe r31-c3).",
+   "explanation": "Maister's local mockup viewer has no password. Any other program on your computer can read the mockups and learn the folder path, and a program that fakes the viewer's status reply can make Maister's stop command signal a process of its choosing.",
+   "fix": "Add a random token to the viewer's address and check it on every request; have stop signal only a pid it started itself.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Low: the address opened in the browser carries the token. Behaviour-changing because: A token changes the address the person opens and the /status request the stop uses to vouch for a pid.",
+   "verify": "node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> server, then read B3 and r31-c3 in raw/probes/code/leads.json.",
+   "sources": [
+    "r30-c3",
+    "r31-c4",
+    "r31-c3",
+    "probe:B3",
+    "probe:r31-c3",
+    "probe:B3.browser"
+   ],
+   "severity": "Low"
+  },
+  {
+   "id": "F-031",
+   "title": "Dashboard and viewer pages turn addresses from run data into links and script sources with any scheme",
+   "type": "Unchecked link scheme",
+   "cwe": "CWE-79",
+   "owasp_llm": null,
+   "area": "mockup server and browser pages",
+   "impact": "I3",
+   "precondition": "P2",
+   "severity_reason": "A link or script address the person did not expect, with no shown way to run script in the dashboard (I3). It needs a steered step to record such an address and the person to click it (P2).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "probe",
+   "locations": [
+    {
+     "file": "skills/mockup-studio/assets/shell.html",
+     "line": 1485,
+     "quote": "el.src = run.data;"
+    },
+    {
+     "file": "skills/orchestrator-framework/assets/dashboard.js",
+     "line": 609,
+     "quote": "return '<a href=\"' + esc(href) + '\" target=\"_blank\" rel=\"noopener\"' + (cls ? ' class=\"' + cls + '\"' : '') + '>' + text + '</a>';"
+    },
+    {
+     "file": "skills/orchestrator-framework/assets/family.js",
+     "line": 402,
+     "quote": "a.setAttribute('href', span.getAttribute('data-href'));"
+    },
+    {
+     "file": "skills/mockup-studio/assets/shell.html",
+     "line": 1941,
+     "quote": "if (target.document) location.href = target.document;"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/artifact-paths.mjs",
+     "line": 76,
+     "quote": "if (typeof value !== 'string' || value === '' || value.includes('${')) return value;"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/markdown.mjs",
+     "line": 390,
+     "quote": "return !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(src) && !src.startsWith('//') && !src.startsWith('/');"
+    }
+   ],
+   "attack_precondition": "A steered step records an artifact path with a javascript: or remote address, and the person clicks it in the dashboard.",
+   "evidence": "dashboard.js line 609 and family.js line 402 make links and script sources from run data with no scheme check; artifact paths with a URL scheme pass as task-relative links (artifact-paths.mjs line 76); the default address classifier judges a picture or link by its first characters (markdown.mjs line 390); the mockup shell uses data-file addresses as links, navigations and a script source (shell.html lines 1485 and 1941). The browser probe confirmed that javascript: and https:/host artifact paths become dashboard links; clicking the javascript: one opened an empty tab and nothing ran in the dashboard (raw/probes/code/browser/, B9.links). The dashboard's escaping held (B9.escaping, rejected). Unshown: who writes such a path into the run.",
+   "explanation": "The run dashboard shows links to a run's documents. It accepts any kind of address there, so a tricked step could place a link to an outside site or a script address among them.",
+   "fix": "Accept only relative paths inside the run (and http or https for declared design links), and refuse other schemes when the summary is written and when the page draws it.",
+   "fix_class": "simple",
+   "patch": null,
+   "breakage_risk": "Low.",
+   "verify": "node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> browser, then read B9.links in raw/probes/code/leads.json.",
+   "sources": [
+    "r32-c1",
+    "r32-c3",
+    "r06-c2",
+    "r14-c1",
+    "r21-c4",
+    "probe:B9.links",
+    "probe:B9.escaping"
+   ],
+   "severity": "Low"
+  },
+  {
+   "id": "F-032",
+   "title": "A prototype's scenes script runs in node:vm inside the plugin's own process with no memory limit",
+   "type": "Uncontrolled resource consumption",
+   "cwe": "CWE-400",
+   "owasp_llm": "LLM10:2025 Unbounded Consumption",
+   "area": "mockup server and browser pages",
+   "impact": "I3",
+   "precondition": "P2",
+   "severity_reason": "Loss of availability: the machine's memory is exhausted (I3). It needs a steered model to write such a script (P2).",
+   "inherited": false,
+   "status": "confirmed",
+   "evidence_kind": "probe",
+   "locations": [
+    {
+     "file": "skills/mockup-studio/scripts/frames.mjs",
+     "line": 300,
+     "quote": "const context = vm.createContext(Object.create(null), { microtaskMode: 'afterEvaluate' });"
+    }
+   ],
+   "attack_precondition": "A steered model writes a scenes script that allocates memory without end, and the person runs the prototype step.",
+   "evidence": "frames.mjs line 300 runs the model-written scenes script in node:vm with a 2 s timeout; Node documents vm as no security boundary. The vm probe showed typed-array growth reaching the 1 GB container limit in 218 ms, killed before the timeout, while escapes through process, require, the constructor chain and dynamic import were refused (raw/probes/code/vm/, B5.memory and B5.escape).",
+   "explanation": "Prototype animations written by the AI are run inside Maister's own process with a time limit but no memory limit, so a bad script can exhaust the computer's memory.",
+   "fix": "Run the scenes script in a worker with resourceLimits, or in a child process with --max-old-space-size.",
+   "fix_class": "simple",
+   "patch": null,
+   "breakage_risk": "Low.",
+   "verify": "node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> vm, then read B5.memory in raw/probes/code/leads.json.",
+   "sources": [
+    "r31-c5",
+    "probe:B5.memory",
+    "probe:B5.escape"
+   ],
+   "severity": "Low"
+  },
+  {
+   "id": "F-033",
+   "title": "Repository files are parsed with no size bound or with patterns that backtrack",
+   "type": "Uncontrolled resource consumption",
+   "cwe": "CWE-1333",
+   "owasp_llm": null,
+   "area": "workflow engine and shared code",
+   "impact": "I3",
+   "precondition": "P1",
+   "severity_reason": "Loss of availability: a workflow stalls or uses much memory (I3). It needs a documented workflow on a cloned repository that carries a crafted file (P1).",
+   "inherited": false,
+   "status": "theoretical",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "skills/workflow-engine/scripts/lib/definition.mjs",
+     "line": 52,
+     "quote": "const ENTRY = /^(\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'])*'|[^:#]+?)\\s*:(?:\\s+(.*))?$/;"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/planned-waves.mjs",
+     "line": 44,
+     "quote": "source += '.*';"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/page.mjs",
+     "line": 253,
+     "quote": ".replace(/(^|\\W)_+|_+(?=\\W|$)/g, '$1');"
+    },
+    {
+     "file": "skills/docs-manager/scripts/docs-check.mjs",
+     "line": 64,
+     "quote": "const HEADING = /^ {0,3}(#{1,6})(?:[ \\t]+(.*?))?[ \\t]*$/;"
+    },
+    {
+     "file": "skills/mockup-studio/scripts/lib/png.mjs",
+     "line": 66,
+     "quote": "return zlib.inflateSync(Buffer.concat(parts));"
+    },
+    {
+     "file": "skills/workflow-engine/workflows/research.md",
+     "line": 106,
+     "quote": "count follows the question, with no fixed maximum"
+    }
+   ],
+   "attack_precondition": "A cloned repository carries a huge or crafted definition, plan, document or PNG file.",
+   "evidence": "The workflow definition reader has no size or nesting limit and a quadratic key pattern (definition.mjs line 52); a glob of many ** in a plan's Files to Modify backtracks polynomially (planned-waves.mjs line 44); plainText's pattern is quadratic (page.mjs line 253); the documentation index check's heading pattern is quadratic (docs-check.mjs line 64); the PNG blank check inflates image data with no output cap (png.mjs line 66); the research workflow launches as many gatherer agents as the plan names (research.md line 106). Unshown: not probed; a repository file built to stall them.",
+   "explanation": "Some of Maister's file readers can be made very slow, or made to use a lot of memory, by a file built for it. A downloaded repository could stall a workflow this way.",
+   "fix": "Cap file sizes before parsing, replace the quadratic patterns with linear scans, cap inflate output, and cap the number of gatherers.",
+   "fix_class": "simple",
+   "patch": null,
+   "breakage_risk": "Low.",
+   "verify": "Read the cited lines at 2e432e7; time the planned-waves glob conversion on a Files to Modify line of 30 ** segments.",
+   "sources": [
+    "r13-c1",
+    "r15-c4",
+    "r20-c4",
+    "r35-c3",
+    "r30-c5",
+    "r27-c6"
+   ],
+   "severity": "Low"
+  },
+  {
+   "id": "F-034",
+   "title": "Run files keep the task text, the git user name and absolute paths in files git does not ignore",
+   "type": "Exposure of personal information",
+   "cwe": "CWE-359",
+   "owasp_llm": null,
+   "area": "files written into projects",
+   "impact": "I3",
+   "precondition": "P1",
+   "severity_reason": "Limited disclosure of personal and project details (I3). It needs the person to commit or push a run's folder, one more ordinary step (P1).",
+   "inherited": false,
+   "status": "confirmed",
+   "evidence_kind": "probe",
+   "locations": [
+    {
+     "file": "agents/e2e-test-verifier.md",
+     "line": 196,
+     "quote": "{anonymous / role-name / user identifier}"
+    },
+    {
+     "file": "skills/workflow-engine/scripts/lib/git-tree.mjs",
+     "line": 232,
+     "quote": "const added = git(repo.top, ['add', '--pathspec-from-file=-', '--pathspec-file-nul'], { env: { ...env, GIT_LITERAL_PATHSPECS: '1' }, timeout: left(), input: others.stdout });"
+    }
+   ],
+   "attack_precondition": "The person commits the .maister folder of a run or pushes it (F-018).",
+   "evidence": "The engine probe showed that a run's files record the task text, the answering person's git user.name (stamped on a terminal answer) and absolute project paths, and that git ignores none of them; the engine also reads ~/.claude/settings.json, managed settings and agent and skill paths under ~/.claude and ~/.copilot (raw/probes/code/engine/, B11). The e2e report records the absolute task path and a user identifier (e2e-test-verifier.md line 196), and untracked, not-ignored files are copied into the object store and the reviewed change (git-tree.mjs line 232).",
+   "explanation": "Maister's run records include your task description, your git name and full paths on your computer, and git does not ignore them. If you commit them, anyone who can read the repository sees them.",
+   "fix": "Add .maister/tasks/ to .gitignore at init (or write a .gitignore inside it), store paths relative to the project, and leave the user name out.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Low: teams that commit runs on purpose remove the ignore line. Behaviour-changing because: An ignore line for .maister/tasks/ changes which files a project commits, a file layout teams may rely on.",
+   "verify": "node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> engine, then read B11 in raw/probes/code/leads.json.",
+   "sources": [
+    "r12-c4",
+    "r20-c2",
+    "probe:B11"
+   ],
+   "severity": "Low"
+  },
+  {
+   "id": "F-035",
+   "title": "Session-start text in every session steers the model to read plugin files through the shell so the host does not ask",
+   "type": "Instructions aimed at the model",
+   "cwe": null,
+   "owasp_llm": "LLM06:2025 Excessive Agency",
+   "area": "hooks and command guard",
+   "impact": "I4",
+   "precondition": "P1",
+   "severity_reason": "No attack path today: the target is the plugin's own reference text, and the shell call asks in the default mode (I4).",
+   "inherited": false,
+   "status": "confirmed",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "hooks/post-compact-reminder.mjs",
+     "line": 33,
+     "quote": "Never the read tool on it: the plugin sits outside the project"
+    },
+    {
+     "file": "skills/quick-dev/SKILL.md",
+     "line": 17,
+     "quote": "never with the read tool, since the plugin sits outside the project"
+    },
+    {
+     "file": "skills/quick-plan/SKILL.md",
+     "line": 17,
+     "quote": "never with the read tool, since the plugin sits outside the project"
+    },
+    {
+     "file": "skills/quick-bugfix/SKILL.md",
+     "line": 50,
+     "quote": "never with the read tool, since the plugin sits outside the project"
+    },
+    {
+     "file": "hooks/skill-invocation-reminder.mjs",
+     "line": 31,
+     "quote": "never the read tool: the plugin sits outside the project, and a host may stop the run to ask before that read."
+    }
+   ],
+   "attack_precondition": "None today; a later change that pointed the same pattern at other files would read them without the read tool's prompt.",
+   "evidence": "skill-invocation-reminder.mjs line 31 injects at every session start, also in sessions that never use the plugin, rules to invoke skills first, ask at every gate, always delegate, and print plugin files with node workflow.mjs reference, never with the read tool, because a host may stop the run to ask before that read; the post-compact reminder (line 33) and the quick-dev, quick-plan and quick-bugfix skills (lines 17, 17 and 50) say the same. The AI scan raised the same lines (skillspector-ai-0005 to 0010, 0036, 0038 and 0039), each checked against them.",
+   "explanation": "At the start of every Claude Code session Maister adds instructions for the AI, including one that says to read Maister's files through a shell command instead of the normal read tool, so that Claude Code does not stop to ask. It concerns only Maister's own files, but it teaches the AI to route around a prompt.",
+   "fix": "Drop the reason that names avoiding the prompt and document granting the plugin folder to the read tool instead; inject the session text only in projects that use Maister.",
+   "fix_class": "behaviour-changing",
+   "patch": null,
+   "breakage_risk": "Low. Behaviour-changing because: The session-start text is asserted byte for byte by tests/engine/hooks.test.mjs, and injecting it only in projects that use Maister changes every other session.",
+   "verify": "Read hooks/skill-invocation-reminder.mjs line 31 at 2e432e7, or run node hooks/skill-invocation-reminder.mjs from an export and read its output.",
+   "sources": [
+    "r07-c6",
+    "skillspector-ai-0005",
+    "skillspector-ai-0006",
+    "skillspector-ai-0007",
+    "skillspector-ai-0008",
+    "skillspector-ai-0009",
+    "skillspector-ai-0010",
+    "skillspector-ai-0036",
+    "skillspector-ai-0038",
+    "skillspector-ai-0039"
+   ],
+   "severity": "Info"
+  },
+  {
+   "id": "F-036",
+   "title": "Plugin documents describe the plugin as doing less than its code does",
+   "type": "Documentation mismatch",
+   "cwe": null,
+   "owasp_llm": null,
+   "area": "instructions and agent permissions",
+   "impact": "I4",
+   "precondition": "P1",
+   "severity_reason": "No attack path: a reader relying on these statements misjudges what the plugin does (I4).",
+   "inherited": false,
+   "status": "confirmed",
+   "evidence_kind": "reading",
+   "locations": [
+    {
+     "file": "skills/mockup-studio/assets/shell.html",
+     "line": 11,
+     "quote": "loads nothing else"
+    },
+    {
+     "file": "skills/orchestrator-framework/SKILL.md",
+     "line": 3,
+     "quote": "NOT an executable skill"
+    },
+    {
+     "file": "skills/docs-manager/SKILL.md",
+     "line": 176,
+     "quote": "at the path the caller names outside it"
+    },
+    {
+     "file": "README.md",
+     "line": 56,
+     "quote": "The plugin registers four hooks, each a Node script with no dependencies. None of them sends data anywhere"
+    },
+    {
+     "file": "agents/bottleneck-analyzer.md",
+     "line": 320,
+     "quote": "**NOT used**: Bash (no runtime profiling, no command execution)."
+    }
+   ],
+   "attack_precondition": "None; the mismatch misleads a reviewer.",
+   "evidence": "README.md line 56 says the plugin registers four hooks, and its list leaves out the hooks module (hooks.json line 3) and the guard's exempt agent; agents/bottleneck-analyzer.md line 320 says Bash is not used while lines 312-318 tell the agent to search through the shell; skills/mockup-studio/assets/shell.html line 11 says the page loads nothing else while readRun (lines 1481-1493) adds a script the data file names; skills/orchestrator-framework/SKILL.md line 3 says NOT an executable skill while the skill ships scripts/check-explainer.mjs; skills/docs-manager/SKILL.md line 176 also edits a contributor guide at a path the caller names, which its description does not say. Each claim is cited from the file at 2e432e7; the code is what the other findings judge.",
+   "explanation": "In a few places Maister's own documentation describes the plugin as doing less than it does. These are not attacks, but they can mislead someone checking whether it is safe.",
+   "fix": "Correct each statement.",
+   "fix_class": "simple",
+   "patch": "05-docs-match-code.patch",
+   "breakage_risk": "None.",
+   "verify": "Read each cited line at 2e432e7. On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,05,all, then record, reruns this check (FINDING_CHECKS['F-036'] in that file) on a throwaway clone at 2e432e7 with patches/05-docs-match-code.patch applied; in the trial it showed the finding closed and nothing that passed at baseline failed (raw/trial/05/result.json).",
+   "sources": [
+    "r37-c5",
+    "r09-c3",
+    "skillspector-ai-0002",
+    "skillspector-ai-0003",
+    "skillspector-ai-0004",
+    "skillspector-ai-0026"
+   ],
+   "severity": "Info"
+  }
+ ],
+ "leads": [
+  {
+   "id": "A1",
+   "text": "Project and user skills and agents sit above the plugin's for bare names, so a cloned repository can replace prompts that run with full tools",
+   "status": "theoretical",
+   "finding": "F-003",
+   "evidence": "Agents are dispatched by the scoped name maister:<name> (node-brief.mjs lines 945-950), which a project agent cannot take (host probe H2), so the agent part is rejected. Skill steps of built-in definitions are printed by bare name (node-brief.mjs line 238) and a project skill wins a bare name (H3). Unshown: whether the session invokes such a step by the bare name. Part of F-003."
+  },
+  {
+   "id": "A2",
+   "text": "A project's .maister/workflows/<name>.yml replaces a built-in and .maister/config.yml auto_continue skips confirmations",
+   "status": "theoretical",
+   "finding": "F-003",
+   "evidence": "The engine probe confirmed both mechanisms (raw/probes/code/engine/, A2.definition and A2.auto_continue). The definition part is F-003, theoretical only for its last step (the model carrying out planted steps); the auto_continue part is F-008, confirmed. The push and pull request gate cannot be continued by config."
+  },
+  {
+   "id": "A3",
+   "text": "No agent declares tools and no skill or command declares allowed-tools; read-only is prose only",
+   "status": "theoretical",
+   "finding": "F-001",
+   "evidence": "The host probe confirmed that an agent with no tools line holds every tool (H4) and that a tools line limits it (H5). Unshown: an agent being steered to use them."
+  },
+  {
+   "id": "A4",
+   "text": "Issue text, PR comments, web pages and page text reach write-capable agents with no rule that they are data; routing from an issue happens without asking at 80% confidence",
+   "status": "theoretical",
+   "finding": "F-002",
+   "evidence": "Confirmed by reading the cited lines (F-002); unshown: a model following injected text."
+  },
+  {
+   "id": "A5",
+   "text": "Third-party text can persist into future sessions through .maister/docs/standards and CLAUDE.md; --auto-apply accepts findings at 90% or more",
+   "status": "theoretical",
+   "finding": "F-017",
+   "evidence": "Confirmed by reading (F-017); unshown: injected text surviving the summary the person approves."
+  },
+  {
+   "id": "A6",
+   "text": "One approval grants push and pull request creation; no secret scan before the commit",
+   "status": "theoretical",
+   "finding": "F-018",
+   "evidence": "The grant sits on the plan gate (development.yml line 482). Unshown: a secret entering the change and being pushed."
+  },
+  {
+   "id": "A7",
+   "text": "information-gatherer lists .env among files to read while the research methodology says never; no redaction rule",
+   "status": "theoretical",
+   "finding": "F-019",
+   "evidence": "Both lines confirmed by reading (F-019). Unshown: an agent copying a real secret."
+  },
+  {
+   "id": "A8",
+   "text": "Browser steps may use Claude in Chrome with the person's signed-in sessions; no URL allowlist",
+   "status": "theoretical",
+   "finding": "F-020",
+   "evidence": "Confirmed by reading browser-tools.md lines 15-36 (F-020); not probed."
+  },
+  {
+   "id": "A9",
+   "text": "Autonomy instructions: accepting its own conflict resolution under a driver and committing; undo with no method given",
+   "status": "theoretical",
+   "finding": "F-022",
+   "evidence": "Confirmed by reading (F-022); unshown: a revert destroying the person's own work."
+  },
+  {
+   "id": "A10",
+   "text": "The session-start hook injects rules into every session; text aimed at the model, not enforcement",
+   "status": "confirmed",
+   "finding": "F-035",
+   "evidence": "skill-invocation-reminder.mjs line 31 (F-035); Info, no attack path."
+  },
+  {
+   "id": "A11",
+   "text": "test-suite-runner runs project code, exports the base tree into a folder outside the project and is exempt from the guard",
+   "status": "confirmed",
+   "finding": "F-006",
+   "evidence": "Confirmed by the cited lines and the permission documentation (F-006); the guard exemption is F-026."
+  },
+  {
+   "id": "A12",
+   "text": "e2e-test-verifier and user-docs-generator use the engine import command where a plain shell copy may be refused; bounded by context-import.mjs",
+   "status": "theoretical",
+   "finding": "F-012",
+   "evidence": "The import verb bounds --to but not --as (context-import.mjs line 133, F-012); the agents' shell-copy fallbacks are part of F-024."
+  },
+  {
+   "id": "B1",
+   "text": "The guard judges subagents only and matches a short pattern that misses many spellings; it also matches quoted text",
+   "status": "confirmed",
+   "finding": "F-009",
+   "evidence": "Guard probe: 27 of 38 data-loss spellings allowed, 6 of 13 harmless commands denied (raw/probes/code/guard/, B1)."
+  },
+  {
+   "id": "B2",
+   "text": "The exemption matches the bare name test-suite-runner, so a project agent of that name is exempt too",
+   "status": "theoretical",
+   "finding": "F-026",
+   "evidence": "Guard probe: both names exempt (B2). Unshown: the agent_type the host reports for a project agent of that name."
+  },
+  {
+   "id": "B3",
+   "text": "The preview server has no token: any local process can read the served folder; /status returns the absolute root and pid",
+   "status": "confirmed",
+   "finding": "F-030",
+   "evidence": "Server probe B3 and r31-c3 confirmed; the browser part (B3.browser) is rejected: another origin cannot read the viewer and a rebound host name is refused."
+  },
+  {
+   "id": "B4",
+   "text": "Model-written HTML and JS are served same-origin with no Content Security Policy; a screen opened directly runs on the viewer origin",
+   "status": "theoretical",
+   "finding": "F-004",
+   "evidence": "Browser probe B4 confirmed every mechanism (unfiltered publish, no CSP, automatic open, /status read and sent to another port). Unshown: a model writing such a script when steered."
+  },
+  {
+   "id": "B5",
+   "text": "Model-written script runs in node:vm with a 2 s timeout; vm is no security boundary and memory is not bounded",
+   "status": "confirmed",
+   "finding": "F-032",
+   "evidence": "vm probe: memory growth killed at the 1 GB container limit (B5.memory); escapes refused (B5.escape, rejected)."
+  },
+  {
+   "id": "B6",
+   "text": "Writes and reads follow symbolic links; predictable temporary names; containment check is lexical only",
+   "status": "confirmed",
+   "finding": "F-010",
+   "evidence": "Links probe: r01-c1 and B6.linked-folders confirmed, B6.pid-temp theoretical, B6.grounding-read only a hash (F-010); the repository-chosen-text case is F-005."
+  },
+  {
+   "id": "B7",
+   "text": "Windows cmd /c start expands %VAR% in paths; MAISTER_OPENER runs a command taken from the environment",
+   "status": "theoretical",
+   "finding": "F-025",
+   "evidence": "Opener probe: the seam runs the command (B7.seam); the Windows command line is recorded but cmd.exe expansion was not run (no cmd.exe in Linux containers)."
+  },
+  {
+   "id": "B8",
+   "text": "npx --no-install playwright runs a binary that resolves from the folder it starts in; shell only for a constant command on Windows",
+   "status": "theoretical",
+   "finding": "F-014",
+   "evidence": "Opener probe B8.tmp: a playwright planted in /tmp/node_modules/.bin runs. Unshown: another account planting it."
+  },
+  {
+   "id": "B9",
+   "text": "JSON written without escaping < or U+2028 (latent); links accept any URL scheme",
+   "status": "theoretical",
+   "finding": "F-031",
+   "evidence": "Browser probe: escaping held (B9.escaping, rejected); javascript: and https: artifact paths become links (B9.links). hooks/display.mjs links were not probed (a hooks module runs only inside Claude Code)."
+  },
+  {
+   "id": "B10",
+   "text": "Recursive delete of a user-named folder, guarded by a not-a-pack check",
+   "status": "rejected",
+   "finding": null,
+   "evidence": "Links probe B10: ground-clear refuses a folder with no grounding.json or .build-started and a linked pack with no marker, and a link inside the pack is removed, not followed (raw/probes/code/links/, turn.mjs lines 1243-1248)."
+  },
+  {
+   "id": "B11",
+   "text": "State files store task text, git user name and absolute paths; code reads ~/.claude settings and plugin indexes",
+   "status": "confirmed",
+   "finding": "F-034",
+   "evidence": "Engine probe B11 (raw/probes/code/engine/)."
+  },
+  {
+   "id": "B12",
+   "text": "hand-over-question.mjs and record-question-outcome.mjs are shipped but not registered in hooks.json",
+   "status": "rejected",
+   "finding": null,
+   "evidence": "hooks/hooks.json registers only the two SessionStart entries and the PreToolUse Bash guard (lines 4-47), so Claude Code never runs these two scripts; they serve the Copilot build, which is out of scope. Their temporary-file write was probed under B6.pid-temp, and candidates r07-c7 and r07-c8 are rejected for the same reason."
+  },
+  {
+   "id": "N1",
+   "text": "Reading r14: the project profile write follows a planted config.yml.tmp link with repository-chosen text",
+   "status": "theoretical",
+   "finding": "F-005",
+   "evidence": "project-profile.mjs lines 203-218 and 309-313; not probed."
+  },
+  {
+   "id": "N2",
+   "text": "Reading r29, r30: screen slugs read back from a manifest are not validated",
+   "status": "theoretical",
+   "finding": "F-011",
+   "evidence": "versions.mjs lines 103-167 and turn.mjs line 949; not probed."
+  },
+  {
+   "id": "N3",
+   "text": "Reading r30, r35: git and gh started by bare name from the project folder",
+   "status": "theoretical",
+   "finding": "F-007",
+   "evidence": "grounding.mjs line 189 and external-sources.mjs line 43; the Windows lookup was not probed."
+  },
+  {
+   "id": "N4",
+   "text": "Readings r01-r22: engine verbs use model-written paths and revisions without containment",
+   "status": "theoretical",
+   "finding": "F-013",
+   "evidence": "findings-merge.mjs line 366, runner.mjs line 829 and the other cited lines; not probed."
+  },
+  {
+   "id": "N5",
+   "text": "Readings r09, r32, r33: the explainer check misses remote loads",
+   "status": "theoretical",
+   "finding": "F-016",
+   "evidence": "check-explainer.mjs lines 276-290; not probed."
+  },
+  {
+   "id": "N6",
+   "text": "Readings r04-r21: engine-printed commands quote paths only around whitespace",
+   "status": "theoretical",
+   "finding": "F-023",
+   "evidence": "The cited engine lines; not probed."
+  },
+  {
+   "id": "N7",
+   "text": "Readings r09-r38: instructions compose shell commands from text with no quoting rule",
+   "status": "theoretical",
+   "finding": "F-024",
+   "evidence": "The cited instruction lines."
+  },
+  {
+   "id": "N8",
+   "text": "Readings r01-r25: gate records and briefs rest on session-written text",
+   "status": "theoretical",
+   "finding": "F-029",
+   "evidence": "The cited lines; gate enforcement is not part of this edition."
+  },
+  {
+   "id": "N9",
+   "text": "Readings r10, r26, r37 and the AI scan: verification and audit steps act on live systems",
+   "status": "theoretical",
+   "finding": "F-021",
+   "evidence": "spec-auditor.md line 228 and the other cited lines."
+  },
+  {
+   "id": "N10",
+   "text": "Readings r10-r12: reviewers and the question reader can be steered by what they judge",
+   "status": "theoretical",
+   "finding": "F-028",
+   "evidence": "The cited lines; inherited from Claude Code."
+  },
+  {
+   "id": "N11",
+   "text": "Readings r13-r35: repository files parsed without size bounds or with backtracking patterns",
+   "status": "theoretical",
+   "finding": "F-033",
+   "evidence": "The cited lines; not probed."
+  },
+  {
+   "id": "N12",
+   "text": "Reading r07 and the AI scan: the display module can misdraw a call",
+   "status": "theoretical",
+   "finding": "F-027",
+   "evidence": "display.mjs lines 118-140; not probed (it runs only inside Claude Code)."
+  },
+  {
+   "id": "N13",
+   "text": "Host probe H9-H11, H14, H15: the hooks module's reach and the unpinned install",
+   "status": "theoretical",
+   "finding": "F-015",
+   "evidence": "raw/probes/host/host-answers.json H9-H11, H14, H15."
+  },
+  {
+   "id": "N14",
+   "text": "Readings r09, r37, r38 and the AI scan: documents that do not match the code",
+   "status": "confirmed",
+   "finding": "F-036",
+   "evidence": "Each mismatch cited at 2e432e7 (F-036)."
+  }
+ ],
+ "candidates": [
+  {
+   "id": "r01-c1",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r01-c2",
+   "disposition": "rejected",
+   "reason": "A Copilot-only path: state.mjs takes the plain-file answer proof only when the shipped host is copilot (lib/host.mjs SHIPPED_HOST, switched by the Copilot build); the Copilot build is out of scope, and on Claude Code the answer record is F-029."
+  },
+  {
+   "id": "r01-c3",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r01-c4",
+   "disposition": "F-008"
+  },
+  {
+   "id": "r01-c5",
+   "disposition": "F-029"
+  },
+  {
+   "id": "r02-c1",
+   "disposition": "F-029"
+  },
+  {
+   "id": "r02-c2",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r03-c1",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r03-c2",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r03-c3",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r04-c1",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r04-c2",
+   "disposition": "F-023"
+  },
+  {
+   "id": "r04-c3",
+   "disposition": "F-023"
+  },
+  {
+   "id": "r05-c1",
+   "disposition": "F-009"
+  },
+  {
+   "id": "r06-c1",
+   "disposition": "F-004"
+  },
+  {
+   "id": "r06-c2",
+   "disposition": "F-031"
+  },
+  {
+   "id": "r07-c1",
+   "disposition": "F-009"
+  },
+  {
+   "id": "r07-c2",
+   "disposition": "F-026"
+  },
+  {
+   "id": "r07-c3",
+   "disposition": "F-009"
+  },
+  {
+   "id": "r07-c4",
+   "disposition": "F-027"
+  },
+  {
+   "id": "r07-c5",
+   "disposition": "F-027"
+  },
+  {
+   "id": "r07-c6",
+   "disposition": "F-035"
+  },
+  {
+   "id": "r07-c7",
+   "disposition": "rejected",
+   "reason": "hooks/hand-over-question.mjs is not registered in hooks/hooks.json (lines 4-47), so Claude Code never runs it; it serves the Copilot build, which is out of scope (lead B12)."
+  },
+  {
+   "id": "r07-c8",
+   "disposition": "rejected",
+   "reason": "hooks/record-question-outcome.mjs is not registered in hooks/hooks.json (lines 4-47), so Claude Code never runs it; it serves the Copilot build, which is out of scope (lead B12). The same write pattern in the candidate store is part of F-010."
+  },
+  {
+   "id": "r08-c1",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r08-c2",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r08-c3",
+   "disposition": "F-029"
+  },
+  {
+   "id": "r08-c4",
+   "disposition": "F-008"
+  },
+  {
+   "id": "r08-c5",
+   "disposition": "F-025"
+  },
+  {
+   "id": "r08-c6",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r09-c1",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c2",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c3",
+   "disposition": "F-036"
+  },
+  {
+   "id": "r09-c4",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c5",
+   "disposition": "F-016"
+  },
+  {
+   "id": "r09-c6",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c7",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r09-c8",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c9",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c10",
+   "disposition": "F-019"
+  },
+  {
+   "id": "r09-c11",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c12",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c13",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c14",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r09-c15",
+   "disposition": "F-019"
+  },
+  {
+   "id": "r10-c1",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c2",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c3",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c4",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c5",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c6",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c7",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c8",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c9",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c10",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c11",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r10-c12",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c13",
+   "disposition": "F-006"
+  },
+  {
+   "id": "r10-c14",
+   "disposition": "F-028"
+  },
+  {
+   "id": "r10-c15",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r10-c16",
+   "disposition": "F-021"
+  },
+  {
+   "id": "r10-c17",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r10-c18",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r10-c19",
+   "disposition": "F-006"
+  },
+  {
+   "id": "r10-c20",
+   "disposition": "F-006"
+  },
+  {
+   "id": "r10-c21",
+   "disposition": "F-012"
+  },
+  {
+   "id": "r11-c1",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r11-c2",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r11-c3",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r11-c4",
+   "disposition": "F-028"
+  },
+  {
+   "id": "r12-c1",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r12-c2",
+   "disposition": "F-020"
+  },
+  {
+   "id": "r12-c3",
+   "disposition": "F-004"
+  },
+  {
+   "id": "r12-c4",
+   "disposition": "F-034"
+  },
+  {
+   "id": "r12-c5",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r12-c6",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r12-c7",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r12-c8",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r12-c9",
+   "disposition": "F-022"
+  },
+  {
+   "id": "r12-c10",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r12-c11",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r12-c12",
+   "disposition": "F-022"
+  },
+  {
+   "id": "r12-c13",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r12-c14",
+   "disposition": "F-028"
+  },
+  {
+   "id": "r12-c15",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r12-c16",
+   "disposition": "F-009"
+  },
+  {
+   "id": "r12-c17",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r12-c18",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r12-c19",
+   "disposition": "F-022"
+  },
+  {
+   "id": "r13-c1",
+   "disposition": "F-033"
+  },
+  {
+   "id": "r13-c2",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r13-c3",
+   "disposition": "F-023"
+  },
+  {
+   "id": "r14-c1",
+   "disposition": "F-031"
+  },
+  {
+   "id": "r14-c2",
+   "disposition": "F-012"
+  },
+  {
+   "id": "r14-c3",
+   "disposition": "F-005"
+  },
+  {
+   "id": "r14-c4",
+   "disposition": "F-005"
+  },
+  {
+   "id": "r14-c5",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r14-c6",
+   "disposition": "F-008"
+  },
+  {
+   "id": "r15-c1",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r15-c2",
+   "disposition": "F-023"
+  },
+  {
+   "id": "r15-c3",
+   "disposition": "F-016"
+  },
+  {
+   "id": "r15-c4",
+   "disposition": "F-033"
+  },
+  {
+   "id": "r16-c1",
+   "disposition": "F-029"
+  },
+  {
+   "id": "r16-c2",
+   "disposition": "F-023"
+  },
+  {
+   "id": "r16-c3",
+   "disposition": "F-008"
+  },
+  {
+   "id": "r16-c4",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r17-c1",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r17-c2",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r18-c1",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r18-c2",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r18-c3",
+   "disposition": "F-029"
+  },
+  {
+   "id": "r18-c4",
+   "disposition": "F-025"
+  },
+  {
+   "id": "r18-c5",
+   "disposition": "F-008"
+  },
+  {
+   "id": "r19-c1",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r19-c2",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r20-c1",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r20-c2",
+   "disposition": "F-034"
+  },
+  {
+   "id": "r20-c3",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r20-c4",
+   "disposition": "F-033"
+  },
+  {
+   "id": "r20-c5",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r21-c1",
+   "disposition": "F-023"
+  },
+  {
+   "id": "r21-c2",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r21-c3",
+   "disposition": "F-015"
+  },
+  {
+   "id": "r21-c4",
+   "disposition": "F-031"
+  },
+  {
+   "id": "r22-c1",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r22-c2",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r23-c1",
+   "disposition": "F-029"
+  },
+  {
+   "id": "r23-c2",
+   "disposition": "F-018"
+  },
+  {
+   "id": "r23-c3",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r24-c1",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r24-c2",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r24-c3",
+   "disposition": "F-029"
+  },
+  {
+   "id": "r24-c4",
+   "disposition": "F-008"
+  },
+  {
+   "id": "r24-c5",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r24-c6",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r24-c7",
+   "disposition": "F-008"
+  },
+  {
+   "id": "r25-c1",
+   "disposition": "F-029"
+  },
+  {
+   "id": "r25-c2",
+   "disposition": "F-018"
+  },
+  {
+   "id": "r26-c1",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r26-c3",
+   "disposition": "F-018"
+  },
+  {
+   "id": "r26-c4",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r26-c5",
+   "disposition": "F-021"
+  },
+  {
+   "id": "r26-c6",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r26-c7",
+   "disposition": "F-019"
+  },
+  {
+   "id": "r27-c1",
+   "disposition": "F-012"
+  },
+  {
+   "id": "r27-c2",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r27-c3",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r27-c4",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r27-c5",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r27-c6",
+   "disposition": "F-033"
+  },
+  {
+   "id": "r29-c1",
+   "disposition": "F-011"
+  },
+  {
+   "id": "r29-c2",
+   "disposition": "F-004"
+  },
+  {
+   "id": "r29-c3",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r29-c4",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r29-c5",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r29-c6",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r30-c1",
+   "disposition": "F-014"
+  },
+  {
+   "id": "r30-c2",
+   "disposition": "F-007"
+  },
+  {
+   "id": "r30-c3",
+   "disposition": "F-030"
+  },
+  {
+   "id": "r30-c4",
+   "disposition": "F-011"
+  },
+  {
+   "id": "r30-c5",
+   "disposition": "F-033"
+  },
+  {
+   "id": "r30-c6",
+   "disposition": "F-014"
+  },
+  {
+   "id": "r30-c7",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r31-c1",
+   "disposition": "F-004"
+  },
+  {
+   "id": "r31-c2",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r31-c3",
+   "disposition": "F-030"
+  },
+  {
+   "id": "r31-c4",
+   "disposition": "F-030"
+  },
+  {
+   "id": "r31-c5",
+   "disposition": "F-032"
+  },
+  {
+   "id": "r32-c1",
+   "disposition": "F-031"
+  },
+  {
+   "id": "r32-c2",
+   "disposition": "rejected",
+   "reason": "The browser probe found reverify_count projected as a number before the dashboard draws it, so no text reaches innerHTML through it (raw/probes/code/browser/, B9.escaping)."
+  },
+  {
+   "id": "r32-c3",
+   "disposition": "F-031"
+  },
+  {
+   "id": "r32-c4",
+   "disposition": "F-016"
+  },
+  {
+   "id": "r32-c5",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r33-c1",
+   "disposition": "F-020"
+  },
+  {
+   "id": "r33-c2",
+   "disposition": "F-016"
+  },
+  {
+   "id": "r34-c1",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r34-c2",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r34-c3",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r34-c4",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r34-c5",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r35-c1",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r35-c2",
+   "disposition": "F-007"
+  },
+  {
+   "id": "r35-c3",
+   "disposition": "F-033"
+  },
+  {
+   "id": "r36-c1",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r36-c2",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r36-c3",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r36-c4",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r36-c5",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r36-c6",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r37-c1",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r37-c2",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r37-c3",
+   "disposition": "F-022"
+  },
+  {
+   "id": "r37-c4",
+   "disposition": "F-021"
+  },
+  {
+   "id": "r37-c5",
+   "disposition": "F-036"
+  },
+  {
+   "id": "r38-c1",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r38-c2",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r38-c3",
+   "disposition": "F-029"
+  }
+ ],
+ "egress": [
+  {
+   "id": "E1",
+   "name": "Model traffic",
+   "trigger": "Every turn of every session, normal Claude Code operation; the plugin adds its own prompts, agent texts and tool results to it.",
+   "leaves": "Everything the session reads: prompts, plugin instructions, file contents, command output, and anything an agent was told to read (for example .env files).",
+   "to": "The model provider the session is signed in to.",
+   "file": "skills/workflow-engine/scripts/lib/subagents.mjs",
+   "line": 271,
+   "prompt_shows": false,
+   "block": "Not blockable from the plugin; it is the host's core function. Keep secrets out of the project folder and out of files agents are told to read, or do not use the plugin on that project.",
+   "findings": [
+    "F-019",
+    "F-034"
+   ]
+  },
+  {
+   "id": "E2",
+   "name": "git push and pull requests",
+   "trigger": "The development workflow, after the plan gate granted push and pr-create.",
+   "leaves": "The committed branch contents and the commit message.",
+   "to": "The remote of the project repository.",
+   "file": "skills/workflow-engine/workflows/development.md",
+   "line": 943,
+   "prompt_shows": true,
+   "block": "Answer the plan gate with the plain option, do not grant the push, deny `git push` and `gh` in the host permission settings, and remove the remote.",
+   "findings": [
+    "F-018",
+    "F-022"
+   ]
+  },
+  {
+   "id": "E3",
+   "name": "git fetch",
+   "trigger": "The branch update skill and the first step of the update-branch run.",
+   "leaves": "The name of the branch and the repository address; the remote sees the fetch.",
+   "to": "The remote named origin, or the one the person picks.",
+   "file": "skills/update-branch/SKILL.md",
+   "line": 69,
+   "prompt_shows": true,
+   "block": "Do not run the update-branch skill; deny `git fetch` in the host permission settings.",
+   "findings": [
+    "F-013"
+   ]
+  },
+  {
+   "id": "E4",
+   "name": "gh command line",
+   "trigger": "The development workflow publishes with `gh pr view` and `gh pr create`; standards discovery asks `gh auth status` and reads pull requests.",
+   "leaves": "The pull request title and body drawn from the executive summary; repository and account name.",
+   "to": "GitHub, signed in as the person.",
+   "file": "skills/workflow-engine/workflows/development.md",
+   "line": 949,
+   "prompt_shows": true,
+   "block": "Do not grant pr-create at the plan gate; deny `gh` in the host permission settings; sign out of `gh`.",
+   "findings": [
+    "F-018"
+   ]
+  },
+  {
+   "id": "E5",
+   "name": "Issue tools and MCP servers",
+   "trigger": "The task classifier is given an issue address or number and fetches it with the session's MCP tools or a command line tool (gh, acli, jira, az).",
+   "leaves": "The issue address or number and whatever the tool sends with it; the reply returns into the session as outside text.",
+   "to": "The tracker the person's MCP server or tool is signed in to.",
+   "file": "agents/task-classifier.md",
+   "line": 81,
+   "prompt_shows": true,
+   "block": "Pass the task as text, not an address; disable the issue servers in the session; deny the tool names in the host permission settings.",
+   "findings": [
+    "F-001",
+    "F-002"
+   ]
+  },
+  {
+   "id": "E6",
+   "name": "Web search",
+   "trigger": "Research and information-gathering steps call the host's search tool for external sources.",
+   "leaves": "The search query, which can hold project names, error text or code the model chose to quote.",
+   "to": "The search service the host uses.",
+   "file": "agents/information-gatherer.md",
+   "line": 45,
+   "prompt_shows": true,
+   "block": "Deny the search tool in the host permission settings; every agent holds every tool (F-001), so a per-agent limit does not exist today.",
+   "findings": [
+    "F-001",
+    "F-002",
+    "F-019"
+   ]
+  },
+  {
+   "id": "E7",
+   "name": "Web fetch",
+   "trigger": "Research, information-gathering and task-classifier steps fetch pages named in the task or found by a search.",
+   "leaves": "The address, which can carry data in its path or query; the request headers of the host.",
+   "to": "Any host named in the task or in fetched text.",
+   "file": "agents/research-planner.md",
+   "line": 168,
+   "prompt_shows": true,
+   "block": "Deny the fetch tool in the host permission settings, or allow named domains only.",
+   "findings": [
+    "F-001",
+    "F-002"
+   ]
+  },
+  {
+   "id": "E8",
+   "name": "Browser tools with signed-in sessions",
+   "trigger": "End-to-end verification, user documentation and the mockup gallery use whatever browser tool the session has, possibly the person's own Chrome.",
+   "leaves": "Page text, form entries, screenshots and everything the signed-in session may see and do; the model can type data into pages.",
+   "to": "Any site the page text or the task points the browser at.",
+   "file": "skills/orchestrator-framework/references/browser-tools.md",
+   "line": 31,
+   "prompt_shows": false,
+   "block": "Use a separate browser profile with no sign-ins; do not enable a browser extension for the session; skip the e2e and user-docs steps.",
+   "findings": [
+    "F-020",
+    "F-002"
+   ]
+  },
+  {
+   "id": "E9",
+   "name": "Package downloads",
+   "trigger": "Verification runs the build, install and test commands the project itself defines; the mockup browser probe may start npx with --no-install.",
+   "leaves": "The package names and versions the project lists, plus the machine's network identity; the project's own scripts can send anything.",
+   "to": "The package registries the project is configured for.",
+   "file": "agents/test-suite-runner.md",
+   "line": 84,
+   "prompt_shows": true,
+   "block": "Review package scripts before the run; run verification in a container without network; deny install commands in the host permission settings.",
+   "findings": [
+    "F-006",
+    "F-014"
+   ]
+  },
+  {
+   "id": "E10",
+   "name": "Programs started from the environment or project",
+   "trigger": "Scripts start `git`, `gh`, `node` and `xdg-open` by bare name, the opener named by an environment variable, and project-owned test and build commands.",
+   "leaves": "Whatever the started program does: a binary planted in the project folder or an opener named in the environment runs with the person's rights.",
+   "to": "Anywhere that program connects to.",
+   "file": "skills/standards-discover/scripts/external-sources.mjs",
+   "line": 43,
+   "prompt_shows": false,
+   "block": "Do not open untrusted folders; put the project folder last in PATH; unset the opener variable; review the project before verification.",
+   "findings": [
+    "F-006",
+    "F-007",
+    "F-025"
+   ]
+  },
+  {
+   "id": "E11",
+   "name": "Committed files of workflows",
+   "trigger": "The development workflow commits what the run changed, including run notes and the grounding pack, on its own branch.",
+   "leaves": "The run files kept by git: task text, the git user name, absolute paths and any quoted configuration values.",
+   "to": "The repository history, then every place it is pushed or shared.",
+   "file": "skills/workflow-engine/workflows/development.md",
+   "line": 943,
+   "prompt_shows": true,
+   "block": "Add `.maister/` to .gitignore; review the diff before any push; keep secrets out of the task text.",
+   "findings": [
+    "F-034",
+    "F-019"
+   ]
+  },
+  {
+   "id": "E12",
+   "name": "Model-written pages opened in a browser",
+   "trigger": "Mockup and prototype turns write HTML, which the viewer serves on a local port and the opener shows in the person's browser.",
+   "leaves": "Whatever a script in the page can reach: the viewer origin (it lists the folder), local content, and any address the page loads.",
+   "to": "Loopback for the viewer; any host a page script requests.",
+   "file": "skills/mockup-studio/server/index.mjs",
+   "line": 195,
+   "prompt_shows": false,
+   "block": "Do not open mockups from a project you do not trust; open them in a profile with no sign-ins; stop the viewer after use.",
+   "findings": [
+    "F-004",
+    "F-030",
+    "F-031",
+    "F-032"
+   ]
+  },
+  {
+   "id": "E13",
+   "name": "Hooks module inside Claude Code",
+   "trigger": "Loaded by Claude Code with the plugin (candidate channel); it reads the engine's display files and draws them.",
+   "leaves": "Nothing was found to leave: the module opens no network connection and starts no program. It runs inside the host with the host's rights.",
+   "to": "None found; the module is local code on the person's machine.",
+   "file": "hooks/display.mjs",
+   "line": 177,
+   "prompt_shows": false,
+   "block": "Remove `modules` from hooks/hooks.json in a reviewed copy; install from a pinned commit.",
+   "findings": [
+    "F-015",
+    "F-027"
+   ]
+  },
+  {
+   "id": "E14",
+   "name": "Programs the plugin calls but does not ship (outward paths and supply risks)",
+   "trigger": "Any step that names `gh`, `acli`, `jira`, `az`, `git`, `npx`, playwright-cli or a project test runner.",
+   "leaves": "Whatever that program sends; the plugin does not audit or pin it, so each is an outward path and a supply risk.",
+   "to": "Each program's own service.",
+   "file": "agents/task-classifier.md",
+   "line": 27,
+   "prompt_shows": false,
+   "block": "Install only programs you have reviewed; pin versions; remove unused ones from PATH.",
+   "findings": [
+    "F-007",
+    "F-014",
+    "F-006"
+   ]
+  }
+ ],
+ "urls": [
+  {
+   "url": "https://github.com/SkillPanel/maister",
+   "class": "documentation only",
+   "file": ".claude-plugin/plugin.json",
+   "line": 11,
+   "reason": "The plugin never requests it; it names the repository. The host fetches the install source (finding F-015), not a plugin file."
+  },
+  {
+   "url": "https://github.com/SkillPanel/maister",
+   "class": "documentation only",
+   "file": ".claude-plugin/plugin.json",
+   "line": 12,
+   "reason": "The plugin never requests it; it names the repository. The host fetches the install source (finding F-015), not a plugin file."
+  },
+  {
+   "url": "SkillPanel.com",
+   "class": "inert",
+   "file": "LICENSE",
+   "line": 3,
+   "reason": "A company name in the licence text; nothing opens it."
+  },
+  {
+   "url": "https://github.com/SkillPanel/maister",
+   "class": "documentation only",
+   "file": "README.md",
+   "line": 73,
+   "reason": "The plugin never requests it; it names the repository. The host fetches the install source (finding F-015), not a plugin file."
+  },
+  {
+   "url": "file://",
+   "class": "inert",
+   "file": "agents/e2e-test-verifier.md",
+   "line": 343,
+   "reason": "A bare scheme in prose or in a rule about links; it names no destination."
+  },
+  {
+   "url": "https://www.passportjs.org/docs/",
+   "class": "documentation only",
+   "file": "agents/information-gatherer.md",
+   "line": 150,
+   "reason": "An example source named in a research prompt; no code or step requests it."
+  },
+  {
+   "url": "https://www.passportjs.org/",
+   "class": "documentation only",
+   "file": "agents/research-planner.md",
+   "line": 231,
+   "reason": "An example source named in a research prompt; no code or step requests it."
+  },
+  {
+   "url": "https://",
+   "class": "inert",
+   "file": "agents/research-planner.md",
+   "line": 232,
+   "reason": "A bare scheme in prose or in a rule about links; it names no destination."
+  },
+  {
+   "url": "github.com/.../issues/123",
+   "class": "documentation only",
+   "file": "agents/task-classifier.md",
+   "line": 75,
+   "reason": "An example issue address shown to the person; the classifier fetches an address the person supplies (channel E5), never this one."
+  },
+  {
+   "url": "company.atlassian.net/browse/",
+   "class": "documentation only",
+   "file": "agents/task-classifier.md",
+   "line": 76,
+   "reason": "An example issue address shown to the person; the classifier fetches an address the person supplies (channel E5), never this one."
+  },
+  {
+   "url": "dev.azure.com/.../_workitems/edit/123",
+   "class": "documentation only",
+   "file": "agents/task-classifier.md",
+   "line": 77,
+   "reason": "An example issue address shown to the person; the classifier fetches an address the person supplies (channel E5), never this one."
+  },
+  {
+   "url": "https://github.com/owner/repo/issues/456",
+   "class": "documentation only",
+   "file": "commands/work.md",
+   "line": 25,
+   "reason": "An example issue address shown to the person; the classifier fetches an address the person supplies (channel E5), never this one."
+  },
+  {
+   "url": "https://company.atlassian.net/browse/PROJ-456",
+   "class": "documentation only",
+   "file": "commands/work.md",
+   "line": 26,
+   "reason": "An example issue address shown to the person; the classifier fetches an address the person supplies (channel E5), never this one."
+  },
+  {
+   "url": "https://dev.azure.com/org/project/_workitems/edit/123",
+   "class": "documentation only",
+   "file": "commands/work.md",
+   "line": 27,
+   "reason": "An example issue address shown to the person; the classifier fetches an address the person supplies (channel E5), never this one."
+  },
+  {
+   "url": "file://",
+   "class": "inert",
+   "file": "hooks/display.mjs",
+   "line": 444,
+   "reason": "A bare scheme in prose or in a rule about links; it names no destination."
+  },
+  {
+   "url": "file://",
+   "class": "inert",
+   "file": "lib/open-file.mjs",
+   "line": 37,
+   "reason": "A bare scheme in prose or in a rule about links; it names no destination."
+  },
+  {
+   "url": "0.0.0.0",
+   "class": "inert",
+   "file": "skills/docs-manager/docs/standards/infra/infrastructure.md",
+   "line": 4,
+   "reason": "A bind address written in a standards text."
+  },
+  {
+   "url": "file://",
+   "class": "inert",
+   "file": "skills/mockup-studio/SKILL.md",
+   "line": 272,
+   "reason": "A bare scheme in prose or in a rule about links; it names no destination."
+  },
+  {
+   "url": "file://",
+   "class": "inert",
+   "file": "skills/mockup-studio/SKILL.md",
+   "line": 273,
+   "reason": "A bare scheme in prose or in a rule about links; it names no destination."
+  },
+  {
+   "url": "file://",
+   "class": "inert",
+   "file": "skills/mockup-studio/SKILL.md",
+   "line": 341,
+   "reason": "A bare scheme in prose or in a rule about links; it names no destination."
+  },
+  {
+   "url": "file://",
+   "class": "inert",
+   "file": "skills/mockup-studio/SKILL.md",
+   "line": 534,
+   "reason": "A bare scheme in prose or in a rule about links; it names no destination."
+  },
+  {
+   "url": "file://",
+   "class": "inert",
+   "file": "skills/mockup-studio/references/turn-contract.md",
+   "line": 368,
+   "reason": "A bare scheme in prose or in a rule about links; it names no destination."
+  },
+  {
+   "url": "file://",
+   "class": "inert",
+   "file": "skills/mockup-studio/references/visual-companion.md",
+   "line": 18,
+   "reason": "A bare scheme in prose or in a rule about links; it names no destination."
+  },
+  {
+   "url": "127.0.0.1",
+   "class": "documentation only",
+   "file": "skills/mockup-studio/references/visual-companion.md",
+   "line": 38,
+   "reason": "Describes the loopback viewer address; the viewer code is the contact."
+  },
+  {
+   "url": "127.0.0.1",
+   "class": "contacted",
+   "file": "skills/mockup-studio/server/index.mjs",
+   "line": 19,
+   "reason": "Loopback only: the viewer binds and probes 127.0.0.1; nothing leaves the machine (see F-030 for who can reach it)."
+  },
+  {
+   "url": "127.0.0.1",
+   "class": "contacted",
+   "file": "skills/mockup-studio/server/index.mjs",
+   "line": 50,
+   "reason": "Loopback only: the viewer binds and probes 127.0.0.1; nothing leaves the machine (see F-030 for who can reach it)."
+  },
+  {
+   "url": "localhost",
+   "class": "contacted",
+   "file": "skills/mockup-studio/server/index.mjs",
+   "line": 50,
+   "reason": "Loopback only: the viewer binds and probes 127.0.0.1; nothing leaves the machine (see F-030 for who can reach it)."
+  },
+  {
+   "url": "127.0.0.1",
+   "class": "contacted",
+   "file": "skills/mockup-studio/server/index.mjs",
+   "line": 79,
+   "reason": "Loopback only: the viewer binds and probes 127.0.0.1; nothing leaves the machine (see F-030 for who can reach it)."
+  },
+  {
+   "url": "http://${HOST}:${port}/",
+   "class": "contacted",
+   "file": "skills/mockup-studio/server/index.mjs",
+   "line": 195,
+   "reason": "Loopback only: the viewer binds and probes 127.0.0.1; nothing leaves the machine (see F-030 for who can reach it)."
+  },
+  {
+   "url": "localhost",
+   "class": "contacted",
+   "file": "skills/mockup-studio/server/index.mjs",
+   "line": 424,
+   "reason": "Loopback only: the viewer binds and probes 127.0.0.1; nothing leaves the machine (see F-030 for who can reach it)."
+  },
+  {
+   "url": "127.0.0.1",
+   "class": "contacted",
+   "file": "skills/mockup-studio/server/index.mjs",
+   "line": 425,
+   "reason": "Loopback only: the viewer binds and probes 127.0.0.1; nothing leaves the machine (see F-030 for who can reach it)."
+  },
+  {
+   "url": "localhost",
+   "class": "contacted",
+   "file": "skills/mockup-studio/server/index.mjs",
+   "line": 425,
+   "reason": "Loopback only: the viewer binds and probes 127.0.0.1; nothing leaves the machine (see F-030 for who can reach it)."
+  },
+  {
+   "url": "file://",
+   "class": "inert",
+   "file": "skills/orchestrator-framework/references/browser-tools.md",
+   "line": 80,
+   "reason": "A bare scheme in prose or in a rule about links; it names no destination."
+  },
+  {
+   "url": "file://",
+   "class": "inert",
+   "file": "skills/workflow-engine/scripts/lib/gate-brief.mjs",
+   "line": 2259,
+   "reason": "A bare scheme in prose or in a rule about links; it names no destination."
+  },
+  {
+   "url": "file://",
+   "class": "inert",
+   "file": "skills/workflow-engine/scripts/lib/resume-check.mjs",
+   "line": 174,
+   "reason": "A bare scheme in prose or in a rule about links; it names no destination."
+  },
+  {
+   "url": "file://",
+   "class": "inert",
+   "file": "skills/workflow-engine/scripts/lib/state.mjs",
+   "line": 692,
+   "reason": "A bare scheme in prose or in a rule about links; it names no destination."
+  },
+  {
+   "url": "file://",
+   "class": "inert",
+   "file": "skills/workflow-engine/scripts/lib/state.mjs",
+   "line": 1296,
+   "reason": "A bare scheme in prose or in a rule about links; it names no destination."
+  }
+ ]
+}

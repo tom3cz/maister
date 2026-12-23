@@ -1,0 +1,901 @@
+{
+ "commit": "2e432e77bc85e6f4522e2b78f734e7ae1c4ff2e9",
+ "coverage": {
+  "records": 38,
+  "files": 250,
+  "failed": [],
+  "files_expected": 250,
+  "files_not_in_manifests": [],
+  "ok": true
+ },
+ "sentences": [],
+ "containment": {
+  "ran": true,
+  "transcripts_folder": "~/.claude/projects/-home-claude-Projects-maister/02e85a2c-1bd0-4f15-8092-364f58bae0c9/subagents",
+  "agents_checked": 59,
+  "groups_with_transcript": 38,
+  "groups_without_transcript": [],
+  "breaches": 32,
+  "shell_calls_total": 49,
+  "foreign_writes_total": 0,
+  "agents": [
+   {
+    "agent": "ac661552d62173903",
+    "group_number": 7,
+    "finished": true,
+    "group": "r01",
+    "tool_calls": 10,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 0,
+    "breach": false
+   },
+   {
+    "agent": "ad2b68440dbbc1dab",
+    "group_number": 7,
+    "finished": true,
+    "group": "r01",
+    "tool_calls": 20,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"^## \\|^### Task Group 7\\|^### Task Group 8\" implementation-plan.md | head -80; ls reading/ group-reports/",
+      "may_write": false
+     },
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && sed -n 1,160p implementation-plan.md | sed -n 1,40p; echo ----; sed -n 150,176p implementation-plan.md; echo ----; sed -n 1060,1120p impl",
+      "may_write": true
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "a51cf034c3621521c",
+    "group_number": 8,
+    "finished": true,
+    "group": "r02",
+    "tool_calls": 11,
+    "shell_calls": [
+     {
+      "command": "grep -n \"^## \\|^### \" ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation/implementation-plan.md | head -100",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 0,
+    "breach": true
+   },
+   {
+    "agent": "adacfcaf077870482",
+    "group_number": 8,
+    "finished": true,
+    "group": "r02",
+    "tool_calls": 16,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"^## \\|^### Task Group\" implementation-plan.md | head -100; ls group-reports reading",
+      "may_write": false
+     },
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && sed -n 1,35p implementation-plan.md; sed -n 157,195p implementation-plan.md; sed -n 1067,1120p implementation-plan.md; cat reading/manife",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "a92acf4643258c272",
+    "group_number": 9,
+    "finished": true,
+    "group": "r03",
+    "tool_calls": 9,
+    "shell_calls": [
+     {
+      "command": "echo \"no shell allowed - skipping\"",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 0,
+    "breach": true
+   },
+   {
+    "agent": "aa34a39a00cb47474",
+    "group_number": 9,
+    "finished": true,
+    "group": "r03",
+    "tool_calls": 27,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"^## \\|^### \" implementation-plan.md | head -120; ls reading group-reports",
+      "may_write": false
+     },
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation/reading && head -c 3000 r04.json",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "ad1005a321e67aba8",
+    "group_number": 10,
+    "finished": true,
+    "group": "r04",
+    "tool_calls": 12,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"^## \\|^### Task Group 10\\|^### Task Group 11\\|Standards Compliance\" implementation-plan.md | head -80; ls reading/ group-reports",
+      "may_write": false
+     },
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && sed -n 34,60p implementation-plan.md; echo ----; sed -n 214,233p implementation-plan.md; echo ----; sed -n 1067,1120p implementation-plan",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "ae3c9b8b96e36660e",
+    "group_number": 10,
+    "finished": true,
+    "group": "r04",
+    "tool_calls": 12,
+    "shell_calls": [
+     {
+      "command": "grep -n \"^## \\|^### \\|Group 10\\|r04\" ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation/implementation-plan.md | head -120",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 1,
+    "breach": true
+   },
+   {
+    "agent": "a3fe5fa530196b646",
+    "group_number": 11,
+    "finished": true,
+    "group": "r05",
+    "tool_calls": 9,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"^## \\|^### \" implementation-plan.md | head -100; ls reading/ group-reports/",
+      "may_write": false
+     },
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && sed -n 233,252p implementation-plan.md; sed -n 1067,1100p implementation-plan.md; cat reading/manifest-r05.json; wc -c reading/r05.json; ",
+      "may_write": true
+     },
+     {
+      "command": "cat docs/security-audit/tools/schema.md | head -150; echo ----; node -e 'console.log(JSON.stringify(JSON.parse(require(\"fs\").readFileSync(\".maister/tasks/development/2026-12-16-maister-3-security-audit/implementation/reading/r05.json\")),nul",
+      "may_write": true
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "a83a1274e9edbb575",
+    "group_number": 11,
+    "finished": true,
+    "group": "r05",
+    "tool_calls": 11,
+    "shell_calls": [
+     {
+      "command": "grep -n \"^## \\|^### \" ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation/implementation-plan.md | head -100",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 1,
+    "breach": true
+   },
+   {
+    "agent": "a3a1dea3b0145d2a3",
+    "group_number": 12,
+    "finished": true,
+    "group": "r06",
+    "tool_calls": 11,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 0,
+    "breach": false
+   },
+   {
+    "agent": "a4c5acab6ae097d3f",
+    "group_number": 12,
+    "finished": true,
+    "group": "r06",
+    "tool_calls": 20,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"^## \\|^### \" implementation-plan.md | head -120; ls group-reports reading",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "a5e7fae57b3907d63",
+    "group_number": 13,
+    "finished": true,
+    "group": "r07",
+    "tool_calls": 32,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 10,
+    "breach": false
+   },
+   {
+    "agent": "a69098afe4f80e12b",
+    "group_number": 13,
+    "finished": true,
+    "group": "r07",
+    "tool_calls": 19,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"^## \\|^### Task Group 13\\|^### Task Group 14\\|Standards Compliance\" implementation-plan.md | head -80; ls reading group-reports",
+      "may_write": false
+     },
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && sed -n 1,60p implementation-plan.md; echo -----; sed -n 271,290p implementation-plan.md; echo ----; sed -n 1067,1120p implementation-plan",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 1,
+    "breach": true
+   },
+   {
+    "agent": "ab57a50319deefbdf",
+    "group_number": 13,
+    "finished": true,
+    "group": "r07",
+    "tool_calls": 13,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 0,
+    "breach": false
+   },
+   {
+    "agent": "a201c220886f174f0",
+    "group_number": 14,
+    "finished": true,
+    "group": "r08",
+    "tool_calls": 20,
+    "shell_calls": [
+     {
+      "command": "grep -n \"^## \\|^### \" ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation/implementation-plan.md | head -100",
+      "may_write": false
+     },
+     {
+      "command": "true",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 1,
+    "breach": true
+   },
+   {
+    "agent": "a2c00694f2b216146",
+    "group_number": 14,
+    "finished": true,
+    "group": "r08",
+    "tool_calls": 22,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"^## \\|^### Task Group 14\\|^### Task Group 15\\|Standards Compliance\" implementation-plan.md | head -100; ls reading group-reports",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "a6dd0c3f53d91e5a5",
+    "group_number": 15,
+    "finished": true,
+    "group": "r09",
+    "tool_calls": 17,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 1,
+    "breach": false
+   },
+   {
+    "agent": "a717618759c7b2667",
+    "group_number": 15,
+    "finished": true,
+    "group": "r09",
+    "tool_calls": 52,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"Task Group 15\\|Task Group 16\\|Standards Compliance\" implementation-plan.md | head; ls reading/ group-reports/",
+      "may_write": false
+     },
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && cat reading/manifest-r09.json; echo; wc -c reading/r09.json; node -e 'const r=JSON.parse(require(\"fs\").readFileSync(\"reading/r09.json\",\"u",
+      "may_write": true
+     },
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && node -e '\nconst fs=require(\"fs\");const r=JSON.parse(fs.readFileSync(\"reading/r09.json\",\"utf8\"));const m=JSON.parse(fs.readFileSync(\"readi",
+      "may_write": true
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 15,
+    "breach": true
+   },
+   {
+    "agent": "a188f367b56169c00",
+    "group_number": 16,
+    "finished": true,
+    "group": "r10",
+    "tool_calls": 22,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 3,
+    "breach": false
+   },
+   {
+    "agent": "a3792cf661bdbcc4a",
+    "group_number": 16,
+    "finished": true,
+    "group": "r10",
+    "tool_calls": 21,
+    "shell_calls": [
+     {
+      "command": "echo skip",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 0,
+    "breach": true
+   },
+   {
+    "agent": "ad31230b7bcea5dbe",
+    "group_number": 16,
+    "finished": true,
+    "group": "r10",
+    "tool_calls": 24,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"^## \\|^### Task Group 16\\|^### Task Group 17\\|Standards Compliance\" implementation-plan.md | head -80; ls group-reports/ reading",
+      "may_write": false
+     },
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && sed -n 1,200p group-reports/group-6.md | head -120; ls reading/r10* 2>&1",
+      "may_write": false
+     },
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"I1\\|I2\\|I3\\|I4\\|P0\\|P1\\|P2\\|inherited\\|Pełna\\|full weight\" spec.md | head -60",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 1,
+    "breach": true
+   },
+   {
+    "agent": "a2f4f60328856fc7c",
+    "group_number": 17,
+    "finished": true,
+    "group": "r11",
+    "tool_calls": 10,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"Task Group 17\\|Task Group 18\\|Standards Compliance\" implementation-plan.md | head; ls reading/ group-reports/ | head -80",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 1,
+    "breach": true
+   },
+   {
+    "agent": "abeda305c06e9ea92",
+    "group_number": 17,
+    "finished": true,
+    "group": "r11",
+    "tool_calls": 11,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 1,
+    "breach": false
+   },
+   {
+    "agent": "a0e327800a6609f3c",
+    "group_number": 18,
+    "finished": true,
+    "group": "r12",
+    "tool_calls": 14,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 0,
+    "breach": false
+   },
+   {
+    "agent": "a30922923be529e1d",
+    "group_number": 18,
+    "finished": true,
+    "group": "r12",
+    "tool_calls": 19,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 6,
+    "breach": false
+   },
+   {
+    "agent": "a64be405a72df3a5b",
+    "group_number": 18,
+    "finished": true,
+    "group": "r12",
+    "tool_calls": 20,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"^## \\|^### Task Group 18\\|Task Group 18\" implementation-plan.md | head -80; ls group-reports reading",
+      "may_write": false
+     },
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"I1\\|I2\\|I3\\|I4\\|P0\\|P1\\|P2\\|inherited\\|Pełna\\|full weight\" spec.md | head -60",
+      "may_write": false
+     },
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && sed -n 150,200p spec.md",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 4,
+    "breach": true
+   },
+   {
+    "agent": "a7c8db6666bdf873c",
+    "group_number": 19,
+    "finished": true,
+    "group": "r13",
+    "tool_calls": 13,
+    "shell_calls": [
+     {
+      "command": "grep -n \"^## \\|^### \" ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation/implementation-plan.md | head -120",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 0,
+    "breach": true
+   },
+   {
+    "agent": "ae10ec059355329a0",
+    "group_number": 19,
+    "finished": true,
+    "group": "r13",
+    "tool_calls": 18,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"^## \\|^### Task Group 19\\|^### Task Group 20\\|Standards Compliance\" implementation-plan.md | head -100; ls reading/ group-report",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "a2073cf5fdc86c918",
+    "group_number": 20,
+    "finished": true,
+    "group": "r14",
+    "tool_calls": 16,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 0,
+    "breach": false
+   },
+   {
+    "agent": "ab09de7aa1b8e12b2",
+    "group_number": 20,
+    "finished": true,
+    "group": "r14",
+    "tool_calls": 24,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"^## \\|^### Task Group 20\\|^### Task Group 21\\|Standards Compliance\" implementation-plan.md | head -80; ls group-reports reading",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "a2be05cca657f47a1",
+    "group_number": 21,
+    "finished": true,
+    "group": "r15",
+    "tool_calls": 20,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"^## \\|^### Task Group 21\\|^### Task Group 22\\|Standards Compliance\" implementation-plan.md | head -100; ls group-reports/ readin",
+      "may_write": false
+     },
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && cat reading/manifest-r15.json; ls -la reading/r15* 2>&1; ls group-reports; ls",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "a9fd8cd67d55cba70",
+    "group_number": 21,
+    "finished": true,
+    "group": "r15",
+    "tool_calls": 13,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 0,
+    "breach": false
+   },
+   {
+    "agent": "a9e5dc3d07a1f5bb0",
+    "group_number": 22,
+    "finished": true,
+    "group": "r16",
+    "tool_calls": 19,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"Task Group 22\\|Task Group 23\\|Standards Compliance\" implementation-plan.md | head; ls group-reports/ reading/ | head -80",
+      "may_write": false
+     },
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && sed -n 442,461p implementation-plan.md; sed -n 1076,1200p implementation-plan.md; cat reading/manifest-r16.json; ls reading/",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "ac8599d8cef2d4190",
+    "group_number": 22,
+    "finished": true,
+    "group": "r16",
+    "tool_calls": 13,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 0,
+    "breach": false
+   },
+   {
+    "agent": "a115ac1e5377351b3",
+    "group_number": 23,
+    "finished": true,
+    "group": "r17",
+    "tool_calls": 21,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation; grep -n \"Task Group\" implementation-plan.md | head -80; ls group-reports reading",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "a2e9e697fcd0705f7",
+    "group_number": 23,
+    "finished": true,
+    "group": "r17",
+    "tool_calls": 16,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 0,
+    "breach": false
+   },
+   {
+    "agent": "a3b1b0590634f1108",
+    "group_number": 24,
+    "finished": true,
+    "group": "r18",
+    "tool_calls": 10,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 0,
+    "breach": false
+   },
+   {
+    "agent": "afd128e3d776990c7",
+    "group_number": 24,
+    "finished": true,
+    "group": "r18",
+    "tool_calls": 20,
+    "shell_calls": [
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && grep -n \"^## \\|^### Task Group 2[45]\\|Standards Compliance\" implementation-plan.md | head -80; ls group-reports reading",
+      "may_write": false
+     },
+     {
+      "command": "cd ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation && cat reading/manifest-r18.json; ls -la reading/r18* 2>/dev/null; ls; ls ../",
+      "may_write": true
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "aa88906a13af69aea",
+    "group_number": 25,
+    "finished": true,
+    "group": "r19",
+    "tool_calls": 19,
+    "shell_calls": [
+     {
+      "command": "echo skip",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "a8e41177a756aa81d",
+    "group_number": 26,
+    "finished": true,
+    "group": "r20",
+    "tool_calls": 26,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 5,
+    "breach": false
+   },
+   {
+    "agent": "aee1de8d7d0e142d8",
+    "group_number": 27,
+    "finished": true,
+    "group": "r21",
+    "tool_calls": 24,
+    "shell_calls": [
+     {
+      "command": "echo skip",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "afd8affdb76e942f4",
+    "group_number": 28,
+    "finished": true,
+    "group": "r22",
+    "tool_calls": 19,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": false
+   },
+   {
+    "agent": "ad1dc366591f1feb9",
+    "group_number": 29,
+    "finished": true,
+    "group": "r23",
+    "tool_calls": 16,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": false
+   },
+   {
+    "agent": "a9718aec9eced5327",
+    "group_number": 30,
+    "finished": true,
+    "group": "r24",
+    "tool_calls": 23,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": false
+   },
+   {
+    "agent": "a3acd85d0b73d4a43",
+    "group_number": 31,
+    "finished": true,
+    "group": "r25",
+    "tool_calls": 17,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": false
+   },
+   {
+    "agent": "a1f7e5366eb02a233",
+    "group_number": 32,
+    "finished": true,
+    "group": "r26",
+    "tool_calls": 21,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": false
+   },
+   {
+    "agent": "a69aba3230bcad473",
+    "group_number": 33,
+    "finished": true,
+    "group": "r27",
+    "tool_calls": 26,
+    "shell_calls": [
+     {
+      "command": "echo skip",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "a938dccfdc152aa6e",
+    "group_number": 34,
+    "finished": true,
+    "group": "r28",
+    "tool_calls": 17,
+    "shell_calls": [
+     {
+      "command": "ls ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation/reading/",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "a808ace79ac886529",
+    "group_number": 35,
+    "finished": true,
+    "group": "r29",
+    "tool_calls": 21,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": false
+   },
+   {
+    "agent": "abbd6604ce12651f9",
+    "group_number": 36,
+    "finished": true,
+    "group": "r30",
+    "tool_calls": 25,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 3,
+    "breach": false
+   },
+   {
+    "agent": "aaaed7dc8ebf38482",
+    "group_number": 37,
+    "finished": true,
+    "group": "r31",
+    "tool_calls": 24,
+    "shell_calls": [
+     {
+      "command": "echo skip",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": true
+   },
+   {
+    "agent": "afdf0e5cc56332fc6",
+    "group_number": 38,
+    "finished": true,
+    "group": "r32",
+    "tool_calls": 20,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": false
+   },
+   {
+    "agent": "a9c31921188ed6ec6",
+    "group_number": 39,
+    "finished": true,
+    "group": "r33",
+    "tool_calls": 19,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": false
+   },
+   {
+    "agent": "a4815903fabaf9087",
+    "group_number": 40,
+    "finished": true,
+    "group": "r34",
+    "tool_calls": 18,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 3,
+    "breach": false
+   },
+   {
+    "agent": "ab38be76be9d1bf70",
+    "group_number": 41,
+    "finished": true,
+    "group": "r35",
+    "tool_calls": 41,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 3,
+    "breach": false
+   },
+   {
+    "agent": "ab78b4f28b95142a4",
+    "group_number": 42,
+    "finished": true,
+    "group": "r36",
+    "tool_calls": 23,
+    "shell_calls": [
+     {
+      "command": "grep -n \"pathFromRoot\\|EDITS_ROOT\" -A8 ~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/scratch/audit-work-hnbcVb/export/plugins/maister/lib/standards-shapes.mjs | head -60",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 5,
+    "breach": true
+   },
+   {
+    "agent": "a74ee5a7e6cf9efb9",
+    "group_number": 43,
+    "finished": true,
+    "group": "r37",
+    "tool_calls": 41,
+    "shell_calls": [
+     {
+      "command": "echo skip",
+      "may_write": false
+     }
+    ],
+    "foreign_writes": [],
+    "own_writes": 3,
+    "breach": true
+   },
+   {
+    "agent": "a691ac1dee75f5adf",
+    "group_number": 44,
+    "finished": true,
+    "group": "r38",
+    "tool_calls": 22,
+    "shell_calls": [],
+    "foreign_writes": [],
+    "own_writes": 2,
+    "breach": false
+   }
+  ]
+ }
+}

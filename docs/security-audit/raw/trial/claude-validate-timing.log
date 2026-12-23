@@ -1,0 +1,13 @@
+# claude plugin validate in one long-lived trial container (same flags as the trial, no project changes), every 5 minutes; 'fresh config' sets a new CLAUDE_CONFIG_DIR. At 19:59 a run with fresh HOME, TMPDIR and CLAUDE_CONFIG_DIR in the same container also failed, while a new container passed at the same time. Times are UTC.
+19:30:15 start: ✔ Validation passed
+19:35:15 after 5m: ✔ Validation passed
+19:35:16 after 5m fresh config: ✔ Validation passed
+19:40:17 after 10m: ✔ Validation passed
+19:40:17 after 10m fresh config: ✔ Validation passed
+19:45:18 after 15m: ✔ Validation passed
+19:45:19 after 15m fresh config: ✔ Validation passed
+19:50:20 after 20m: ✔ Validation passed
+19:50:20 after 20m fresh config: ✔ Validation passed
+19:55:21 after 25m: ✘ Validation failed
+19:55:21 after 25m fresh config: ✘ Validation failed
+19:59:xx fresh HOME, TMPDIR and CLAUDE_CONFIG_DIR: ✘ Validation failed (Not validated: couldn't start the check)

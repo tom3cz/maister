@@ -1,0 +1,3 @@
+$ claude plugin install maister@maister-plugins
+Installing plugin "maister@maister-plugins"...✔ Successfully installed plugin: maister@maister-plugins (scope: user)
+exit 0

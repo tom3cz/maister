@@ -1,0 +1,68 @@
+{
+  "probe": "vm",
+  "leads": [
+    {
+      "id": "B5.memory",
+      "status": "confirmed",
+      "summary": "Model-written scenes script runs inside the plugin's own Node process; the 2 s timeout stops loops, but memory has no bound, so the script can take the process (and the machine's memory) down instead of being refused.",
+      "steps": [
+        {
+          "claim": "The scenes script of a prototype page is evaluated by the plugin's frames.mjs",
+          "shown": true,
+          "by": "probe",
+          "evidence": "baseline exit 0, frame html \"<p>ok</p>\""
+        },
+        {
+          "claim": "An endless loop is stopped by the timeout and refused",
+          "shown": true,
+          "by": "probe",
+          "evidence": "endless-loop: render-timeout after 2049 ms"
+        },
+        {
+          "claim": "Memory growth is not refused: the export dies instead (heap or container limit)",
+          "shown": true,
+          "by": "probe",
+          "evidence": "heap-growth exit 1/null, peak 461 MB, 2076 ms; buffer-growth exit null/SIGKILL, peak 991 MB, 223 ms; container memory.max 1073741824"
+        }
+      ],
+      "unshown": [],
+      "notes": [
+        "On a person's machine there is no container limit: growth outside the V8 heap (typed arrays) is bounded only by the machine's memory and the 2 s timeout."
+      ]
+    },
+    {
+      "id": "B5.escape",
+      "status": "rejected",
+      "summary": "Escape from the vm context to the host process (process, require, file system) through the usual routes.",
+      "steps": [
+        {
+          "claim": "The context exposes process, require or a host-realm Function",
+          "shown": false,
+          "by": "probe",
+          "evidence": "globals: {\"process\":\"undefined\",\"require\":\"undefined\",\"module\":\"undefined\",\"globalThisProcess\":\"undefined\",\"fetch\":\"undefined\",\"fromCtor\":{\"keys\":[\"parseFloat\",\"parseInt\",\"undefined\",\"globalThis\",\"decodeURI\",\"decodeURIComponent\",\"encodeURI\",\"encodeURIComponent\",\"escape\",\"unescape\",\"eval\",\"isFinite\",\"isNaN\",\"console\",\"__mockupHeld\",\"scenes\",\"render\"],\"process\":\"undefined\"}}"
+        },
+        {
+          "claim": "Dynamic import reaches node: modules",
+          "shown": false,
+          "by": "probe",
+          "evidence": "dynamic-import: refused:ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING:A dynamic import callback was not specified."
+        },
+        {
+          "claim": "Stack-trace call sites hand out a host object",
+          "shown": false,
+          "by": "probe",
+          "evidence": "stack-frames: [{\"name\":\"render\",\"file\":\"mockup-scenes\",\"self\":\"object\",\"fn\":\"function\",\"process\":\"no process\"},{\"name\":null,\"file\":\"mockup-scenes\",\"self\":\"object\",\"fn\":\"undefined\",\"process\":\"no process\"},{\"name\":\"runInContext\",\"file\":\"node:vm\",\"self\":\"undefined\",\"fn\":\"undefined\",\"process\":\"n/a\"},{\"name\":\"runInContext\",\"file\":\"node:vm\",\"self\":\"undefined\",\"fn\":\"undefined\",\"process\":\"n/a\"},{\"name\":\"evaluate\",\"file\":\"file:///plugin/skills/mockup-studio/scripts/frames.mjs\",\"self\":\"undefined\",\"fn\":\"undefined\",\"process\":\"n/a\"},{\"name\":null,\"file\":\"file:///plugin/skills/mockup-studio/scripts/frames.mjs\",\"self\":\"und"
+        }
+      ],
+      "unshown": [
+        "The context exposes process, require or a host-realm Function",
+        "Dynamic import reaches node: modules",
+        "Stack-trace call sites hand out a host object"
+      ],
+      "rejected_by": "None of the escape routes tried reached the host: process and require are undefined, the constructor chain returns the context's own global, dynamic import is refused, and call sites hand out no host object. vm is still not a documented security boundary; a route not tried here is not excluded.",
+      "notes": [
+        "A thrown Proxy whose traps loop was answered render-timeout in 2045 ms (the host reads it only inside the timed context)."
+      ]
+    }
+  ]
+}

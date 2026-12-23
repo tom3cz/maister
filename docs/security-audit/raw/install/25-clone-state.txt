@@ -1,0 +1,220 @@
+$ sh -c git -C <scratch>/reviewed rev-parse --short HEAD; git -C <scratch>/reviewed status --porcelain | wc -l; git -C <scratch>/reviewed log --oneline
+31c9b6a
+0
+31c9b6a Reviewed copy: 2e432e7 plus audit patches 01-08
+2e432e7 Bump version to 3.1.0
+edf7830 Maister 3.1.0
+e4c2cbe Show a finished run's dashboard, with its explainers and verification, in the README
+8016343 Point 2.x users to the upgrade guide at the top of the README
+7370189 Bump version to 3.0.0
+d93498c Maister 3.0.0
+a1f05e0 Bump version to 2.2.6
+e4ccbdb Pin the Playwright MCP server and add a plugin README
+65459dc Bump version to 2.2.5
+9c9de00 Keep 2.x state files valid, verification in place, and the dashboard current
+4151c9c Bump version to 2.2.4
+d412d49 Port the v3 branch's fixes to the stable release
+f75ef4f Bump version to 2.2.3
+342d8c0 Persist mockup gallery and keep companion alive for operator review
+c55cb54 Bump version to 2.2.2
+b70907c Add mockup-studio skill with HTML mockups in development workflow
+945f60b Bump version to 2.2.1
+56f7e7b Fix invalid argument-hint array in init skill for Copilot CLI
+68e3720 Bump version to 2.2.0
+8d9e3b3 Add operator visibility layer and configurable HTML output
+679958b Bump version to 2.1.8
+fb5a8f3 Rework quick-* workflows, add default standards/docs awareness, rename to Maister
+1fc5d3c Bump version to 2.1.7
+24e3ab8 Harden orchestrator pause gates against session-reminder override
+3cd40e8 Bump version to 2.1.6
+a0bdcfa Add wave-based parallel implementation and tighten E2E + design fidelity workflows
+368898f Bump version to 2.1.5
+594baf2 Add PreToolUse hook to block destructive commands from subagents
+662cfd8 Flow project documentation through all workflow orchestrators and agents
+ee00f75 Rebuild Copilot CLI variant
+18844e6 Prevent hallucinated commands in product-design handoff
+a1df1e5 Migrate implementation executor, remove implementer skill, harden phase routing
+752cfb6 Bump version to 2.1.3
+715667e Enforce skill invocation and add standards evolution to CLAUDE.md template
+abdac04 Bump version to 2.1.2
+5b44c66 Add executive summaries to phase gates and rework verification flow
+eb6bd22 Fix visual companion silently skipping mockup saves to disk
+7732aff Bump version to 2.1.1
+27d143f Add product-design support to work command and task-classifier
+cc0379d Shorten supported workflows table descriptions to avoid line wrapping
+6c7783f Add product-design workflow to user-facing documentation
+373d0a8 Add best practices and known issues sections to README
+2ce2a01 Add beta branch management instructions to CLAUDE.md
+88d77d0 Bump version to 2.1.0
+4954583 Add product-design orchestrator — interactive feature/product design workflow
+ce49572 Add .worktrees/ to gitignore
+31b37ef Add beta channel documentation to README and fix marketplace version
+8c73517 Bump version to 2.0.6 — unified orchestrator skill commands
+aa21e3e Add maister: prefix to orchestrator skill names for correct invocation
+7dc06f2 Bump version to 2.0.5
+4f8090d Fix ambiguous "Output files" phrasing in file-discovery prompt template
+6286d57 Add phase entry checks to prevent skipped pause gates across all orchestrators
+86e5329 Prevent codebase-analyzer Explore agents from writing files to disk
+b3aff7b Restructure research orchestrator to fix silent phase skipping
+0b4bd47 Remove YOLO mode from all orchestrators and documentation
+e8124ec Merge *-new/*-resume commands into orchestrator skills as unified user-invocable skills
+9137a57 Replace AskUserQuestion with ask_user in copilot variant
+44beb95 Strip maister: prefix from copilot skill names instead of replacing with maister-
+0e0a0e3 Flatten command file layout and fix copilot command name prefixes (v2.0.4)
+b029b5f Fix task_characteristics not propagated from gap-analyzer to state
+63a1d1a Improve verification phase: enforce issue resolution, tiered decision matrix
+b076b88 Consolidate orchestrator framework (6→2 files) and fix E2E phase skipping
+0f1a5b6 Fix Skill vs Task tool guidance in delegation-enforcement.md
+78ec793 Update marketplace descriptions and version to 2.0.0
+272582a Set version to 2.0.0 and update plugin description
+0c36aed Fix standards-discover subagents writing files to project root and sequential execution
+68fe212 Bump version to 2.0.0-beta.12
+a95115b Add docs-operator agent to fix nested Skill invocation context loss
+11c1ece Bump version to 2.0.0-beta.11
+c5fd017 Add continuation reminders to prevent workflow stops after nested Skill invocations
+e03f715 Bump version to 2.0.0-beta.10
+aad1053 Restore task items on workflow resume
+f2389c0 Remove current_phase from orchestrator state schema
+e83e486 Bump version to 2.0.0-beta.9
+cdfa181 Add --from option to standards-update for syncing standards across projects
+5466059 Add --standards-from option to maister:init for reusing standards across projects
+2fd18b1 Enforce task directory artifact anchoring across all subagents
+7a710d0 Clarify e2e-test-verifier as runtime verification, not test file generation
+48d7335 Add post-completion continuation to all orchestrator Skill tool phases
+73abac8 Port missing changes to source files and add edit guard
+4a20d6a Sync maister-copilot plugin with latest maister changes
+af1c764 Fix orchestrator losing continuation after implementer completes
+32b3d51 Add standards explanation to init Phase 4 for new users
+f6ac1d0 Update docs for quick-bugfix skill and unified task directories
+74cba46 Add planning mode to quick-bugfix skill
+dd67393 Unify development workflow and simplify task classification
+4dcc270 Add quick-bugfix skill for lightweight TDD-driven bug fixes
+22869a0 Enforce full detail for every decision area in brainstorming convergence
+144db5e Restructure research brainstorming: generate alternatives before user input
+054e13c Add restart and auto-accept tips to README
+74e7bfb Rebuild Copilot CLI variant
+a5debe1 Bump plugin version to 2.0.0-beta.4 and prefix skill names with "maister:"
+2a6c38b Polish README - replace em-dashes, rename Setup section, update research description
+8594c7a Polish README structure and formatting
+f92d3d3 Complete ai-sdlc to Maister rename and remove hook logging
+9d36c91 Merge pull request #1 from SkillPanel/v2
+6a66be5 Rebuild Copilot CLI variant
+e560072 Highlight that all commands work without arguments
+cd827af Add standards-discover as Phase 8 of init workflow
+6ad93f1 Rewrite README and create docs subpages for maister rebrand
+4a7d169 Set user-invocable: false on orchestrator and internal skills
+4027dfd Rename plugin directory from plugins/ai-sdlc to plugins/maister
+54779a8 Rebrand plugin from ai-sdlc to maister
+690401f Clarify parallel task invocation limit in SKILL.md
+df180d1 Add subagent prefix transform to Copilot CLI build
+d440396 Fix verification output file path inconsistencies across agents and commands
+c7570fa Improve standards discovery review phase and standard file format
+2b21cd0 Stop copying placeholder project templates during init, generate with real content instead
+ee4d635 Add Copilot CLI variant with automated build pipeline
+9fad22a Bump version to v2.0.0-beta.2
+5e4c817 Refactor commands to skills-only architecture with dynamic categories
+24555af Sequence test-suite-runner before parallel verification batch to prevent test conflicts
+0f02331 Require practice-specific descriptions in INDEX.md when updating standards
+e545678 Add AUTO-CONTINUE enforcement to prevent orchestrators from stopping at continue transitions
+a9464b9 Reindex orchestrator phases to start at 1, remove .5 phases, bump to v2.0.0-beta.1
+aa2cdc0 Add executive summary steps after subagent completion in research orchestrator
+afbff9d Add clarifications to codebase-analyzer phases and auto-continue
+ec3f226 Convert standards:discover command to skill with lazy-loaded references
+5ca93f1 Remove legacy command aliases (bug-fix, feature, enhancement)
+5608af8 Remove docs/ directory for v2 rewrite
+99ffcb7 Remove 4 orchestrators and all exclusive dependencies
+05aa57c Remove .ai-sdlc tracking files and simplify .gitignore
+eba47b6 Bump version to 1.1.56
+ab9bcb6 Make spec audit always recommended in development orchestrator
+7224bc6 Refactor codebase-analyzer to adaptive hybrid architecture
+b73c610 Add Decision Gate enforcement to prevent auto-accepting gap analysis decisions
+d4a062a Bump version to 1.1.54
+01edbc1 Tighten Design Overview guidance for conciseness and scannability
+b1bb713 Bump version to 1.1.53
+7005267 Streamline research workflow outputs from 17 to 12 artifacts
+2f800d2 Add executive summary guidance to solution-designer Design Overview
+6afbbb8 Make reference loading instructions more prominent in research orchestrator
+b40c958 Bump version to 1.1.52
+ad31109 Split research reference into 3 phase-aligned files with explicit load instructions
+6d5ed71 Merge research orchestrator phases 0-3 into single phase, add dynamic gatherer count
+f86a014 Add brainstorming and design phases to research orchestrator
+80e878e Remove needs_clarification flag, check decision arrays directly
+7c5263f Skip test-suite-runner when full test suite already passed in implementation
+63dbd6a Overhaul performance orchestrator to static analysis approach
+a6f502d Add MIT license
+12e345a Improve standards integration in quick:plan command
+3fc0359 Merge verifier phases into single parallel batch
+e9b711e Add delegation enforcement blocks to development-orchestrator phases
+d5e061d Bump plugin and marketplace versions to 1.1.46
+972419e Unfence imperative instructions in implementation-plan-executor SKILL.md
+95041b3 Convert code-reviewer and production-readiness-checker to subagents, decompose implementation-verifier
+aa95770 Convert implementation-planner from skill to subagent
+0966de1 Convert specification-creator from skill to subagent
+99019e1 Replace TodoWrite with TaskCreate/TaskUpdate task management system
+c3f9b6f Fix multi-step workflow commands incorrectly using router pattern
+5802d7f Add command-name tag override to prevent skill suppression in router commands
+87922cf Replace blockquote CRITICAL with plain ACTION REQUIRED in all commands
+ed9f8ed Merge .5 phases into parent phases to eliminate auto-continue stops
+4536a13 Add implementation-plan-executor skill with two-mode execution
+1b96c7c Simplify orchestrator framework and strengthen interactive mode
+025b58b Add verbose logging and systemMessage to post-compact hook
+27f347a Bump version to 1.1.34
+38a1bf1 Remove redundant hooks reference from plugin.json
+c2494e5 Bump version to 1.1.33
+0805577 Add post-compaction hook to preserve orchestrator state
+747c1e7 Bump version to 1.1.32
+8979b3a Add research-to-development workflow linkage
+99db603 Add CRITICAL skill invocation instructions and simplify orchestrator commands
+bde8dff Bump version to 1.1.30
+2b21494 Route task-classifier to development-orchestrator via Skill tool
+6504bf0 Add Step 0 to all orchestrators for framework pattern loading
+b85e430 Port Issue Resolution pattern to all orchestrators and simplify state-management
+f261d66 Make issue-resolution-pattern mandatory in Step 0
+b8b31a3 Add Issue Resolution pattern to orchestrator framework
+db8c1ff Add Phase 11.5 Issue Resolution and context passing improvements
+d80966f Add Decision Generation Rules to gap-analyzer
+180ddb8 Bump version to 1.1.27
+8ade019 Generalize Phase 3.5 from UI-only to scope & approach clarifications
+587981d Fix AUTO-CONTINUE not executing after skill returns
+199ea33 Simplify development commands to thin wrappers
+441c9b5 Rewrite default standards with cleaner phrasing
+889db87 Bump version to 1.1.26
+91fcbac Clean up default standards in docs-manager
+05c3f0a Add multi-layer defense against unnecessary methods
+9644617 Bump version to 1.1.25
+ada1c83 Add prominent AUTO-CONTINUE pattern for phase transitions
+d310817 Consolidate metadata.yml into orchestrator-state.yml
+03734dc Fix research orchestrator file creation inconsistency
+ebfe903 Add screenshot validation and reuse in E2E and user documentation workflows
+c85129c Fix project-analyzer to return analysis in conversation instead of writing files
+bc902c7 Update default values for review and check processes in development-orchestrator
+4963927 Fix INDEX.md reference format in docs-manager validation
+c06817f Replace inline STOP reminders with Phase Gate pattern for interactive mode
+6c875ba Make spec-audit conditional and remove spec-verification.md artifact
+0472933 Enforce delegation patterns in all orchestrators for YOLO mode
+dd5d331 Bump version to 1.1.16
+929caad Enforce standards reading and test step verification in implementer
+aec7b76 Clean up orphaned skill references and integrate valuable ones
+dd97fe2 Parallelize research-orchestrator information gathering phase
+a5f47eb Remove redundant pauses before clarifying phases
+44d0ed1 Enable E2E and user docs by default for features/enhancements
+9a1422a Fix TodoWrite initialization to include all phases
+1317d4e Enforce skill invocations with IMMEDIATE ACTION REQUIRED pattern
+4fe5b0e Add clarifying question phases and enforce phase summaries
+969ca8b Simplify 7 non-orchestrator skills with principle-based design (~85% reduction)
+f895f28 Extract shared orchestrator patterns into orchestrator-framework skill
+4475902 Add MANDATORY Initialization pattern to all 8 orchestrators
+64e0ddd Simplify 16 agents with principle-based design (~55% reduction)
+b81c29b Unify orchestrators and add clarifying questions + architecture decision phases
+bd32a79 Add quick commands for planning mode and direct development
+5ebb7b6 Enhance standards verification with active reasoning from INDEX.md
+ec5c329 Make verification checks mandatory for enhancement/feature workflows
+c2f7fb1 Fix initiative orchestrator skill invocation and simplify to sequential execution
+3f504a5 Remove tools restrictions from all agents to inherit all tools
+29f6e16 Change existing-feature-analyzer model to haiku
+7c64cd1 Fix INDEX.md reference format in CLAUDE.md template
+346df72 Add external research capabilities to gap-analyzer and orchestrators
+09987b7 Standardize command names with ai-sdlc: prefix in frontmatter
+86d73b3 Fix consistent file paths and screenshot handling across orchestrators
+95ef0ae Initial commit
+exit 0

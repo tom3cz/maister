@@ -1,0 +1,153 @@
+{
+ "commit": "2e432e77bc85e6f4522e2b78f734e7ae1c4ff2e9",
+ "files_checked": 250,
+ "hits": [
+  {
+   "path": "agents/e2e-test-verifier.md",
+   "line": 166,
+   "column": 56,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "agents/e2e-test-verifier.md",
+   "line": 200,
+   "column": 24,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "agents/e2e-test-verifier.md",
+   "line": 220,
+   "column": 39,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "agents/e2e-test-verifier.md",
+   "line": 300,
+   "column": 33,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "agents/gap-analyzer.md",
+   "line": 320,
+   "column": 44,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "agents/gap-analyzer.md",
+   "line": 322,
+   "column": 48,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "agents/spec-auditor.md",
+   "line": 153,
+   "column": 4,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "agents/spec-auditor.md",
+   "line": 312,
+   "column": 48,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "agents/test-suite-runner.md",
+   "line": 152,
+   "column": 4,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "agents/user-docs-generator.md",
+   "line": 232,
+   "column": 4,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "commands/reviews-spec-audit.md",
+   "line": 75,
+   "column": 37,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "hooks/edition-check.mjs",
+   "line": 24,
+   "column": 24,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "hooks/edition-check.mjs",
+   "line": 27,
+   "column": 30,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "hooks/post-compact-reminder.mjs",
+   "line": 32,
+   "column": 19,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "hooks/skill-invocation-reminder.mjs",
+   "line": 28,
+   "column": 5,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "hooks/skill-invocation-reminder.mjs",
+   "line": 29,
+   "column": 5,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "hooks/skill-invocation-reminder.mjs",
+   "line": 30,
+   "column": 5,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "hooks/skill-invocation-reminder.mjs",
+   "line": 31,
+   "column": 5,
+   "codepoint": "U+FE0F",
+   "type": "variation selector"
+  },
+  {
+   "path": "skills/docs-manager/scripts/docs-check.mjs",
+   "line": 288,
+   "column": 61,
+   "codepoint": "U+FEFF",
+   "type": "invisible"
+  },
+  {
+   "path": "skills/mockup-studio/scripts/lib/written-scope.mjs",
+   "line": 60,
+   "column": 40,
+   "codepoint": "U+FEFF",
+   "type": "invisible"
+  },
+  {
+   "path": "skills/standards-discover/scripts/check-findings.mjs",
+   "line": 69,
+   "column": 49,
+   "codepoint": "U+FEFF",
+   "type": "invisible"
+  }
+ ]
+}

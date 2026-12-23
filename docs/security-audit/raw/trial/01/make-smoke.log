@@ -1,0 +1,54 @@
+$ make smoke
+node tests/shell-smoke.mjs --shell=bash
+shell: bash
+plugin root: /tmp/check-make-smoke/maister-smoke-cmyiB5/plugin root/maister
+project: /tmp/check-make-smoke/maister-smoke-cmyiB5/project dir
+
+ok    locate finds the project workflow, its path written with /
+ok    validate accepts the definition
+ok    resolve prints the graph
+ok    write-state freezes the run
+ok    the freeze deletes the patch file
+ok    run-context prints the run block for a node, from a path holding a space
+ok    node-brief prints the brief of a node, from a path holding a space
+ok    a node write lands (here-string)
+ok    no patch file is left behind (here-string)
+ok    area-brief at a node with no decision areas warns and prints nothing
+ok    a summary no shell may touch lands byte for byte (here-string)
+ok    gate-brief --json prints the picker
+ok    the dashboard projection is published and parses
+ok    the projection reads the type from the task path
+ok    resume-check accepts the run
+ok    resume-check with no state answers from the project root
+ok    the dashboard link is a file:// URL to the viewer in the run
+ok    subrun-path names the child directory with /, under the project root
+ok    subrun-handoff refuses a node that is no sub-run as JSON, from a path holding a space, writing nothing
+ok    dispatch-model prints one line per agent from a run in a path holding a space
+ok    import copies a folder holding a space, byte for byte, and reports it with /
+ok    docs-check reads the project's documentation from a path holding a space
+ok    the candidate store folds in a run under a path holding a space, queues it, records one applied and one dismissed
+ok    the candidate store files a run under a path holding a space and prints its close
+ok    applied records the file, the rule and the person, each holding a space, and queue --json --closed lists the record
+ok    the decisions check reads a file under a path holding a space, leaves out what the store judges differently and writes its report
+ok    the edits verb checks an edits file under a path holding a space without writing, then writes the edit that still matches and reports the other
+ok    the standards groups resolver recommends the cli groups and finds a project folder with a space
+ok    the standards groups resolver takes empty list values on every shell: no data group
+ok    the standards built-in candidates verb adds the cli group from its flag and proposes cli/output.md
+ok    the standards built-in candidates verb takes an empty add-groups value on every shell: no group added
+ok    the findings check reads a scanner file from a path holding a space
+ok    the external sources check reports gh as a state and finds CI from a path holding a space
+ok    project-profile reads the profile file from a path holding a space, its JSON untouched by the shell
+ok    edition-check: one edition, exit 0 and silent
+ok    skill-invocation-reminder.mjs: exit 0 with additional context
+ok    post-compact-reminder.mjs: exit 0 with additional context
+ok    post-compact-reminder.mjs: names the command that prints the engine skill, its path quoted
+ok    guard: the main agent is let through
+ok    guard: a whitelisted subagent is let through
+ok    guard: a subagent's destructive command is denied
+ok    the checked-out hooks and engine scripts carry no CR
+
+all checks passed under bash
+
+--- stderr ---
+
+[exit 0, 3605 ms]

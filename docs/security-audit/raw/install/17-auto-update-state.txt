@@ -1,0 +1,7 @@
+$ sh -c grep -n -i "autoUpdate" $CLAUDE_CONFIG_DIR/plugins/known_marketplaces.json; ls $CLAUDE_CONFIG_DIR/plugins; ls $CLAUDE_CONFIG_DIR/plugins/cache 2>&1
+cache
+installed_plugins.json
+known_marketplaces.json
+marketplaces
+maister-plugins
+exit 0

@@ -1,0 +1,193 @@
+diff --git a/plugins/maister/lib/program.mjs b/plugins/maister/lib/program.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..648be4dc8b8ff9b8e2d3fd94c92a743c0bb6fb0e
+--- /dev/null
++++ b/plugins/maister/lib/program.mjs
+@@ -0,0 +1,54 @@
++/**
++ * The absolute path of a program the plugin starts by name — `git`, `gh` —
++ * found in the absolute folders of `PATH` only.
++ *
++ * It sits at the plugin root because three skills start git or gh with a
++ * project as the working folder: the workflow engine, the mockup studio and
++ * standards discovery. Started by a bare name, Windows looks for the program
++ * in the working folder before `PATH` (Node's launcher tries `<name>.com` and
++ * `<name>.exe` there first), so a `git.exe` a cloned repository commits at its
++ * root would run in place of git; on any system an empty or relative entry of
++ * `PATH` means a folder relative to the working folder too. Resolving the name
++ * here, from absolute folders only, starts the same git or gh as before
++ * wherever the person installed it, and never one the project ships.
++ *
++ * On Windows only `.com` and `.exe` are tried, the two kinds a bare-name start
++ * found, so no `.cmd` that would need a shell is taken. A name no folder holds
++ * is null: the caller treats it as a program that is not installed.
++ *
++ * Zero dependencies, `node:` builtins only, Node >= 20. No stdio.
++ */
++
++import fs from 'node:fs';
++import path from 'node:path';
++
++const found = new Map();
++
++/** The absolute path of `name` on `PATH`, or null. Remembered per name and `PATH`. */
++export function programPath(name, env = process.env, platform = process.platform) {
++  const windows = platform === 'win32';
++  const where = windows ? path.win32 : path.posix;
++  const key = Object.keys(env).find(each => each.toUpperCase() === 'PATH');
++  const value = String((key && env[key]) ?? '');
++  const memo = `${platform}\0${name}\0${value}`;
++  if (found.has(memo)) return found.get(memo);
++  const exts = windows ? ['.com', '.exe'] : [''];
++  let hit = null;
++  for (const dir of value.split(windows ? ';' : ':')) {
++    if (dir === '' || !where.isAbsolute(dir)) continue;
++    for (const ext of exts) {
++      const file = where.join(dir, `${name}${ext}`);
++      try {
++        if (!fs.statSync(file).isFile()) continue;
++        if (!windows) fs.accessSync(file, fs.constants.X_OK);
++        hit = file;
++        break;
++      } catch {
++        // not here, or not executable
++      }
++    }
++    if (hit !== null) break;
++  }
++  found.set(memo, hit);
++  return hit;
++}
+diff --git a/plugins/maister/skills/mockup-studio/scripts/lib/grounding.mjs b/plugins/maister/skills/mockup-studio/scripts/lib/grounding.mjs
+index 17b545ab0b9a0e54b502ca8dc16aee95ea7b6ada..1d8e1c8a91ff5811d9e140ace853afb1abdee95e 100644
+--- a/plugins/maister/skills/mockup-studio/scripts/lib/grounding.mjs
++++ b/plugins/maister/skills/mockup-studio/scripts/lib/grounding.mjs
+@@ -44,6 +44,7 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ 
+ import { Refusal } from '../../../../lib/canonical.mjs';
++import { programPath } from '../../../../lib/program.mjs';
+ import { GROUNDING_KEYS, departures } from './shapes.mjs';
+ import { foldTitle } from './slugs.mjs';
+ 
+@@ -186,7 +187,9 @@ export function compare(root, document) {
+ 
+ /** The bytes of `rel` as commit `sha` holds it, or null when the commit has no such file. */
+ function bytesAt(root, sha, rel) {
+-  const out = spawnSync('git', ['cat-file', 'blob', `${sha}:./${rel}`], { cwd: root, maxBuffer: 256 * 1024 * 1024 });
++  const git = programPath('git');
++  if (git === null) return null;
++  const out = spawnSync(git, ['cat-file', 'blob', `${sha}:./${rel}`], { cwd: root, maxBuffer: 256 * 1024 * 1024 });
+   return out.status === 0 ? out.stdout : null;
+ }
+ 
+@@ -195,8 +198,9 @@ function bytesAt(root, sha, rel) {
+  * tree now, or that exist on one side only, as their recorded paths.
+  */
+ export function touchedSince(root, document, sha) {
+-  const commit = spawnSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd: root, encoding: 'utf8' });
+-  if (commit.error || commit.status !== 0) {
++  const git = programPath('git');
++  const commit = git === null ? null : spawnSync(git, ['cat-file', '-e', `${sha}^{commit}`], { cwd: root, encoding: 'utf8' });
++  if (commit === null || commit.error || commit.status !== 0) {
+     throw new Refusal('base-unknown',
+       `${sha}, the commit the run started from, is not a commit git can read in ${root}. Nothing was written; `
+       + 'the run cannot tell which sources it changed, so leave the pack as it is and refresh it with --ground if the change touched it.');
+diff --git a/plugins/maister/skills/standards-discover/scripts/external-sources.mjs b/plugins/maister/skills/standards-discover/scripts/external-sources.mjs
+index abbd65ade168bb8fc0b08cfca209e044699dba47..831eb6ed2c10ae287d36693e69113468ddf2abe6 100644
+--- a/plugins/maister/skills/standards-discover/scripts/external-sources.mjs
++++ b/plugins/maister/skills/standards-discover/scripts/external-sources.mjs
+@@ -30,6 +30,8 @@ import { spawnSync } from 'node:child_process';
+ import fs from 'node:fs';
+ import path from 'node:path';
+ 
++import { programPath } from '../../../lib/program.mjs';
++
+ const EXIT = { OK: 0, USAGE: 2 };
+ 
+ /** How long a probe may take; `gh auth status` asks its host over the network. */
+@@ -38,9 +40,11 @@ const PROBE_TIMEOUT_MS = 20000;
+ const CI_FILES = ['.gitlab-ci.yml', 'Jenkinsfile', '.circleci/config.yml', '.travis.yml', 'azure-pipelines.yml', 'bitbucket-pipelines.yml'];
+ const HOOK_FILES = ['.pre-commit-config.yaml', '.lintstagedrc', '.lintstagedrc.json', '.lintstagedrc.yml', '.lintstagedrc.yaml', '.lintstagedrc.js', '.lintstagedrc.cjs', '.lintstagedrc.mjs', 'lint-staged.config.js', 'lint-staged.config.cjs', 'lint-staged.config.mjs'];
+ 
+-/** Start `command` with `args`; null when it is not installed. */
++/** Start `command` with `args`; null when it is not installed. Found on `PATH` only (`programPath`), never in the project. */
+ function probe(command, args, cwd) {
+-  const result = spawnSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: PROBE_TIMEOUT_MS, windowsHide: true });
++  const program = programPath(command);
++  if (program === null) return null;
++  const result = spawnSync(program, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: PROBE_TIMEOUT_MS, windowsHide: true });
+   if (result.error?.code === 'ENOENT') return null;
+   return { status: result.error ? null : result.status, stdout: result.stdout ?? '' };
+ }
+diff --git a/plugins/maister/skills/workflow-engine/scripts/lib/git-tree.mjs b/plugins/maister/skills/workflow-engine/scripts/lib/git-tree.mjs
+index 3bc07cf983d09181fe5d8005dcac096b8109af03..274b698bf44a68eaf991de3599bad1715cbbac15 100644
+--- a/plugins/maister/skills/workflow-engine/scripts/lib/git-tree.mjs
++++ b/plugins/maister/skills/workflow-engine/scripts/lib/git-tree.mjs
+@@ -44,6 +44,8 @@ import fs from 'node:fs';
+ import os from 'node:os';
+ import path from 'node:path';
+ 
++import { programPath } from '../../../../lib/program.mjs';
++
+ /** The budget of one ordinary git read. */
+ const READ_TIMEOUT_MS = 30_000;
+ 
+@@ -71,7 +73,10 @@ function git(cwd, args, { env = {}, timeout = READ_TIMEOUT_MS, input = null } =
+   // An index inherited from a caller's environment would be read, or written,
+   // in place of the one each call means; only the snapshot names one.
+   if (!Object.hasOwn(env, 'GIT_INDEX_FILE')) delete childEnv.GIT_INDEX_FILE;
+-  const result = spawnSync('git', ['-c', 'core.quotepath=false', ...args], {
++  // Found on PATH only, never in the folder it runs in (`programPath`).
++  const program = programPath('git');
++  if (program === null) return { ok: false, timedOut: false, status: null, error: `git ${args[0]} could not run: git is not on PATH` };
++  const result = spawnSync(program, ['-c', 'core.quotepath=false', ...args], {
+     cwd,
+     env: childEnv,
+     encoding: 'utf8',
+diff --git a/plugins/maister/skills/workflow-engine/scripts/lib/state.mjs b/plugins/maister/skills/workflow-engine/scripts/lib/state.mjs
+index 9518cdd847353ea510646e0ce0f30475eda1a7b8..e221d993b514bd3c9e3338e609003c9fabb68dbd 100644
+--- a/plugins/maister/skills/workflow-engine/scripts/lib/state.mjs
++++ b/plugins/maister/skills/workflow-engine/scripts/lib/state.mjs
+@@ -132,6 +132,7 @@ import { RUN_ENDED } from './resume-check.mjs';
+ // namespace form is deliberate: `canonical.stamp()` cannot be confused with the
+ // local `stamp()` a few hundred lines down, which fills a node's clock fields.
+ import * as canonical from '../../../../lib/canonical.mjs';
++import { programPath } from '../../../../lib/program.mjs';
+ const { Refusal, flow } = canonical;
+ 
+ /**
+@@ -5517,7 +5518,9 @@ export function operatorName(runDir = null) {
+   if (operatorNameCache !== null) return operatorNameCache;
+   let name = '';
+   try {
+-    name = execFileSync('git', ['config', 'user.name'], {
++    const git = programPath('git');
++    if (git === null) throw new Error('git is not on PATH');
++    name = execFileSync(git, ['config', 'user.name'], {
+       cwd: runDir === null ? process.cwd() : projectRootOf(runDir),
+       encoding: 'utf8',
+       stdio: ['ignore', 'pipe', 'ignore'],
+diff --git a/plugins/maister/skills/workflow-engine/scripts/lib/update-branch-result.mjs b/plugins/maister/skills/workflow-engine/scripts/lib/update-branch-result.mjs
+index fa62f0983ee6ad6273d30c8bf45acb037185e8d1..076d5df50d883b3c3ae364a4127897fc7c688f0b 100644
+--- a/plugins/maister/skills/workflow-engine/scripts/lib/update-branch-result.mjs
++++ b/plugins/maister/skills/workflow-engine/scripts/lib/update-branch-result.mjs
+@@ -40,6 +40,7 @@ import { isPlainObject, parse } from './state-read.mjs';
+ import { projectRootOf } from './state.mjs';
+ import { commitOf, isAncestor, repoOf } from './git-tree.mjs';
+ import { stamp } from '../../../../lib/canonical.mjs';
++import { programPath } from '../../../../lib/program.mjs';
+ import {
+   UPDATE_BRANCH_BASE_STATUSES,
+   UPDATE_BRANCH_CONFLICT,
+@@ -303,7 +304,9 @@ function driverKindOf(doc) {
+ 
+ /** The current branch's short name, or null on a detached HEAD. */
+ function branchOf(repo) {
+-  const found = spawnSync('git', ['symbolic-ref', '--quiet', '--short', 'HEAD'], {
++  const git = programPath('git');
++  if (git === null) return null;
++  const found = spawnSync(git, ['symbolic-ref', '--quiet', '--short', 'HEAD'], {
+     cwd: repo.top,
+     encoding: 'utf8',
+     stdio: ['ignore', 'pipe', 'pipe'],

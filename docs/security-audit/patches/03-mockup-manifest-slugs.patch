@@ -1,0 +1,31 @@
+diff --git a/plugins/maister/skills/mockup-studio/scripts/lib/versions.mjs b/plugins/maister/skills/mockup-studio/scripts/lib/versions.mjs
+index 348a224e3868f8bb486d46a2576a6997f5010f6b..7bbe9d746ea9e66c5c67b91eaed66ad52126ca42 100644
+--- a/plugins/maister/skills/mockup-studio/scripts/lib/versions.mjs
++++ b/plugins/maister/skills/mockup-studio/scripts/lib/versions.mjs
+@@ -20,6 +20,7 @@ import path from 'node:path';
+ import { Refusal } from '../../../../lib/canonical.mjs';
+ import { anchoredFile } from '../../../../lib/input-file.mjs';
+ import { VERSION_PATTERN } from './shapes.mjs';
++import { isSlug } from './slugs.mjs';
+ import { duplicates, itemsOf, parseScope, stripScope } from './written-scope.mjs';
+ 
+ const VERSION = new RegExp(VERSION_PATTERN);
+@@ -111,6 +112,18 @@ export function readManifest(versionDir) {
+   if (manifest === null || typeof manifest !== 'object' || !Array.isArray(manifest.screens)) {
+     throw malformed(file, 'has no screens list');
+   }
++  // Every name read back here becomes a file name in a version folder — a
++  // screen's page, its reference under base/, its phone sibling — so each must
++  // be a slug the plugin itself would write: a name such as ../outside, in a
++  // manifest a repository supplies, would write, copy or delete outside it.
++  manifest.screens.forEach((screen, at) => {
++    for (const key of ['slug', 'base', 'phone']) {
++      const value = screen?.[key];
++      if ((key === 'slug' || value !== undefined) && !isSlug(value)) {
++        throw malformed(file, `gives screens[${at}] the ${key} ${JSON.stringify(value)}, which is not a slug`);
++      }
++    }
++  });
+   return manifest;
+ }
+ 

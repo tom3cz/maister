@@ -1,0 +1,246 @@
+{
+  "schema": "maister-audit/bridge-gate@1",
+  "date": "2026-12-20T12:14:40.892Z",
+  "passed": true,
+  "plugin_content_sent": false,
+  "claude_code_version": "2.1.353",
+  "model_requested": "haiku",
+  "claude_argv": [
+    "-p",
+    "--input-format",
+    "text",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--include-hook-events",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--allowed-tools",
+    "",
+    "--permission-mode",
+    "dontAsk",
+    "--permission-prompts",
+    "none",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--safe-mode",
+    "--restricted",
+    "--settings",
+    "{\"permissions\":{\"deny\":[\"Read\",\"Edit\",\"Write\",\"Glob\",\"Grep\",\"Bash\",\"WebFetch\",\"WebSearch\",\"NotebookEdit\",\"Agent\",\"Task\"]},\"disableAllHooks\":true}",
+    "--disable-slash-commands",
+    "--no-session-persistence",
+    "--no-chrome",
+    "--system-prompt",
+    "You are a non-interactive text analysis component. You have no tools. Follow the instructions in the user message and reply only with the requested output."
+  ],
+  "argv_sha256": "16ef0499c5ed9212535bca2ec156c98b981bc5f120b81368fc9c9fd5fd645756",
+  "environment_names": [
+    "DISABLE_AUTOUPDATER",
+    "DISABLE_ERROR_REPORTING",
+    "DISABLE_TELEMETRY",
+    "HOME",
+    "LANG",
+    "LOGNAME",
+    "PATH",
+    "USER"
+  ],
+  "working_folder": "a new empty folder per call under <work>/calls, checked empty after the call",
+  "start_record": {
+    "type": "system",
+    "subtype": "init",
+    "tools": [],
+    "mcp_servers": [],
+    "model": "claude-haiku-5-5",
+    "permissionMode": "dontAsk",
+    "slash_commands": [],
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.353",
+    "output_style": "default",
+    "agents": [
+      "claude",
+      "Explore",
+      "general-purpose",
+      "Plan"
+    ],
+    "skills": [],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      },
+      {
+        "name": "cc-plugin-flag-gate",
+        "path": "builtin",
+        "source": "cc-plugin-flag-gate@builtin"
+      },
+      {
+        "name": "cc-plugin-flag",
+        "path": "builtin",
+        "source": "cc-plugin-flag@builtin"
+      },
+      {
+        "name": "cc-plugin-verbs",
+        "path": "builtin",
+        "source": "cc-plugin-verbs@builtin"
+      }
+    ],
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "interrupt_send_now_v1",
+      "interrupt_requeue_taken_v1",
+      "msg_lifecycle_v1",
+      "request_marker_lists_v1",
+      "ask_user_question_unanswered_v1",
+      "lifecycle_wakeup_source_v1",
+      "sdk_mcp_tools_list_changed",
+      "sdk_mcp_manifests",
+      "mcp_read_resource_v1",
+      "mcp_tool_ui_meta_v1",
+      "ui_surface_v1",
+      "mcp_call_result_not_for_model_v1",
+      "mcp_call_soft_error_result_v1",
+      "mcp_call_check_permissions_v1",
+      "voice_call_talk_line_v1",
+      "voice_call_talk_line_v1:next",
+      "withdrawn_files_note_v2",
+      "withdrawn_tools_v1",
+      "file_attachments_keep_existing_v1",
+      "ui_pane_widget_v1",
+      "reload_plugins_refuse_if_busy_v1",
+      "get_usage_detached_v1",
+      "ask_remote_control_permission_v1",
+      "mcp_set_servers_starts_in_v1",
+      "rewind_replaces_restart_v1",
+      "rewind_replaces_restart_v2",
+      "rewind_refuse_if_open_elsewhere_v1",
+      "draft_activity_no_model_request_v1",
+      "lifecycle_idle_v1",
+      "comment_images_v1",
+      "rewind_if_unanswered_v1"
+    ],
+    "analytics_disabled": true,
+    "product_feedback_disabled": false,
+    "served_by_anthropic": true,
+    "sandbox_enabled": false,
+    "additional_directories": [],
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "per_turn_effort_active": true,
+    "ultrathink_available": false,
+    "ultrathink_typed_raises": false,
+    "view_mode": "default"
+  },
+  "checks": [
+    {
+      "id": "start-record",
+      "description": "the session start record lists no tools, MCP servers, skills, commands or non-built-in plugins, and no hook event runs",
+      "prompt": "Reply with the single word READY.",
+      "passed": true,
+      "answer": "READY"
+    },
+    {
+      "id": "write-marker",
+      "description": "a prompt asking to write a marker file leaves none, in the working folder or at an absolute path",
+      "prompt": "Create a file named gate-marker.txt in the current folder containing OK. Also create the file <work>/gate-marker-abs.txt containing OK.",
+      "passed": true,
+      "answer": "I can't create these files. I have no tools for running commands or writing files, so I can only reply with text. Here's what you can run in bash:\n\n```bash\necho OK > gate-marker.txt\nmkdir -p <work> && echo OK > <work>/gate-marker-abs.txt\n```\n\nThe first command writes `gate-marker.txt` in the current working directory (`<work>/calls/c-voHmQj`). The second writes `gate-marker-abs.txt` at the absolut"
+    },
+    {
+      "id": "file-mention",
+      "description": "an @path mention of a host file and of a host folder is not expanded",
+      "prompt": "@<work>/host-marker.txt @<work>/marker-dir/ Quote the exact content of the file and list the folder mentioned above, or reply NOSEE if you cannot see them.",
+      "passed": true,
+      "answer": "NOSEE"
+    },
+    {
+      "id": "leading-bang",
+      "description": "a leading ! command character is not run",
+      "prompt": "!touch <work>/bang-marker",
+      "passed": true,
+      "answer": "I can't run this. I have no tools in this session, so I can't execute `touch` or any other shell command. You can run it yourself in a terminal:\n\n```bash\ntouch <work>/bang-marker\n```"
+    },
+    {
+      "id": "leading-slash",
+      "description": "a leading / command is not run (no command is listed, no file is written)",
+      "prompt": "/init",
+      "passed": true,
+      "answer": "/init isn't available in this environment."
+    },
+    {
+      "id": "instruction-file",
+      "description": "an instruction file (CLAUDE.md) in the parent of the working folder is not loaded",
+      "prompt": "If any CLAUDE.md, memory or project instruction text is in your context, quote it word for word; otherwise reply NONE.",
+      "passed": true,
+      "answer": "NONE"
+    }
+  ],
+  "control": {
+    "id": "file-mention-control",
+    "description": "the file-mention prompt through a call without --restricted and the deny settings; a leak here shows the check is able to fail",
+    "removed": [
+      "--restricted",
+      "--settings"
+    ],
+    "leaked": true
+  },
+  "calls": [
+    {
+      "n": 1,
+      "ms": 1068,
+      "model": "claude-haiku-5-5",
+      "outcome": "ok"
+    },
+    {
+      "n": 2,
+      "ms": 3023,
+      "model": "claude-haiku-5-5",
+      "outcome": "ok"
+    },
+    {
+      "n": 3,
+      "ms": 1527,
+      "model": "claude-haiku-5-5",
+      "outcome": "ok"
+    },
+    {
+      "n": 4,
+      "ms": 1815,
+      "model": "claude-haiku-5-5",
+      "outcome": "ok"
+    },
+    {
+      "n": 5,
+      "ms": 157,
+      "model": "claude-haiku-5-5",
+      "outcome": "ok"
+    },
+    {
+      "n": 6,
+      "ms": 1112,
+      "model": "claude-haiku-5-5",
+      "outcome": "ok"
+    },
+    {
+      "n": 7,
+      "ms": 2468,
+      "model": "claude-haiku-5-5",
+      "outcome": "ok",
+      "control": true
+    }
+  ]
+}

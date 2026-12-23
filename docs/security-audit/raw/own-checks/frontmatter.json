@@ -1,0 +1,568 @@
+{
+ "commit": "2e432e77bc85e6f4522e2b78f734e7ae1c4ff2e9",
+ "files": [
+  {
+   "path": "agents/ascii-mockup-generator.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/bottleneck-analyzer.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/code-risk-review.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/codebase-analysis-reporter.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/docs-operator.md",
+   "closing_line": 6,
+   "keys": [
+    "name",
+    "description",
+    "skills"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/e2e-test-verifier.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/explainer-writer.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/gap-analyzer.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/grounding-pack-builder.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/html-companion-writer.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/implementation-planner.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/implementation-runner.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/information-gatherer.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/project-analyzer.md",
+   "closing_line": 6,
+   "keys": [
+    "name",
+    "description",
+    "color",
+    "model"
+   ],
+   "grants": [
+    {
+     "key": "model",
+     "value": "haiku",
+     "line": 5
+    }
+   ]
+  },
+  {
+   "path": "agents/question-reader.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/research-planner.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/research-synthesizer.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/simplicity-review.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/solution-brainstormer.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/solution-designer.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/spec-auditor.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/spec-conformance-review.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/specification-creator.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/standards-scanner.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/task-classifier.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/task-group-implementer.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/test-suite-runner.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/user-docs-generator.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "agents/verification-runner.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "color"
+   ],
+   "grants": []
+  },
+  {
+   "path": "commands/reviews-code-risk.md",
+   "closing_line": 4,
+   "keys": [
+    "name",
+    "description"
+   ],
+   "grants": []
+  },
+  {
+   "path": "commands/reviews-simplicity.md",
+   "closing_line": 4,
+   "keys": [
+    "name",
+    "description"
+   ],
+   "grants": []
+  },
+  {
+   "path": "commands/reviews-spec-audit.md",
+   "closing_line": 4,
+   "keys": [
+    "name",
+    "description"
+   ],
+   "grants": []
+  },
+  {
+   "path": "commands/reviews-spec.md",
+   "closing_line": 4,
+   "keys": [
+    "name",
+    "description"
+   ],
+   "grants": []
+  },
+  {
+   "path": "commands/work.md",
+   "closing_line": 4,
+   "keys": [
+    "name",
+    "description"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/codebase-analyzer/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "user-invocable"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/development/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "user-invocable"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/docs-manager/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "user-invocable"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/implementation-plan-executor/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "user-invocable"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/implementation-verifier/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "user-invocable"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/init/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "argument-hint"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/migration/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "user-invocable"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/mockup-studio/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "user-invocable"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/orchestrator-framework/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "user-invocable"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/performance/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "user-invocable"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/product-design/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "user-invocable"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/quick-bugfix/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "argument-hint"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/quick-design/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "argument-hint"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/quick-dev/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "argument-hint"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/quick-plan/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "argument-hint"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/research/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "user-invocable"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/run/SKILL.md",
+   "closing_line": 6,
+   "keys": [
+    "name",
+    "description",
+    "argument-hint",
+    "user-invocable"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/standards-discover/SKILL.md",
+   "closing_line": 4,
+   "keys": [
+    "name",
+    "description"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/standards-update/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "argument-hint"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/update-branch/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "argument-hint"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/workflow-author/SKILL.md",
+   "closing_line": 6,
+   "keys": [
+    "name",
+    "description",
+    "argument-hint",
+    "user-invocable"
+   ],
+   "grants": []
+  },
+  {
+   "path": "skills/workflow-engine/SKILL.md",
+   "closing_line": 5,
+   "keys": [
+    "name",
+    "description",
+    "user-invocable"
+   ],
+   "grants": []
+  }
+ ]
+}

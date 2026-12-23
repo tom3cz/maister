@@ -1,0 +1,565 @@
+{
+ "commit": "2e432e77bc85e6f4522e2b78f734e7ae1c4ff2e9",
+ "limits": {
+  "bytes": 150000,
+  "lines": 3000,
+  "solo_bytes": 100000,
+  "section_lines": 1500
+ },
+ "groups": [
+  {
+   "id": "r01",
+   "title": "state.mjs",
+   "bytes": 401483,
+   "lines": 7728,
+   "files": [
+    "skills/workflow-engine/scripts/lib/state.mjs"
+   ]
+  },
+  {
+   "id": "r02",
+   "title": "gate-brief.mjs",
+   "bytes": 199747,
+   "lines": 3827,
+   "files": [
+    "skills/workflow-engine/scripts/lib/gate-brief.mjs"
+   ]
+  },
+  {
+   "id": "r03",
+   "title": "graph.mjs",
+   "bytes": 190841,
+   "lines": 4029,
+   "files": [
+    "skills/workflow-engine/scripts/lib/graph.mjs"
+   ]
+  },
+  {
+   "id": "r04",
+   "title": "workflow.mjs",
+   "bytes": 135432,
+   "lines": 2428,
+   "files": [
+    "skills/workflow-engine/scripts/workflow.mjs"
+   ]
+  },
+  {
+   "id": "r05",
+   "title": "interface.json",
+   "bytes": 111559,
+   "lines": 4296,
+   "files": [
+    "interface.json"
+   ]
+  },
+  {
+   "id": "r06",
+   "title": "shell.html",
+   "bytes": 105198,
+   "lines": 2194,
+   "files": [
+    "skills/mockup-studio/assets/shell.html"
+   ]
+  },
+  {
+   "id": "r07",
+   "title": "hooks/",
+   "bytes": 70942,
+   "lines": 1488,
+   "files": [
+    "hooks/block-destructive-commands.mjs",
+    "hooks/display.mjs",
+    "hooks/edition-check.mjs",
+    "hooks/hand-over-question.mjs",
+    "hooks/hooks.json",
+    "hooks/post-compact-reminder.mjs",
+    "hooks/record-question-outcome.mjs",
+    "hooks/skill-invocation-reminder.mjs"
+   ]
+  },
+  {
+   "id": "r08",
+   "title": "lib/",
+   "bytes": 82452,
+   "lines": 1864,
+   "files": [
+    "lib/canonical.mjs",
+    "lib/editions.mjs",
+    "lib/host.mjs",
+    "lib/input-file.mjs",
+    "lib/open-file.mjs",
+    "lib/outbox-files.mjs",
+    "lib/rule-sections.mjs",
+    "lib/run-dirs.mjs",
+    "lib/standards-shapes.mjs",
+    "lib/state-scan.mjs",
+    "lib/stdin.mjs"
+   ]
+  },
+  {
+   "id": "r09",
+   "title": "agents/ 1 of 4",
+   "bytes": 149700,
+   "lines": 3000,
+   "files": [
+    "agents/ascii-mockup-generator.md",
+    "agents/bottleneck-analyzer.md",
+    "agents/explainer-writer.md",
+    "agents/gap-analyzer.md",
+    "agents/html-companion-writer.md",
+    "agents/information-gatherer.md",
+    "agents/project-analyzer.md",
+    "agents/specification-creator.md",
+    "agents/user-docs-generator.md"
+   ]
+  },
+  {
+   "id": "r10",
+   "title": "agents/ 2 of 4",
+   "bytes": 149663,
+   "lines": 2772,
+   "files": [
+    "agents/code-risk-review.md",
+    "agents/codebase-analysis-reporter.md",
+    "agents/grounding-pack-builder.md",
+    "agents/research-planner.md",
+    "agents/research-synthesizer.md",
+    "agents/simplicity-review.md",
+    "agents/solution-designer.md",
+    "agents/spec-auditor.md",
+    "agents/spec-conformance-review.md",
+    "agents/standards-scanner.md",
+    "agents/task-classifier.md",
+    "agents/test-suite-runner.md"
+   ]
+  },
+  {
+   "id": "r11",
+   "title": "agents/ 3 of 4",
+   "bytes": 7100,
+   "lines": 82,
+   "files": [
+    "agents/docs-operator.md",
+    "agents/question-reader.md"
+   ]
+  },
+  {
+   "id": "r12",
+   "title": "agents/ 4 of 4",
+   "bytes": 148886,
+   "lines": 2302,
+   "files": [
+    "agents/e2e-test-verifier.md",
+    "agents/implementation-planner.md",
+    "agents/implementation-runner.md",
+    "agents/solution-brainstormer.md",
+    "agents/task-group-implementer.md",
+    "agents/verification-runner.md"
+   ]
+  },
+  {
+   "id": "r13",
+   "title": "engine scripts/lib 1 of 9",
+   "bytes": 140458,
+   "lines": 2984,
+   "files": [
+    "skills/workflow-engine/scripts/lib/area-brief.mjs",
+    "skills/workflow-engine/scripts/lib/definition.mjs",
+    "skills/workflow-engine/scripts/lib/finding-brief.mjs",
+    "skills/workflow-engine/scripts/lib/interface-shapes.mjs",
+    "skills/workflow-engine/scripts/lib/plan-progress.mjs",
+    "skills/workflow-engine/scripts/lib/revise.mjs",
+    "skills/workflow-engine/scripts/lib/run-context.mjs"
+   ]
+  },
+  {
+   "id": "r14",
+   "title": "engine scripts/lib 2 of 9",
+   "bytes": 134109,
+   "lines": 2978,
+   "files": [
+    "skills/workflow-engine/scripts/lib/artifact-paths.mjs",
+    "skills/workflow-engine/scripts/lib/closing-walk.mjs",
+    "skills/workflow-engine/scripts/lib/companions.mjs",
+    "skills/workflow-engine/scripts/lib/context-import.mjs",
+    "skills/workflow-engine/scripts/lib/delivery-scope.mjs",
+    "skills/workflow-engine/scripts/lib/diagram.mjs",
+    "skills/workflow-engine/scripts/lib/evidence.mjs",
+    "skills/workflow-engine/scripts/lib/gate-index.mjs",
+    "skills/workflow-engine/scripts/lib/plan-sync.mjs",
+    "skills/workflow-engine/scripts/lib/project-profile.mjs",
+    "skills/workflow-engine/scripts/lib/reference.mjs",
+    "skills/workflow-engine/scripts/lib/scratch-dir.mjs",
+    "skills/workflow-engine/scripts/lib/workflow-config.mjs"
+   ]
+  },
+  {
+   "id": "r15",
+   "title": "engine scripts/lib 3 of 9",
+   "bytes": 31889,
+   "lines": 735,
+   "files": [
+    "skills/workflow-engine/scripts/lib/ask-record.mjs",
+    "skills/workflow-engine/scripts/lib/brief.mjs",
+    "skills/workflow-engine/scripts/lib/driver.mjs",
+    "skills/workflow-engine/scripts/lib/gate-subject.mjs",
+    "skills/workflow-engine/scripts/lib/group-id.mjs",
+    "skills/workflow-engine/scripts/lib/open-dashboard.mjs",
+    "skills/workflow-engine/scripts/lib/planned-waves.mjs"
+   ]
+  },
+  {
+   "id": "r16",
+   "title": "engine scripts/lib 4 of 9",
+   "bytes": 149504,
+   "lines": 2991,
+   "files": [
+    "skills/workflow-engine/scripts/lib/checkpoint.mjs",
+    "skills/workflow-engine/scripts/lib/node-brief.mjs",
+    "skills/workflow-engine/scripts/lib/standards-applied.mjs"
+   ]
+  },
+  {
+   "id": "r17",
+   "title": "engine scripts/lib 5 of 9",
+   "bytes": 145835,
+   "lines": 2994,
+   "files": [
+    "skills/workflow-engine/scripts/lib/complete.mjs",
+    "skills/workflow-engine/scripts/lib/dispatch-model.mjs",
+    "skills/workflow-engine/scripts/lib/display-files.mjs",
+    "skills/workflow-engine/scripts/lib/pages.mjs",
+    "skills/workflow-engine/scripts/lib/policy.mjs",
+    "skills/workflow-engine/scripts/lib/review-brief.mjs",
+    "skills/workflow-engine/scripts/lib/umbrella-facade.mjs"
+   ]
+  },
+  {
+   "id": "r18",
+   "title": "engine scripts/lib 6 of 9",
+   "bytes": 149136,
+   "lines": 2990,
+   "files": [
+    "skills/workflow-engine/scripts/lib/dashboard.mjs",
+    "skills/workflow-engine/scripts/lib/runner.mjs",
+    "skills/workflow-engine/scripts/lib/subagents.mjs"
+   ]
+  },
+  {
+   "id": "r19",
+   "title": "engine scripts/lib 7 of 9",
+   "bytes": 147361,
+   "lines": 2984,
+   "files": [
+    "skills/workflow-engine/scripts/lib/decision-areas.mjs",
+    "skills/workflow-engine/scripts/lib/findings-merge.mjs",
+    "skills/workflow-engine/scripts/lib/move-base.mjs",
+    "skills/workflow-engine/scripts/lib/question-set.mjs",
+    "skills/workflow-engine/scripts/lib/question-triage.mjs"
+   ]
+  },
+  {
+   "id": "r20",
+   "title": "engine scripts/lib 8 of 9",
+   "bytes": 142218,
+   "lines": 2988,
+   "files": [
+    "skills/workflow-engine/scripts/lib/display.mjs",
+    "skills/workflow-engine/scripts/lib/git-tree.mjs",
+    "skills/workflow-engine/scripts/lib/locate.mjs",
+    "skills/workflow-engine/scripts/lib/page-shape.mjs",
+    "skills/workflow-engine/scripts/lib/page-specification.mjs",
+    "skills/workflow-engine/scripts/lib/page.mjs",
+    "skills/workflow-engine/scripts/lib/prior-context.mjs",
+    "skills/workflow-engine/scripts/lib/state-read.mjs",
+    "skills/workflow-engine/scripts/lib/update-branch-result.mjs"
+   ]
+  },
+  {
+   "id": "r21",
+   "title": "engine scripts/lib 9 of 9",
+   "bytes": 146739,
+   "lines": 2988,
+   "files": [
+    "skills/workflow-engine/scripts/lib/items.mjs",
+    "skills/workflow-engine/scripts/lib/markdown.mjs",
+    "skills/workflow-engine/scripts/lib/page-design-decisions.mjs",
+    "skills/workflow-engine/scripts/lib/page-implementation-plan.mjs",
+    "skills/workflow-engine/scripts/lib/resume-check.mjs",
+    "skills/workflow-engine/scripts/lib/subrun-handoff.mjs",
+    "skills/workflow-engine/scripts/lib/subrun-path.mjs"
+   ]
+  },
+  {
+   "id": "r22",
+   "title": "engine references 1 of 4",
+   "bytes": 136262,
+   "lines": 1129,
+   "files": [
+    "skills/workflow-engine/references/decision-areas.md",
+    "skills/workflow-engine/references/node-conventions.md",
+    "skills/workflow-engine/references/node-summaries.md",
+    "skills/workflow-engine/references/sub-runs.md",
+    "skills/workflow-engine/references/verbs.md"
+   ]
+  },
+  {
+   "id": "r23",
+   "title": "engine references 2 of 4",
+   "bytes": 76284,
+   "lines": 960,
+   "files": [
+    "skills/workflow-engine/references/gates.md"
+   ]
+  },
+  {
+   "id": "r24",
+   "title": "engine references 3 of 4",
+   "bytes": 144133,
+   "lines": 1626,
+   "files": [
+    "skills/workflow-engine/references/grammar.md",
+    "skills/workflow-engine/references/writing-state.md"
+   ]
+  },
+  {
+   "id": "r25",
+   "title": "engine references 4 of 4",
+   "bytes": 69352,
+   "lines": 915,
+   "files": [
+    "skills/workflow-engine/references/in-node-questions.md"
+   ]
+  },
+  {
+   "id": "r26",
+   "title": "workflow definitions and engine SKILL.md 1 of 3",
+   "bytes": 148835,
+   "lines": 2965,
+   "files": [
+    "skills/workflow-engine/SKILL.md",
+    "skills/workflow-engine/workflows/development.yml",
+    "skills/workflow-engine/workflows/migration.md",
+    "skills/workflow-engine/workflows/migration.yml",
+    "skills/workflow-engine/workflows/performance.md",
+    "skills/workflow-engine/workflows/product-design.yml",
+    "skills/workflow-engine/workflows/research.yml"
+   ]
+  },
+  {
+   "id": "r27",
+   "title": "workflow definitions and engine SKILL.md 2 of 3",
+   "bytes": 149166,
+   "lines": 2443,
+   "files": [
+    "skills/workflow-engine/workflows/development.md",
+    "skills/workflow-engine/workflows/development.mmd",
+    "skills/workflow-engine/workflows/mockup-studio.mmd",
+    "skills/workflow-engine/workflows/mockup-studio.yml",
+    "skills/workflow-engine/workflows/product-design.md",
+    "skills/workflow-engine/workflows/research.md"
+   ]
+  },
+  {
+   "id": "r28",
+   "title": "workflow definitions and engine SKILL.md 3 of 3",
+   "bytes": 28643,
+   "lines": 518,
+   "files": [
+    "skills/workflow-engine/workflows/migration.mmd",
+    "skills/workflow-engine/workflows/mockup-studio.md",
+    "skills/workflow-engine/workflows/performance.mmd",
+    "skills/workflow-engine/workflows/performance.yml",
+    "skills/workflow-engine/workflows/product-design.mmd",
+    "skills/workflow-engine/workflows/research.mmd"
+   ]
+  },
+  {
+   "id": "r29",
+   "title": "mockup-studio 1 of 3",
+   "bytes": 149872,
+   "lines": 2431,
+   "files": [
+    "skills/mockup-studio/SKILL.md",
+    "skills/mockup-studio/references/grounding-pack.md",
+    "skills/mockup-studio/scripts/turn.mjs"
+   ]
+  },
+  {
+   "id": "r30",
+   "title": "mockup-studio 2 of 3",
+   "bytes": 52204,
+   "lines": 1185,
+   "files": [
+    "skills/mockup-studio/assets/template.html",
+    "skills/mockup-studio/references/prototype-page.md",
+    "skills/mockup-studio/references/visual-companion.md",
+    "skills/mockup-studio/scripts/lib/browser-probe.mjs",
+    "skills/mockup-studio/scripts/lib/grounding.mjs",
+    "skills/mockup-studio/scripts/lib/index-rows.mjs",
+    "skills/mockup-studio/scripts/lib/png.mjs",
+    "skills/mockup-studio/scripts/lib/slugs.mjs",
+    "skills/mockup-studio/scripts/lib/versions.mjs"
+   ]
+  },
+  {
+   "id": "r31",
+   "title": "mockup-studio 3 of 3",
+   "bytes": 149225,
+   "lines": 2924,
+   "files": [
+    "skills/mockup-studio/references/turn-contract.md",
+    "skills/mockup-studio/scripts/frames.mjs",
+    "skills/mockup-studio/scripts/lib/captures.mjs",
+    "skills/mockup-studio/scripts/lib/render.mjs",
+    "skills/mockup-studio/scripts/lib/shapes.mjs",
+    "skills/mockup-studio/scripts/lib/viewer-data.mjs",
+    "skills/mockup-studio/scripts/lib/written-scope.mjs",
+    "skills/mockup-studio/server/index.mjs"
+   ]
+  },
+  {
+   "id": "r32",
+   "title": "orchestrator-framework 1 of 2",
+   "bytes": 149987,
+   "lines": 2981,
+   "files": [
+    "skills/orchestrator-framework/SKILL.md",
+    "skills/orchestrator-framework/assets/dashboard.html",
+    "skills/orchestrator-framework/assets/dashboard.js",
+    "skills/orchestrator-framework/assets/family.js",
+    "skills/orchestrator-framework/references/standards-compliance-checklist.md",
+    "skills/orchestrator-framework/scripts/check-explainer.mjs"
+   ]
+  },
+  {
+   "id": "r33",
+   "title": "orchestrator-framework 2 of 2",
+   "bytes": 63319,
+   "lines": 809,
+   "files": [
+    "skills/orchestrator-framework/assets/family.css",
+    "skills/orchestrator-framework/references/browser-tools.md",
+    "skills/orchestrator-framework/references/html-report-style.md",
+    "skills/orchestrator-framework/references/orchestrator-creation-checklist.md",
+    "skills/orchestrator-framework/references/orchestrator-patterns.md",
+    "skills/orchestrator-framework/references/started-processes.md"
+   ]
+  },
+  {
+   "id": "r34",
+   "title": "docs-manager, init and standards skills 1 of 3",
+   "bytes": 149801,
+   "lines": 2418,
+   "files": [
+    "skills/docs-manager/SKILL.md",
+    "skills/docs-manager/docs/standards-map.json",
+    "skills/docs-manager/references/index-md-template.md",
+    "skills/docs-manager/references/standard-candidates.md",
+    "skills/standards-discover/SKILL.md",
+    "skills/standards-update/SKILL.md"
+   ]
+  },
+  {
+   "id": "r35",
+   "title": "docs-manager, init and standards skills 2 of 3",
+   "bytes": 73939,
+   "lines": 1639,
+   "files": [
+    "skills/docs-manager/docs/INDEX.md",
+    "skills/docs-manager/docs/standards-groups.json",
+    "skills/docs-manager/docs/standards/backend/api.md",
+    "skills/docs-manager/docs/standards/cli/output.md",
+    "skills/docs-manager/docs/standards/data/queries.md",
+    "skills/docs-manager/docs/standards/data/schema.md",
+    "skills/docs-manager/docs/standards/frontend/accessibility.md",
+    "skills/docs-manager/docs/standards/frontend/components.md",
+    "skills/docs-manager/docs/standards/global/coding-style.md",
+    "skills/docs-manager/docs/standards/global/conventions.md",
+    "skills/docs-manager/docs/standards/global/error-handling.md",
+    "skills/docs-manager/docs/standards/global/validation.md",
+    "skills/docs-manager/docs/standards/infra/infrastructure.md",
+    "skills/docs-manager/docs/standards/jobs/reruns.md",
+    "skills/docs-manager/docs/standards/mobile/app.md",
+    "skills/docs-manager/docs/standards/testing/test-writing.md",
+    "skills/docs-manager/references/claude-md-template.md",
+    "skills/docs-manager/scripts/docs-check.mjs",
+    "skills/init/references/architecture-template.md",
+    "skills/init/references/roadmap-templates.md",
+    "skills/init/references/tech-stack-template.md",
+    "skills/init/references/vision-templates.md",
+    "skills/standards-discover/references/aggregation-strategy.md",
+    "skills/standards-discover/references/code-pattern-prompt.md",
+    "skills/standards-discover/references/config-analyzer-prompt.md",
+    "skills/standards-discover/references/docs-extractor-prompt.md",
+    "skills/standards-discover/references/external-analyzer-prompt.md",
+    "skills/standards-discover/scripts/check-findings.mjs",
+    "skills/standards-discover/scripts/external-sources.mjs"
+   ]
+  },
+  {
+   "id": "r36",
+   "title": "docs-manager, init and standards skills 3 of 3",
+   "bytes": 149976,
+   "lines": 2613,
+   "files": [
+    "skills/docs-manager/docs/standards/global/minimal-implementation.md",
+    "skills/docs-manager/scripts/standards.mjs",
+    "skills/init/SKILL.md",
+    "skills/standards-update/scripts/candidates.mjs"
+   ]
+  },
+  {
+   "id": "r37",
+   "title": "other skills, commands, manifest, README, licence and types 1 of 2",
+   "bytes": 104052,
+   "lines": 1770,
+   "files": [
+    ".claude-plugin/plugin.json",
+    "LICENSE",
+    "README.md",
+    "commands/reviews-code-risk.md",
+    "commands/reviews-simplicity.md",
+    "commands/reviews-spec-audit.md",
+    "commands/reviews-spec.md",
+    "skills/codebase-analyzer/SKILL.md",
+    "skills/codebase-analyzer/references/code-analysis.md",
+    "skills/codebase-analyzer/references/combined.md",
+    "skills/codebase-analyzer/references/context-discovery.md",
+    "skills/codebase-analyzer/references/file-discovery.md",
+    "skills/codebase-analyzer/references/migration-target.md",
+    "skills/codebase-analyzer/references/pattern-mining.md",
+    "skills/development/SKILL.md",
+    "skills/implementation-plan-executor/SKILL.md",
+    "skills/migration/SKILL.md",
+    "skills/performance/SKILL.md",
+    "skills/product-design/SKILL.md",
+    "skills/product-design/references/delivery-scope.md",
+    "skills/quick-bugfix/SKILL.md",
+    "skills/quick-dev/SKILL.md",
+    "skills/quick-plan/SKILL.md",
+    "skills/research/SKILL.md",
+    "skills/research/references/brainstorming-techniques.md",
+    "types/index.d.ts"
+   ]
+  },
+  {
+   "id": "r38",
+   "title": "other skills, commands, manifest, README, licence and types 2 of 2",
+   "bytes": 149647,
+   "lines": 2378,
+   "files": [
+    "commands/work.md",
+    "skills/implementation-verifier/SKILL.md",
+    "skills/implementation-verifier/references/review-findings.md",
+    "skills/product-design/references/interaction-patterns.md",
+    "skills/quick-design/SKILL.md",
+    "skills/research/references/design-techniques.md",
+    "skills/research/references/research-methodologies.md",
+    "skills/run/SKILL.md",
+    "skills/update-branch/SKILL.md",
+    "skills/workflow-author/SKILL.md"
+   ]
+  }
+ ]
+}

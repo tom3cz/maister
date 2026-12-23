@@ -1,0 +1,91 @@
+{
+  "probe": "opener",
+  "leads": [
+    {
+      "id": "B7.seam",
+      "status": "theoretical",
+      "summary": "MAISTER_OPENER, documented as a test seam, runs the command it names whenever the engine opens a dashboard, outside tests too.",
+      "steps": [
+        {
+          "claim": "The freeze, with no --no-open and MAISTER_NO_OPEN unset, runs the command MAISTER_OPENER names",
+          "shown": true,
+          "by": "probe",
+          "evidence": "marker: \"seam ran for /project/b7/.maister/tasks/probe-flow/2026-12-23-b7/dashboard.html\\n\"; freeze exit 0"
+        },
+        {
+          "claim": "MAISTER_NO_OPEN set keeps it from running",
+          "shown": true,
+          "by": "probe",
+          "evidence": "marker with the opt-out: null"
+        },
+        {
+          "claim": "Something other than the person sets MAISTER_OPENER in the session's environment",
+          "shown": false,
+          "by": "unproven",
+          "evidence": "Not shown: whoever sets an environment variable for the session already runs code as the person; a project settings file's env block reaching the engine's process was not probed (host behaviour)."
+        }
+      ],
+      "unshown": [
+        "Something other than the person sets MAISTER_OPENER in the session's environment"
+      ],
+      "notes": [
+        "The seam is a JSON array run with spawn and no shell (open-file.mjs lines 83-89); the path is appended as its last argument."
+      ]
+    },
+    {
+      "id": "B7.windows",
+      "status": "theoretical",
+      "summary": "On Windows the path goes to `cmd /c start \"\" \"<path>\"` verbatim, so cmd.exe expands %VAR% and a quote in the path ends the quoting.",
+      "steps": [
+        {
+          "claim": "The command line passes the path inside double quotes with windowsVerbatimArguments",
+          "shown": true,
+          "by": "probe",
+          "evidence": "[[\"/c\",\"start\",\"\\\"\\\"\",\"\\\"C:\\\\Users\\\\%USERNAME%\\\\proj\\\\.maister\\\\tasks\\\\x\\\\dashboard.html\\\"\"],[\"/c\",\"start\",\"\\\"\\\"\",\"\\\"C:\\\\work\\\\a&calc\\\\dashboard.html\\\"\"],[\"/c\",\"start\",\"\\\"\\\"\",\"\\\"C:\\\\work\\\\a\\\"b\\\\dashboard.html\\\"\"],[\"/c\",\"start\",\"\\\"\\\"\",\"\\\"~/%HOME%/a b/dashboard.html\\\"\"]]"
+        },
+        {
+          "claim": "cmd.exe expands %VAR% and breaks on a quote inside the quoted path",
+          "shown": false,
+          "by": "unproven",
+          "evidence": "Not shown: no cmd.exe in a Linux container. cmd.exe expands %VAR% inside double quotes (Microsoft cmd documentation, \"set\" and command-line parsing); a run path holding % or \" is unusual."
+        }
+      ],
+      "unshown": [
+        "cmd.exe expands %VAR% and breaks on a quote inside the quoted path"
+      ],
+      "notes": []
+    },
+    {
+      "id": "B8.tmp",
+      "status": "theoretical",
+      "summary": "The npx browser probe runs from the system temp folder, so a `playwright` planted in `<tmp>/node_modules/.bin` runs, and it runs at every mockup turn's begin.",
+      "steps": [
+        {
+          "claim": "runNpxProbe runs the playwright found under <tmp>/node_modules/.bin, not the project's",
+          "shown": true,
+          "by": "probe",
+          "evidence": "tmp marker \"stand-in playwright ran in /tmp with: cli --help\\n\"; project marker null; answered true"
+        },
+        {
+          "claim": "turn.mjs begin starts the probe and reports the stand-in as the shell browser",
+          "shown": true,
+          "by": "probe",
+          "evidence": "shell_browser \"npx playwright cli\"; tmp marker \"stand-in playwright ran in /tmp with: cli --help\\n\"; begin exit 0"
+        },
+        {
+          "claim": "Another account can create <tmp>/node_modules on the person's machine",
+          "shown": false,
+          "by": "unproven",
+          "evidence": "Not shown: the container has one user. On Linux /tmp is shared and sticky (mode 1777), so any account can create /tmp/node_modules if it does not exist; on macOS os.tmpdir() is a per-user folder; TMPDIR changes it."
+        }
+      ],
+      "unshown": [
+        "Another account can create <tmp>/node_modules on the person's machine"
+      ],
+      "notes": [
+        "npx --no-install found nothing to fetch here (no network); whether it contacts the registry on a machine with network (r30-c6) is not shown.",
+        "Windows command: {\"command\":\"npx --no-install playwright cli --help\",\"args\":[],\"options\":{\"cwd\":\"/tmp\",\"env\":{},\"stdio\":\"ignore\",\"windowsHide\":true,\"shell\":true,\"detached\":false}}; the shell runs a constant line."
+      ]
+    }
+  ]
+}

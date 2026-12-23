@@ -1,0 +1,4 @@
+$ git clone <repository> <clone>; git -C <clone> checkout 2e432e7; for p in patches/*.patch: git -C <clone> apply <p>; git -C <clone> commit
+31c9b6a Reviewed copy: 2e432e7 plus audit patches 01-08
+2e432e7 Bump version to 3.1.0
+ 19 files changed, 360 insertions(+), 26 deletions(-)

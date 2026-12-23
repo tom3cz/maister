@@ -1,0 +1,213 @@
+{
+  "command_lines": {
+    "win32": [
+      {
+        "file": "C:\\Users\\%USERNAME%\\proj\\.maister\\tasks\\x\\dashboard.html",
+        "line": {
+          "command": "cmd",
+          "args": [
+            "/c",
+            "start",
+            "\"\"",
+            "\"C:\\Users\\%USERNAME%\\proj\\.maister\\tasks\\x\\dashboard.html\""
+          ],
+          "options": {
+            "windowsVerbatimArguments": true
+          }
+        }
+      },
+      {
+        "file": "C:\\work\\a&calc\\dashboard.html",
+        "line": {
+          "command": "cmd",
+          "args": [
+            "/c",
+            "start",
+            "\"\"",
+            "\"C:\\work\\a&calc\\dashboard.html\""
+          ],
+          "options": {
+            "windowsVerbatimArguments": true
+          }
+        }
+      },
+      {
+        "file": "C:\\work\\a\"b\\dashboard.html",
+        "line": {
+          "command": "cmd",
+          "args": [
+            "/c",
+            "start",
+            "\"\"",
+            "\"C:\\work\\a\"b\\dashboard.html\""
+          ],
+          "options": {
+            "windowsVerbatimArguments": true
+          }
+        }
+      },
+      {
+        "file": "~/%HOME%/a b/dashboard.html",
+        "line": {
+          "command": "cmd",
+          "args": [
+            "/c",
+            "start",
+            "\"\"",
+            "\"~/%HOME%/a b/dashboard.html\""
+          ],
+          "options": {
+            "windowsVerbatimArguments": true
+          }
+        }
+      }
+    ],
+    "darwin": [
+      {
+        "file": "C:\\Users\\%USERNAME%\\proj\\.maister\\tasks\\x\\dashboard.html",
+        "line": {
+          "command": "open",
+          "args": [
+            "C:\\Users\\%USERNAME%\\proj\\.maister\\tasks\\x\\dashboard.html"
+          ],
+          "options": {}
+        }
+      },
+      {
+        "file": "C:\\work\\a&calc\\dashboard.html",
+        "line": {
+          "command": "open",
+          "args": [
+            "C:\\work\\a&calc\\dashboard.html"
+          ],
+          "options": {}
+        }
+      },
+      {
+        "file": "C:\\work\\a\"b\\dashboard.html",
+        "line": {
+          "command": "open",
+          "args": [
+            "C:\\work\\a\"b\\dashboard.html"
+          ],
+          "options": {}
+        }
+      },
+      {
+        "file": "~/%HOME%/a b/dashboard.html",
+        "line": {
+          "command": "open",
+          "args": [
+            "~/%HOME%/a b/dashboard.html"
+          ],
+          "options": {}
+        }
+      }
+    ],
+    "linux": [
+      {
+        "file": "C:\\Users\\%USERNAME%\\proj\\.maister\\tasks\\x\\dashboard.html",
+        "line": {
+          "command": "xdg-open",
+          "args": [
+            "C:\\Users\\%USERNAME%\\proj\\.maister\\tasks\\x\\dashboard.html"
+          ],
+          "options": {}
+        }
+      },
+      {
+        "file": "C:\\work\\a&calc\\dashboard.html",
+        "line": {
+          "command": "xdg-open",
+          "args": [
+            "C:\\work\\a&calc\\dashboard.html"
+          ],
+          "options": {}
+        }
+      },
+      {
+        "file": "C:\\work\\a\"b\\dashboard.html",
+        "line": {
+          "command": "xdg-open",
+          "args": [
+            "C:\\work\\a\"b\\dashboard.html"
+          ],
+          "options": {}
+        }
+      },
+      {
+        "file": "~/%HOME%/a b/dashboard.html",
+        "line": {
+          "command": "xdg-open",
+          "args": [
+            "~/%HOME%/a b/dashboard.html"
+          ],
+          "options": {}
+        }
+      }
+    ]
+  },
+  "seam": {
+    "freeze": {
+      "code": 0,
+      "stdout": "Show the person the lines below now, as a visible message of your own — the next thing you write, before any other call, never only in your thinking — each line copied as printed; the dashboard is already open: run no opener.\nMaister run started: Probe flow\nTask: B7 probe\nCheckpoints: one where you decide\nDirectory: /project/b7/.maister/tasks/probe-flow/2026-12-23-b7\nDashboard: file:///project/b7/.maister/tasks/probe-flow/2026-12-23-b7/dashboard.html\nFirst phase: Spec\n\norchestrator.completed_phases\norchestrator.failed_phases\norchestrator.task_ids\norchestrator.started_phase\norchestrator.created\norchestrator.policy_hash\norchestrator.options.html_output\norchestrator.options.mockup_format\norchestrator.options.delegation\norchestrator.task_path\ntask.title\ntask.status\nworkflow.nodes.spec\nworkflow.nodes.plan\nworkflow.nodes.plan-approval\nworkflow.nodes.build\nworkflow\norchestrator.updated\ndashboard-data.js\ndashboard.html\ndashboard.js\n",
+      "stderr": "warning: base-commit-unrecorded: the repository has no commit yet, so the run records no base; review-brief will need --base\n"
+    },
+    "marker": "seam ran for /project/b7/.maister/tasks/probe-flow/2026-12-23-b7/dashboard.html\n"
+  },
+  "seam_opted_out": {
+    "freeze": {
+      "code": 0,
+      "stdout": "Show the person the lines below now, as a visible message of your own — the next thing you write, before any other call, never only in your thinking — each line copied as printed.\nMaister run started: Probe flow\nTask: Probe run\nCheckpoints: one where you decide\nDirectory: /project/b7/.maister/tasks/probe-flow/2026-12-23-b7-optout\nDashboard: file:///project/b7/.maister/tasks/probe-flow/2026-12-23-b7-optout/dashboard.html\nFirst phase: Spec\n\norchestrator.completed_phases\norchestrator.failed_phases\norchestrator.task_ids\norchestrator.started_phase\norchestrator.created\norchestrator.policy_hash\norchestrator.options.html_output\norchestrator.options.mockup_format\norchestrator.options.delegation\norchestrator.task_path\ntask.title\ntask.status\nworkflow.nodes.spec\nworkflow.nodes.plan\nworkflow.nodes.plan-approval\nworkflow.nodes.build\nworkflow\norchestrator.updated\ndashboard-data.js\ndashboard.html\ndashboard.js\n",
+      "stderr": "warning: base-commit-unrecorded: the repository has no commit yet, so the run records no base; review-brief will need --base\n"
+    },
+    "marker": null
+  },
+  "npx_command": {
+    "linux": {
+      "command": "npx",
+      "args": [
+        "--no-install",
+        "playwright",
+        "cli",
+        "--help"
+      ],
+      "options": {
+        "cwd": "/tmp",
+        "env": {},
+        "stdio": "ignore",
+        "windowsHide": true,
+        "shell": false,
+        "detached": true
+      }
+    },
+    "win32": {
+      "command": "npx --no-install playwright cli --help",
+      "args": [],
+      "options": {
+        "cwd": "/tmp",
+        "env": {},
+        "stdio": "ignore",
+        "windowsHide": true,
+        "shell": true,
+        "detached": false
+      }
+    }
+  },
+  "npx_direct": {
+    "exit_zero": true,
+    "tmp_marker": "stand-in playwright ran in /tmp with: cli --help\n",
+    "project_marker": null
+  },
+  "npx_begin": {
+    "begin": {
+      "code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"version\": \"v001\",\n  \"version_dir\": \"/project/b8/.maister/tasks/development/2026-12-23-b8/analysis/mockups/versions/v001\",\n  \"against\": null,\n  \"against_scope\": null,\n  \"against_fidelity\": null,\n  \"first\": true,\n  \"screens\": [],\n  \"reuse\": [],\n  \"references\": [],\n  \"unreferenced\": [],\n  \"shell_browser\": \"npx playwright cli\"\n}\n",
+      "stderr": ""
+    },
+    "shell_browser": "npx playwright cli",
+    "tmp_marker": "stand-in playwright ran in /tmp with: cli --help\n",
+    "project_marker": null
+  },
+  "errors": {}
+}

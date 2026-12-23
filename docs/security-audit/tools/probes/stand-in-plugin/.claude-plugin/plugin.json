@@ -1,0 +1,5 @@
+{
+  "name": "standin-probe",
+  "version": "0.0.1",
+  "description": "Stand-in plugin for the Maister 3.1.0 security audit's host probe. Holds no Maister code: it only shows how Claude Code resolves names, grants tools and runs a hooks module."
+}

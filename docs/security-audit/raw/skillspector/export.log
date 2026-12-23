@@ -1,0 +1,96 @@
+Multi-skill directory detected: 22 skills found
+
+  [1/22] Scanning codebase-analyzer (codebase-analyzer/)
+         Score: 0/100 (LOW)
+
+  [2/22] Scanning maister_development (development/)
+         Score: 7/100 (LOW)
+
+  [3/22] Scanning docs-manager (docs-manager/)
+         Score: 99/100 (CRITICAL)
+
+  [4/22] Scanning implementation-plan-executor (implementation-plan-executor/)
+         Score: 0/100 (LOW)
+
+  [5/22] Scanning implementation-verifier (implementation-verifier/)
+         Score: 7/100 (LOW)
+
+  [6/22] Scanning maister_init (init/)
+         Score: 0/100 (LOW)
+
+  [7/22] Scanning maister_migration (migration/)
+         Score: 7/100 (LOW)
+
+  [8/22] Scanning maister_mockup-studio (mockup-studio/)
+         Score: 86/100 (CRITICAL)
+
+  [9/22] Scanning orchestrator-framework (orchestrator-framework/)
+         Score: 34/100 (MEDIUM)
+
+  [10/22] Scanning maister_performance (performance/)
+         Score: 7/100 (LOW)
+
+  [11/22] Scanning maister_product-design (product-design/)
+         Score: 7/100 (LOW)
+
+  [12/22] Scanning maister_quick-bugfix (quick-bugfix/)
+         Score: 0/100 (LOW)
+
+  [13/22] Scanning maister_quick-design (quick-design/)
+         Score: 0/100 (LOW)
+
+  [14/22] Scanning maister_quick-dev (quick-dev/)
+         Score: 0/100 (LOW)
+
+  [15/22] Scanning maister_quick-plan (quick-plan/)
+         Score: 0/100 (LOW)
+
+  [16/22] Scanning maister_research (research/)
+         Score: 26/100 (MEDIUM)
+
+  [17/22] Scanning maister_run (run/)
+         Score: 10/100 (LOW)
+
+  [18/22] Scanning maister_standards-discover (standards-discover/)
+         Score: 18/100 (LOW)
+
+  [19/22] Scanning maister_standards-update (standards-update/)
+         Score: 28/100 (MEDIUM)
+
+  [20/22] Scanning maister_update-branch (update-branch/)
+         Score: 0/100 (LOW)
+
+  [21/22] Scanning maister_workflow-author (workflow-author/)
+         Score: 11/100 (LOW)
+
+  [22/22] Scanning maister_workflow-engine (workflow-engine/)
+         Score: 100/100 (CRITICAL)
+
+
+═══ Multi-Skill Summary ═══
+
+  Skill                          Score    Severity     Findings   Execution 
+  ────────────────────────────── ──────── ──────────── ────────── ──────────
+  codebase-analyzer              0        LOW          0          successful
+  maister_development            7        LOW          1          successful
+  docs-manager                   99       CRITICAL     5          successful
+  implementation-plan-executor   0        LOW          0          successful
+  implementation-verifier        7        LOW          1          successful
+  maister_init                   0        LOW          0          successful
+  maister_migration              7        LOW          1          successful
+  maister_mockup-studio          86       CRITICAL     8          successful
+  orchestrator-framework         34       MEDIUM       2          successful
+  maister_performance            7        LOW          1          successful
+  maister_product-design         7        LOW          1          successful
+  maister_quick-bugfix           0        LOW          0          successful
+  maister_quick-design           0        LOW          0          successful
+  maister_quick-dev              0        LOW          0          successful
+  maister_quick-plan             0        LOW          0          successful
+  maister_research               26       MEDIUM       3          successful
+  maister_run                    10       LOW          2          successful
+  maister_standards-discover     18       LOW          2          successful
+  maister_standards-update       28       MEDIUM       2          successful
+  maister_update-branch          0        LOW          0          successful
+  maister_workflow-author        11       LOW          1          successful
+  maister_workflow-engine        100      CRITICAL     12         successful
+Combined report saved to: /out/export.json

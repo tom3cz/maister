@@ -1,0 +1,55 @@
+diff --git a/plugins/maister/hooks/display.mjs b/plugins/maister/hooks/display.mjs
+index 88350be98e49b4792ee2dca186f6391dde5dbe51..d19041eeae9909a5e8c83ed406511a1ae039cf37 100644
+--- a/plugins/maister/hooks/display.mjs
++++ b/plugins/maister/hooks/display.mjs
+@@ -124,6 +124,12 @@ const ENGINE_CALL = /^\s*(?:[^\s"']*[\\/])?node(?:\.exe)?\s+(?:"[^"]*[\\/]workfl
+ /** A quoted word or an escaped character: data, whatever it holds. */
+ const SHELL_DATA = /\\[\s\S]|'[^']*'|"(?:[^"\\]|\\[\s\S])*"/g;
+ 
++/** A single-quoted word or an escaped character: data the shell never runs. */
++const SHELL_LITERAL = /\\[\s\S]|'[^']*'/g;
++
++/** A substitution, which the shell runs even inside double quotes. */
++const SHELL_RUNS = /\$\(|`/;
++
+ /** What joins a second command to a call, or sends its stderr where this module cannot see it. */
+ const SHELL_JOIN = /[;&|`>\n]|\$\(|<\(/;
+ 
+@@ -346,7 +352,10 @@ async function afterShell($, e, ran, before) {
+ function engineVerb(command) {
+   if (typeof command !== 'string') return null;
+   const verb = command.match(ENGINE_CALL)?.[1] ?? null;
+-  return verb !== null && !SHELL_JOIN.test(command.replace(SHELL_DATA, '')) ? verb : null;
++  if (verb === null || SHELL_JOIN.test(command.replace(SHELL_DATA, ''))) return null;
++  // A double-quoted word is data unless it holds a substitution: that runs a
++  // command of its own, which the quiet line would hide.
++  return SHELL_RUNS.test(command.replace(SHELL_LITERAL, '')) ? null : verb;
+ }
+ 
+ /**
+@@ -357,7 +366,9 @@ function engineVerb(command) {
+ async function afterWrite($, e, ran) {
+   if (e.agentId || typeof e.tool_use_id !== 'string') return;
+   if (typeof e.file_path !== 'string' || !clean(ran, false)) return;
+-  if (PATCH.test(e.file_path)) {
++  // Only the engine's patch file draws quiet: the one in the session's run
++  // folder. A file of that name anywhere else is drawn as any other write.
++  if (PATCH.test(e.file_path) && await isRunPatch($, e.file_path)) {
+     const status = await read($, run);
+     await remember($, e.tool_use_id, { line: patchLine(e.content, status), patch: true });
+     return;
+@@ -370,6 +381,14 @@ async function afterWrite($, e, ran) {
+   await say($, e.tool_use_id, { line: `· maister · wrote ${path}`, lead: '· maister · wrote ', path, href });
+ }
+ 
++/** Whether `file` is the patch file of the session's run, beside its state. */
++async function isRunPatch($, file) {
++  const dir = await runOf($);
++  if (typeof dir !== 'string') return false;
++  const slashed = value => value.replace(/\\/g, '/');
++  return slashed(file) === `${slashed(dir).replace(/\/+$/, '')}/.state-patch.json`;
++}
++
+ /**
+  * The path, relative to the run's folder, of an artifact the run declares —
+  * the file itself or one inside a declared directory — or null. A status file

@@ -1,0 +1,64 @@
+diff --git a/plugins/maister/skills/workflow-engine/scripts/lib/project-profile.mjs b/plugins/maister/skills/workflow-engine/scripts/lib/project-profile.mjs
+index 5e957e2b9b08d0ab4d019c2e36623adbc864a847..4753e4073b9a26330aae987bdca45b508ea4ee27 100644
+--- a/plugins/maister/skills/workflow-engine/scripts/lib/project-profile.mjs
++++ b/plugins/maister/skills/workflow-engine/scripts/lib/project-profile.mjs
+@@ -173,6 +173,10 @@ export function writeProfile({ root, detected, fill = false }) {
+   if (!isMap(detected)) {
+     return { ok: false, errors: [{ code: 'project-profile-bad-input', message: `project-profile-bad-input: the detected profile is a JSON object of fields (${Object.keys(FIELDS).join(', ')}), not ${describe(detected)}. Nothing was written` }], warnings: [] };
+   }
++  const outside = leavesProject(root, file);
++  if (outside !== null) {
++    return { ok: true, file, action: 'kept', profile: null, block: null, warnings: [`project-profile: ${outside} is a link to a place outside the project, so the profile is neither read from nor written through it and no field was written; replace the link with the file itself, or add the fields by hand`] };
++  }
+   const warnings = [];
+   for (const name of Object.keys(detected)) {
+     if (FIELDS[name] === undefined) warnings.push(`project-profile: ${name} is not a profile field (${Object.keys(FIELDS).join(', ')}); it is not written`);
+@@ -305,10 +309,46 @@ function scalar(value) {
+   return /^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(value) && !/^(?:true|false|null|yes|no|on|off|~)$/i.test(value) ? value : quotedText(value);
+ }
+ 
+-/** Write through a temp twin and a rename, so a reader never sees half a file. */
++/**
++ * The first of `.maister` and `config.yml` that resolves to a place outside
++ * the project root, or null. A cloned repository can commit either as a link:
++ * read through, it would copy the linked file into the project's config;
++ * written through, it would put the config's text there.
++ */
++function leavesProject(root, file) {
++  let top;
++  try {
++    top = fs.realpathSync(root);
++  } catch {
++    return null;
++  }
++  for (const each of [path.dirname(file), file]) {
++    let real;
++    try {
++      real = fs.realpathSync(each);
++    } catch {
++      continue; // not there yet: created as a plain file or folder below
++    }
++    if (real !== top && !real.startsWith(`${top}${path.sep}`)) return each;
++  }
++  return null;
++}
++
++/**
++ * Write through a temp twin and a rename, so a reader never sees half a file.
++ * The twin is created anew (`wx`): one left at its name — a crashed write's
++ * leftover, or a link a repository planted there — is removed first, never
++ * written through.
++ */
+ function writeText(file, text) {
+   const tmp = `${file}.tmp`;
+-  fs.writeFileSync(tmp, text, 'utf8');
++  fs.rmSync(tmp, { force: true });
++  const fd = fs.openSync(tmp, 'wx');
++  try {
++    fs.writeFileSync(fd, text, 'utf8');
++  } finally {
++    fs.closeSync(fd);
++  }
+   fs.renameSync(tmp, file);
+ }
+ 

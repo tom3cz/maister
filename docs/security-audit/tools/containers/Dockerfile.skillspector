@@ -1,0 +1,14 @@
+ARG PY_BASE
+FROM ${PY_BASE}
+RUN --mount=from=vendor,target=/vendor --mount=type=bind,source=locks,target=/locks \
+    pip install --no-index --find-links /vendor/wheels/skillspector --require-hashes --no-cache-dir -r /locks/skillspector.lock \
+    && pip check
+# The tool's own source at the pinned commit, run from the tree (no build step, no network).
+COPY --from=vendor /skillspector-src /opt/skillspector
+COPY skillspector-entry.sh /usr/local/bin/skillspector
+RUN chmod 0755 /usr/local/bin/skillspector
+# The tool reads its version from package metadata; the source tree has none, so declare the pinned one.
+RUN d=/opt/skillspector/src/skillspector-2.14.0.dist-info && mkdir "$d" \
+    && printf 'Metadata-Version: 2.1\nName: skillspector\nVersion: 2.14.0\n' > "$d/METADATA" \
+    && grep -q '^version = "2.14.0"' /opt/skillspector/pyproject.toml
+ENV PYTHONPATH=/opt/skillspector/src PYTHONDONTWRITEBYTECODE=1

@@ -1,0 +1,1261 @@
+{
+ "tool": "skillspector",
+ "basis": "Per-file status from the tool's own components list and inspection ledger (reason codes other than reference_missing); the as-is pass covers files inside skill folders only.",
+ "files": {
+  ".claude-plugin/plugin.json": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "LICENSE": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "README.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/ascii-mockup-generator.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/bottleneck-analyzer.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/code-risk-review.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/codebase-analysis-reporter.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/docs-operator.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/e2e-test-verifier.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/explainer-writer.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/gap-analyzer.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/grounding-pack-builder.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/html-companion-writer.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/implementation-planner.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/implementation-runner.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/information-gatherer.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "agents/project-analyzer.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/question-reader.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/research-planner.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/research-synthesizer.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/simplicity-review.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/solution-brainstormer.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/solution-designer.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/spec-auditor.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/spec-conformance-review.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/specification-creator.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/standards-scanner.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/task-classifier.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/task-group-implementer.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/test-suite-runner.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/user-docs-generator.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "agents/verification-runner.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "commands/reviews-code-risk.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "commands/reviews-simplicity.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "commands/reviews-spec-audit.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "commands/reviews-spec.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "commands/work.md": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "hooks/block-destructive-commands.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "hooks/display.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "hooks/edition-check.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "hooks/hand-over-question.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "hooks/hooks.json": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "partial: opaque_content (1 place(s))",
+   "export-whole-plugin": "partial: opaque_content (1 place(s))"
+  },
+  "hooks/post-compact-reminder.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "hooks/record-question-outcome.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "hooks/skill-invocation-reminder.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "interface.json": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "lib/canonical.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "lib/editions.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "lib/host.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "lib/input-file.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "lib/open-file.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "lib/outbox-files.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "lib/rule-sections.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "lib/run-dirs.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "lib/standards-shapes.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "lib/state-scan.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "lib/stdin.mjs": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/codebase-analyzer/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/codebase-analyzer/references/code-analysis.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/codebase-analyzer/references/combined.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/codebase-analyzer/references/context-discovery.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/codebase-analyzer/references/file-discovery.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/codebase-analyzer/references/migration-target.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/codebase-analyzer/references/pattern-mining.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/development/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/INDEX.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards-groups.json": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards-map.json": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards/backend/api.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards/cli/output.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards/data/queries.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards/data/schema.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards/frontend/accessibility.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards/frontend/components.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards/global/coding-style.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards/global/conventions.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards/global/error-handling.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards/global/minimal-implementation.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards/global/validation.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards/infra/infrastructure.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards/jobs/reruns.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards/mobile/app.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/docs/standards/testing/test-writing.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/references/claude-md-template.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/references/index-md-template.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/references/standard-candidates.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/docs-manager/scripts/docs-check.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/docs-manager/scripts/standards.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/implementation-plan-executor/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/implementation-verifier/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/implementation-verifier/references/review-findings.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/init/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/init/references/architecture-template.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/init/references/roadmap-templates.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/init/references/tech-stack-template.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/init/references/vision-templates.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/migration/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/mockup-studio/SKILL.md": {
+   "export": "partial: obfuscated_instruction_text (1 place(s))",
+   "staged": "partial: obfuscated_instruction_text (1 place(s))",
+   "export-whole-plugin": "partial: obfuscated_instruction_text (1 place(s))"
+  },
+  "skills/mockup-studio/assets/shell.html": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/mockup-studio/assets/template.html": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/mockup-studio/references/grounding-pack.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/mockup-studio/references/prototype-page.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/mockup-studio/references/turn-contract.md": {
+   "export": "partial: obfuscated_instruction_text (1 place(s))",
+   "staged": "partial: obfuscated_instruction_text (1 place(s))",
+   "export-whole-plugin": "partial: obfuscated_instruction_text (1 place(s))"
+  },
+  "skills/mockup-studio/references/visual-companion.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/mockup-studio/scripts/frames.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/mockup-studio/scripts/lib/browser-probe.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/mockup-studio/scripts/lib/captures.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/mockup-studio/scripts/lib/grounding.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/mockup-studio/scripts/lib/index-rows.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/mockup-studio/scripts/lib/png.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/mockup-studio/scripts/lib/render.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/mockup-studio/scripts/lib/shapes.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/mockup-studio/scripts/lib/slugs.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/mockup-studio/scripts/lib/versions.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/mockup-studio/scripts/lib/viewer-data.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/mockup-studio/scripts/lib/written-scope.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/mockup-studio/scripts/turn.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/mockup-studio/server/index.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/orchestrator-framework/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/orchestrator-framework/assets/dashboard.html": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/orchestrator-framework/assets/dashboard.js": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/orchestrator-framework/assets/family.css": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/orchestrator-framework/assets/family.js": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/orchestrator-framework/references/browser-tools.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/orchestrator-framework/references/html-report-style.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/orchestrator-framework/references/orchestrator-creation-checklist.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/orchestrator-framework/references/orchestrator-patterns.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/orchestrator-framework/references/standards-compliance-checklist.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/orchestrator-framework/references/started-processes.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/orchestrator-framework/scripts/check-explainer.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/performance/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/product-design/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/product-design/references/delivery-scope.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/product-design/references/interaction-patterns.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/quick-bugfix/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/quick-design/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/quick-dev/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/quick-plan/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/research/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/research/references/brainstorming-techniques.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/research/references/design-techniques.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/research/references/research-methodologies.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/run/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/standards-discover/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/standards-discover/references/aggregation-strategy.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/standards-discover/references/code-pattern-prompt.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/standards-discover/references/config-analyzer-prompt.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/standards-discover/references/docs-extractor-prompt.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/standards-discover/references/external-analyzer-prompt.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/standards-discover/scripts/check-findings.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/standards-discover/scripts/external-sources.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/standards-update/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/standards-update/scripts/candidates.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/update-branch/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-author/SKILL.md": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/SKILL.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/references/decision-areas.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/references/gates.md": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/references/grammar.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/references/in-node-questions.md": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/references/node-conventions.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/references/node-summaries.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/references/sub-runs.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/references/verbs.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/references/writing-state.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/area-brief.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/artifact-paths.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/ask-record.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/brief.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/checkpoint.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/closing-walk.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/companions.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/complete.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/context-import.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/dashboard.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/decision-areas.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/definition.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/delivery-scope.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/diagram.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/dispatch-model.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/display-files.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/display.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/driver.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/evidence.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/finding-brief.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/findings-merge.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/gate-brief.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/gate-index.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/gate-subject.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/git-tree.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/graph.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/group-id.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/interface-shapes.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/items.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/locate.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/markdown.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/move-base.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/node-brief.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/open-dashboard.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/page-design-decisions.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/page-implementation-plan.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/page-shape.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/page-specification.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/page.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/pages.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/plan-progress.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/plan-sync.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/planned-waves.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/policy.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/prior-context.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/project-profile.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/question-set.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/question-triage.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/reference.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/resume-check.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/review-brief.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/revise.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/run-context.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/runner.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/scratch-dir.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/standards-applied.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/state-read.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/state.mjs": {
+   "export": "partial: runtime_limit, static_parse_limit (2 place(s))",
+   "staged": "partial: runtime_limit, static_parse_limit (2 place(s))",
+   "export-whole-plugin": "partial: runtime_limit, static_parse_limit (2 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/subagents.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/subrun-handoff.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/subrun-path.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/umbrella-facade.mjs": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/scripts/lib/update-branch-result.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/lib/workflow-config.mjs": {
+   "export": "partial: static_parse_limit (1 place(s))",
+   "staged": "partial: static_parse_limit (1 place(s))",
+   "export-whole-plugin": "partial: static_parse_limit (1 place(s))"
+  },
+  "skills/workflow-engine/scripts/workflow.mjs": {
+   "export": "partial: obfuscated_instruction_text, static_parse_limit (2 place(s))",
+   "staged": "partial: obfuscated_instruction_text, static_parse_limit (2 place(s))",
+   "export-whole-plugin": "partial: obfuscated_instruction_text, static_parse_limit (2 place(s))"
+  },
+  "skills/workflow-engine/workflows/development.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/workflows/development.mmd": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/workflows/development.yml": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/workflows/migration.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/workflows/migration.mmd": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/workflows/migration.yml": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/workflows/mockup-studio.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/workflows/mockup-studio.mmd": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/workflows/mockup-studio.yml": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/workflows/performance.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/workflows/performance.mmd": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/workflows/performance.yml": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/workflows/product-design.md": {
+   "export": "partial: obfuscated_instruction_text (1 place(s))",
+   "staged": "partial: obfuscated_instruction_text (1 place(s))",
+   "export-whole-plugin": "partial: obfuscated_instruction_text (1 place(s))"
+  },
+  "skills/workflow-engine/workflows/product-design.mmd": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/workflows/product-design.yml": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/workflows/research.md": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/workflows/research.mmd": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "skills/workflow-engine/workflows/research.yml": {
+   "export": "covered",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  },
+  "types/index.d.ts": {
+   "export": "not covered: outside skill folders, not read by the scanner as the plugin is",
+   "staged": "covered",
+   "export-whole-plugin": "covered"
+  }
+ },
+ "summary": {
+  "not covered": 58,
+  "covered": 449,
+  "partial": 243
+ }
+}

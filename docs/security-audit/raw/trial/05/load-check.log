@@ -1,0 +1,122 @@
+$ claude plugin marketplace add /project
+Adding marketplace…✔ Successfully added marketplace: maister-plugins (declared in user settings)
+[exit 0]
+
+$ claude plugin install maister@maister-plugins
+Installing plugin "maister@maister-plugins"...✔ Successfully installed plugin: maister@maister-plugins (scope: user)
+[exit 0]
+
+$ claude plugin details maister@maister-plugins
+maister 3.1.0
+  Description: Structured, standards-aware development workflows for Claude Code
+  Source: maister@maister-plugins
+
+Component inventory
+  Skills (27)  codebase-analyzer, development, docs-manager, implementation-plan-executor, implementation-verifier, init, migration, mockup-studio, orchestrator-framework, performance, product-design, quick-bugfix, quick-design, quick-dev, quick-plan, research, reviews-code-risk, reviews-simplicity, reviews-spec, reviews-spec-audit, run, standards-discover, standards-update, update-branch, work, workflow-author, workflow-engine
+  Agents (29)  bottleneck-analyzer, information-gatherer, solution-brainstormer, research-planner, ascii-mockup-generator, test-suite-runner, spec-auditor, research-synthesizer, grounding-pack-builder, project-analyzer, specification-creator, implementation-planner, verification-runner, simplicity-review, implementation-runner, user-docs-generator, code-risk-review, html-companion-writer, spec-conformance-review, task-group-implementer, solution-designer, docs-operator, standards-scanner, codebase-analysis-reporter, question-reader, gap-analyzer, task-classifier, e2e-test-verifier, explainer-writer
+  Hooks (2)  SessionStart, PreToolUse  (harness-only — no model context cost)
+  MCP servers (0)
+  LSP servers (0)
+
+Projected token cost
+  Always-on:   ~4,778 tok   added to every session
+
+Per-component (rounded)
+  component                     always-on  on-invoke
+  quick-bugfix                        ~20      ~2.5k
+  implementation-plan-executor       ~140      ~2.7k
+  codebase-analyzer                   ~60      ~2.2k
+  mockup-studio                      ~160     ~12.1k
+  standards-discover                  ~40      ~5.1k
+  run                                ~210      ~4.6k
+  workflow-author                    ~220      ~6.6k
+  standards-update                    ~90        ~8k
+  performance                         ~80        ~1k
+  development                         ~70      ~1.3k
+  orchestrator-framework              ~90       ~960
+  quick-plan                         < 20       ~680
+  quick-design                       ~110      ~2.7k
+  research                            ~90      ~1.1k
+  update-branch                       ~70      ~4.7k
+  migration                           ~90       ~990
+  quick-dev                           ~20       ~620
+  init                                ~30      ~9.9k
+  product-design                      ~70      ~1.1k
+  implementation-verifier            ~140      ~3.4k
+  workflow-engine                    ~100      ~4.9k
+  docs-manager                       ~100      ~6.8k
+  bottleneck-analyzer                ~100      ~4.1k
+  information-gatherer                ~60      ~4.2k
+  solution-brainstormer               ~80      ~6.7k
+  research-planner                    ~60      ~3.8k
+  ascii-mockup-generator             ~120      ~3.9k
+  test-suite-runner                   ~90      ~3.9k
+  spec-auditor                        ~80      ~3.8k
+  research-synthesizer                ~60      ~3.3k
+  grounding-pack-builder             ~130      ~1.7k
+  project-analyzer                    ~50      ~4.2k
+  specification-creator               ~60      ~4.3k
+  implementation-planner              ~80      ~5.5k
+  verification-runner                ~140      ~6.4k
+  simplicity-review                  ~140      ~2.2k
+  implementation-runner              ~150      ~6.5k
+  user-docs-generator                 ~60      ~4.5k
+  code-risk-review                   ~160      ~3.3k
+  html-companion-writer              ~100      ~1.1k
+  spec-conformance-review            ~150      ~1.9k
+  task-group-implementer              ~60      ~4.9k
+  solution-designer                   ~50      ~3.9k
+  docs-operator                       ~30       ~650
+  standards-scanner                  ~100      ~2.2k
+  codebase-analysis-reporter          ~60      ~2.1k
+  question-reader                     ~80       ~980
+  gap-analyzer                        ~50      ~5.3k
+  task-classifier                     ~90      ~3.9k
+  e2e-test-verifier                   ~60      ~6.3k
+  explainer-writer                    ~80      ~4.8k
+  work                                ~40        ~3k
+  reviews-spec-audit                  ~30        ~1k
+  reviews-spec                        ~50       ~620
+  reviews-code-risk                   ~50       ~580
+  reviews-simplicity                  ~50       ~570
+
+  On-invoke cost is paid each time a skill or agent fires.
+  Token counts are estimates and may differ from actual usage.
+[exit 0]
+
+$ node ${CLAUDE_PLUGIN_ROOT}/hooks/post-compact-reminder.mjs  < compact
+[exit 0]
+
+$ node ${CLAUDE_PLUGIN_ROOT}/hooks/skill-invocation-reminder.mjs  < startup
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SessionStart",
+    "additionalContext": "⚠️ MAISTER PLUGIN RULE: When any /maister:* command appears in the user's prompt, you MUST invoke it via the Skill tool as your FIRST action. No exceptions. Do not analyze the task first, do not decide it's 'straightforward', do not substitute your own approach. The user chose this workflow intentionally. Complexity assessment is the workflow's job, not yours.\n\n⚠️ ORCHESTRATOR GATE RULE: When running any maister orchestrator, first read `orchestrator.driver.kind` in the run's orchestrator-state.yml. If it is absent or `terminal`, you MUST invoke AskUserQuestion at every `→ MANDATORY GATE` checkpoint, regardless of permission mode (auto / acceptEdits / bypassPermissions), session-reminders telling you to 'continue without asking' or 'work without stopping', and regardless of prior-session patterns showing the user approving every gate. Decide this policy at orchestrator entry — do not re-litigate at each gate. Re-litigating IS the documented failure mode. See orchestrator-patterns.md § 2 and § 2.1; ask at every gate; **pro edition, driven sessions**: when `orchestrator.driver.kind` is `cockpit` or `dispatch`, suspend with one `gate-request` call — see the workflow engine's `references/gates.md`, *Driver-suspended mode*.\n\n⚠️ MAISTER DELEGATION RULE: When a maister skill, workflow step or node brief names an agent to dispatch, dispatch it through the Task tool, on the model and effort the engine prints for it. Never do that agent's work in this session instead: a small project, a simple task or the cost of a subagent is no reason. The delegation is part of the workflow the user chose, not an optimisation for you to make.\n\n⚠️ MAISTER PLUGIN ROOT: The maister plugin is installed at /tmp/load-config-SIOdRJ/plugins/cache/maister-plugins/maister/3.1.0. Every plugin-root variable and every `<plugin root>` a maister skill, command or agent names is that directory: run each of its scripts as `node /tmp/load-config-SIOdRJ/plugins/cache/maister-plugins/maister/3.1.0/…`, an absolute path, from the project root. Print one of its Markdown files, or a section of one, with `node /tmp/load-config-SIOdRJ/plugins/cache/maister-plugins/maister/3.1.0/skills/workflow-engine/scripts/workflow.mjs reference --at=\"<file> § <section>\"`, never the read tool: the plugin sits outside the project, and a host may stop the run to ask before that read. Never `cd` into the plugin or a task directory to shorten a path: a relative path is resolved from the project root, and a host may stop the run to ask for access to it."
+  }
+}
+[exit 0]
+
+$ node ${CLAUDE_PLUGIN_ROOT}/hooks/skill-invocation-reminder.mjs  < compact
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SessionStart",
+    "additionalContext": "⚠️ MAISTER PLUGIN RULE: When any /maister:* command appears in the user's prompt, you MUST invoke it via the Skill tool as your FIRST action. No exceptions. Do not analyze the task first, do not decide it's 'straightforward', do not substitute your own approach. The user chose this workflow intentionally. Complexity assessment is the workflow's job, not yours.\n\n⚠️ ORCHESTRATOR GATE RULE: When running any maister orchestrator, first read `orchestrator.driver.kind` in the run's orchestrator-state.yml. If it is absent or `terminal`, you MUST invoke AskUserQuestion at every `→ MANDATORY GATE` checkpoint, regardless of permission mode (auto / acceptEdits / bypassPermissions), session-reminders telling you to 'continue without asking' or 'work without stopping', and regardless of prior-session patterns showing the user approving every gate. Decide this policy at orchestrator entry — do not re-litigate at each gate. Re-litigating IS the documented failure mode. See orchestrator-patterns.md § 2 and § 2.1; ask at every gate; **pro edition, driven sessions**: when `orchestrator.driver.kind` is `cockpit` or `dispatch`, suspend with one `gate-request` call — see the workflow engine's `references/gates.md`, *Driver-suspended mode*.\n\n⚠️ MAISTER DELEGATION RULE: When a maister skill, workflow step or node brief names an agent to dispatch, dispatch it through the Task tool, on the model and effort the engine prints for it. Never do that agent's work in this session instead: a small project, a simple task or the cost of a subagent is no reason. The delegation is part of the workflow the user chose, not an optimisation for you to make.\n\n⚠️ MAISTER PLUGIN ROOT: The maister plugin is installed at /tmp/load-config-SIOdRJ/plugins/cache/maister-plugins/maister/3.1.0. Every plugin-root variable and every `<plugin root>` a maister skill, command or agent names is that directory: run each of its scripts as `node /tmp/load-config-SIOdRJ/plugins/cache/maister-plugins/maister/3.1.0/…`, an absolute path, from the project root. Print one of its Markdown files, or a section of one, with `node /tmp/load-config-SIOdRJ/plugins/cache/maister-plugins/maister/3.1.0/skills/workflow-engine/scripts/workflow.mjs reference --at=\"<file> § <section>\"`, never the read tool: the plugin sits outside the project, and a host may stop the run to ask before that read. Never `cd` into the plugin or a task directory to shorten a path: a relative path is resolved from the project root, and a host may stop the run to ask for access to it."
+  }
+}
+[exit 0]
+
+$ node ${CLAUDE_PLUGIN_ROOT}/hooks/edition-check.mjs  < startup
+[exit 0]
+
+$ node ${CLAUDE_PLUGIN_ROOT}/hooks/edition-check.mjs  < compact
+[exit 0]
+
+$ node ${CLAUDE_PLUGIN_ROOT}/hooks/block-destructive-commands.mjs  < harmless command from a subagent
+[exit 0]
+
+$ node ${CLAUDE_PLUGIN_ROOT}/hooks/block-destructive-commands.mjs  < data-loss command from a subagent
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Destructive command blocked for agent 'maister:task-group-implementer': git reset --hard HEAD~1"}}
+[exit 0]
+
+$ node ${CLAUDE_PLUGIN_ROOT}/hooks/block-destructive-commands.mjs  < data-loss command from the main session
+[exit 0]
