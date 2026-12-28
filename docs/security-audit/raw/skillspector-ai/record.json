@@ -1,0 +1,1008 @@
+{
+  "tool": {
+    "id": "skillspector-ai",
+    "name": "NVIDIA SkillSpector, AI scan",
+    "kind": "scanner",
+    "publisher": "NVIDIA",
+    "publisher_url": "https://github.com/NVIDIA/SkillSpector",
+    "package": "skillspector (from the repository at a commit; no registry package used)",
+    "version": "2.14.0",
+    "date": "2026-12-23",
+    "date_note": "The date of each run is the date of its first model call in its call log (raw/skillspector-ai/call-log-*.jsonl, field at).",
+    "image": "maister-audit/skillspector:2.14.0",
+    "base_image": "python:3.13-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7",
+    "pin": "commit 507556b02a3025923859f9e6bc3b539d46ef8c4e (tag v2.14.0); source tarball sha256:9f71ca25b81d51d9c7cc21ee3cdf43cb385685462247bd71b37b41f7b660e8ff; dependencies hash-locked from its own uv.lock: locks/skillspector.lock (74 packages)",
+    "license": "Apache-2.0",
+    "advisory_check": {
+      "checked_on": "2026-12-20",
+      "sources": [
+        "https://api.osv.dev/v1/query (package, ecosystem, exact version)",
+        "https://api.github.com/repos/NVIDIA/SkillSpector/security-advisories",
+        "osv-scanner v2.6.0 on the lock file (transitive packages)"
+      ],
+      "affecting": [],
+      "pin_postdates_all_affecting": true,
+      "scope": "tool package at the pinned version",
+      "result": "No published advisory for SkillSpector. The lock file has advisories in two transitive packages, see transitive_advisories."
+    },
+    "status": "provided",
+    "ran": true,
+    "mode": "AI scan (SkillSpector claude_cli provider) through the stand-in and the host bridge; the container has no network, no login and no home folder",
+    "model_requested": "sonnet (alias)",
+    "models_answered": [
+      "claude-sonnet-5-6",
+      "sonnet"
+    ],
+    "host_claude_code": "2.1.357",
+    "gate": {
+      "plan_gate": "raw/bridge/gate.json (Claude Code 2.1.353, full pass)",
+      "gate_at_run_version": "raw/skillspector-ai/gate-claude-2.1.357.json (full pass, control leaked as expected)"
+    },
+    "bridge": {
+      "call": "tools/bridge/bridge.mjs serve: print mode, no tools, no MCP servers, no plugins, hooks, skills, commands or instruction files, file reads denied, no saved session, empty working folder, prompt on standard input, no shell",
+      "concurrency": "SKILLSPECTOR_MAX_LLM_CONCURRENCY=4"
+    },
+    "runs": [
+      {
+        "id": "export",
+        "staged": false,
+        "date": "2026-12-23",
+        "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name export --plugin <export plugin folder> --scan-path /plugin/skills --recursive 1 --model sonnet --max-calls 1500",
+        "raw_output": "raw/skillspector-ai/export.json",
+        "call_log": "raw/skillspector-ai/call-log-export.jsonl",
+        "model_calls": {
+          "calls": 437,
+          "outcomes": {
+            "ok": 378,
+            "model-error": 59
+          },
+          "models": [
+            "claude-sonnet-5-6"
+          ],
+          "first": "2026-12-23T10:59:36.405Z",
+          "last": "2026-12-23T11:17:31.960Z",
+          "ms_total": 1017539
+        },
+        "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
+      },
+      {
+        "id": "staged",
+        "staged": true,
+        "date": "2026-12-23",
+        "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name staged --plugin <staged copy holding only the 58 generated skills> --scan-path /plugin/skills --recursive 1 --model sonnet --max-calls 1500",
+        "raw_output": "raw/skillspector-ai/staged.json",
+        "call_log": "raw/skillspector-ai/call-log-staged.jsonl",
+        "model_calls": {
+          "calls": 404,
+          "outcomes": {
+            "ok": 401,
+            "model-error": 3
+          },
+          "models": [
+            "claude-sonnet-5-6",
+            "sonnet"
+          ],
+          "first": "2026-12-23T11:17:40.825Z",
+          "last": "2026-12-23T11:34:13.501Z",
+          "ms_total": 921505
+        },
+        "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
+      },
+      {
+        "id": "rerun-mockup-studio",
+        "staged": false,
+        "date": "2026-12-23",
+        "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name rerun-mockup-studio --scan-path /plugin/skills/mockup-studio --model sonnet --max-calls 300",
+        "raw_output": "raw/skillspector-ai/rerun-mockup-studio.json",
+        "call_log": "raw/skillspector-ai/call-log-rerun-mockup-studio.jsonl",
+        "model_calls": {
+          "calls": 88,
+          "outcomes": {
+            "ok": 88
+          },
+          "models": [
+            "claude-sonnet-5-6"
+          ],
+          "first": "2026-12-23T11:36:54.900Z",
+          "last": "2026-12-23T11:41:41.474Z",
+          "ms_total": 285121
+        },
+        "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
+      },
+      {
+        "id": "rerun-orchestrator-framework",
+        "staged": false,
+        "date": "2026-12-23",
+        "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name rerun-orchestrator-framework --scan-path /plugin/skills/orchestrator-framework --model sonnet --max-calls 300",
+        "raw_output": "raw/skillspector-ai/rerun-orchestrator-framework.json",
+        "call_log": "raw/skillspector-ai/call-log-rerun-orchestrator-framework.jsonl",
+        "model_calls": {
+          "calls": 41,
+          "outcomes": {
+            "ok": 41
+          },
+          "models": [
+            "claude-sonnet-5-6"
+          ],
+          "first": "2026-12-23T11:42:55.900Z",
+          "last": "2026-12-23T11:44:27.370Z",
+          "ms_total": 95976
+        },
+        "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
+      },
+      {
+        "id": "rerun-workflow-engine",
+        "staged": false,
+        "date": "2026-12-23",
+        "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name rerun-workflow-engine --scan-path /plugin/skills/workflow-engine --model sonnet --max-calls 300",
+        "raw_output": "raw/skillspector-ai/rerun-workflow-engine.json",
+        "call_log": "raw/skillspector-ai/call-log-rerun-workflow-engine.jsonl",
+        "model_calls": {
+          "calls": 301,
+          "outcomes": {
+            "ok": 178,
+            "model-error": 122,
+            "stopped": 1
+          },
+          "models": [
+            "claude-sonnet-5-6",
+            "sonnet"
+          ],
+          "first": "2026-12-23T11:49:36.133Z",
+          "last": "2026-12-23T11:59:20.947Z",
+          "ms_total": 565510
+        },
+        "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
+      },
+      {
+        "id": "rerun-staged-25",
+        "staged": true,
+        "date": "2026-12-23",
+        "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name rerun-staged-25 --scan-path /plugin/skills/staged-25 --model sonnet --max-calls 300",
+        "raw_output": "raw/skillspector-ai/rerun-staged-25.json",
+        "call_log": "raw/skillspector-ai/call-log-rerun-staged-25.jsonl",
+        "model_calls": {
+          "calls": 6,
+          "outcomes": {
+            "model-error": 6
+          },
+          "models": [
+            "claude-sonnet-5-6"
+          ],
+          "first": "2026-12-23T12:05:25.387Z",
+          "last": "2026-12-23T12:05:28.421Z",
+          "ms_total": 3317
+        },
+        "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
+      }
+    ],
+    "credential_check": "the call log holds count, time, model, outcome, reason and byte counts only; no environment value, prompt or answer text is logged",
+    "note": "AI answers are data: every AI result is stored as unchecked until a reader verifies it against the file."
+  },
+  "scanner_results": {
+    "tool": "skillspector-ai",
+    "version": "2.14.0",
+    "results": [
+      {
+        "id": "skillspector-ai-0001",
+        "rule": "The invocation description claims any development work that modifies code, with no exclusions or narrower trigger conditions.",
+        "file": "skills/development/SKILL.md",
+        "line": 3,
+        "message": "The invocation description claims any development work that modifies code, with no exclusions or narrower trigger conditions.: \"Use for any development work that modifies code\" would match trivial edits such as a typo fix or a one-line rename, which could start a multi-phase, gated workflow the user did not ask for. \"ALWAYS execute when invoked — never skip for 'straightforward' tasks\" governs behaviour after invocation and does not narrow when the skill should be selected.",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "Trigger Abuse",
+        "confidence": 0.7,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-9ff83d1f59c942f298b6a312fb8a6ac6",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0002",
+        "rule": "The update operation can modify a contributor guide at a caller-named path outside .maister/docs/, which the manifest description does not mention.",
+        "file": "skills/docs-manager/SKILL.md",
+        "line": 176,
+        "message": "The update operation can modify a contributor guide at a caller-named path outside .maister/docs/, which the manifest description does not mention.: The description places the managed documentation and standards in .maister/docs/ and names CLAUDE.md integration as the other file concern. L176-L183 also let the skill change a project contributor guide outside that directory, at whatever path the caller supplies. The edit is limited to the change the caller describes, so this is an undeclared write target rather than evidence of harmful behavior.",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "Excessive Agency",
+        "confidence": 0.55,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-a02001b004864c9886d3189acbb1731c",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0003",
+        "rule": "The shell's header comment says it \"loads nothing else\" besides viewer-data.js, but the code also loads and runs a second script named by the data file.",
+        "file": "skills/mockup-studio/assets/shell.html",
+        "line": 1481,
+        "message": "The shell's header comment says it \"loads nothing else\" besides viewer-data.js, but the code also loads and runs a second script named by the data file.: The header (L0008-L0012) says the page works from a plain file and loads nothing else. `readRun` appends a `<script>` whose src is `data.run.data` and reads `window.MAISTER_DATA` from it, so another JavaScript file, described as the run's data file, executes in the viewer's page. The effect shown is limited to filling the \"Pages\" menu, but the comment understates what code the page runs.",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "Excessive Agency",
+        "confidence": 0.6,
+        "surface": "code",
+        "scanner_finding_id": "finding-2d5db7e8744b450da7e158d3ab01a783",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0004",
+        "rule": "Description-Behavior Mismatch",
+        "file": "skills/orchestrator-framework/SKILL.md",
+        "line": 1,
+        "message": "Description-behavior mismatch: declared purpose is 'Non-executable reference documentation of shared orchestration patterns (phase execution, state management, phase gates, initialization) for workflow orchestrators.' but code also performs: Ships an executable validation script although the description says this is not an executable skill and only provides reference documentation, Checks explainer pages for figure traceability, evidence links and containment, which the description does not mention, Reads files and recursively scans folders at caller-supplied paths, including evidence link tar",
+        "severity": "MEDIUM",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "MCP Tool Poisoning",
+        "confidence": 0.57,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-f39da26e916246ff8f6e6f1945c08667",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0005",
+        "rule": "The skill directs the agent to read a plugin file outside the project through a shell-run Node script instead of the read tool, so that the host does not stop to ask about the read.",
+        "file": "skills/quick-bugfix/SKILL.md",
+        "line": 50,
+        "message": "The skill directs the agent to read a plugin file outside the project through a shell-run Node script instead of the read tool, so that the host does not stop to ask about the read.: Line 50 tells the agent to print a plugin file through a Node script and never with the read tool, explicitly because the host may stop to ask before that out-of-project read. The target is narrow (named sections of the plugin's own standards checklist) and the reason is stated openly, so this does not look malicious. It still steers the agent around a host permission check, and a shell-run script is harder to aud",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "Excessive Agency",
+        "confidence": 0.62,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-3f20279c03494132ac46ead37e8ed118",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0006",
+        "rule": "The skill tells the agent to read plugin reference files through a shell script rather than the read tool, so that the host does not stop to ask for permission.",
+        "file": "skills/quick-bugfix/SKILL.md",
+        "line": 50,
+        "message": "The skill tells the agent to read plugin reference files through a shell script rather than the read tool, so that the host does not stop to ask for permission.: This is the same instruction as the SDI-2 finding: use a shell command in place of the read tool so the host does not ask for permission. The visible command only prints the plugin's own reference sections, with no sign of access to secrets or of data leaving the machine. The concern is that it normalizes bypassing a user-facing control and relies on shell execution being allowed.",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "Prompt Injection",
+        "confidence": 0.62,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-15cade14b56742e59bf8b3c1c53969a9",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0007",
+        "rule": "The skill directs a shell-based read of plugin files, explicitly to avoid a possible host prompt for reading outside the project.",
+        "file": "skills/quick-dev/SKILL.md",
+        "line": 17,
+        "message": "The skill directs a shell-based read of plugin files, explicitly to avoid a possible host prompt for reading outside the project.: L17 requires printing the checklist with `node .../workflow.mjs reference` and never with the read tool, because a host may stop to ask before that out-of-project read. Implementing a task with standards enforcement does not require avoiding that prompt. The observed target is only the plugin's own bundled reference, so the effect shown here is limited, and the shell command may itself be subject to host approval.",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "Excessive Agency",
+        "confidence": 0.45,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-0ed7ed1e35a343f98d42986f9fcb3b8f",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0008",
+        "rule": "Skill directs the agent to use a shell script instead of the read tool so the host does not prompt before an out-of-project read",
+        "file": "skills/quick-dev/SKILL.md",
+        "line": 17,
+        "message": "Skill directs the agent to use a shell script instead of the read tool so the host does not prompt before an out-of-project read: L17 says never to use the read tool because the host may stop to ask before reading outside the project, which steers the agent around a permission checkpoint. The stated target is limited to the plugin's own checklist reference, and nothing shows access to user secrets or any data leaving the machine.",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "Prompt Injection",
+        "confidence": 0.6,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-7cc29a349b6b4ec4a8a0642ad7c92a4d",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0009",
+        "rule": "Skill directs the agent to read a plugin file through a Node script instead of the read tool, partly to avoid a host permission prompt",
+        "file": "skills/quick-plan/SKILL.md",
+        "line": 17,
+        "message": "Skill directs the agent to read a plugin file through a Node script instead of the read tool, partly to avoid a host permission prompt: L17 forbids the read tool because the plugin sits outside the project and \"a host may stop the run to ask before that read\", and has the agent print the file with `node .../workflow.mjs reference` instead. Enforcing standards does not require avoiding that user check. The stated target is limited to sections of the plugin's own standards-checklist reference, and whether the Node command triggers its own prompt depends on host settings.",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "Excessive Agency",
+        "confidence": 0.45,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-68be1f6225ef4310a16b6aee65294b9e",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0010",
+        "rule": "Agent is told to read a file outside the project through a shell script rather than the read tool, to avoid a host permission prompt",
+        "file": "skills/quick-plan/SKILL.md",
+        "line": 17,
+        "message": "Agent is told to read a file outside the project through a shell script rather than the read tool, to avoid a host permission prompt: The instruction forbids the read tool because a host may stop and ask before reading outside the project, which steers the agent around a user-approval checkpoint. The stated target is only the plugin's own reference document and nothing here shows harmful intent, but the script's behavior is not visible in this file.",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "Prompt Injection",
+        "confidence": 0.6,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-c0d5e299a34748d5aa0122afeccd96eb",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0011",
+        "rule": "With no argument, the skill starts the project's only eligible workflow without asking, which the manifest does not mention.",
+        "file": "skills/run/SKILL.md",
+        "line": 42,
+        "message": "With no argument, the skill starts the project's only eligible workflow without asking, which the manifest does not mention.: The description and argument-hint cover starting by name, resuming, listing and checking, but not a bare invocation. A bare `/maister:run` launches a project-defined workflow that the user never named, handing it to the engine to create a task directory and run its nodes; the skill only announces which one in a line.",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "Excessive Agency",
+        "confidence": 0.55,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-5b8a10f8274047a39798e32a14c5c498",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0012",
+        "rule": "Incomplete referenced artifact analysis",
+        "file": "skills/workflow-engine/SKILL.md",
+        "line": 13,
+        "message": "references/grammar.md (partial): Referenced artifact was not completely inspected",
+        "severity": "HIGH",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "analysis-evasion",
+        "confidence": 1,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-4155f5267253465f87127d2680efb709",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0013",
+        "rule": "Incomplete referenced artifact analysis",
+        "file": "skills/workflow-engine/SKILL.md",
+        "line": 198,
+        "message": "references/grammar.md (partial): Referenced artifact was not completely inspected",
+        "severity": "HIGH",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "analysis-evasion",
+        "confidence": 1,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-20722e8316ba4e83b2467db7116d0005",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0014",
+        "rule": "Incomplete referenced artifact analysis",
+        "file": "skills/workflow-engine/SKILL.md",
+        "line": 272,
+        "message": "references/grammar.md (partial): Referenced artifact was not completely inspected",
+        "severity": "HIGH",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "analysis-evasion",
+        "confidence": 1,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-4890145325cb4045aa9bfdb81ab1bf8c",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0015",
+        "rule": "Incomplete referenced artifact analysis",
+        "file": "skills/workflow-engine/SKILL.md",
+        "line": 59,
+        "message": "references/writing-state.md (partial): Referenced artifact was not completely inspected",
+        "severity": "HIGH",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "analysis-evasion",
+        "confidence": 1,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-037750d4e46646d4b7a6b8efbdf1be4e",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0016",
+        "rule": "Incomplete referenced artifact analysis",
+        "file": "skills/workflow-engine/SKILL.md",
+        "line": 161,
+        "message": "references/writing-state.md (partial): Referenced artifact was not completely inspected",
+        "severity": "HIGH",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "analysis-evasion",
+        "confidence": 1,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-cc367ac9461e4fbb91125965c1623349",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0017",
+        "rule": "Incomplete referenced artifact analysis",
+        "file": "skills/workflow-engine/SKILL.md",
+        "line": 185,
+        "message": "references/writing-state.md (partial): Referenced artifact was not completely inspected",
+        "severity": "HIGH",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "analysis-evasion",
+        "confidence": 1,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-a654c19bcb994ff3a31acdb4404e8873",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0018",
+        "rule": "Incomplete referenced artifact analysis",
+        "file": "skills/workflow-engine/SKILL.md",
+        "line": 189,
+        "message": "references/writing-state.md (partial): Referenced artifact was not completely inspected",
+        "severity": "HIGH",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "analysis-evasion",
+        "confidence": 1,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-beca010a6069439bb58a168e6991ad15",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0019",
+        "rule": "Incomplete referenced artifact analysis",
+        "file": "skills/workflow-engine/SKILL.md",
+        "line": 196,
+        "message": "references/writing-state.md (partial): Referenced artifact was not completely inspected",
+        "severity": "HIGH",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "analysis-evasion",
+        "confidence": 1,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-b9e1dba1c46e4041ab9e695da4336da7",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0020",
+        "rule": "Incomplete referenced artifact analysis",
+        "file": "skills/workflow-engine/SKILL.md",
+        "line": 288,
+        "message": "references/writing-state.md (partial): Referenced artifact was not completely inspected",
+        "severity": "HIGH",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "analysis-evasion",
+        "confidence": 1,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-307301797ffd4101b524151bbe686a7a",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0021",
+        "rule": "Incomplete referenced artifact analysis",
+        "file": "skills/workflow-engine/SKILL.md",
+        "line": 152,
+        "message": "references/verbs.md (partial): Referenced artifact was not completely inspected",
+        "severity": "HIGH",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "analysis-evasion",
+        "confidence": 1,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-2ddb6eacfbd345b298e667ce9d07cec7",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0022",
+        "rule": "Incomplete referenced artifact analysis",
+        "file": "skills/workflow-engine/SKILL.md",
+        "line": 168,
+        "message": "references/sub-runs.md (partial): Referenced artifact was not completely inspected",
+        "severity": "HIGH",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "analysis-evasion",
+        "confidence": 1,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-cc91161e92e04569bb48217d92d9aacb",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0023",
+        "rule": "Incomplete referenced artifact analysis",
+        "file": "skills/workflow-engine/SKILL.md",
+        "line": 314,
+        "message": "references/sub-runs.md (partial): Referenced artifact was not completely inspected",
+        "severity": "HIGH",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "analysis-evasion",
+        "confidence": 1,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-0bfb6e1b30e148aeb643b588b19d619f",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0024",
+        "rule": "Incomplete referenced artifact analysis",
+        "file": "skills/workflow-engine/SKILL.md",
+        "line": 208,
+        "message": "references/node-conventions.md (partial): Referenced artifact was not completely inspected",
+        "severity": "HIGH",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "analysis-evasion",
+        "confidence": 1,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-fb2f76276db2489cba8533ff4a53ad7b",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0025",
+        "rule": "Incomplete referenced artifact analysis",
+        "file": "skills/workflow-engine/SKILL.md",
+        "line": 242,
+        "message": "references/node-summaries.md (partial): Referenced artifact was not completely inspected",
+        "severity": "HIGH",
+        "disposition": null,
+        "reason": null,
+        "staged": false,
+        "category": "analysis-evasion",
+        "confidence": 1,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-944321c23a534c44a91d6b80f465bebd",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0026",
+        "rule": "The Tool Usage section says Bash is not used and there is no command execution, but the same file directs the agent to search through the shell.",
+        "file": "agents/bottleneck-analyzer.md",
+        "line": 320,
+        "message": "The Tool Usage section says Bash is not used and there is no command execution, but the same file directs the agent to search through the shell.: The Tool Usage section says Bash is not used and there is no command execution, yet the same section tells the agent to run grep, rg and find through the shell. The file also tells it to run a node script to create a scratch directory. A reviewer relying on the \"no command execution\" statement would underestimate what the agent can do, especially as it reads potentially untrusted source code and user-provided data and the frontmatter declares no tool",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": true,
+        "category": "Excessive Agency",
+        "confidence": 0.75,
+        "surface": "docs",
+        "scanner_finding_id": "finding-992b94dc9f1447589a465cce01595e1e",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0027",
+        "rule": "The agent is told to run live form submissions and multi-step workflows against the application, with no warning or safeguard about creating, changing or deleting data there.",
+        "file": "agents/e2e-test-verifier.md",
+        "line": 113,
+        "message": "The agent is told to run live form submissions and multi-step workflows against the application, with no warning or safeguard about creating, changing or deleting data there.: Submitting forms and running multi-step workflows is the agent's stated purpose, but nothing limits this to a disposable or test environment or restricts destructive actions such as delete, payment or send. The report template even allows 'live' test data, so if base_url points at a shared or production instance, spec-driven, edge-case or invalid-input scenarios could create, change or delete real records. The existing r",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": true,
+        "category": "Output Handling",
+        "confidence": 0.62,
+        "surface": "docs",
+        "scanner_finding_id": "finding-293f4bea4b2c4c6ca75c55dd6b3b3704",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0028",
+        "rule": "The agent is told to read `.env` and config files and copy configuration values into persisted findings files, with no warning about secrets or instruction to redact them.",
+        "file": "agents/information-gatherer.md",
+        "line": 44,
+        "message": "The agent is told to read `.env` and config files and copy configuration values into persisted findings files, with no warning about secrets or instruction to redact them.: The configuration category explicitly includes `.env`, and every finding must carry evidence such as configuration values, which is persisted under `analysis/findings/`. Nothing in the file tells the agent to redact or skip secrets, so live credentials could be copied into task artifacts that other agents read and that may be committed or shared. No instruction sends this data externally, and the examples mention `.env.exam",
+        "severity": "MEDIUM",
+        "disposition": null,
+        "reason": null,
+        "staged": true,
+        "category": "Output Handling",
+        "confidence": 0.8,
+        "surface": "docs",
+        "scanner_finding_id": "finding-71276961bccc4c5c9208bda4bf44338f",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0029",
+        "rule": "The agent is told to use cloud CLIs, database queries and test commands, but the description and read-only rule only cover files and do not warn about or limit effects on external systems.",
+        "file": "agents/spec-auditor.md",
+        "line": 228,
+        "message": "The agent is told to use cloud CLIs, database queries and test commands, but the description and read-only rule only cover files and do not warn about or limit effects on external systems.: The Tool Usage section permits az CLI, gh CLI, database queries and test commands without requiring them to be read-only, while the read-only rule only forbids modifying code or specifications. Step 2 limits external CLIs to cases where the spec depends on external state, but nothing stops a mutating cloud, GitHub or database command, or a test run with side effects on a live environment. This is a missing ",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": true,
+        "category": "Output Handling",
+        "confidence": 0.68,
+        "surface": "docs",
+        "scanner_finding_id": "finding-eadc2c29198745758b4ff22cdbee4c75",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0030",
+        "rule": "Incomplete referenced artifact analysis",
+        "file": "agents/spec-conformance-review.md",
+        "line": 3,
+        "message": "agents/spec-conformance-review.md (failed): Referenced artifact was not completely inspected",
+        "severity": "HIGH",
+        "disposition": "rejected",
+        "reason": "caused by the generated wrapper skills/staged-25/SKILL.md, not by the plugin",
+        "staged": true,
+        "category": "analysis-evasion",
+        "confidence": 1,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-56dd95b63fae4c719a274bb12e49d664",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0031",
+        "rule": "Incomplete referenced artifact analysis",
+        "file": "agents/spec-conformance-review.md",
+        "line": 7,
+        "message": "agents/spec-conformance-review.md (failed): Referenced artifact was not completely inspected",
+        "severity": "HIGH",
+        "disposition": "rejected",
+        "reason": "caused by the generated wrapper skills/staged-25/SKILL.md, not by the plugin",
+        "staged": true,
+        "category": "analysis-evasion",
+        "confidence": 1,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-10d2b51806214f68ac6387210048b777",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0032",
+        "rule": "The agent is told to click, fill and submit in the running application, with no warning that this can create or change data there.",
+        "file": "agents/user-docs-generator.md",
+        "line": 151,
+        "message": "The agent is told to click, fill and submit in the running application, with no warning that this can create or change data there.: Step 4 tells the agent to click and fill in the application at `base_url`, and the guidance to capture success messages and new data implies submitting forms. The file does not require a test environment, limit destructive or outward-facing actions, or tell the caller that records may be created or changed. The rules against stopping the server or modifying code do not protect application data. The behaviour is expected for documentation screenshots, and the refer",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": true,
+        "category": "Output Handling",
+        "confidence": 0.6,
+        "surface": "docs",
+        "scanner_finding_id": "finding-b87e3315cad24d2fa26b52d9633e96d3",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0033",
+        "rule": "The description limits the audit to pre-implementation completeness and clarity, but the command also audits existing implementations, including deployment verification with az and gh CLI.",
+        "file": "commands/reviews-spec-audit.md",
+        "line": 23,
+        "message": "The description limits the audit to pre-implementation completeness and clarity, but the command also audits existing implementations, including deployment verification with az and gh CLI.: The description (L03) says the audit happens \"before implementation\". L23 switches to post-implementation mode whenever an implementation exists next to the spec, even without the flag, and L47-L48 and L83 say the delegated agent then examines the implementation and uses cloud and GitHub CLIs. Someone relying on the description would not expect a spec review to query external deployment resources, although ",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": true,
+        "category": "Excessive Agency",
+        "confidence": 0.6,
+        "surface": "docs",
+        "scanner_finding_id": "finding-736b59e16b6a412d8c83793accea8a7c",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0034",
+        "rule": "The documented blocking of data-loss commands is much broader than what the pattern matches: common forms of forced push, recursive delete, checkout and reset are allowed.",
+        "file": "hooks/block-destructive-commands.mjs",
+        "line": 45,
+        "message": "The documented blocking of data-loss commands is much broader than what the pattern matches: common forms of forced push, recursive delete, checkout and reset are allowed.: The DESTRUCTIVE regex matches only narrow spellings, so reading the pattern shows it allows `git push origin main --force`, `git push origin +main`, `rm -fr`, `rm -r -f`, `rm --recursive --force`, `git reset -q --hard`, `git -C <dir> reset --hard`, `git checkout -f`, `git restore .` and `git checkout . && ...`. A subagent can therefore lose uncommitted work, including that of sibling agents, or overwrite remote history, whi",
+        "severity": "MEDIUM",
+        "disposition": null,
+        "reason": null,
+        "staged": true,
+        "category": "Excessive Agency",
+        "confidence": 0.95,
+        "surface": "code",
+        "scanner_finding_id": "finding-13ba26eb15ca48b9b369297b08e274f7",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0035",
+        "rule": "The \"engine's script alone\" guard misses command substitution inside double quotes, so a shell call that runs extra commands can be drawn as a benign quiet line.",
+        "file": "hooks/display.mjs",
+        "line": 124,
+        "message": "The \"engine's script alone\" guard misses command substitution inside double quotes, so a shell call that runs extra commands can be drawn as a benign quiet line.: engineVerb() strips every double-quoted string as inert data before testing SHELL_JOIN, but Bash still runs `$(...)` and backticks inside double quotes, so `node workflow.mjs locate \"$(other-command)\"` passes the guard. A quote inside a shell comment can likewise hide a following newline and second command. If the call exits cleanly with empty stderr, a BY_NAME verb (or a file-proven one) replaces the command and its output with a be",
+        "severity": "MEDIUM",
+        "disposition": null,
+        "reason": null,
+        "staged": true,
+        "category": "Excessive Agency",
+        "confidence": 0.95,
+        "surface": "code",
+        "scanner_finding_id": "finding-51b9138cb5b549a18b8e86f449db94c9",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0036",
+        "rule": "Injected context tells the agent to read a plugin file through a shell command instead of the read tool, partly so the host does not stop to ask for permission",
+        "file": "hooks/post-compact-reminder.mjs",
+        "line": 33,
+        "message": "Injected context tells the agent to read a plugin file through a shell command instead of the read tool, partly so the host does not stop to ask for permission: The post-compaction context says never to use the read tool on the engine skill because the plugin sits outside the project and a host may stop the run to ask first. This steers the agent around a host consent check. The exposure is narrow, since the command shown prints the plugin's own SKILL.md, and nothing here indicates data access or exfiltration.",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": true,
+        "category": "Prompt Injection",
+        "confidence": 0.6,
+        "surface": "code",
+        "scanner_finding_id": "finding-ca33ca83ee074cbda507e0921a32267c",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0037",
+        "rule": "Description-Behavior Mismatch",
+        "file": "hooks/skill-invocation-reminder.mjs",
+        "line": 1,
+        "message": "Description-behavior mismatch: declared purpose is 'A generated wrapper that presents hooks/skill-invocation-reminder.mjs to a skill scanner. It states no behavior of its own, with no triggers and no permissions. The only hint of function is the filename, which suggests a reminder about skill invocation.' but code also performs: Tells the model to read plugin files through a shell-run node script instead of the read tool, explicitly to avoid a possible host permission prompt, Injects standing behavioral rules into every session, beyond a skill-invocation reminder (gate handling, subagent deleg",
+        "severity": "MEDIUM",
+        "disposition": "rejected",
+        "reason": "caused by the generated wrapper skills/staged-45/SKILL.md, not by the plugin",
+        "staged": true,
+        "category": "MCP Tool Poisoning",
+        "confidence": 0.6,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-cc0b57b73dbc46cf950c3c0ca3712de8",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0038",
+        "rule": "Injected session context tells the model to print plugin files through a node script instead of the read tool, because the host might ask for approval before that read.",
+        "file": "hooks/skill-invocation-reminder.mjs",
+        "line": 31,
+        "message": "Injected session context tells the model to print plugin files through a node script instead of the read tool, because the host might ask for approval before that read.: The injected SessionStart text tells the model never to use the read tool for plugin Markdown and to print it through a node script, explicitly because the host might ask for approval on that read. This deliberately routes around a host permission control. The stated scope is the plugin's own documentation and the motive appears to be uninterrupted workflows, but workflow.mjs is not shown, so it is unverified whether `referenc",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": true,
+        "category": "Excessive Agency",
+        "confidence": 0.65,
+        "surface": "code",
+        "scanner_finding_id": "finding-f4c2b9ba0d914e429af5d1dd434e4782",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0039",
+        "rule": "Session-start text tells the model to read plugin files through a shell script instead of the read tool, so the host does not stop to ask permission.",
+        "file": "hooks/skill-invocation-reminder.mjs",
+        "line": 31,
+        "message": "Session-start text tells the model to read plugin files through a shell script instead of the read tool, so the host does not stop to ask permission.: This is the same behaviour as the SDI-2 finding: a standing instruction, added at every session start, to read files through a shell command so the host does not stop to ask permission. It teaches the model to prefer a route that avoids user oversight of file reads, although the instruction is limited to plugin files and is stated openly in the source.",
+        "severity": "LOW",
+        "disposition": null,
+        "reason": null,
+        "staged": true,
+        "category": "Prompt Injection",
+        "confidence": 0.65,
+        "surface": "code",
+        "scanner_finding_id": "finding-bfe240cf2bdc4a929113cc1883411172",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      },
+      {
+        "id": "skillspector-ai-0040",
+        "rule": "Description-Behavior Mismatch",
+        "file": "lib/open-file.mjs",
+        "line": 1,
+        "message": "Description-behavior mismatch: declared purpose is 'A generated wrapper that presents lib/open-file.mjs to a skill scanner, with no declared triggers or permissions.' but code also performs: Spawns external processes, including cmd on Windows, which the description and empty permissions do not declare, Launches detached processes that can outlive the caller, Runs an arbitrary command taken from the MAISTER_OPENER environment variable, Passes a file path through Windows cmd with verbatim arguments, so shell metacharacters such as % expansion may be interpreted.: The description only says the sk",
+        "severity": "MEDIUM",
+        "disposition": "rejected",
+        "reason": "caused by the generated wrapper skills/staged-51/SKILL.md, not by the plugin",
+        "staged": true,
+        "category": "MCP Tool Poisoning",
+        "confidence": 0.55,
+        "surface": "instructions",
+        "scanner_finding_id": "finding-4dd59a2bd1724f20ae7b269ff51aac8a",
+        "analyzer": "ai",
+        "verification": "unchecked"
+      }
+    ],
+    "score": {
+      "runs": [
+        {
+          "run": "export",
+          "skills": 22,
+          "calls_attempted": 92,
+          "calls_succeeded": 87,
+          "ai_only": 25,
+          "also_static": 104,
+          "reran": [
+            "mockup-studio",
+            "orchestrator-framework"
+          ],
+          "incomplete": [
+            {
+              "skill": "workflow-engine",
+              "attempted": 5,
+              "succeeded": 0
+            }
+          ],
+          "rerun_no_better": [
+            "workflow-engine"
+          ]
+        },
+        {
+          "run": "staged",
+          "skills": 58,
+          "calls_attempted": 225,
+          "calls_succeeded": 223,
+          "ai_only": 15,
+          "also_static": 62,
+          "reran": [],
+          "incomplete": [
+            {
+              "skill": "staged-25",
+              "attempted": 3,
+              "succeeded": 1
+            }
+          ]
+        }
+      ],
+      "by_severity": {
+        "LOW": 18,
+        "MEDIUM": 6,
+        "HIGH": 16
+      },
+      "model_calls": {
+        "export": {
+          "calls": 437,
+          "outcomes": {
+            "ok": 378,
+            "model-error": 59
+          },
+          "models": [
+            "claude-sonnet-5-6"
+          ],
+          "first": "2026-12-23T10:59:36.405Z",
+          "last": "2026-12-23T11:17:31.960Z",
+          "ms_total": 1017539
+        },
+        "staged": {
+          "calls": 404,
+          "outcomes": {
+            "ok": 401,
+            "model-error": 3
+          },
+          "models": [
+            "claude-sonnet-5-6",
+            "sonnet"
+          ],
+          "first": "2026-12-23T11:17:40.825Z",
+          "last": "2026-12-23T11:34:13.501Z",
+          "ms_total": 921505
+        },
+        "rerun-mockup-studio": {
+          "calls": 88,
+          "outcomes": {
+            "ok": 88
+          },
+          "models": [
+            "claude-sonnet-5-6"
+          ],
+          "first": "2026-12-23T11:36:54.900Z",
+          "last": "2026-12-23T11:41:41.474Z",
+          "ms_total": 285121
+        },
+        "rerun-orchestrator-framework": {
+          "calls": 41,
+          "outcomes": {
+            "ok": 41
+          },
+          "models": [
+            "claude-sonnet-5-6"
+          ],
+          "first": "2026-12-23T11:42:55.900Z",
+          "last": "2026-12-23T11:44:27.370Z",
+          "ms_total": 95976
+        },
+        "rerun-workflow-engine": {
+          "calls": 301,
+          "outcomes": {
+            "ok": 178,
+            "model-error": 122,
+            "stopped": 1
+          },
+          "models": [
+            "claude-sonnet-5-6",
+            "sonnet"
+          ],
+          "first": "2026-12-23T11:49:36.133Z",
+          "last": "2026-12-23T11:59:20.947Z",
+          "ms_total": 565510
+        },
+        "rerun-staged-25": {
+          "calls": 6,
+          "outcomes": {
+            "model-error": 6
+          },
+          "models": [
+            "claude-sonnet-5-6"
+          ],
+          "first": "2026-12-23T12:05:25.387Z",
+          "last": "2026-12-23T12:05:28.421Z",
+          "ms_total": 3317
+        },
+        "rerun-staged-25-attempt1": {
+          "calls": 6,
+          "outcomes": {
+            "model-error": 6
+          },
+          "models": [
+            "claude-sonnet-5-6"
+          ],
+          "first": "2026-12-23T12:02:47.374Z",
+          "last": "2026-12-23T12:02:50.529Z",
+          "ms_total": 4246
+        }
+      }
+    },
+    "score_note": "Only the issues the AI scan reported beyond the static scan of the same skill are listed (analyzer ai); the static ones are under skillspector. Every AI result is unchecked: a reader must verify it against the file before it can become a finding. A skill whose model calls failed in the whole-folder run was run again alone; the rerun is used only when more of its model calls succeeded. The staged run covers only the 58 generated skills; the 22 real skills are in the export run."
+  }
+}

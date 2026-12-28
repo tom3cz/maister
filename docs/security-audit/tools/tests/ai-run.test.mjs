@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AiRunRefused, markUnchecked, requireGatePass, runAiScan } from '../containers/run-skillspector-ai.mjs';
+import { AiRunRefused, buildToolRecord, markUnchecked, requireGatePass, runAiScan } from '../containers/run-skillspector-ai.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '../../../..');
@@ -41,4 +41,15 @@ test('AI results are stored as unchecked until a reader verifies them against th
   const out = markUnchecked([{ id: 'a', verification: 'verified' }, { id: 'b' }]);
   assert.deepEqual(out.map((r) => r.verification), ['unchecked', 'unchecked']);
   assert.ok(out.every((r) => r.analyzer === 'ai'));
+});
+
+test('the tool record carries the date of each run, taken from its call log', () => {
+  const log = (day) => ({ calls: 1, outcomes: { ok: 1 }, models: ['m'], first: `${day}T10:00:00.000Z`, last: `${day}T11:00:00.000Z`, ms_total: 1 });
+  const logs = { export: log('2026-01-02'), staged: log('2026-01-03'), 'rerun-mockup-studio': log('2026-01-04') };
+  const t = buildToolRecord({ base: {}, gateVersion: '1.0.0', logs });
+  assert.equal(t.date, '2026-01-02');
+  assert.match(t.date_note, /first model call/);
+  assert.deepEqual(t.runs.slice(0, 3).map((r) => r.date), ['2026-01-02', '2026-01-03', '2026-01-04']);
+  assert.equal(t.runs[3].date, null, 'a run with no call log has no date');
+  assert.ok(t.runs.every((r) => r.exit_code_note), 'each run says why it has no exit code');
 });

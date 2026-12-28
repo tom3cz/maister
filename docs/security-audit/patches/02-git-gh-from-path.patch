@@ -1,9 +1,9 @@
 diff --git a/plugins/maister/lib/program.mjs b/plugins/maister/lib/program.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..648be4dc8b8ff9b8e2d3fd94c92a743c0bb6fb0e
+index 0000000000000000000000000000000000000000..ba7a5044e264d8f8b35368cfa2658aec10d282bd
 --- /dev/null
 +++ b/plugins/maister/lib/program.mjs
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,62 @@
 +/**
 + * The absolute path of a program the plugin starts by name — `git`, `gh` —
 + * found in the absolute folders of `PATH` only.
@@ -30,6 +30,13 @@ index 0000000000000000000000000000000000000000..648be4dc8b8ff9b8e2d3fd94c92a743c
 +
 +const found = new Map();
 +
++/**
++ * A `PATH` entry as the launcher reads it. On Windows one pair of surrounding
++ * double quotes is taken off, the way a folder such as `"C:\Program Files\Git\cmd"`
++ * is written in `PATH`; elsewhere quotes are part of the name.
++ */
++const entryOf = (dir, windows) => (windows && dir.length >= 2 && dir.startsWith('"') && dir.endsWith('"') ? dir.slice(1, -1) : dir);
++
 +/** The absolute path of `name` on `PATH`, or null. Remembered per name and `PATH`. */
 +export function programPath(name, env = process.env, platform = process.platform) {
 +  const windows = platform === 'win32';
@@ -40,7 +47,8 @@ index 0000000000000000000000000000000000000000..648be4dc8b8ff9b8e2d3fd94c92a743c
 +  if (found.has(memo)) return found.get(memo);
 +  const exts = windows ? ['.com', '.exe'] : [''];
 +  let hit = null;
-+  for (const dir of value.split(windows ? ';' : ':')) {
++  for (const entry of value.split(windows ? ';' : ':')) {
++    const dir = entryOf(entry, windows);
 +    if (dir === '' || !where.isAbsolute(dir)) continue;
 +    for (const ext of exts) {
 +      const file = where.join(dir, `${name}${ext}`);

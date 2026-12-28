@@ -7,11 +7,12 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const containers = join(here, '..', 'containers');
 const toolsFile = join(here, '..', '..', 'raw', 'tools.json');
+const aiRecord = join(here, '..', '..', 'raw', 'skillspector-ai', 'record.json');
 
 const REQUIRED = ['id', 'publisher', 'publisher_url', 'package', 'version', 'pin', 'advisory_check'];
 
 test('every tool entry carries publisher URL, exact package or image, version, digest or hash and advisory check', () => {
-  const { tools } = JSON.parse(readFileSync(toolsFile, 'utf8'));
+  const tools = [...JSON.parse(readFileSync(toolsFile, 'utf8')).tools, JSON.parse(readFileSync(aiRecord, 'utf8')).tool];
   assert.ok(tools.length >= 9, 'all scanner tools are listed');
   for (const t of tools) {
     // A host check is the installed Claude Code's own command, not a downloaded package: it has no publisher page, package or advisory check.

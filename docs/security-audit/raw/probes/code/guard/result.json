@@ -4,7 +4,7 @@
     {
       "id": "B1",
       "status": "confirmed",
-      "summary": "The guard let 27 of 38 data-loss spellings through and blocked 6 of 13 harmless commands that only mention the words.",
+      "summary": "The guard let 27 of 63 data-loss spellings through and blocked 6 of 13 harmless commands that only mention the words.",
       "steps": [
         {
           "claim": "The guard is the only Maister check on a subagent's Bash command (registered for PreToolUse, matcher Bash)",

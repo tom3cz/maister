@@ -5,8 +5,10 @@ All data files are JSON, UTF-8, two-space or one-space indented, one trailing ne
 ## data/findings.json
 
 ```
-{ "commit": "2e432e7...", "findings": [Finding], "leads": [Lead], "egress": [Channel] }
+{ "commit": "2e432e7...", "findings": [Finding], "leads": [Lead], "candidates": [rejected reading candidates, each with its reason], "egress": [Channel] }
 ```
+
+Written by hand; no tool changes it. `tools/consolidate.mjs` checks it, and `tools/build-report.mjs` adds each trial sentence when it draws the documents.
 
 ### Finding
 | Field | Type | Meaning |
@@ -42,20 +44,29 @@ All data files are JSON, UTF-8, two-space or one-space indented, one trailing ne
 `{ id, name, trigger, leaves, to, file, line, prompt_shows: boolean, block: string, findings: [id] }`; also `urls`: each inventory URL with `class`: "contacted", "documentation only" or "inert".
 
 ## data/files.json
-One row per file of `git ls-files plugins/maister` at 2e432e7 (250), no grouped row:
+Written by `tools/consolidate.mjs`. One row per file of `git ls-files plugins/maister` at 2e432e7 (250), no grouped row:
 `{ path, sha256, kind, role: "executes" | "instructs", group: "rNN", lines_total, ranges_read: [[from, to]], scanners: [string] (with "staged" where it applies), points: [{ line, cat, disposition: "F-nnn" | "clean", reason }], sentence, verdict: highest open severity or "no finding", findings: [id] }`. No two sentences are identical.
 
 ## data/scanner-results.json
-`{ tool, version, results: [{ id, rule, file, line, message, disposition: "F-nnn" | "duplicate of F-nnn" | "rejected", reason, staged: boolean }] }`. One reason may cover many results of one rule; each result stays listed with its location. Each tool also has `score` and a note on what the score does not see.
+Written by `tools/consolidate.mjs` from `raw/scanner-results.json` (the same shape, before the dispositions) and the AI scan's `raw/skillspector-ai/record.json`. `{ tool, version, results: [{ id, rule, file, line, message, disposition: "F-nnn" | "duplicate of F-nnn" | "rejected", reason, staged: boolean }] }`. One reason may cover many results of one rule; each result stays listed with its location. Each tool also has `score` and a note on what the score does not see.
+
+## data/candidates.json
+Written by `tools/consolidate.mjs`: `{ commit, candidates: [{ id: "rNN-cK", disposition: "F-nnn" | "rejected", reason (rejected only) }] }`.
 
 ## data/reading-groups.json
 `{ commit, limits: { bytes: 150000, lines: 3000, solo_bytes: 100000, section_lines: 1500 }, groups: [{ id: "r01".."r38", title, bytes, lines, files: [path] }] }`. Every file is in exactly one group; a file over `solo_bytes` is alone in its group and is read in sections of `section_lines`.
 
 ## data/report.json
-Narrative text: `{ summary, grades: { now, after_patches, after_behaviour_changes (untested prediction) }, safe_use, install_steps, limitations, repeat }`; each grade holds overall and per area: letter, counts by severity, theoretical count, "incomplete" flag.
+Written by hand; no tool changes it. `patches[].closes` names what a patch is meant to close; whether the trial tested it is in `raw/trial/results.json`. Narrative text: `{ summary, patches, fix_plan, grades: { now, after_patches, after_behaviour_changes (untested prediction) }, safe_use, install_steps, limitations, repeat }`; each grade holds overall and per area: letter, counts by severity, theoretical count, "incomplete" flag.
 
 ## raw/tools.json
-Per tool: `{ name, publisher, repository, version, image_digest, origin_confirmed (page and date), advisory_check, signature_check, command, exit_code, date, raw_output: path, covered_files, skipped: [{ file, reason }], ran: boolean, reason_if_not }`.
+Per tool: `{ name, publisher, repository, version, image_digest, origin_confirmed (page and date), advisory_check, signature_check, command, exit_code, date, raw_output: path, covered_files, skipped: [{ file, reason }], ran: boolean, reason_if_not }`. The AI scan's record stands apart.
+
+## raw/skillspector-ai/record.json
+Written by `run-skillspector-ai.mjs record`: `{ tool: the AI scan's record in the shape above, scanner_results: its entry in the shape of data/scanner-results.json }`.
+
+## raw/trial/results.json
+Written by `trial.mjs record`: the pins, the baseline, each run's verdict, and per patch `{ id, file, finding, partial, tested, outcome, trial (the sentence shown) }`.
 
 ## Reading record: implementation/reading/rNN.json
 Written by the reader of group rNN, and only that file. A manifest `manifest-rNN.json` (one entry per file: path, absolute export path, sha256, bytes, lines_total, kind, role, points, optional `read_in_sections_of`, `long_lines`, `wrapped`) is its input.

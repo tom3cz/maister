@@ -1,15 +1,21 @@
 #!/usr/bin/env node
-// Merges the audit's three layers into data/: the 38 reading records, the scanner results and the
-// probe outputs. Zero dependencies.
+// Joins the audit's three layers: the 38 reading records, the scanner results and the hand-written
+// findings. Zero dependencies. It reads its inputs and never writes them:
 //
-//   findings.json        the findings are written by hand (judgement); this script adds every location
-//                        of a reading candidate a finding names in `sources`, checks each quoted line
-//                        at the audited commit, sets severity from the matrix, and writes the ledger of
-//                        reading candidates (finding id, or rejected with a reason).
-//   scanner-results.json each result gets a disposition: a finding id, a duplicate of one, or rejected
-//                        with a reason, from the tables below (by result id, by place, by rule).
-//   files.json           one row per file, from the manifests, the records, the scanners' coverage
-//                        files and the findings' locations.
+//   data/findings.json                    the findings, leads and rejected candidates, written by hand
+//   raw/scanner-results.json              the scanners' results as the scan groups listed them
+//   raw/skillspector-ai/record.json       the AI scan's results (run-skillspector-ai.mjs record)
+//   the reading records and manifests, and the coverage files under raw/
+//
+// It checks each finding against the matrix, the audited commit and the reading candidates its
+// `sources` name, and writes three files of its own:
+//
+//   data/scanner-results.json each result with a disposition: a finding id, a duplicate of one, or
+//                             rejected with a reason, from the tables below (by result id, by place,
+//                             by rule)
+//   data/candidates.json      the ledger of reading candidates (finding id, or rejected with a reason)
+//   data/files.json           one row per file, from the manifests, the records, the scanners'
+//                             coverage files and the findings' locations
 //
 // Usage: node consolidate.mjs [--audit <docs/security-audit>] [--repo <git repo>] [--reading <folder>]
 // It writes nothing when a check fails and prints each problem.
@@ -19,6 +25,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { severity, fileVerdict } from './build-report.mjs';
+import { redact } from './containers/trial.mjs';
 
 export const COMMIT = '2e432e77bc85e6f4522e2b78f734e7ae1c4ff2e9';
 export const DEFAULT_READING = '.maister/tasks/development/2026-12-16-maister-3-security-audit/implementation/reading';
@@ -30,13 +37,6 @@ const empty = (v) => v === undefined || v === null || (typeof v === 'string' && 
 const arr = (x, key) => (Array.isArray(x) ? x : (x && x[key]) || []);
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const writeJson = (file, value) => fs.writeFileSync(file, `${JSON.stringify(value, null, 1)}\n`);
-
-// Two reading candidates quote text that is not on their line at the commit; the quote used instead is
-// a part of that line (checked like every other location).
-const QUOTE_FIX = {
-  'r05-c1': '"Bash"',
-  'r38-c1': 'an eject, then a generated chain, then an overlay over',
-};
 
 // ---------------------------------------------------------------------------------------------
 // Scanner dispositions. Order of use: a wrapper-caused rejection made by the scan groups is kept;
@@ -176,8 +176,8 @@ function blobReader(repo) {
 // Checks (exported for the tests)
 // ---------------------------------------------------------------------------------------------
 
-/** Every scanner result, reading candidate and lead that has no valid disposition. */
-export function undisposed({ scanners, findings, records }) {
+/** Every scanner result, reading candidate (by its row in the ledger, `candidates`) and lead that has no valid disposition. */
+export function undisposed({ scanners, findings, candidates, records }) {
   const problems = [];
   const fs_ = findings.findings || [];
   const ids = new Set(fs_.map((f) => f.id));
@@ -188,7 +188,7 @@ export function undisposed({ scanners, findings, records }) {
     if (ref && !ids.has(ref[0])) problems.push(`${t.tool} result ${r.id} names unknown ${ref[0]}`);
     if (empty(r.reason)) problems.push(`${t.tool} result ${r.id} (${d}) gives no reason`);
   }
-  const ledger = new Map((findings.candidates || []).map((c) => [c.id, c]));
+  const ledger = new Map((candidates || []).map((c) => [c.id, c]));
   for (const { record } of records) for (const c of record.candidates || []) {
     const e = ledger.get(c.id);
     if (!e) { problems.push(`reading candidate ${c.id} has no disposition`); continue; }
@@ -224,33 +224,34 @@ export function twoWayProblems(files, findings) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Merge
+// Join
 // ---------------------------------------------------------------------------------------------
-function mergeFindings(authored, candidates, blob, problems) {
+
+/** Checks the hand-written findings and answers which finding owns each reading candidate. */
+function checkFindings(findings, candidates, blob, problems) {
   const owner = new Map();
-  const findings = [...authored.findings].sort((a, b) => a.id.localeCompare(b.id)).map((f) => {
+  for (const f of findings) {
     if (!FINDING_ID.test(f.id)) problems.push(`finding id ${f.id} is not F-nnn`);
     const sev = severity(f.impact, f.precondition);
     if (!sev) problems.push(`${f.id}: impact ${f.impact} or precondition ${f.precondition} is not a class of the matrix`);
-    const locations = [...(f.locations || [])];
+    else if (f.severity !== sev) problems.push(`${f.id}: severity ${f.severity}, the matrix gives ${sev}`);
     for (const s of f.sources || []) {
       if (!CANDIDATE_ID.test(s)) continue;
       const c = candidates.get(s);
       if (!c) { problems.push(`${f.id} names unknown candidate ${s}`); continue; }
       if (owner.has(s)) problems.push(`candidate ${s} is named by ${owner.get(s)} and ${f.id}`);
       owner.set(s, f.id);
-      if (!locations.some((l) => l.file === c.file && l.line === c.line)) locations.push({ file: c.file, line: c.line, quote: QUOTE_FIX[s] ?? c.quote });
+      if (!(f.locations || []).some((l) => l.file === c.file && l.line === c.line)) problems.push(`${f.id} lacks the location of its candidate ${s}: ${c.file}:${c.line}`);
     }
-    for (const l of locations) {
+    for (const l of f.locations || []) {
       const b = blob(l.file);
       if (!b) { problems.push(`${f.id}: ${l.file} is not in the commit`); continue; }
       const lines = b.toString('utf8').split('\n');
       if (!Number.isInteger(l.line) || l.line < 1 || l.line > lines.length) problems.push(`${f.id}: ${l.file} has no line ${l.line}`);
       else if (empty(l.quote) || !lines[l.line - 1].includes(l.quote)) problems.push(`${f.id}: the quote is not on ${l.file}:${l.line}`);
     }
-    return { ...f, severity: sev, locations };
-  });
-  return { findings, owner };
+  }
+  return owner;
 }
 
 function ledgerOf(records, owner, authored, problems) {
@@ -283,17 +284,11 @@ export function disposeResult(tool, r, findings) {
 // ---------------------------------------------------------------------------------------------
 // Per-file scanner coverage
 // ---------------------------------------------------------------------------------------------
-function coverageOf(audit) {
+function coverageOf(audit, aiScan) {
   const cov = (t) => readJson(path.join(audit, 'raw', t, 'coverage.json')).files;
-  const tools = readJson(path.join(audit, 'raw', 'tools.json'));
-  const ai = arr(tools, 'tools').find((t) => /AI scan/.test(t.name || ''));
-  const aiIncomplete = new Set();
-  for (const run of ai?.runs || []) for (const i of run.incomplete || []) aiIncomplete.add(i.skill);
-  for (const run of ai?.summary?.runs || []) for (const i of run.incomplete || []) aiIncomplete.add(i.skill);
+  const aiIncomplete = new Set(aiScan.score.runs.flatMap((run) => (run.incomplete || []).map((i) => i.skill)));
   const stage = readJson(path.join(audit, 'raw', 'cisco-skill-scanner', 'stage-map.json'));
   const stagedOf = new Map((stage.entries || []).map((e) => [e.real, e.id]));
-  const sr = arr(readJson(path.join(audit, 'data', 'scanner-results.json')), 'tools').find((t) => t.tool === 'skillspector-ai');
-  for (const run of sr?.score?.runs || []) for (const i of run.incomplete || []) aiIncomplete.add(i.skill);
   const c = { cisco: cov('cisco-skill-scanner'), ss: cov('skillspector'), semgrep: cov('semgrep'), eslint: cov('eslint'), gitleaks: cov('gitleaks'), trivy: cov('trivy'), validate: cov('claude-plugin-validate') };
   const covered = (v) => typeof v === 'string' && /^covered/.test(v);
   const partial = (v) => typeof v === 'string' && /^partial/.test(v);
@@ -330,7 +325,7 @@ function fileRows(records, findings, ledger, scannersOf, blob, problems) {
       else if (crypto.createHash('sha256').update(b).digest('hex') !== m.sha256) problems.push(`${m.path}: manifest hash differs from the commit`);
       const points = (r.points || []).map((p) => {
         const cand = /^F-candidate (r\d\d-c\d+)$/.exec(p.disposition || '')?.[1];
-        const out = { line: p.line, cat: p.cat, disposition: p.disposition, reason: p.reason };
+        const out = { line: p.line, cat: p.cat, disposition: p.disposition, reason: redact(p.reason) };
         if (p.added) out.added = true;
         if (cand) {
           const e = byCandidate.get(cand);
@@ -353,29 +348,30 @@ export function consolidate({ audit, repo, reading }) {
   const problems = [];
   const blob = blobReader(repo);
   const authored = readJson(path.join(audit, 'data', 'findings.json'));
-  const srFile = path.join(audit, 'data', 'scanner-results.json');
-  const sr = readJson(srFile);
+  const { findings } = authored;
+  const listed = readJson(path.join(audit, 'raw', 'scanner-results.json'));
+  const aiScan = readJson(path.join(audit, 'raw', 'skillspector-ai', 'record.json')).scanner_results;
+  const tools = [...listed.tools, aiScan];
   const records = readRecords(reading);
   const candidates = new Map(records.flatMap(({ record }) => (record.candidates || []).map((c) => [c.id, c])));
 
-  const { findings, owner } = mergeFindings(authored, candidates, blob, problems);
+  const owner = checkFindings(findings, candidates, blob, problems);
   const ledger = ledgerOf(records, owner, authored, problems);
 
-  for (const t of sr.tools) for (const r of t.results) Object.assign(r, disposeResult(t.tool, r, findings));
-  const scannersOf = coverageOf(audit);
+  for (const t of tools) for (const r of t.results) Object.assign(r, disposeResult(t.tool, r, findings));
+  const scannersOf = coverageOf(audit, aiScan);
   const rows = fileRows(records, findings, ledger, scannersOf, blob, problems);
 
-  const fd = { ...authored, commit: COMMIT, findings, leads: authored.leads || [], candidates: ledger };
-  problems.push(...undisposed({ scanners: sr.tools, findings: fd, records }), ...twoWayProblems(rows, findings));
-  for (const f of findings) for (const s of f.sources || []) if (/^(?:cisco|skillspector|semgrep|eslint|trivy|validate)/.test(s) && !sr.tools.some((t) => t.results.some((r) => r.id === s))) problems.push(`${f.id} names unknown scanner result ${s}`);
+  problems.push(...undisposed({ scanners: tools, findings: authored, candidates: ledger, records }), ...twoWayProblems(rows, findings));
+  for (const f of findings) for (const s of f.sources || []) if (/^(?:cisco|skillspector|semgrep|eslint|trivy|validate)/.test(s) && !tools.some((t) => t.results.some((r) => r.id === s))) problems.push(`${f.id} names unknown scanner result ${s}`);
   if (rows.length !== 250) problems.push(`${rows.length} file rows, 250 expected`);
   if (problems.length) return { problems };
 
-  sr.note = 'Every result has a disposition: F-nnn, duplicate of F-nnn, or rejected, each with a reason (tools/consolidate.mjs). One reason may cover many results of one rule; every result stays listed with its location. severity is the tool\'s own wording.';
-  const out = { fd, files: { commit: COMMIT, files: rows }, sr };
-  writeJson(path.join(audit, 'data', 'findings.json'), out.fd);
+  const note = 'Every result has a disposition: F-nnn, duplicate of F-nnn, or rejected, each with a reason (tools/consolidate.mjs). One reason may cover many results of one rule; every result stays listed with its location. severity is the tool\'s own wording.';
+  const out = { scanners: { ...listed, note, tools }, candidates: { commit: COMMIT, candidates: ledger }, files: { commit: COMMIT, files: rows } };
+  writeJson(path.join(audit, 'data', 'scanner-results.json'), out.scanners);
+  writeJson(path.join(audit, 'data', 'candidates.json'), out.candidates);
   writeJson(path.join(audit, 'data', 'files.json'), out.files);
-  writeJson(srFile, out.sr);
   return { problems, out };
 }
 
@@ -393,8 +389,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     process.exit(1);
   }
   const counts = {};
-  for (const t of out.sr.tools) for (const r of t.results) { const k = r.disposition.startsWith('duplicate') ? 'duplicate' : r.disposition === 'rejected' ? 'rejected' : 'finding'; counts[k] = (counts[k] || 0) + 1; }
-  const sev = {};
-  for (const f of out.fd.findings) sev[f.severity] = (sev[f.severity] || 0) + 1;
-  console.log(`consolidate: ${out.fd.findings.length} findings ${JSON.stringify(sev)}, ${out.fd.leads.length} leads, ${out.fd.candidates.length} candidates, ${out.files.files.length} file rows, scanner results ${JSON.stringify(counts)}`);
+  for (const t of out.scanners.tools) for (const r of t.results) { const k = r.disposition.startsWith('duplicate') ? 'duplicate' : r.disposition === 'rejected' ? 'rejected' : 'finding'; counts[k] = (counts[k] || 0) + 1; }
+  console.log(`consolidate: ${out.candidates.candidates.length} candidates, ${out.files.files.length} file rows, scanner results ${JSON.stringify(counts)}`);
 }

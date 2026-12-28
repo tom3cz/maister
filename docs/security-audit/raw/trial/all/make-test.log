@@ -6,6 +6,7 @@ $ make test
 ▶ frontmatter-lint: each bad sample fails with exactly its own FAIL line and exits 1
 ▶ guide-template-lint: each bad sample fails with exactly its own FAIL line and exits 1
 ▶ guide-template-lint: the six built-in guides follow the template
+✖ import: a directory link inside the project is walked and copied, and a cycle of links ends the check (60515.657207ms)
 ▶ marketplace-lint: each condition fails with exactly its own FAIL line and exits 1
 ▶ a value the page made is never read outside the timeout: a looping Proxy or getter is refused, not hung
 ▶ a result that is not a string, a throw and invalid scenes are refused by name
@@ -125,13 +126,30 @@ $ make test
 ℹ largest combined print: 18467 characters, 18545 bytes (product-design, ending alternatives)
 ℹ tests 3874
 ℹ suites 0
-ℹ pass 3874
-ℹ fail 0
+ℹ pass 3873
+ℹ fail 1
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1755299.45996
+ℹ duration_ms 1382199.027609
+
+✖ failing tests:
+
+test at tests/engine/import.test.mjs:148:1
+✖ import: a directory link inside the project is walked and copied, and a cycle of links ends the check (60515.657207ms)
+  Error: workflow.mjs import --state=/tmp/check-make-test/maister-engine-0cOFsL/.maister/tasks/development/2026-01-05-sample/orchestrator-state.yml --to=analysis/loop-context --from=sources/pack did not exit within 60000 ms and was killed
+      at run (file:///project/tests/helpers.mjs:148:11)
+      at verb (file:///project/tests/helpers.mjs:120:10)
+      at importing (file:///project/tests/engine/import.test.mjs:14:18)
+      at TestContext.<anonymous> (file:///project/tests/engine/import.test.mjs:155:17)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
 
 --- stderr ---
+make: *** [Makefile:285: test] Error 1
 
-[exit 0, 1759235 ms]
+[exit 2, 1386484 ms]

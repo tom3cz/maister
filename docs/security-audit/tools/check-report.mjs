@@ -8,12 +8,15 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { build, severity, computeGrades, fileVerdict, isOpen, AREAS } from './build-report.mjs';
+import { build, load, severity, fileVerdict, isOpen, AREAS } from './build-report.mjs';
 import { pointsFor } from './own-checks/points.mjs';
 
 const PREFIX = 'plugins/maister/';
 const FINDING_FIELDS = ['id', 'title', 'type', 'area', 'impact', 'precondition', 'severity', 'severity_reason', 'inherited', 'status', 'evidence_kind', 'locations', 'attack_precondition', 'evidence', 'explanation', 'fix', 'fix_class', 'breakage_risk', 'verify'];
 const AREA_SET = new Set(AREAS);
+// The tools requirement R1 names, each by the name its record keeps in raw/tools.json (the AI scan's is in
+// raw/skillspector-ai/record.json). Check 7 judges these records.
+export const R1_TOOLS = ['Cisco AI Defense skill-scanner', 'NVIDIA SkillSpector', 'NVIDIA SkillSpector, AI scan', 'Semgrep', 'ESLint', 'gitleaks', 'Trivy', 'claude plugin validate', 'Own checks'];
 const arr = (x, key) => (Array.isArray(x) ? x : (x && x[key]) || []);
 const rj = (dir, rel) => JSON.parse(fs.readFileSync(path.join(dir, rel), 'utf8'));
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
@@ -39,7 +42,7 @@ export function checkAll({ audit, repo, commit, only }) {
   } catch (e) { add(1, `data file unreadable: ${e.message}`); return res; }
   const readOpt = (rel) => { try { return rj(audit, rel); } catch { return null; } };
   sr = arr(readOpt('data/scanner-results.json') || [], 'tools');
-  tools = arr(readOpt('raw/tools.json') || [], 'tools');
+  tools = [...arr(readOpt('raw/tools.json') || [], 'tools'), readOpt('raw/skillspector-ai/record.json')?.tool].filter(Boolean);
   const findings = fd.findings || [];
   const rd = (n) => { try { return fs.readFileSync(path.join(audit, n), 'utf8'); } catch { return null; } };
   const mdFiles = rd('files.md'); const html = rd('report.html');
@@ -134,7 +137,7 @@ export function checkAll({ audit, repo, commit, only }) {
       if (!AREA_SET.has(f.area)) add(5, `${f.id} area is not one of the seven`);
     }
     for (const r of files) if (r.verdict !== fileVerdict(r, findings)) add(5, `${r.path} verdict ${r.verdict}, computed ${fileVerdict(r, findings)}`);
-    const want_ = computeGrades(findings, rep.patches, rep.incomplete_areas || []);
+    const want_ = load(audit).grades;
     if (!rep.grades) add(5, 'report.json holds no grades');
     else for (const k of Object.keys(want_)) {
       const have = rep.grades[k];
@@ -165,24 +168,29 @@ export function checkAll({ audit, repo, commit, only }) {
 
   if (want(7)) {
     const limits = JSON.stringify(rep.limitations || []);
-    if (!tools.length) add(7, 'raw/tools.json lists no tool');
-    for (const t of tools) {
-      if (t.ran === false) { if (empty(t.reason_if_not)) add(7, `tool ${t.name} did not run and gives no reason`); else if (!limits.includes(t.name)) add(7, `tool ${t.name} did not run and is not named under limitations`); continue; }
-      if (Array.isArray(t.runs)) {
-        // The tool record of raw/tools.json: the digest or commit pin sits on the tool, command, exit code and raw output on each run.
-        if (empty(t.version)) add(7, `tool ${t.name} lacks version`);
-        const pinned = !empty(t.image_digest) || /sha256[:-]|@sha256|commit [0-9a-f]{12,}/.test(`${t.image || ''} ${t.base_image || ''} ${t.pin || ''}`) || t.kind === 'host check';
-        if (!pinned) add(7, `tool ${t.name} lacks an image digest or pin`);
-        if (!t.runs.length) add(7, `tool ${t.name} has no run`);
-        for (const r of t.runs) {
-          for (const k of ['command', 'raw_output']) if (empty(r[k])) add(7, `tool ${t.name} run ${r.id} lacks ${k}`);
-          if ((r.exit_code === undefined || r.exit_code === null) && empty(r.exit_code_note)) add(7, `tool ${t.name} run ${r.id} lacks exit_code`);
+    const limitText = (rep.limitations || []).join('\n');
+    const byName = new Map(tools.map((t) => [t.name, t]));
+    // Each tool R1 names is judged on its own record. A name with no record fails, whatever other records there are.
+    for (const name of R1_TOOLS) {
+      const t = byName.get(name);
+      if (!t) { add(7, `R1 tool ${name} has no tool record`); continue; }
+      if (t.ran === false) { if (empty(t.reason_if_not)) add(7, `tool ${name} did not run and gives no reason`); else if (!limits.includes(name)) add(7, `tool ${name} did not run and is not named under limitations`); continue; }
+      if (empty(t.version)) add(7, `tool ${name} lacks version`);
+      const pinned = !empty(t.image_digest) || /sha256[:-]|@sha256|commit [0-9a-f]{12,}/.test(`${t.image || ''} ${t.base_image || ''} ${t.pin || ''}`);
+      // A tool with no digest or commit pin (the host's own binary) needs its reason shown under limitations, word for word.
+      if (!pinned && empty(t.no_digest_reason)) add(7, `tool ${name} lacks an image digest or pin and gives no reason`);
+      else if (!pinned && !limitText.includes(t.no_digest_reason)) add(7, `tool ${name} has no image digest, and its reason is not shown under limitations`);
+      const runs = Array.isArray(t.runs) ? t.runs : [];
+      if (!runs.length) add(7, `tool ${name} has no run`);
+      for (const r of runs) {
+        for (const k of ['command', 'raw_output']) if (empty(r[k])) add(7, `tool ${name} run ${r.id} lacks ${k}`);
+        for (const p of [r.raw_output].flat()) if (typeof p === 'string' && p && !fs.existsSync(path.join(audit, p))) add(7, `tool ${name} run ${r.id}: raw output ${p} is not in the audit folder`);
+        if (empty(r.date) && empty(t.date)) add(7, `tool ${name} run ${r.id} lacks date`);
+        if (r.exit_code === undefined || r.exit_code === null) {
+          if (empty(r.exit_code_note)) add(7, `tool ${name} run ${r.id} lacks exit_code`);
+          else if (!limits.includes(name)) add(7, `tool ${name} run ${r.id} has no exit code, and the tool is not named under limitations`);
         }
-        continue;
       }
-      if (t.ran === undefined) continue; // a supporting component (image, ruleset, helper) with a pin and no run of its own
-      for (const k of ['version', 'image_digest', 'command', 'raw_output']) if (empty(t[k])) add(7, `tool ${t.name} lacks ${k}`);
-      if (t.exit_code === undefined || t.exit_code === null) add(7, `tool ${t.name} lacks exit_code`);
     }
     const fids = new Set(findings.map((f) => f.id));
     for (const t of sr) for (const r of t.results || []) {
@@ -236,7 +244,7 @@ export function checkPatches({ audit, repo, commit, workRoot }) {
   const problems = [];
   const dir = path.join(audit, 'patches');
   const names = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.patch')).sort() : [];
-  const rep = (() => { try { return rj(audit, 'data/report.json'); } catch { return {}; } })();
+  const patches = (() => { try { return load(audit).rep.patches; } catch { return []; } })();
   const mk = () => {
     const d = fs.mkdtempSync(path.join(workRoot, 'patch-'));
     const tar = execFileSync('git', ['archive', '--format=tar', commit, 'plugins'], { cwd: repo, maxBuffer: 1 << 29 });
@@ -250,7 +258,7 @@ export function checkPatches({ audit, repo, commit, workRoot }) {
   for (const n of names) {
     const text = fs.readFileSync(path.join(dir, n), 'utf8');
     for (const m of text.matchAll(/^diff --git a\/(\S+)/gm)) if (!m[1].startsWith('plugins/maister/')) problems.push(`${n} changes ${m[1]}, outside plugins/maister`);
-    const p = (rep.patches || []).find((x) => x.file === n);
+    const p = patches.find((x) => x.file === n);
     if (!p || empty(p.trial)) problems.push(`${n} has no recorded trial result`);
   }
   return problems;

@@ -1,0 +1,15 @@
+Own checks: rerun of tools/own-checks/prepare.mjs at the audit commit
+Run at: 2026-12-23T23:15Z (UTC)
+Node: v24.21.0
+Repository: a clone of this repository, checked out detached at ed36ab61c0f4277d41dd9ba88a35d3fd240192ce (the audit commit, which holds the scripts run here)
+Command: node docs/security-audit/tools/own-checks/prepare.mjs --repo <clone of the repository at ed36ab6> --run <scratch run folder> --work <scratch work folder> --installed <a folder that does not exist>
+Output (stdout): {"files":250,"groups":38,"hidden":21,"urls":37,"points":{"process":36,"url":37,"parse":236,"write":97,"link":39,"env":35,"dynamic":8,"html-sink":42,"network":8,"hidden":21,"frontmatter":30,"shell":398}}
+Exit status: 0
+Compared byte for byte (cmp) with the committed files:
+  raw/own-checks/hidden-characters.json: same
+  raw/own-checks/urls.json: same
+  raw/own-checks/frontmatter.json: same
+  raw/own-checks/licence.json: same
+  raw/own-checks/points.json: same
+  data/reading-groups.json: same
+Not compared: raw/installed-copy.txt (the run was given a folder that does not exist, so it wrote "not compared")

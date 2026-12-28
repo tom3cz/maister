@@ -45,16 +45,28 @@ export function computeGrades(findings, patches, incomplete = []) {
 
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const md = (v) => String(v ?? '').replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
-// A scanner's own score may be a number, a word or an object of per-pass figures; the table shows it as short text.
+// A scanner's own score may be a number, a word or an object. The table shows an object as short text: a map of
+// numbers as "key n, key n" (one level down), a list of runs as one clause per run, the AI scan's model calls per
+// run, and any other object by its headline figure.
+const pairs = (m) => Object.entries(m).map(([k, n]) => `${k} ${n}`).join(', ');
+const isMap = (x) => x && typeof x === 'object' && !Array.isArray(x) && Object.values(x).every((n) => n === null || typeof n !== 'object');
+const runText = (r) => {
+  const short = (r.incomplete || []).map((x) => `${x.skill} ${x.succeeded} of ${x.attempted}`);
+  return `${r.run} ${r.skills} skills, ${r.calls_succeeded} of ${r.calls_attempted} model calls succeeded${short.length ? ` (incomplete: ${short.join(', ')})` : ''}`;
+};
 const scoreText = (v) => {
   if (v === undefined || v === null) return 'none';
   if (typeof v !== 'object') return String(v);
   const bits = [];
   for (const [pass, x] of Object.entries(v)) {
-    if (x && typeof x === 'object') {
-      const n = x.max_risk_score ?? x.score ?? x.results_kept ?? x.results ?? x.leaks ?? x.counts ?? x.verdict;
-      bits.push(`${pass}: ${typeof n === 'object' && n !== null ? JSON.stringify(n) : n ?? 'see raw'}`);
-    } else bits.push(`${pass}: ${x}`);
+    if (x === null || typeof x !== 'object') bits.push(`${pass}: ${x}`);
+    else if (Array.isArray(x)) bits.push(`${pass}: ${x.map(runText).join(' / ')}`);
+    else if (isMap(x)) bits.push(`${pass}: ${pairs(x)}`);
+    else {
+      const head = x.max_risk_score ?? x.score ?? x.results_kept ?? x.results ?? x.leaks ?? x.verdict;
+      if (head !== undefined) bits.push(`${pass}: ${head}`);
+      else bits.push(`${pass}: ${Object.entries(x).map(([run, y]) => `${run} ${y.calls} requests logged${y.outcomes ? ` (${pairs(y.outcomes)})` : ''}`).join(' / ')}`);
+    }
   }
   return bits.join('; ');
 };
@@ -63,14 +75,44 @@ const arr = (x, key) => (Array.isArray(x) ? x : (x && x[key]) || []);
 const readJson = (dir, rel) => JSON.parse(fs.readFileSync(path.join(dir, rel), 'utf8'));
 const tryJson = (dir, rel) => { try { return readJson(dir, rel); } catch { return null; } };
 
+/** How to repeat a patched finding's check, and what the trial showed: the last sentence of its "How to check". */
+export function trialSentence({ id, file, partial, tested }, fid) {
+  const how = `On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,${id},all, then record, reruns this check (FINDING_CHECKS['${fid}'] in that file) on a throwaway clone at 2e432e7 with patches/${file} applied`;
+  const shown = !tested ? 'in the trial the patch failed and is not shipped as tested' : partial ? `in the trial it showed the mitigation and nothing that passed at baseline failed; ${fid} stays open` : 'in the trial it showed the finding closed and nothing that passed at baseline failed';
+  return `${how}; ${shown} (raw/trial/${id}/result.json).`;
+}
+
+/**
+ * The hand-written patches and findings with what the trial (raw/trial/results.json) showed.
+ * `closes` in data/report.json names what a patch is meant to close; a patch the trial did not
+ * test closes nothing.
+ */
+export function withTrial(patches, findings, results) {
+  const trials = (results && results.patches) || [];
+  return {
+    patches: patches.map((p) => {
+      const t = trials.find((x) => x.file === p.file);
+      const tested = t?.tested === true;
+      return { ...p, tested, closes: tested ? p.closes : [], trial: t?.trial ?? null };
+    }),
+    findings: findings.map((f) => {
+      const t = trials.find((x) => x.finding === f.id);
+      return t ? { ...f, verify: `${f.verify} ${trialSentence(t, f.id)}` } : f;
+    }),
+  };
+}
+
 export function load(audit) {
-  const fd = readJson(audit, 'data/findings.json');
-  const rep = readJson(audit, 'data/report.json');
+  const written = { fd: readJson(audit, 'data/findings.json'), rep: readJson(audit, 'data/report.json') };
+  const trial = tryJson(audit, 'raw/trial/results.json');
+  const joined = withTrial(written.rep.patches || [], written.fd.findings, trial);
+  const fd = { ...written.fd, findings: joined.findings };
+  const rep = { ...written.rep, patches: joined.patches };
   const files = arr(readJson(audit, 'data/files.json'), 'files');
   const sr = arr(tryJson(audit, 'data/scanner-results.json') || [], 'tools');
   const findings = [...fd.findings].sort((a, b) => rank(a.severity) - rank(b.severity) || a.id.localeCompare(b.id));
   const grades = computeGrades(fd.findings, rep.patches, rep.incomplete_areas || []);
-  return { fd, rep, files, sr, findings, grades, commit: fd.commit };
+  return { fd, rep, files, sr, findings, grades, trial, commit: fd.commit };
 }
 
 const loc = (f) => (f.locations || []).map((l) => `${l.file}:${l.line}`).join(', ');
@@ -124,7 +166,7 @@ ${rep.summary}
 
 ## Grades
 
-Open findings are confirmed and theoretical ones, inherited ones included; Info does not count. The overall grade applies the same table to all open findings together.
+Open findings are confirmed and theoretical ones, inherited ones included; Info does not count. The overall grade applies the same table to all open findings together. An area marked incomplete had a planned check that did not all run; the limitations name it.
 
 | Area | Now | After the tested patches | After behaviour-changing fixes too (untested prediction) |
 |---|---|---|---|
@@ -204,7 +246,7 @@ function buildFixPlan(d) {
 
 - Closes: ${(p.closes || []).join(', ') || 'none'}
 - Breakage risk: ${p.breakage_risk}
-- Trial: ${p.trial}
+- Trial: ${p.trial ?? 'not run'}
 - Apply: \`${p.apply}\`
 - Undo: \`${p.undo}\`
 - Check: \`${p.check}\` and ${p.verify}
@@ -214,7 +256,8 @@ function buildFixPlan(d) {
   const fp = d.rep.fix_plan || {};
   const snp = (fp.simple_not_patched || []).map((x) => `- ${x.finding} (${x.severity}): ${x.reason}`);
   const tr = fp.trial || {};
-  const trial = tr.how ? `${tr.how}\n\n- Image: \`${tr.image}\`\n- Claude Code: ${tr.claude_version}\n- \`claude plugin\` commands: ${tr.claude_plugin_commands}\n- Failing at baseline: ${(tr.baseline_failing || []).join('; ') || 'none'}\n${(tr.notes || []).map((n) => `- ${n}`).join('\n')}` : '';
+  const ran = d.trial;
+  const trial = tr.how && ran ? `${tr.how}\n\n- Image: \`${ran.image}\`\n- Claude Code: ${ran.claude_version}\n- \`claude plugin\` commands: ${tr.claude_plugin_commands}\n- Failing at baseline: ${ran.baseline.failed.join('; ') || 'none'}\n${(tr.notes || []).map((n) => `- ${n}`).join('\n')}` : '';
   return `# Fix plan
 
 Simple fixes first, by severity then size. Tested patches only change \`plugins/maister\`.
@@ -266,9 +309,13 @@ const sha256b64 = (s) => crypto.createHash('sha256').update(s).digest('base64');
 const badge = (s) => `<span class="sev sev-${esc(String(s).replace(/ /g, '-'))}">${esc(s)}</span>`;
 
 function buildHtml(d) {
-  const { fd, rep, findings, grades, files } = d;
+  const { fd, rep, findings, grades, files, sr } = d;
   const g = (c, a) => (a === 'overall' ? c.overall : c.areas[a]);
   const gradeRows = ['overall', ...AREAS].map((a) => `<tr><td>${esc(a)}</td>${['now', 'after_patches', 'after_behaviour_changes'].map((k) => { const x = g(grades[k], a); return `<td><strong>${esc(x.letter)}</strong>${x.incomplete ? ' (incomplete)' : ''} <span>${x.counts.Critical}C/${x.counts.High}H/${x.counts.Medium}M/${x.counts.Low}L, ${x.theoretical} theoretical</span></td>`; }).join('')}</tr>`).join('');
+  const scanH = sr.map((t) => `<tr><td>${esc(t.tool)}</td><td>${esc(t.version)}</td><td>${esc(scoreText(t.score))}</td><td>${esc(t.score_note ?? t.note ?? '')}</td><td>${(t.results || []).length}</td></tr>`).join('');
+  const leadsH = (fd.leads || []).map((l) => `<tr><td>${esc(l.id)}</td><td>${esc(l.text)}</td><td>${esc(l.status)}</td><td>${esc(l.finding || '-')}</td><td>${esc(l.evidence)}</td></tr>`).join('');
+  const bcH = findings.filter((f) => f.fix_class === 'behaviour-changing' && f.status !== 'rejected').map((f) => `<li>${esc(f.id)} (${esc(f.severity)}) ${esc(f.title)}: ${esc(f.fix)} Trade-off: ${esc(f.breakage_risk)}</li>`).join('');
+  const clean = files.filter((f) => fileVerdict(f, fd.findings) === 'no finding').length;
   const fcards = findings.map((f) => `<div class="card" id="${esc(f.id)}" data-filter="${esc(`${f.id} ${f.title} ${f.severity} ${f.area} ${loc(f)}`)}">
 <h3>${esc(f.id)} — ${esc(f.title)} ${badge(f.severity)}</h3>
 <p>Impact ${esc(f.impact)}, precondition ${esc(f.precondition)}: ${esc(f.severity_reason)}</p>
@@ -279,10 +326,10 @@ function buildHtml(d) {
   const egress = (fd.egress || []).map((c) => `<tr><td>${esc(c.id)}</td><td>${esc(c.name)}</td><td>${esc(c.trigger)}</td><td>${esc(c.leaves)}</td><td>${esc(c.to)}</td><td><code>${esc(c.file)}:${esc(c.line)}</code></td><td>${c.prompt_shows ? 'yes' : 'no'}</td><td>${esc(c.block)}</td><td>${esc((c.findings || []).join(', '))}</td></tr>`).join('');
   const urls = (fd.urls || []).map((u) => `<tr><td><code>${esc(u.url)}</code></td><td>${esc(u.class)}</td><td><code>${esc(u.file)}:${esc(u.line)}</code></td></tr>`).join('');
   const frows = files.map((f) => { const v = fileVerdict(f, fd.findings); return `<tr data-filter="${esc(`${f.path} ${v} ${(f.findings || []).join(' ')}`)}"><td><code>${esc(f.path)}</code></td><td>${esc(f.kind)}</td><td>${esc(f.role)}</td><td>${esc(f.group)}</td><td>${esc((f.ranges_read || []).map((r) => r.join('-')).join(', '))} / ${esc(f.lines_total)}</td><td>${badge(v)}</td><td>${esc((f.findings || []).join(', '))}</td><td>${esc(f.sentence)}</td></tr>`; }).join('\n');
-  const patches = patchOrder(d).map((p) => `<li><strong>${esc(p.name)}</strong> (<code>${esc(p.file)}</code>)${p.partial ? ' — partial mitigation' : ''}: closes ${esc((p.closes || []).join(', ') || 'none')}. Apply: <code>${esc(p.apply)}</code>; undo: <code>${esc(p.undo)}</code>. Trial: ${esc(p.trial)}</li>`).join('');
+  const patches = patchOrder(d).map((p) => `<li><strong>${esc(p.name)}</strong> (<code>${esc(p.file)}</code>)${p.partial ? ' — partial mitigation' : ''}: closes ${esc((p.closes || []).join(', ') || 'none')}. Apply: <code>${esc(p.apply)}</code>; undo: <code>${esc(p.undo)}</code>. Trial: ${esc(p.trial ?? 'not run')}<br>Breakage risk: ${esc(p.breakage_risk)}</li>`).join('');
   const fp = rep.fix_plan || {};
   const snpH = (fp.simple_not_patched || []).map((x) => `<li>${esc(x.finding)} (${esc(x.severity)}): ${esc(x.reason)}</li>`).join('');
-  const trH = fp.trial && fp.trial.how ? `<p>${esc(fp.trial.how)}</p><ul><li>Image: <code>${esc(fp.trial.image)}</code></li><li>Claude Code: ${esc(fp.trial.claude_version)}</li><li><code>claude plugin</code> commands: ${esc(fp.trial.claude_plugin_commands)}</li><li>Failing at baseline: ${esc((fp.trial.baseline_failing || []).join('; ') || 'none')}</li>${(fp.trial.notes || []).map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '';
+  const trH = fp.trial && fp.trial.how && d.trial ? `<p>${esc(fp.trial.how)}</p><ul><li>Image: <code>${esc(d.trial.image)}</code></li><li>Claude Code: ${esc(d.trial.claude_version)}</li><li><code>claude plugin</code> commands: ${esc(fp.trial.claude_plugin_commands)}</li><li>Failing at baseline: ${esc(d.trial.baseline.failed.join('; ') || 'none')}</li>${(fp.trial.notes || []).map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '';
   const ul = (a) => `<ul>${(a || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
   const csp = `default-src 'none'; style-src 'sha256-${sha256b64(CSS)}'; script-src 'sha256-${sha256b64(SCRIPT)}'; img-src 'none'; base-uri 'none'; form-action 'none'`;
   return `<!DOCTYPE html>
@@ -294,22 +341,28 @@ function buildHtml(d) {
 <body><div class="fam">
 <h1>Security audit of the Maister plugin</h1>
 <p>Commit audited: <code>${esc(d.commit)}</code>. Generated from the data files; works with no script and no network.</p>
-<nav><a href="#grades">Grades</a><a href="#findings">Findings</a><a href="#egress">Data egress</a><a href="#safe">Safe use</a><a href="#files">Files</a><a href="#fixes">Fix plan</a><a href="#limits">Limitations</a></nav>
+<nav><a href="#grades">Grades</a><a href="#scanners">Scanner results</a><a href="#findings">Findings</a><a href="#leads">Leads</a><a href="#egress">Data egress</a><a href="#safe">Safe use</a><a href="#files">Files</a><a href="#fixes">Fix plan</a><a href="#limits">Limitations</a></nav>
 <p><label>Filter findings and files: <input id="filter" type="search"></label></p>
 <h2>Verdict</h2><p>${esc(rep.summary)}</p>
-<h2 id="grades">Grades</h2><p>Open findings are confirmed and theoretical ones, inherited included; Info does not count. The third column is an untested prediction.</p>
+<h2 id="grades">Grades</h2><p>Open findings are confirmed and theoretical ones, inherited included; Info does not count. The third column is an untested prediction. An area marked incomplete had a planned check that did not all run; the limitations name it.</p>
 <table><tr><th>Area</th><th>Now</th><th>After the tested patches</th><th>After behaviour-changing fixes too</th></tr>${gradeRows}</table>
+<h3 id="scanners">Scanner results</h3>
+<table><tr><th>Tool</th><th>Version</th><th>Own score</th><th>What the score does not see</th><th>Results</th></tr>${scanH}</table>
 <h2 id="findings">Findings by severity</h2>
 ${fcards}
+<h2 id="leads">Leads settled</h2>
+<table><tr><th>Lead</th><th>Text</th><th>Status</th><th>Finding</th><th>Evidence</th></tr>${leadsH}</table>
 <h2 id="egress">Data-egress map</h2>
 <table><tr><th>ID</th><th>Channel</th><th>Trigger</th><th>What can leave</th><th>To</th><th>Where</th><th>Prompt shows it</th><th>How to block</th><th>Findings</th></tr>${egress}</table>
 <table><tr><th>URL (text only)</th><th>Class</th><th>Where</th></tr>${urls}</table>
 <h2 id="safe">Safe use and installing a reviewed copy</h2>${ul(rep.safe_use)}${ul(rep.install_steps)}
 <h2 id="files">Files (${files.length})</h2>
+<p>${clean} of ${files.length} files have no finding. A file's verdict is its highest open severity.</p>
 <table><tr><th>File</th><th>Kind</th><th>Role</th><th>Group</th><th>Lines read / total</th><th>Verdict</th><th>Findings</th><th>Note</th></tr>
 ${frows}</table>
 <h2 id="fixes">Fix plan</h2><ol>${patches}</ol>
 <h3>Simple fixes not shipped as patches</h3><ul>${snpH}</ul>
+<h3>Behaviour-changing fixes</h3><ul>${bcH || '<li>None.</li>'}</ul>
 <h3>How the patches were tried</h3>${trH}
 <h2 id="limits">Limitations</h2>${ul(rep.limitations)}
 <h2>How to repeat the audit</h2>${ul(rep.repeat)}

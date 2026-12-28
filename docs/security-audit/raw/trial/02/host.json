@@ -3,8 +3,8 @@
  "patches": [
   "02-git-gh-from-path.patch"
  ],
- "dir": ".maister/tasks/development/2026-12-16-maister-3-security-audit/scratch/group-51/runs/02-3",
- "started": "2026-12-23T19:28:22.766Z",
+ "dir": ".maister/tasks/development/2026-12-16-maister-3-security-audit/scratch/patch-trial-nGoaR5/runs/02-1",
+ "started": "2026-12-24T09:41:50.391Z",
  "apply": [
   {
    "patch": "02-git-gh-from-path.patch",
@@ -20,7 +20,7 @@
   "--rm",
   "--init",
   "--name",
-  "audit-trial-02-1198563",
+  "audit-trial-02-328875",
   "--network",
   "none",
   "--read-only",
@@ -63,13 +63,13 @@
   "-e",
   "GIT_CONFIG_VALUE_0=*",
   "-v",
-  "~/.config/nvm/versions/node/v24.21.0/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe:/usr/local/bin/claude:ro",
+  "~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/scratch/patch-trial-nGoaR5/claude-2.1.357/package/claude:/usr/local/bin/claude:ro",
   "-v",
   "~/Projects/maister/docs/security-audit/tools:/audit-tools:ro",
   "-v",
-  "~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/scratch/group-51/runs/02-3/project:/project:rw",
+  "~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/scratch/patch-trial-nGoaR5/runs/02-1/project:/project:rw",
   "-v",
-  "~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/scratch/group-51/runs/02-3/out:/out:rw",
+  "~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/scratch/patch-trial-nGoaR5/runs/02-1/out:/out:rw",
   "--workdir",
   "/project",
   "--entrypoint",
@@ -84,5 +84,5 @@
  "container_exit": 0,
  "timed_out": false,
  "container_stderr_tail": "",
- "ended": "2026-12-23T19:58:07.214Z"
+ "ended": "2026-12-24T10:11:31.868Z"
 }

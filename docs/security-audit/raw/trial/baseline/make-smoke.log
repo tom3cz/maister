@@ -1,8 +1,8 @@
 $ make smoke
 node tests/shell-smoke.mjs --shell=bash
 shell: bash
-plugin root: /tmp/check-make-smoke/maister-smoke-KV7ZXt/plugin root/maister
-project: /tmp/check-make-smoke/maister-smoke-KV7ZXt/project dir
+plugin root: /tmp/check-make-smoke/maister-smoke-nmiSvD/plugin root/maister
+project: /tmp/check-make-smoke/maister-smoke-nmiSvD/project dir
 
 ok    locate finds the project workflow, its path written with /
 ok    validate accepts the definition
@@ -51,4 +51,4 @@ all checks passed under bash
 
 --- stderr ---
 
-[exit 0, 3475 ms]
+[exit 0, 3474 ms]

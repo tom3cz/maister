@@ -3,8 +3,8 @@
  "patches": [
   "08-guard-judges-words.patch"
  ],
- "dir": ".maister/tasks/development/2026-12-16-maister-3-security-audit/scratch/group-51/runs/08-2",
- "started": "2026-12-23T20:57:22.199Z",
+ "dir": ".maister/tasks/development/2026-12-16-maister-3-security-audit/scratch/guard-default-reversal-2se5Vq/trial/runs/08-1",
+ "started": "2026-12-24T11:10:59.310Z",
  "apply": [
   {
    "patch": "08-guard-judges-words.patch",
@@ -13,14 +13,14 @@
    "output": ""
   }
  ],
- "diff_stat": ".../maister/hooks/block-destructive-commands.mjs   | 187 ++++++++++++++++++++-\n 1 file changed, 183 insertions(+), 4 deletions(-)",
+ "diff_stat": ".../maister/hooks/block-destructive-commands.mjs   | 275 ++++++++++++++++++++-\n 1 file changed, 271 insertions(+), 4 deletions(-)",
  "image": "node@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
  "docker_args": [
   "run",
   "--rm",
   "--init",
   "--name",
-  "audit-trial-08-2148558",
+  "audit-trial-08-1035778",
   "--network",
   "none",
   "--read-only",
@@ -63,13 +63,13 @@
   "-e",
   "GIT_CONFIG_VALUE_0=*",
   "-v",
-  "~/.config/nvm/versions/node/v24.21.0/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe:/usr/local/bin/claude:ro",
+  "~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/scratch/patch-trial-nGoaR5/claude-2.1.357/package/claude:/usr/local/bin/claude:ro",
   "-v",
   "~/Projects/maister/docs/security-audit/tools:/audit-tools:ro",
   "-v",
-  "~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/scratch/group-51/runs/08-2/project:/project:rw",
+  "~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/scratch/guard-default-reversal-2se5Vq/trial/runs/08-1/project:/project:rw",
   "-v",
-  "~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/scratch/group-51/runs/08-2/out:/out:rw",
+  "~/Projects/maister/.maister/tasks/development/2026-12-16-maister-3-security-audit/scratch/guard-default-reversal-2se5Vq/trial/runs/08-1/out:/out:rw",
   "--workdir",
   "/project",
   "--entrypoint",
@@ -84,5 +84,5 @@
  "container_exit": 0,
  "timed_out": false,
  "container_stderr_tail": "",
- "ended": "2026-12-23T21:27:10.176Z"
+ "ended": "2026-12-24T11:40:33.664Z"
 }

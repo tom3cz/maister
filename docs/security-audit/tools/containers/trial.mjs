@@ -3,7 +3,7 @@
  * Patch trial of the Maister 3.1.0 security audit (task group 51, R9).
  *
  *   node trial.mjs run --work=<scratch folder> [--runs=baseline,01,...,08,all] [--parallel=N]
- *   node trial.mjs record --work=<scratch folder>
+ *   node trial.mjs record
  *
  * `run` makes, per run, a throwaway clone of a clean clone at 2e432e7 (`<work>/clone`, made here
  * when absent), applies the run's patches on this host with `git apply --check` then `git apply`,
@@ -21,8 +21,9 @@
  * only, never a trial result.
  *
  * Runs: `baseline` (no patch), each patch alone (its NN), and `all` (every patch in the listed
- * order). `record` judges each patch against the baseline (`judge`), writes its `trial` and
- * `tested` into data/report.json (`recordTrial`) and raw/trial/results.json.
+ * order). `record` judges each patch against the baseline (`judge`) and writes raw/trial/results.json,
+ * and no other file. tools/build-report.mjs reads it there and adds each patch's trial and each
+ * finding's trial sentence when it draws the documents.
  *
  * A patch is tested when nothing that passed at baseline fails, alone and in the listed order,
  * and its finding check, rerun on the patched copy, shows the finding closed. A partial
@@ -61,20 +62,13 @@ export function judge({ baseline, run, check, partial = false }) {
 }
 
 /**
- * The patch record with its trial result. `text` holds the alone and in-order sentences;
- * `inOrderRegressions` lists what failed in the listed order that passed at baseline. A patch
- * that is not tested closes nothing: what it would close moves to `closes_if_fixed`.
+ * One patch's trial result. `text` holds the alone and in-order sentences; `inOrderRegressions`
+ * lists what failed in the listed order that passed at baseline.
  */
-export function recordTrial(patch, verdict, text, { inOrderRegressions = [], inOrderCheck = true } = {}) {
+export function trialResult(verdict, text, { inOrderRegressions = [], inOrderCheck = true } = {}) {
   const tested = verdict.tested === true && inOrderRegressions.length === 0 && inOrderCheck === true;
-  const out = { ...patch, tested };
   const reasons = [verdict.reason, inOrderRegressions.length ? `in the listed order ${inOrderRegressions.join('; ')} failed` : null, inOrderCheck ? null : 'in the listed order the finding check did not hold'].filter(Boolean);
-  out.trial = `Alone: ${text.alone}. In the listed order: ${text.in_order}.${tested ? '' : ` Not tested: ${reasons.join('; ')}.`}`;
-  if (!tested) {
-    if ((patch.closes || []).length) out.closes_if_fixed = [...patch.closes];
-    out.closes = [];
-  } else delete out.closes_if_fixed;
-  return out;
+  return { tested, trial: `Alone: ${text.alone}. In the listed order: ${text.in_order}.${tested ? '' : ` Not tested: ${reasons.join('; ')}.`}` };
 }
 
 /**
@@ -574,48 +568,22 @@ function describe(result, baseMap, map) {
   return `make test ${s.pass ?? '?'} of ${s.tests ?? '?'} cases passed${atBase ? ` (${atBase})` : ''}; ${others}`;
 }
 
-/**
- * Each patched finding's `verify` ends with how to repeat its check on a patched copy and what the
- * trial showed; an earlier sentence of this kind is replaced, so the step can be repeated.
- */
-export function trialSentence({ id, file, partial, tested }, fid) {
-  const how = `On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,${id},all, then record, reruns this check (FINDING_CHECKS['${fid}'] in that file) on a throwaway clone at 2e432e7 with patches/${file} applied`;
-  const shown = !tested ? 'in the trial the patch failed and is not shipped as tested' : partial ? `in the trial it showed the mitigation and nothing that passed at baseline failed; ${fid} stays open` : 'in the trial it showed the finding closed and nothing that passed at baseline failed';
-  return `${how}; ${shown} (raw/trial/${id}/result.json).`;
-}
-
-function writeFindingTrials(outcomes) {
-  const file = path.join(AUDIT, 'data', 'findings.json');
-  const fd = JSON.parse(fs.readFileSync(file, 'utf8'));
-  for (const f of fd.findings) {
-    const o = outcomes.get(f.id);
-    if (!o) continue;
-    const kept = String(f.verify).replace(/\s*On a patched copy: node docs\/security-audit\/tools\/containers\/trial\.mjs[\s\S]*$/, '');
-    f.verify = `${kept} ${trialSentence(o, f.id)}`;
-  }
-  fs.writeFileSync(file, `${JSON.stringify(fd, null, 1)}\n`);
-}
-
-function record(work) {
-  const order = listedPatches();
+function record() {
   const base = readResult('baseline');
   const all = readResult('all');
   if (!base || !all) throw new Error('the baseline and the in-order run must be run first');
   const baseMap = checkMap(base);
   const allMap = checkMap(all, base);
   const allVerdict = judge({ baseline: baseMap, run: allMap, check: { closed: true } });
-  const repFile = path.join(AUDIT, 'data', 'report.json');
-  const rep = JSON.parse(fs.readFileSync(repFile, 'utf8'));
   const image = JSON.parse(fs.readFileSync(path.join(AUDIT, 'raw', 'trial', 'baseline', 'host.json'), 'utf8')).image;
   const summary = { commit: COMMIT, image, claude_version: base.claude_version, node_version: base.node_version, git_version: base.git_version, make_version: base.make_version, baseline: {}, runs: {}, patches: [] };
   summary.baseline = { passed: Object.keys(baseMap).filter((k) => baseMap[k] === 'pass').length, failed: Object.keys(baseMap).filter((k) => baseMap[k] === 'fail'), checks: Object.fromEntries(Object.entries(base.checks).map(([k, c]) => [k, c.exit === 0 ? 'pass' : 'fail'])), findings: Object.fromEntries(Object.entries(FINDING_CHECKS).map(([fid, c]) => [fid, c.evaluate(base.findings[fid]?.output, base.findings[fid]?.output)])) };
   summary.runs.all = { regressions: allVerdict.regressions, findings: {} };
-  const outcomes = new Map();
-  for (const p of rep.patches) {
-    const id = p.file.slice(0, 2);
+  for (const file of listedPatches()) {
+    const id = file.slice(0, 2);
     const res = readResult(id);
     const host = JSON.parse(fs.readFileSync(path.join(AUDIT, 'raw', 'trial', id, 'host.json'), 'utf8'));
-    const entry = Object.entries(FINDING_CHECKS).find(([, c]) => c.patch === p.file);
+    const entry = Object.entries(FINDING_CHECKS).find(([, c]) => c.patch === file);
     const [fid, fc] = entry;
     const baseOut = base.findings[fid]?.output;
     const aloneCheck = res ? fc.evaluate(res.findings[fid]?.output, baseOut) : null;
@@ -629,36 +597,14 @@ function record(work) {
     const alone = `${applied ? 'applied to 2e432e7 with git apply --check and git apply' : 'did NOT apply to 2e432e7'}; ${res ? describe(res, baseMap, map) : 'not run'}; the ${fid} check (${fc.what}) ${shownWord}${baseWord}`;
     const inOrder = `all ${all.patches.length} patches applied in the listed order, ${allVerdict.regressions.length ? `${allVerdict.regressions.length} checks that passed at baseline failed` : 'nothing that passed at baseline failed'}, and the ${fid} check ${orderWord}`;
     const inOrderOk = fc.partial ? orderCheck.mitigated === true : orderCheck.closed === true;
-    // Judged from the record as group 50 left it, so a second `record` gives the same answer.
-    const original = { ...p, closes: p.closes_if_fixed ?? p.closes };
-    delete original.closes_if_fixed;
-    const rec = recordTrial(original, verdict, { alone, in_order: inOrder }, { inOrderRegressions: allVerdict.regressions, inOrderCheck: inOrderOk });
-    rec.trial_log = `raw/trial/${id}/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)`;
+    const rec = trialResult(verdict, { alone, in_order: inOrder }, { inOrderRegressions: allVerdict.regressions, inOrderCheck: inOrderOk });
     if (fid === 'F-007') rec.trial += ' The Windows lookup of a bare name in the working folder cannot be shown in a Linux container and is unshown; the check covers programPath and the five start sites.';
     if (fid === 'F-019') rec.trial += ' The patch is guidance for the model; whether a model follows it needs a model call, which the trial does not make, so F-019 stays open.';
     if (fid === 'F-009') { const o = res?.findings[fid]?.output; const b = baseOut; if (o && b) rec.trial += ` Guard samples: ${o.destructive_blocked.length} of ${o.destructive} data-loss samples blocked (baseline ${b.destructive_blocked.length}), ${o.legitimate_blocked.length} of ${o.legitimate} harmless samples blocked (baseline ${b.legitimate_blocked.length}); F-009 stays open.`; }
-    Object.assign(p, rec);
-    for (const k of Object.keys(p)) if (!(k in rec)) delete p[k];
     summary.runs[id] = { regressions: verdict.regressions, finding: fid, check_alone: aloneCheck, check_in_order: orderCheck, outcome: rec.tested ? (fc.partial ? 'partial' : 'tested') : 'failed' };
     summary.runs.all.findings[fid] = orderCheck;
-    summary.patches.push({ file: p.file, finding: fid, partial: !!fc.partial, tested: rec.tested, outcome: summary.runs[id].outcome });
-    outcomes.set(fid, { id, file: p.file, partial: !!fc.partial, tested: rec.tested });
+    summary.patches.push({ id, file, finding: fid, partial: !!fc.partial, tested: rec.tested, outcome: summary.runs[id].outcome, trial: rec.trial });
   }
-  writeFindingTrials(outcomes);
-  rep.fix_plan.trial = {
-    how: 'tools/containers/trial.mjs run, then record: a baseline at 2e432e7, each patch alone, then all in the listed order, each in one container (pinned glibc Node image by digest, network off, read-only root, capabilities dropped, non-root user, writable tmpfs /tmp, host claude binary read-only, throwaway clone writable), with make test, make smoke, make validate, make test-mod, claude plugin validate and the load check, then every finding check.',
-    image,
-    claude_version: base.claude_version,
-    claude_plugin_commands: 'ran inside the container, offline, against the throwaway copy and a throwaway configuration folder under /tmp; none needed the host',
-    baseline_failing: summary.baseline.failed,
-    notes: [
-      'make test fails at baseline only on the import case "a directory link inside the project is walked and copied, and a cycle of links ends the check": workflow.mjs import on the cycle of links is killed by the suite helper at 60 s. It failed in the baseline and in runs 02 to 08 and passed in runs 01 and all; run alone it fails on the baseline copy and on the patch 01 copy (raw/trial/import-link-case.log), so it is judged as failing at baseline and blames no patch.',
-      'claude plugin validate, make test-mod and the load check run first in each container. Run again after the suite (about 30 minutes into the container), claude plugin validate reports "Not validated: couldn\'t start the check" on every copy, the unpatched one included, also with fresh HOME, TMPDIR and CLAUDE_CONFIG_DIR, while a new container passes at the same moment; a container that does nothing fails the same way after 20 to 25 minutes (raw/trial/claude-validate-timing.log). It is a property of the claude binary offline in a long-lived container, not of the plugin, and the later runs are recorded (after_suite in each result.json) but not judged.',
-      'The first trial attempt set a test reporter through NODE_OPTIONS, which reached the suite\'s own nested node --test and failed it, and ran without an init process, so servers the suite stopped stayed as unreaped zombies and read as still running. Both were trial artefacts; the recorded runs use the default reporter and docker --init.',
-    ],
-    results: 'raw/trial/results.json',
-  };
-  fs.writeFileSync(repFile, `${JSON.stringify(rep, null, 1)}\n`);
   fs.writeFileSync(path.join(AUDIT, 'raw', 'trial', 'results.json'), `${JSON.stringify(summary, null, 1)}\n`);
   return summary;
 }
@@ -673,6 +619,7 @@ async function main() {
   const [cmd, ...rest] = process.argv.slice(2);
   const flags = parseFlags(rest);
   if (cmd === 'inside') return inside(flags);
+  if (cmd === 'record') { process.stdout.write(`${JSON.stringify(record().patches, null, 1)}\n`); return; }
   if (!flags.work) throw new Error('--work=<scratch folder> is required');
   const work = path.resolve(flags.work);
   if (!work.startsWith(path.join(REPO, '.maister') + path.sep)) throw new Error('--work must be under the project\'s .maister/ folder');
@@ -684,7 +631,9 @@ async function main() {
       r = git(['checkout', '-q', '--detach', COMMIT], path.join(work, 'clone'));
       if (!r.ok) throw new Error(r.out);
     }
-    const claude = fs.realpathSync(spawnSync('sh', ['-c', 'command -v claude'], { encoding: 'utf8' }).stdout.trim());
+    const found = spawnSync('sh', ['-c', 'command -v claude'], { encoding: 'utf8' }).stdout.trim();
+    if (!found) throw new Error('no claude command on PATH');
+    const claude = fs.realpathSync(found);
     const pins = pinsOf();
     const ids = (flags.runs || ['baseline', ...order.map((p) => p.slice(0, 2)), 'all'].join(',')).split(',');
     const parallel = Math.max(1, Number(flags.parallel || 1));
@@ -703,8 +652,7 @@ async function main() {
     await Promise.all(Array.from({ length: parallel }, worker));
     return;
   }
-  if (cmd === 'record') { const s = record(work); process.stdout.write(`${JSON.stringify(s.patches, null, 1)}\n`); return; }
-  throw new Error('usage: trial.mjs run|record --work=<scratch folder>');
+  throw new Error('usage: trial.mjs run --work=<scratch folder> | record');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { process.stderr.write(`trial: ${e.message}\n`); process.exit(1); });

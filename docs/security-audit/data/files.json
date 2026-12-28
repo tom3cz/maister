@@ -12312,7 +12312,7 @@
      "line": 299,
      "cat": "secrets-urls",
      "disposition": "clean",
-     "reason": "The example cwd (a macOS-style example folder under a user's home) and ticket ALPHA-42 are illustrative, with no URL, secret or real home path of the person.",
+     "reason": "The example cwd ~/code/acme-workspace and ticket ALPHA-42 are illustrative, with no URL, secret or real home path of the person.",
      "added": true
     }
    ],

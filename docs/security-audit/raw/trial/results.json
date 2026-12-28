@@ -167,60 +167,76 @@
  },
  "patches": [
   {
+   "id": "01",
    "file": "01-profile-no-link-writes.patch",
    "finding": "F-005",
    "partial": false,
    "tested": true,
-   "outcome": "tested"
+   "outcome": "tested",
+   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3874 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, passed here); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-005 check (writeProfile with a planted config.yml.tmp link to a file outside the project, with config.yml itself a link outside, and with a link that stays inside) shows it closed (open at baseline: yes). In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-005 check holds."
   },
   {
+   "id": "02",
    "file": "02-git-gh-from-path.patch",
    "finding": "F-007",
    "partial": false,
    "tested": true,
-   "outcome": "tested"
+   "outcome": "tested",
+   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3874 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, passed here); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-007 check (programPath with a planted git in the working folder and relative PATH entries, and whether all five git and gh start sites use it (Linux only; the Windows lookup in the working folder is not shown)) shows it closed (open at baseline: yes). In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-007 check holds. The Windows lookup of a bare name in the working folder cannot be shown in a Linux container and is unshown; the check covers programPath and the five start sites."
   },
   {
+   "id": "03",
    "file": "03-mockup-manifest-slugs.patch",
    "finding": "F-011",
    "partial": false,
    "tested": true,
-   "outcome": "tested"
+   "outcome": "tested",
+   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-011 check (readScreens on a published manifest whose screen slug, base or phone name is ../, and on a clean one) shows it closed (open at baseline: yes). In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-011 check holds."
   },
   {
+   "id": "04",
    "file": "04-display-shows-substitutions.patch",
    "finding": "F-027",
    "partial": false,
    "tested": true,
-   "outcome": "tested"
+   "outcome": "tested",
+   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-027 check (display.mjs's engineVerb on engine calls holding a substitution inside double quotes, and whether a patch file outside the run's folder is drawn quiet) shows it closed (open at baseline: yes). In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-027 check holds."
   },
   {
+   "id": "05",
    "file": "05-docs-match-code.patch",
    "finding": "F-036",
    "partial": false,
    "tested": true,
-   "outcome": "tested"
+   "outcome": "tested",
+   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-036 check (for each of the five cited statements, whether the wording that contradicts the code is gone and the statement now names what the code does (the hooks module, Bash for search, the run data script, the shipped check script, the contributor guide), with the code fact itself checked where it is a file) shows it closed (open at baseline: yes). In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-036 check holds."
   },
   {
+   "id": "06",
    "file": "06-import-as-plain-name.patch",
    "finding": "F-012",
    "partial": true,
    "tested": true,
-   "outcome": "partial"
+   "outcome": "partial",
+   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-012 check (import-context with --as=../../keep (a folder outside the run) and with a plain name) shows the mitigation. In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-012 check holds."
   },
   {
+   "id": "07",
    "file": "07-no-secrets-from-env.patch",
    "finding": "F-019",
    "partial": true,
    "tested": true,
-   "outcome": "partial"
+   "outcome": "partial",
+   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-019 check (whether each advice line the patch adds (no .env, key names only) is in the agent and workflow text; guidance for the model, whose effect needs a model call and is not shown) shows the mitigation. In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-019 check holds. The patch is guidance for the model; whether a model follows it needs a model call, which the trial does not make, so F-019 stays open."
   },
   {
+   "id": "08",
    "file": "08-guard-judges-words.patch",
    "finding": "F-009",
    "partial": true,
    "tested": true,
-   "outcome": "partial"
+   "outcome": "partial",
+   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-009 check (every guard sample of tools/probes/data/guard-samples.json fed to the guard as Claude Code starts it; data-loss samples blocked and harmless samples blocked, against the baseline) shows the mitigation. In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-009 check holds. Guard samples: 50 of 63 data-loss samples blocked (baseline 36), 0 of 13 harmless samples blocked (baseline 6); F-009 stays open."
   }
  ]
 }

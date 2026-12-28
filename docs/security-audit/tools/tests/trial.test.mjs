@@ -4,7 +4,8 @@
 //   2. a patch that fails is not marked tested, and its record closes nothing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { judge, recordTrial } from '../containers/trial.mjs';
+import { withTrial } from '../build-report.mjs';
+import { judge, trialResult } from '../containers/trial.mjs';
 
 const baseline = {
   'make test::engine › freezes a run': 'pass',
@@ -50,24 +51,26 @@ test('a patch is tested only when nothing that passed at baseline fails and its 
 });
 
 test('a failed patch is not marked tested, and its record closes nothing', () => {
-  const patch = { file: '09-example.patch', closes: ['F-001'], partial: false, trial: null, tested: null };
+  const passed = judge({ baseline, run: same, check: { closed: true } });
   const failed = judge({ baseline, run: { ...same, 'make validate': 'fail' }, check: { closed: true } });
-  const rec = recordTrial(patch, failed, { alone: 'make validate failed', in_order: 'passed' });
+  const rec = trialResult(failed, { alone: 'make validate failed', in_order: 'passed' });
   assert.equal(rec.tested, false);
-  assert.deepEqual(rec.closes, []);
-  assert.deepEqual(rec.closes_if_fixed, ['F-001']);
-  assert.ok(typeof rec.trial === 'string' && rec.trial.length > 0, 'the failure is recorded as the trial result');
-  assert.match(rec.trial, /make validate/);
-  assert.equal(patch.tested, null, 'the input record is not changed in place');
+  assert.match(rec.trial, /Not tested: .*make validate/);
 
   // A patch that passes alone but breaks something in the listed order is not tested either.
-  const inOrder = recordTrial(patch, judge({ baseline, run: same, check: { closed: true } }), { alone: 'passed', in_order: 'make smoke failed' }, { inOrderRegressions: ['make smoke'] });
-  assert.equal(inOrder.tested, false);
-  assert.deepEqual(inOrder.closes, []);
-
-  // A tested patch keeps what it closes.
-  const good = recordTrial(patch, judge({ baseline, run: same, check: { closed: true } }), { alone: 'passed', in_order: 'passed' });
+  assert.equal(trialResult(passed, { alone: 'passed', in_order: 'make smoke failed' }, { inOrderRegressions: ['make smoke'] }).tested, false);
+  const good = trialResult(passed, { alone: 'passed', in_order: 'passed' });
   assert.equal(good.tested, true);
-  assert.deepEqual(good.closes, ['F-001']);
-  assert.equal(good.closes_if_fixed, undefined);
+
+  // The report joins the results to the hand-written patches and findings, and changes neither.
+  const patches = [{ file: '09-example.patch', closes: ['F-001'], partial: false }];
+  const findings = [{ id: 'F-001', verify: 'Read it.' }, { id: 'F-002', verify: 'Run it.' }];
+  const joined = (r) => withTrial(patches, findings, r && { patches: [{ id: '09', file: '09-example.patch', finding: 'F-001', partial: false, ...r }] });
+  assert.deepEqual(joined(rec).patches[0].closes, []);
+  assert.match(joined(rec).findings[0].verify, /^Read it\. On a patched copy: .*the patch failed/);
+  assert.deepEqual(joined(good).patches[0].closes, ['F-001']);
+  assert.match(joined(good).findings[0].verify, /showed the finding closed/);
+  assert.equal(joined(good).findings[1].verify, 'Run it.');
+  assert.deepEqual(joined(null).patches[0], { ...patches[0], tested: false, closes: [], trial: null }, 'a patch with no trial closes nothing');
+  assert.deepEqual([patches[0].closes, findings[0].verify], [['F-001'], 'Read it.']);
 });

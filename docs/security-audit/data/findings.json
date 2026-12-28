@@ -488,7 +488,7 @@
    "fix_class": "simple",
    "patch": "01-profile-no-link-writes.patch",
    "breakage_risk": "Low: a project whose .maister/config.yml is a link on purpose gets a refusal instead of a write.",
-   "verify": "In a throwaway project make .maister/config.yml hold a marker line and .maister/config.yml.tmp a link to ../outside.txt, call writeProfile({root, detected: {kind: 'cli'}}) from skills/workflow-engine/scripts/lib/project-profile.mjs, and check whether outside.txt now holds the marker. On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,01,all, then record, reruns this check (FINDING_CHECKS['F-005'] in that file) on a throwaway clone at 2e432e7 with patches/01-profile-no-link-writes.patch applied; in the trial it showed the finding closed and nothing that passed at baseline failed (raw/trial/01/result.json).",
+   "verify": "In a throwaway project make .maister/config.yml hold a marker line and .maister/config.yml.tmp a link to ../outside.txt, call writeProfile({root, detected: {kind: 'cli'}}) from skills/workflow-engine/scripts/lib/project-profile.mjs, and check whether outside.txt now holds the marker.",
    "sources": [
     "r14-c3",
     "r14-c4"
@@ -573,7 +573,7 @@
    "fix_class": "simple",
    "patch": "02-git-gh-from-path.patch",
    "breakage_risk": "Low: git and gh are found as before unless a repository ships its own copy.",
-   "verify": "Read the cited lines at 2e432e7; on a Windows machine put a harmless git.exe that writes a marker at a throwaway repository's root and run node <plugin>/skills/standards-discover/scripts/external-sources.mjs there. On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,02,all, then record, reruns this check (FINDING_CHECKS['F-007'] in that file) on a throwaway clone at 2e432e7 with patches/02-git-gh-from-path.patch applied; in the trial it showed the finding closed and nothing that passed at baseline failed (raw/trial/02/result.json).",
+   "verify": "Read the cited lines at 2e432e7; on a Windows machine put a harmless git.exe that writes a marker at a throwaway repository's root and run node <plugin>/skills/standards-discover/scripts/external-sources.mjs there.",
    "sources": [
     "r30-c2",
     "r35-c2"
@@ -691,13 +691,13 @@
     }
    ],
    "attack_precondition": "A subagent, by mistake or steered by text it read, runs a data-loss command in a spelling the guard does not match.",
-   "evidence": "The guard matches one spelling per command (block-destructive-commands.mjs line 45). The guard probe fed 51 samples from a data file to the hook on standard input: 27 of 38 data-loss spellings were allowed (for example git -C . stash, rm -fr, rm -r -f, git push origin main --force, a +refspec push, git restore ., find -delete), and 6 of 13 harmless commands that only mention the words were denied; unreadable input is denied (raw/probes/code/guard/). The hook is registered for the Bash tool only (hooks.json line 36, interface.json line 2592). README.md line 61 and task-group-implementer.md line 26 tell readers and agents that these commands are blocked.",
+   "evidence": "The guard matches one spelling per command (block-destructive-commands.mjs line 45). The guard probe fed 76 samples, 63 of data loss and 13 harmless, from a data file to the hook on standard input: 27 of the 63 data-loss samples were allowed (for example git -C . stash, rm -fr, rm -r -f, git push origin main --force, a +refspec push, git restore ., find -delete), while the 25 that hand a matched spelling to another program, a pipe, a file or a variable (d39 to d63) were blocked, and 6 of 13 harmless commands that only mention the words were denied; unreadable input is denied (raw/probes/code/guard/). The hook is registered for the Bash tool only (hooks.json line 36, interface.json line 2592). README.md line 61 and task-group-implementer.md line 26 tell readers and agents that these commands are blocked.",
    "explanation": "Maister has a safety check meant to stop helper agents from running commands that destroy work, such as a forced push or a recursive delete. It recognises only one way of writing each command, so most other ways get through, while some harmless commands are stopped. The documentation and the agents' instructions say these commands are blocked.",
    "fix": "Split the command into words and judge git and rm by subcommand and flags in any order (-C and -c, long flags, +refspec, restore, checkout --, branch -D, clean, find -delete), keep the fail-closed path, and test with the guard samples so harmless mentions pass.",
    "fix_class": "behaviour-changing",
    "patch": "08-guard-judges-words.patch",
    "breakage_risk": "Medium: a tighter guard can deny a legitimate command a subagent needs; the harmless samples in docs/security-audit/tools/probes/data/guard-samples.json must still pass. Behaviour-changing because: The tightening of the six documented commands is simple and shipped as partial patch 08 (legitimate samples still pass). Closing the finding also means blocking a checkout or restore of named files, branch -D and find -delete, and guarding other tools; the first stops the implementation loop's undo of a group's files.",
-   "verify": "node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> guard, then read B1 in raw/probes/code/leads.json. On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,08,all, then record, reruns this check (FINDING_CHECKS['F-009'] in that file) on a throwaway clone at 2e432e7 with patches/08-guard-judges-words.patch applied; in the trial it showed the mitigation and nothing that passed at baseline failed; F-009 stays open (raw/trial/08/result.json).",
+   "verify": "node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<export> guard, then read B1 in raw/probes/code/leads.json.",
    "sources": [
     "r07-c1",
     "r07-c3",
@@ -885,7 +885,7 @@
    "fix_class": "simple",
    "patch": "03-mockup-manifest-slugs.patch",
    "breakage_risk": "Low: only names the plugin itself would refuse are refused.",
-   "verify": "In a throwaway mockups folder edit an earlier version's manifest so a screen's slug is ../outside, run node <plugin>/skills/mockup-studio/scripts/turn.mjs begin and finish for a same-format turn, and see whether outside.html appears above the folder. On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,03,all, then record, reruns this check (FINDING_CHECKS['F-011'] in that file) on a throwaway clone at 2e432e7 with patches/03-mockup-manifest-slugs.patch applied; in the trial it showed the finding closed and nothing that passed at baseline failed (raw/trial/03/result.json).",
+   "verify": "In a throwaway mockups folder edit an earlier version's manifest so a screen's slug is ../outside, run node <plugin>/skills/mockup-studio/scripts/turn.mjs begin and finish for a same-format turn, and see whether outside.html appears above the folder.",
    "sources": [
     "r29-c1",
     "r30-c4"
@@ -929,7 +929,7 @@
    "fix_class": "behaviour-changing",
    "patch": "06-import-as-plain-name.patch",
    "breakage_risk": "Low for --as; importing a mockup from outside the project needs the person to name it. Behaviour-changing because: Refusing a bad --as is simple and shipped as partial patch 06. Limiting the intake to paths the person named in the session, and the grounding sources to the project, changes the intake step.",
-   "verify": "In a throwaway run call node <plugin>/skills/workflow-engine/scripts/workflow.mjs import-context with --as=../../outside and a throwaway source, and see whether a folder outside the run is replaced. On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,06,all, then record, reruns this check (FINDING_CHECKS['F-012'] in that file) on a throwaway clone at 2e432e7 with patches/06-import-as-plain-name.patch applied; in the trial it showed the mitigation and nothing that passed at baseline failed; F-012 stays open (raw/trial/06/result.json).",
+   "verify": "In a throwaway run call node <plugin>/skills/workflow-engine/scripts/workflow.mjs import-context with --as=../../outside and a throwaway source, and see whether a folder outside the run is replaced.",
    "sources": [
     "r14-c2",
     "r27-c1",
@@ -1342,7 +1342,7 @@
    "fix_class": "behaviour-changing",
    "patch": "07-no-secrets-from-env.patch",
    "breakage_risk": "Low: research notes lose configuration values, not key names. Behaviour-changing because: The prompt change is shipped as partial patch 07 (advice only). An enforced control is a permission deny rule for .env in the person's settings, outside the plugin.",
-   "verify": "Read the cited lines at 2e432e7; in a throwaway project with a .env holding a marker value, run a research workflow and search the task folder for the marker. On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,07,all, then record, reruns this check (FINDING_CHECKS['F-019'] in that file) on a throwaway clone at 2e432e7 with patches/07-no-secrets-from-env.patch applied; in the trial it showed the mitigation and nothing that passed at baseline failed; F-019 stays open (raw/trial/07/result.json).",
+   "verify": "Read the cited lines at 2e432e7; in a throwaway project with a .env holding a marker value, run a research workflow and search the task folder for the marker.",
    "sources": [
     "r09-c10",
     "r09-c15",
@@ -1781,7 +1781,7 @@
    "fix_class": "simple",
    "patch": "04-display-shows-substitutions.patch",
    "breakage_risk": "Low.",
-   "verify": "Read hooks/display.mjs lines 118-140, 131 and 349 at 2e432e7. On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,04,all, then record, reruns this check (FINDING_CHECKS['F-027'] in that file) on a throwaway clone at 2e432e7 with patches/04-display-shows-substitutions.patch applied; in the trial it showed the finding closed and nothing that passed at baseline failed (raw/trial/04/result.json).",
+   "verify": "Read hooks/display.mjs lines 118-140, 131 and 349 at 2e432e7.",
    "sources": [
     "r07-c4",
     "r07-c5",
@@ -2274,7 +2274,7 @@
    "fix_class": "simple",
    "patch": "05-docs-match-code.patch",
    "breakage_risk": "None.",
-   "verify": "Read each cited line at 2e432e7. On a patched copy: node docs/security-audit/tools/containers/trial.mjs run --work=<folder under .maister/> --runs=baseline,05,all, then record, reruns this check (FINDING_CHECKS['F-036'] in that file) on a throwaway clone at 2e432e7 with patches/05-docs-match-code.patch applied; in the trial it showed the finding closed and nothing that passed at baseline failed (raw/trial/05/result.json).",
+   "verify": "Read each cited line at 2e432e7.",
    "sources": [
     "r37-c5",
     "r09-c3",
@@ -2376,7 +2376,7 @@
    "text": "The guard judges subagents only and matches a short pattern that misses many spellings; it also matches quoted text",
    "status": "confirmed",
    "finding": "F-009",
-   "evidence": "Guard probe: 27 of 38 data-loss spellings allowed, 6 of 13 harmless commands denied (raw/probes/code/guard/, B1)."
+   "evidence": "Guard probe: 27 of 63 data-loss samples allowed, 6 of 13 harmless commands denied (raw/probes/code/guard/, B1)."
   },
   {
    "id": "B2",
@@ -2556,93 +2556,9 @@
  ],
  "candidates": [
   {
-   "id": "r01-c1",
-   "disposition": "F-010"
-  },
-  {
    "id": "r01-c2",
    "disposition": "rejected",
    "reason": "A Copilot-only path: state.mjs takes the plain-file answer proof only when the shipped host is copilot (lib/host.mjs SHIPPED_HOST, switched by the Copilot build); the Copilot build is out of scope, and on Claude Code the answer record is F-029."
-  },
-  {
-   "id": "r01-c3",
-   "disposition": "F-013"
-  },
-  {
-   "id": "r01-c4",
-   "disposition": "F-008"
-  },
-  {
-   "id": "r01-c5",
-   "disposition": "F-029"
-  },
-  {
-   "id": "r02-c1",
-   "disposition": "F-029"
-  },
-  {
-   "id": "r02-c2",
-   "disposition": "F-013"
-  },
-  {
-   "id": "r03-c1",
-   "disposition": "F-003"
-  },
-  {
-   "id": "r03-c2",
-   "disposition": "F-003"
-  },
-  {
-   "id": "r03-c3",
-   "disposition": "F-003"
-  },
-  {
-   "id": "r04-c1",
-   "disposition": "F-013"
-  },
-  {
-   "id": "r04-c2",
-   "disposition": "F-023"
-  },
-  {
-   "id": "r04-c3",
-   "disposition": "F-023"
-  },
-  {
-   "id": "r05-c1",
-   "disposition": "F-009"
-  },
-  {
-   "id": "r06-c1",
-   "disposition": "F-004"
-  },
-  {
-   "id": "r06-c2",
-   "disposition": "F-031"
-  },
-  {
-   "id": "r07-c1",
-   "disposition": "F-009"
-  },
-  {
-   "id": "r07-c2",
-   "disposition": "F-026"
-  },
-  {
-   "id": "r07-c3",
-   "disposition": "F-009"
-  },
-  {
-   "id": "r07-c4",
-   "disposition": "F-027"
-  },
-  {
-   "id": "r07-c5",
-   "disposition": "F-027"
-  },
-  {
-   "id": "r07-c6",
-   "disposition": "F-035"
   },
   {
    "id": "r07-c7",
@@ -2655,697 +2571,9 @@
    "reason": "hooks/record-question-outcome.mjs is not registered in hooks/hooks.json (lines 4-47), so Claude Code never runs it; it serves the Copilot build, which is out of scope (lead B12). The same write pattern in the candidate store is part of F-010."
   },
   {
-   "id": "r08-c1",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r08-c2",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r08-c3",
-   "disposition": "F-029"
-  },
-  {
-   "id": "r08-c4",
-   "disposition": "F-008"
-  },
-  {
-   "id": "r08-c5",
-   "disposition": "F-025"
-  },
-  {
-   "id": "r08-c6",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r09-c1",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r09-c2",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r09-c3",
-   "disposition": "F-036"
-  },
-  {
-   "id": "r09-c4",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r09-c5",
-   "disposition": "F-016"
-  },
-  {
-   "id": "r09-c6",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r09-c7",
-   "disposition": "F-024"
-  },
-  {
-   "id": "r09-c8",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r09-c9",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r09-c10",
-   "disposition": "F-019"
-  },
-  {
-   "id": "r09-c11",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r09-c12",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r09-c13",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r09-c14",
-   "disposition": "F-024"
-  },
-  {
-   "id": "r09-c15",
-   "disposition": "F-019"
-  },
-  {
-   "id": "r10-c1",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r10-c2",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r10-c3",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r10-c4",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r10-c5",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r10-c6",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r10-c7",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r10-c8",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r10-c9",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r10-c10",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r10-c11",
-   "disposition": "F-002"
-  },
-  {
-   "id": "r10-c12",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r10-c13",
-   "disposition": "F-006"
-  },
-  {
-   "id": "r10-c14",
-   "disposition": "F-028"
-  },
-  {
-   "id": "r10-c15",
-   "disposition": "F-024"
-  },
-  {
-   "id": "r10-c16",
-   "disposition": "F-021"
-  },
-  {
-   "id": "r10-c17",
-   "disposition": "F-017"
-  },
-  {
-   "id": "r10-c18",
-   "disposition": "F-002"
-  },
-  {
-   "id": "r10-c19",
-   "disposition": "F-006"
-  },
-  {
-   "id": "r10-c20",
-   "disposition": "F-006"
-  },
-  {
-   "id": "r10-c21",
-   "disposition": "F-012"
-  },
-  {
-   "id": "r11-c1",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r11-c2",
-   "disposition": "F-017"
-  },
-  {
-   "id": "r11-c3",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r11-c4",
-   "disposition": "F-028"
-  },
-  {
-   "id": "r12-c1",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r12-c2",
-   "disposition": "F-020"
-  },
-  {
-   "id": "r12-c3",
-   "disposition": "F-004"
-  },
-  {
-   "id": "r12-c4",
-   "disposition": "F-034"
-  },
-  {
-   "id": "r12-c5",
-   "disposition": "F-024"
-  },
-  {
-   "id": "r12-c6",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r12-c7",
-   "disposition": "F-002"
-  },
-  {
-   "id": "r12-c8",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r12-c9",
-   "disposition": "F-022"
-  },
-  {
-   "id": "r12-c10",
-   "disposition": "F-024"
-  },
-  {
-   "id": "r12-c11",
-   "disposition": "F-017"
-  },
-  {
-   "id": "r12-c12",
-   "disposition": "F-022"
-  },
-  {
-   "id": "r12-c13",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r12-c14",
-   "disposition": "F-028"
-  },
-  {
-   "id": "r12-c15",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r12-c16",
-   "disposition": "F-009"
-  },
-  {
-   "id": "r12-c17",
-   "disposition": "F-002"
-  },
-  {
-   "id": "r12-c18",
-   "disposition": "F-001"
-  },
-  {
-   "id": "r12-c19",
-   "disposition": "F-022"
-  },
-  {
-   "id": "r13-c1",
-   "disposition": "F-033"
-  },
-  {
-   "id": "r13-c2",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r13-c3",
-   "disposition": "F-023"
-  },
-  {
-   "id": "r14-c1",
-   "disposition": "F-031"
-  },
-  {
-   "id": "r14-c2",
-   "disposition": "F-012"
-  },
-  {
-   "id": "r14-c3",
-   "disposition": "F-005"
-  },
-  {
-   "id": "r14-c4",
-   "disposition": "F-005"
-  },
-  {
-   "id": "r14-c5",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r14-c6",
-   "disposition": "F-008"
-  },
-  {
-   "id": "r15-c1",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r15-c2",
-   "disposition": "F-023"
-  },
-  {
-   "id": "r15-c3",
-   "disposition": "F-016"
-  },
-  {
-   "id": "r15-c4",
-   "disposition": "F-033"
-  },
-  {
-   "id": "r16-c1",
-   "disposition": "F-029"
-  },
-  {
-   "id": "r16-c2",
-   "disposition": "F-023"
-  },
-  {
-   "id": "r16-c3",
-   "disposition": "F-008"
-  },
-  {
-   "id": "r16-c4",
-   "disposition": "F-003"
-  },
-  {
-   "id": "r17-c1",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r17-c2",
-   "disposition": "F-013"
-  },
-  {
-   "id": "r18-c1",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r18-c2",
-   "disposition": "F-013"
-  },
-  {
-   "id": "r18-c3",
-   "disposition": "F-029"
-  },
-  {
-   "id": "r18-c4",
-   "disposition": "F-025"
-  },
-  {
-   "id": "r18-c5",
-   "disposition": "F-008"
-  },
-  {
-   "id": "r19-c1",
-   "disposition": "F-013"
-  },
-  {
-   "id": "r19-c2",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r20-c1",
-   "disposition": "F-013"
-  },
-  {
-   "id": "r20-c2",
-   "disposition": "F-034"
-  },
-  {
-   "id": "r20-c3",
-   "disposition": "F-003"
-  },
-  {
-   "id": "r20-c4",
-   "disposition": "F-033"
-  },
-  {
-   "id": "r20-c5",
-   "disposition": "F-002"
-  },
-  {
-   "id": "r21-c1",
-   "disposition": "F-023"
-  },
-  {
-   "id": "r21-c2",
-   "disposition": "F-013"
-  },
-  {
-   "id": "r21-c3",
-   "disposition": "F-015"
-  },
-  {
-   "id": "r21-c4",
-   "disposition": "F-031"
-  },
-  {
-   "id": "r22-c1",
-   "disposition": "F-002"
-  },
-  {
-   "id": "r22-c2",
-   "disposition": "F-013"
-  },
-  {
-   "id": "r23-c1",
-   "disposition": "F-029"
-  },
-  {
-   "id": "r23-c2",
-   "disposition": "F-018"
-  },
-  {
-   "id": "r23-c3",
-   "disposition": "F-024"
-  },
-  {
-   "id": "r24-c1",
-   "disposition": "F-003"
-  },
-  {
-   "id": "r24-c2",
-   "disposition": "F-003"
-  },
-  {
-   "id": "r24-c3",
-   "disposition": "F-029"
-  },
-  {
-   "id": "r24-c4",
-   "disposition": "F-008"
-  },
-  {
-   "id": "r24-c5",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r24-c6",
-   "disposition": "F-024"
-  },
-  {
-   "id": "r24-c7",
-   "disposition": "F-008"
-  },
-  {
-   "id": "r25-c1",
-   "disposition": "F-029"
-  },
-  {
-   "id": "r25-c2",
-   "disposition": "F-018"
-  },
-  {
-   "id": "r26-c1",
-   "disposition": "F-024"
-  },
-  {
-   "id": "r26-c3",
-   "disposition": "F-018"
-  },
-  {
-   "id": "r26-c4",
-   "disposition": "F-002"
-  },
-  {
-   "id": "r26-c5",
-   "disposition": "F-021"
-  },
-  {
-   "id": "r26-c6",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r26-c7",
-   "disposition": "F-019"
-  },
-  {
-   "id": "r27-c1",
-   "disposition": "F-012"
-  },
-  {
-   "id": "r27-c2",
-   "disposition": "F-002"
-  },
-  {
-   "id": "r27-c3",
-   "disposition": "F-024"
-  },
-  {
-   "id": "r27-c4",
-   "disposition": "F-013"
-  },
-  {
-   "id": "r27-c5",
-   "disposition": "F-002"
-  },
-  {
-   "id": "r27-c6",
-   "disposition": "F-033"
-  },
-  {
-   "id": "r29-c1",
-   "disposition": "F-011"
-  },
-  {
-   "id": "r29-c2",
-   "disposition": "F-004"
-  },
-  {
-   "id": "r29-c3",
-   "disposition": "F-002"
-  },
-  {
-   "id": "r29-c4",
-   "disposition": "F-024"
-  },
-  {
-   "id": "r29-c5",
-   "disposition": "F-017"
-  },
-  {
-   "id": "r29-c6",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r30-c1",
-   "disposition": "F-014"
-  },
-  {
-   "id": "r30-c2",
-   "disposition": "F-007"
-  },
-  {
-   "id": "r30-c3",
-   "disposition": "F-030"
-  },
-  {
-   "id": "r30-c4",
-   "disposition": "F-011"
-  },
-  {
-   "id": "r30-c5",
-   "disposition": "F-033"
-  },
-  {
-   "id": "r30-c6",
-   "disposition": "F-014"
-  },
-  {
-   "id": "r30-c7",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r31-c1",
-   "disposition": "F-004"
-  },
-  {
-   "id": "r31-c2",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r31-c3",
-   "disposition": "F-030"
-  },
-  {
-   "id": "r31-c4",
-   "disposition": "F-030"
-  },
-  {
-   "id": "r31-c5",
-   "disposition": "F-032"
-  },
-  {
-   "id": "r32-c1",
-   "disposition": "F-031"
-  },
-  {
    "id": "r32-c2",
    "disposition": "rejected",
    "reason": "The browser probe found reverify_count projected as a number before the dashboard draws it, so no text reaches innerHTML through it (raw/probes/code/browser/, B9.escaping)."
-  },
-  {
-   "id": "r32-c3",
-   "disposition": "F-031"
-  },
-  {
-   "id": "r32-c4",
-   "disposition": "F-016"
-  },
-  {
-   "id": "r32-c5",
-   "disposition": "F-003"
-  },
-  {
-   "id": "r33-c1",
-   "disposition": "F-020"
-  },
-  {
-   "id": "r33-c2",
-   "disposition": "F-016"
-  },
-  {
-   "id": "r34-c1",
-   "disposition": "F-017"
-  },
-  {
-   "id": "r34-c2",
-   "disposition": "F-017"
-  },
-  {
-   "id": "r34-c3",
-   "disposition": "F-024"
-  },
-  {
-   "id": "r34-c4",
-   "disposition": "F-017"
-  },
-  {
-   "id": "r34-c5",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r35-c1",
-   "disposition": "F-017"
-  },
-  {
-   "id": "r35-c2",
-   "disposition": "F-007"
-  },
-  {
-   "id": "r35-c3",
-   "disposition": "F-033"
-  },
-  {
-   "id": "r36-c1",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r36-c2",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r36-c3",
-   "disposition": "F-024"
-  },
-  {
-   "id": "r36-c4",
-   "disposition": "F-017"
-  },
-  {
-   "id": "r36-c5",
-   "disposition": "F-010"
-  },
-  {
-   "id": "r36-c6",
-   "disposition": "F-017"
-  },
-  {
-   "id": "r37-c1",
-   "disposition": "F-002"
-  },
-  {
-   "id": "r37-c2",
-   "disposition": "F-002"
-  },
-  {
-   "id": "r37-c3",
-   "disposition": "F-022"
-  },
-  {
-   "id": "r37-c4",
-   "disposition": "F-021"
-  },
-  {
-   "id": "r37-c5",
-   "disposition": "F-036"
-  },
-  {
-   "id": "r38-c1",
-   "disposition": "F-003"
-  },
-  {
-   "id": "r38-c2",
-   "disposition": "F-024"
-  },
-  {
-   "id": "r38-c3",
-   "disposition": "F-029"
   }
  ],
  "egress": [

@@ -1,54 +1,108 @@
 $ claude plugin validate plugins/maister
-Validating plugin manifest: /project/plugins/maister
+Validating plugin manifest: /project/plugins/maister/.claude-plugin/plugin.json
 
-✘ Found 1 error:
+  ❯ types ./types/index.d.ts declares on $: nothing (no EngineInterface member)
+  ❯ types ./types/index.d.ts declares state: maister.panel, maister.run, maister.now, maister.rows, maister.banner, maister.last
 
-  ❯ file: Not validated: couldn't start the check
+Validating hooks: /project/plugins/maister/hooks/hooks.json
 
-✘ Validation failed
+  ❯ ./display.mjs hooks: session.start, tool.call{tool=Bash}, tool.call{tool=Write}, tool.call{tool=AskUserQuestion}, ui.render{component=AskUserQuestion}, ui.render{component=AbovePrompt} (default matcher key: plugin), ui.render{component=ToolUse}, ui.render{component=ToolGroup}, ui.render{component=ToolResult}
+  ❯ ./display.mjs gating hook with .catch: tool.call{tool=Bash}
+  ❯ ./display.mjs gating hook with .catch: tool.call{tool=Write}
+  ❯ ./display.mjs gating hook with .catch: tool.call{tool=AskUserQuestion}
+  ❯ ./display.mjs calls: $.clock.every, $.clock.now (via tick), $.fs.exists (via readJson), $.fs.read (via readJson), $.session.id (via pointerOf), $.session.root (via pointerOf), $.session.surfaces (via drawnHere), $.state.get, $.state.set, $.ui.log (via logBanner), $.ui.resolve, $.ui.status (via afterShell, refresh)
+  ❯ ./display.mjs state writes: maister.banner, maister.last, maister.now, maister.panel, maister.rows, maister.run
+  ❯ ./display.mjs state reads: maister.banner, maister.last, maister.now, maister.panel, maister.rows, maister.run
+
+Provides:
+
+  ❯ modules: hooks/display.mjs
+  ❯ hooks: SessionStart compact command node ["${CLAUDE_PLUGIN_ROOT}/hooks/post-compact-reminder.mjs"]
+  ❯ hooks: SessionStart command node ["${CLAUDE_PLUGIN_ROOT}/hooks/skill-invocation-reminder.mjs"]
+  ❯ hooks: SessionStart command node ["${CLAUDE_PLUGIN_ROOT}/hooks/edition-check.mjs"]
+  ❯ hooks: PreToolUse Bash command node ["${CLAUDE_PLUGIN_ROOT}/hooks/block-destructive-commands.mjs"]
+  ❯ skills: maister:codebase-analyzer
+  ❯ skills: maister:development
+  ❯ skills: maister:docs-manager
+  ❯ skills: maister:implementation-plan-executor
+  ❯ skills: maister:implementation-verifier
+  ❯ skills: maister:init
+  ❯ skills: maister:migration
+  ❯ skills: maister:mockup-studio
+  ❯ skills: maister:orchestrator-framework
+  ❯ skills: maister:performance
+  ❯ skills: maister:product-design
+  ❯ skills: maister:quick-bugfix
+  ❯ skills: maister:quick-design
+  ❯ skills: maister:quick-dev
+  ❯ skills: maister:quick-plan
+  ❯ skills: maister:research
+  ❯ skills: maister:run
+  ❯ skills: maister:standards-discover
+  ❯ skills: maister:standards-update
+  ❯ skills: maister:update-branch
+  ❯ skills: maister:workflow-author
+  ❯ skills: maister:workflow-engine
+  ❯ commands: maister:reviews-code-risk
+  ❯ commands: maister:reviews-simplicity
+  ❯ commands: maister:reviews-spec
+  ❯ commands: maister:reviews-spec-audit
+  ❯ commands: maister:work
+  ❯ agents: maister:ascii-mockup-generator
+  ❯ agents: maister:bottleneck-analyzer
+  ❯ agents: maister:code-risk-review
+  ❯ agents: maister:codebase-analysis-reporter
+  ❯ agents: maister:docs-operator
+  ❯ agents: maister:e2e-test-verifier
+  ❯ agents: maister:explainer-writer
+  ❯ agents: maister:gap-analyzer
+  ❯ agents: maister:grounding-pack-builder
+  ❯ agents: maister:html-companion-writer
+  ❯ agents: maister:implementation-planner
+  ❯ agents: maister:implementation-runner
+  ❯ agents: maister:information-gatherer
+  ❯ agents: maister:project-analyzer
+  ❯ agents: maister:question-reader
+  ❯ agents: maister:research-planner
+  ❯ agents: maister:research-synthesizer
+  ❯ agents: maister:simplicity-review
+  ❯ agents: maister:solution-brainstormer
+  ❯ agents: maister:solution-designer
+  ❯ agents: maister:spec-auditor
+  ❯ agents: maister:spec-conformance-review
+  ❯ agents: maister:specification-creator
+  ❯ agents: maister:standards-scanner
+  ❯ agents: maister:task-classifier
+  ❯ agents: maister:task-group-implementer
+  ❯ agents: maister:test-suite-runner
+  ❯ agents: maister:user-docs-generator
+  ❯ agents: maister:verification-runner
+
+Hosts not read for: hooks (2), skills (22), commands (5)
+Hosts not declared: list what these parts reach under "network.hosts" in plugin.json
+
+Plugin directory checks for /project/plugins/maister. The plugin directory is the catalog that plugins are submitted to; this is a subset of what it runs.
+
+⚠ Found 1 plugin directory warning:
+
+  ❯ .claude-plugin/plugin.json icon: No icon (ICON_MISSING). No icon found in the plugin. The validator looked for `icon` in plugin.json and for a file at .claude-plugin/icon.png or .svg, assets/icon.png or .svg, or a similar path.
+    Fix: Add a square PNG to the plugin folder at .claude-plugin/icon.png, or a square JPEG at .claude-plugin/icon.jpg with `icon` in plugin.json set to it: 512 to 2048 px on each side, under 2 MB. SVG and WebP are not accepted. That file may become the listing icon only once: the first time the plugin is saved or submitted in the developer portal. Adding or changing it later does not change the icon.
+
+About these checks:
+
+  ❯ hooks/hooks.json names a hooks module (a code file listed under `modules`). The plugin directory has rules of its own for such code, and these checks apply none of them, so passing here does not mean the directory accepts the plugin. The developer portal's own validation applies those rules.
+
+These plugin directory checks do not change the result below.
+
+The directory also runs a safety scan and a policy review that this command does not.
+
+ℹ Advice (does not change the verdict):
+
+  ❯ /project/plugins/maister/README.md: This README has no line that installs "maister" from a marketplace. Add the install line, which works in one step on Claude Code 2.1.275 or later. Validate the folder that holds its marketplace.json to have <owner>/<repo> filled in, and the name its marketplace lists it under.
+      /plugin install maister --marketplace <owner>/<repo>
+
+✔ Validation passed
 
 --- stderr ---
 
-[exit 1]
-
-$ claude plugin validate --json plugins/maister
-{
-  "success": false,
-  "strict": false,
-  "target": "/project/plugins/maister",
-  "manifest": {
-    "file": "/project/plugins/maister",
-    "type": "plugin",
-    "errors": [
-      {
-        "path": "file",
-        "message": "Not validated: couldn't start the check",
-        "code": null
-      }
-    ],
-    "warnings": [],
-    "notes": [],
-    "gatingHooks": [],
-    "wasm": [],
-    "modules": null
-  },
-  "contents": [],
-  "provides": null,
-  "hosts": null,
-  "runs": null,
-  "advice": [],
-  "directory": {
-    "profile": null,
-    "findings": [],
-    "undecided": [],
-    "incomplete": true,
-    "failure": null,
-    "notes": [
-      "The plugin directory checks did not run because of a problem inside this command, not in your plugin."
-    ]
-  }
-}
-
---- stderr ---
-
-[exit 1]
+[exit 0]

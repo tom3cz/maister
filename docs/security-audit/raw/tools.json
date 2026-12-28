@@ -1626,178 +1626,6 @@
       "skipped_rerun_note": "Partial inspection is recorded per file with the tool's own reason code in raw/skillspector/coverage.json. static_parse_limit (a long or dynamic expression the bounded parser did not resolve) and obfuscated_instruction_text are not size or time limits and no setting raises them; runtime_limit on state.mjs persists on rerun; the default per-file (300 s) and workflow (1080 s) limits were not reached."
     },
     {
-      "id": "skillspector-ai",
-      "name": "NVIDIA SkillSpector, AI scan",
-      "kind": "scanner",
-      "publisher": "NVIDIA",
-      "publisher_url": "https://github.com/NVIDIA/SkillSpector",
-      "package": "skillspector (from the repository at a commit; no registry package used)",
-      "version": "2.14.0",
-      "image": "maister-audit/skillspector:2.14.0",
-      "base_image": "python:3.13-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7",
-      "pin": "commit 507556b02a3025923859f9e6bc3b539d46ef8c4e (tag v2.14.0); source tarball sha256:9f71ca25b81d51d9c7cc21ee3cdf43cb385685462247bd71b37b41f7b660e8ff; dependencies hash-locked from its own uv.lock: locks/skillspector.lock (74 packages)",
-      "license": "Apache-2.0",
-      "advisory_check": {
-        "checked_on": "2026-12-20",
-        "sources": [
-          "https://api.osv.dev/v1/query (package, ecosystem, exact version)",
-          "https://api.github.com/repos/NVIDIA/SkillSpector/security-advisories",
-          "osv-scanner v2.6.0 on the lock file (transitive packages)"
-        ],
-        "affecting": [],
-        "pin_postdates_all_affecting": true,
-        "scope": "tool package at the pinned version",
-        "result": "No published advisory for SkillSpector. The lock file has advisories in two transitive packages, see transitive_advisories."
-      },
-      "status": "provided",
-      "ran": true,
-      "mode": "AI scan (SkillSpector claude_cli provider) through the stand-in and the host bridge; the container has no network, no login and no home folder",
-      "model_requested": "sonnet (alias)",
-      "models_answered": [
-        "claude-sonnet-5-6",
-        "sonnet"
-      ],
-      "host_claude_code": "2.1.357",
-      "gate": {
-        "plan_gate": "raw/bridge/gate.json (Claude Code 2.1.353, full pass)",
-        "gate_at_run_version": "raw/skillspector-ai/gate-claude-2.1.357.json (full pass, control leaked as expected)"
-      },
-      "bridge": {
-        "call": "tools/bridge/bridge.mjs serve: print mode, no tools, no MCP servers, no plugins, hooks, skills, commands or instruction files, file reads denied, no saved session, empty working folder, prompt on standard input, no shell",
-        "concurrency": "SKILLSPECTOR_MAX_LLM_CONCURRENCY=4"
-      },
-      "runs": [
-        {
-          "id": "export",
-          "staged": false,
-          "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name export --plugin <export plugin folder> --scan-path /plugin/skills --recursive 1 --model sonnet --max-calls 1500",
-          "raw_output": "raw/skillspector-ai/export.json",
-          "call_log": "raw/skillspector-ai/call-log-export.jsonl",
-          "model_calls": {
-            "calls": 437,
-            "outcomes": {
-              "ok": 378,
-              "model-error": 59
-            },
-            "models": [
-              "claude-sonnet-5-6"
-            ],
-            "first": "2026-12-23T10:59:36.405Z",
-            "last": "2026-12-23T11:17:31.960Z",
-            "ms_total": 1017539
-          },
-          "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
-        },
-        {
-          "id": "staged",
-          "staged": true,
-          "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name staged --plugin <staged copy holding only the 58 generated skills> --scan-path /plugin/skills --recursive 1 --model sonnet --max-calls 1500",
-          "raw_output": "raw/skillspector-ai/staged.json",
-          "call_log": "raw/skillspector-ai/call-log-staged.jsonl",
-          "model_calls": {
-            "calls": 404,
-            "outcomes": {
-              "ok": 401,
-              "model-error": 3
-            },
-            "models": [
-              "claude-sonnet-5-6",
-              "sonnet"
-            ],
-            "first": "2026-12-23T11:17:40.825Z",
-            "last": "2026-12-23T11:34:13.501Z",
-            "ms_total": 921505
-          },
-          "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
-        },
-        {
-          "id": "rerun-mockup-studio",
-          "staged": false,
-          "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name rerun-mockup-studio --scan-path /plugin/skills/mockup-studio --model sonnet --max-calls 300",
-          "raw_output": "raw/skillspector-ai/rerun-mockup-studio.json",
-          "call_log": "raw/skillspector-ai/call-log-rerun-mockup-studio.jsonl",
-          "model_calls": {
-            "calls": 88,
-            "outcomes": {
-              "ok": 88
-            },
-            "models": [
-              "claude-sonnet-5-6"
-            ],
-            "first": "2026-12-23T11:36:54.900Z",
-            "last": "2026-12-23T11:41:41.474Z",
-            "ms_total": 285121
-          },
-          "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
-        },
-        {
-          "id": "rerun-orchestrator-framework",
-          "staged": false,
-          "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name rerun-orchestrator-framework --scan-path /plugin/skills/orchestrator-framework --model sonnet --max-calls 300",
-          "raw_output": "raw/skillspector-ai/rerun-orchestrator-framework.json",
-          "call_log": "raw/skillspector-ai/call-log-rerun-orchestrator-framework.jsonl",
-          "model_calls": {
-            "calls": 41,
-            "outcomes": {
-              "ok": 41
-            },
-            "models": [
-              "claude-sonnet-5-6"
-            ],
-            "first": "2026-12-23T11:42:55.900Z",
-            "last": "2026-12-23T11:44:27.370Z",
-            "ms_total": 95976
-          },
-          "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
-        },
-        {
-          "id": "rerun-workflow-engine",
-          "staged": false,
-          "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name rerun-workflow-engine --scan-path /plugin/skills/workflow-engine --model sonnet --max-calls 300",
-          "raw_output": "raw/skillspector-ai/rerun-workflow-engine.json",
-          "call_log": "raw/skillspector-ai/call-log-rerun-workflow-engine.jsonl",
-          "model_calls": {
-            "calls": 301,
-            "outcomes": {
-              "ok": 178,
-              "model-error": 122,
-              "stopped": 1
-            },
-            "models": [
-              "claude-sonnet-5-6",
-              "sonnet"
-            ],
-            "first": "2026-12-23T11:49:36.133Z",
-            "last": "2026-12-23T11:59:20.947Z",
-            "ms_total": 565510
-          },
-          "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
-        },
-        {
-          "id": "rerun-staged-25",
-          "staged": true,
-          "command": "AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run --name rerun-staged-25 --scan-path /plugin/skills/staged-25 --model sonnet --max-calls 300",
-          "raw_output": "raw/skillspector-ai/rerun-staged-25.json",
-          "call_log": "raw/skillspector-ai/call-log-rerun-staged-25.jsonl",
-          "model_calls": {
-            "calls": 6,
-            "outcomes": {
-              "model-error": 6
-            },
-            "models": [
-              "claude-sonnet-5-6"
-            ],
-            "first": "2026-12-23T12:05:25.387Z",
-            "last": "2026-12-23T12:05:28.421Z",
-            "ms_total": 3317
-          },
-          "exit_code_note": "not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log"
-        }
-      ],
-      "credential_check": "the call log holds count, time, model, outcome, reason and byte counts only; no environment value, prompt or answer text is logged",
-      "note": "AI answers are data: every AI result is stored as unchecked until a reader verifies it against the file."
-    },
-    {
       "id": "semgrep",
       "name": "Semgrep",
       "kind": "scanner",
@@ -3454,6 +3282,7 @@
       "version": "Claude Code 2.1.357",
       "image": null,
       "pin": "the host binary installed on the audit machine; not containerised, because it is the host being audited against, run on a throwaway copy with a throwaway configuration folder",
+      "no_digest_reason": "claude plugin validate has no image digest: it is the Claude Code 2.1.357 installed on the audit machine, run on a throwaway copy and not containerised, so its pin is the version, not a digest.",
       "status": "provided",
       "ran": true,
       "coverage_file": "raw/claude-plugin-validate/coverage.json",
@@ -3471,6 +3300,62 @@
         }
       ],
       "skipped_rerun_note": "The command states that it runs no safety scan and no policy review; it checks manifest, hooks and module, and skill, agent and command frontmatter."
+    },
+    {
+      "id": "own-checks",
+      "name": "Own checks",
+      "kind": "host check",
+      "publisher": "Maister 3.1.0 security audit: the scripts are this repository's own (docs/security-audit/tools/own-checks)",
+      "package": "none: Node scripts with no dependencies, run on the audit machine from the repository at the audit commit",
+      "version": "Node.js v24.21.0",
+      "pin": "commit ed36ab61c0f4277d41dd9ba88a35d3fd240192ce (the scripts at that commit; their blob ids are under pinned_files)",
+      "pinned_files": [
+        {
+          "path": "docs/security-audit/tools/own-checks/prepare.mjs",
+          "blob": "10b7847aab380ae62c5b900780540ab26d3814be"
+        },
+        {
+          "path": "docs/security-audit/tools/own-checks/unicode.mjs",
+          "blob": "15da30fb291e762326d879e4128a75d360e61c56"
+        },
+        {
+          "path": "docs/security-audit/tools/own-checks/urls.mjs",
+          "blob": "760f919dbba1625be85907da6dbf7aa33f61351a"
+        },
+        {
+          "path": "docs/security-audit/tools/own-checks/frontmatter.mjs",
+          "blob": "018d24c6e4b341084fcb3249db985b8eebec6389"
+        },
+        {
+          "path": "docs/security-audit/tools/own-checks/licence.mjs",
+          "blob": "e4d4a484872326e0c4c098256689efb9d21014fa"
+        },
+        {
+          "path": "docs/security-audit/tools/own-checks/points.mjs",
+          "blob": "82a0bc704e26a552190961d4e9a09fcd2cc820c7"
+        }
+      ],
+      "status": "provided",
+      "ran": true,
+      "runs": [
+        {
+          "id": "prepare",
+          "staged": false,
+          "command": "node docs/security-audit/tools/own-checks/prepare.mjs --repo <clone of the repository at ed36ab6> --run <scratch run folder> --work <scratch work folder> --installed <a folder that does not exist>",
+          "exit_code": 0,
+          "date": "2026-12-23",
+          "run_at": "2026-12-23T23:15Z",
+          "raw_output": [
+            "raw/own-checks/hidden-characters.json",
+            "raw/own-checks/urls.json",
+            "raw/own-checks/frontmatter.json",
+            "raw/own-checks/licence.json",
+            "raw/own-checks/points.json"
+          ],
+          "log": "raw/own-checks/prepare-rerun.txt",
+          "note": "The four own checks R1 names are the hidden characters (Unicode), the URL inventory, the frontmatter tool grants and the licence; points.json holds the points of interest that check 2 reads. The exit status of the original run (group 2) is not in the audit's logs. This run, on a clone at the audit commit, reproduced the five outputs and data/reading-groups.json byte for byte."
+        }
+      ]
     }
   ]
 }

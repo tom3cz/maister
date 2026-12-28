@@ -18,10 +18,7 @@
    "pre_check": "Run in a throwaway clone during group 50: baseline overwrote outside.txt and replaced config.yml with the link; patched left outside.txt unchanged; tests/engine/project-profile.test.mjs 27 of 27 passed on the patched clone.",
    "apply": "git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/01-profile-no-link-writes.patch",
    "undo": "git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/01-profile-no-link-writes.patch",
-   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/01-profile-no-link-writes.patch, then make -C <clone at 2e432e7> test smoke validate test-mod",
-   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3874 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, passed here); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-005 check (writeProfile with a planted config.yml.tmp link to a file outside the project, with config.yml itself a link outside, and with a link that stays inside) shows it closed (open at baseline: yes). In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-005 check holds.",
-   "tested": true,
-   "trial_log": "raw/trial/01/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)"
+   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/01-profile-no-link-writes.patch, then make -C <clone at 2e432e7> test smoke validate test-mod"
   },
   {
    "order": 2,
@@ -31,7 +28,7 @@
     "F-007"
    ],
    "partial": false,
-   "size": 89,
+   "size": 97,
    "files": [
     "lib/program.mjs (new)",
     "skills/mockup-studio/scripts/lib/grounding.mjs",
@@ -40,16 +37,13 @@
     "skills/workflow-engine/scripts/lib/update-branch-result.mjs",
     "skills/workflow-engine/scripts/lib/state.mjs"
    ],
-   "change": "A shared helper, lib/program.mjs programPath(name), finds git and gh in the absolute folders of PATH only (on Windows only .com and .exe, the kinds a bare-name start found) and every git and gh start in the plugin uses it; a name no folder holds is treated as not installed, as a missing program was before. The two sites the finding cites and the three other git starts with a project as working folder (git-tree, update-branch-result, the operator name in state.mjs) are covered, as the fix asks for one helper for every git spawn.",
-   "breakage_risk": "Low: git and gh are found where they were installed. A PATH that holds git only through a relative entry (for example \".\") no longer finds it, and the call reports git as not installed.",
+   "change": "A shared helper, lib/program.mjs programPath(name), finds git and gh in the absolute folders of PATH only (on Windows only .com and .exe, the kinds a bare-name start found, and one pair of double quotes around a PATH entry is taken off, as the launcher does) and every git and gh start in the plugin uses it; a name no folder holds is treated as not installed, as a missing program was before. The two sites the finding cites and the three other git starts with a project as working folder (git-tree, update-branch-result, the operator name in state.mjs) are covered, as the fix asks for one helper for every git spawn.",
+   "breakage_risk": "Low: git and gh are found where they were installed. A PATH that holds git only through a relative entry (for example \".\") no longer finds it, and the call reports git as not installed. On Windows a quoted PATH entry (such as \"C:\\Program Files\\Git\\cmd\") is read without its quotes, as the launcher reads it, so git is still found there; this was checked on Linux with the platform set to win32, and no Windows host ran it.",
    "verify": "Read the patched starts (grep -rn \"spawnSync('git'\" in the patched copy finds none); call programPath from lib/program.mjs with PATH set to \".:<absolute bin>\" while the working folder holds a planted git: it answers the absolute bin. The Windows lookup itself needs a Windows host: put a harmless git.exe at a throwaway repository root and run node <plugin>/skills/standards-discover/scripts/external-sources.mjs there; it must not run.",
-   "pre_check": "Run in a throwaway clone during group 50 on Linux: programPath skipped relative and empty PATH entries and found the absolute one; tests/engine/external-sources.test.mjs, mockup-grounding.test.mjs, update-branch-result.test.mjs and the six test files that build git repositories passed (44 and 137 tests). The Windows case is not run (no Windows host).",
+   "pre_check": "Run in a throwaway clone during group 50 on Linux: programPath skipped relative and empty PATH entries and found the absolute one; tests/engine/external-sources.test.mjs, mockup-grounding.test.mjs, update-branch-result.test.mjs and the six test files that build git repositories passed (44 and 137 tests). The Windows case is not run (no Windows host). After the quoted-entry fix: with the platform set to win32, on Linux, against files named as the joined path, programPath found git and gh behind a quoted entry, with a mixed-case Path key and with a quoted entry after a missing one; a quoted entry on Linux stays a literal name. The three test files for external sources, mockup grounding and update-branch results passed (44 of 44) with all eight patches applied. No Windows host ran it.",
    "apply": "git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/02-git-gh-from-path.patch",
    "undo": "git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/02-git-gh-from-path.patch",
-   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/02-git-gh-from-path.patch, then make -C <clone at 2e432e7> test smoke validate test-mod",
-   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-007 check (programPath with a planted git in the working folder and relative PATH entries, and whether all five git and gh start sites use it (Linux only; the Windows lookup in the working folder is not shown)) shows it closed (open at baseline: yes). In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-007 check holds. The Windows lookup of a bare name in the working folder cannot be shown in a Linux container and is unshown; the check covers programPath and the five start sites.",
-   "tested": true,
-   "trial_log": "raw/trial/02/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)"
+   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/02-git-gh-from-path.patch, then make -C <clone at 2e432e7> test smoke validate test-mod"
   },
   {
    "order": 3,
@@ -69,10 +63,7 @@
    "pre_check": "Run in a throwaway clone during group 50: baseline read the ../ slug, base and phone; patched refused each with index-malformed and read a clean manifest; the 330 mockup tests passed.",
    "apply": "git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/03-mockup-manifest-slugs.patch",
    "undo": "git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/03-mockup-manifest-slugs.patch",
-   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/03-mockup-manifest-slugs.patch, then make -C <clone at 2e432e7> test smoke validate test-mod",
-   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-011 check (readScreens on a published manifest whose screen slug, base or phone name is ../, and on a clean one) shows it closed (open at baseline: yes). In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-011 check holds.",
-   "tested": true,
-   "trial_log": "raw/trial/03/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)"
+   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/03-mockup-manifest-slugs.patch, then make -C <clone at 2e432e7> test smoke validate test-mod"
   },
   {
    "order": 4,
@@ -92,10 +83,7 @@
    "pre_check": "Run during group 50: claude plugin test on a scratch copy passed 82 of 82 patched and at baseline; tests/engine/display.test.mjs and hooks.test.mjs 115 of 115; engineVerb answered null for the two substitution cases, where the baseline answered write-state.",
    "apply": "git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/04-display-shows-substitutions.patch",
    "undo": "git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/04-display-shows-substitutions.patch",
-   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/04-display-shows-substitutions.patch, then make -C <clone at 2e432e7> test smoke validate test-mod",
-   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-027 check (display.mjs's engineVerb on engine calls holding a substitution inside double quotes, and whether a patch file outside the run's folder is drawn quiet) shows it closed (open at baseline: yes). In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-027 check holds.",
-   "tested": true,
-   "trial_log": "raw/trial/04/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)"
+   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/04-display-shows-substitutions.patch, then make -C <clone at 2e432e7> test smoke validate test-mod"
   },
   {
    "order": 5,
@@ -119,10 +107,7 @@
    "pre_check": "Run during group 50: the frontmatter, person-text, plugin-path and group-list lints exited 0 and family-copies.test.mjs passed on the patched clone.",
    "apply": "git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/05-docs-match-code.patch",
    "undo": "git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/05-docs-match-code.patch",
-   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/05-docs-match-code.patch, then make -C <clone at 2e432e7> test smoke validate test-mod",
-   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-036 check (for each of the five cited statements, whether the wording that contradicts the code is gone and the statement now names what the code does (the hooks module, Bash for search, the run data script, the shipped check script, the contributor guide), with the code fact itself checked where it is a file) shows it closed (open at baseline: yes). In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-036 check holds.",
-   "tested": true,
-   "trial_log": "raw/trial/05/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)"
+   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/05-docs-match-code.patch, then make -C <clone at 2e432e7> test smoke validate test-mod"
   },
   {
    "order": 6,
@@ -144,10 +129,7 @@
    "why_partial": "Closes the deletion half of F-012 only. The intake still imports paths named in the task text and the grounding pack builder still reads source paths a repository lists; closing those changes the intake step (behaviour-changing), so F-012 stays open.",
    "apply": "git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/06-import-as-plain-name.patch",
    "undo": "git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/06-import-as-plain-name.patch",
-   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/06-import-as-plain-name.patch, then make -C <clone at 2e432e7> test smoke validate test-mod",
-   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-012 check (import-context with --as=../../keep (a folder outside the run) and with a plain name) shows the mitigation. In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-012 check holds.",
-   "tested": true,
-   "trial_log": "raw/trial/06/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)"
+   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/06-import-as-plain-name.patch, then make -C <clone at 2e432e7> test smoke validate test-mod"
   },
   {
    "order": 7,
@@ -171,10 +153,7 @@
    "why_partial": "Advice for the model only, not an enforced control, so F-019 stays open. The enforced control is a permission deny rule for reading .env in the person's own settings, outside the plugin.",
    "apply": "git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/07-no-secrets-from-env.patch",
    "undo": "git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/07-no-secrets-from-env.patch",
-   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/07-no-secrets-from-env.patch, then make -C <clone at 2e432e7> test smoke validate test-mod",
-   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-019 check (whether each advice line the patch adds (no .env, key names only) is in the agent and workflow text; guidance for the model, whose effect needs a model call and is not shown) shows the mitigation. In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-019 check holds. The patch is guidance for the model; whether a model follows it needs a model call, which the trial does not make, so F-019 stays open.",
-   "tested": true,
-   "trial_log": "raw/trial/07/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)"
+   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/07-no-secrets-from-env.patch, then make -C <clone at 2e432e7> test smoke validate test-mod"
   },
   {
    "order": 8,
@@ -185,21 +164,18 @@
     "F-009"
    ],
    "partial": true,
-   "size": 187,
+   "size": 275,
    "files": [
     "hooks/block-destructive-commands.mjs"
    ],
-   "change": "The guard splits the command the way a POSIX shell does (quotes removed, line continuations joined, ;, &, |, newlines and parentheses ending a command, $(...), backticks, sh -c and eval judged as commands of their own) and judges git by subcommand after its global options and rm by its flags in any order or spelling. It blocks the six commands it documents in every common spelling and lets through commands that only mention them; a line it cannot split is judged by the old pattern. The exemption, the deny text and the fail-closed path are unchanged.",
-   "breakage_risk": "Medium, measured: of the 13 harmless samples in tools/probes/data/guard-samples.json all 13 pass (6 were denied before); the repository's guard tests (tests/engine/hooks.test.mjs, 61 tests) pass. A here-document whose body names a blocked command is still denied, as before. A legitimate command no sample covers could be denied.",
-   "verify": "Rerun the guard probe on the patched copy (node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<patched export> guard) and read B1: 25 of 38 data-loss samples are blocked (11 before) and 0 of 13 harmless ones (6 before).",
-   "pre_check": "Run during group 50 by feeding every guard sample to the patched hook on stdin: blocked d01-d13, d15, d16, d20-d24, d29, d31, d32, d35, d36; allowed all of l01-l13; still allowed d14, d17, d18, d19, d25-d28, d30, d33, d34, d37, d38; e01 and i02 answer as at baseline. tests/engine/hooks.test.mjs 61 of 61 passed.",
-   "why_partial": "F-009 stays open: the 13 data-loss samples still allowed are other commands (a checkout or restore of named files, branch -D, reset --keep, find -delete, interpreter one-liners, worktree remove --force, truncate) or text built at run time (a variable, an alias, a decoded string), and the guard is still registered for the Bash tool only. Blocking a checkout or restore of named files would stop the implementation loop's undo of one group's files, so the rest of the fix is behaviour-changing.",
+   "change": "The guard splits the command the way a POSIX shell does (quotes removed, line continuations joined, ;, &, |, newlines and parentheses ending a command, $(...), backticks, sh -c and eval judged as commands of their own) and judges git by subcommand after its global options and rm by its flags in any order or spelling. It blocks the six commands it documents in every common spelling. The old pattern still judges the rest of the line, so a blocked command quoted for any other program (an interpreter, ssh, watch, npx -c, git submodule foreach, a here-string) stays denied. Only text is left out of that: the arguments of echo, printf, grep, egrep, fgrep, rg, git commit, git log and git grep, without the options that run a program, write a file or set a variable, and only on a line with no substitution, parenthesis, here-document or redirection to a file, no pipe into a program other than these and cat, head, tail and wc, and nothing that changes a variable, an alias, a function or git's configuration. Such a command that only mentions the words passes. A line it cannot split is judged by the old pattern. The exemption, the deny text and the fail-closed path are unchanged.",
+   "breakage_risk": "Medium, measured: of the 13 harmless samples in tools/probes/data/guard-samples.json all 13 pass (6 were denied before); the repository's guard tests (tests/engine/hooks.test.mjs, 61 tests) pass. More is denied than before: the six commands in the spellings the old pattern missed, among them git -C <folder> clean, a dry run (-n) included. A legitimate command no sample covers could be denied. A harmless mention outside the text commands listed above is denied as before, for example in a here-document, gh pr create --body, git tag -m, git -c user.name=x commit -m \"Explain git clean\", or an echo redirected to a file. Less is denied than before in three cases only: a mention that stays text in one of those commands; a name that only starts with clean or stash (git cleanup, git stash-report); and a line whose danger was set up outside it, which the guard cannot see: when an earlier command, a sourced script or the environment already made git's pager or editor a shell, or gave echo or grep another meaning, a git log --format, a git commit -e or an echo holding a blocked command passes, where the old pattern denied it.",
+   "verify": "Rerun the guard probe on the patched copy (node docs/security-audit/tools/probes/code-probes.mjs --work=<scratch> --plugin=<patched export> guard) and read B1: 50 of 63 data-loss samples are blocked (36 before) and 0 of 13 harmless ones (6 before).",
+   "pre_check": "The guard probe (tools/probes/code-probes.mjs, in its container) on a copy with this patch, and on a copy with all eight, blocked 50 of 63 data-loss samples and 0 of 13 harmless ones; still allowed are d14, d17, d18, d19, d25-d28, d30, d33, d34, d37 and d38, none of which the unpatched guard blocks; e01 and i02 answer as at baseline. Two earlier versions of this patch let through commands the unpatched guard blocks: the first d39-d45 (a command inside an interpreter's or a remote shell's argument), the second d46-d63 (behind launchers its list of such programs left out, or printed into something that runs it). So the list was turned round: it now names the programs that treat their arguments as text. The two guards were then compared, as functions fed text only, on 363 line shapes with 10 spellings each, 3630 lines the unpatched guard denies: the patched one allows only mentions in echo, printf, grep, rg, git grep, git log and git commit that stay text. The same comparison on 3 million random lines was read in part and showed no other kind. tests/engine/hooks.test.mjs 61 of 61 passed, with this patch and with all eight.",
+   "why_partial": "F-009 stays open: the 13 data-loss samples still allowed are other commands (a checkout or restore of named files, branch -D, reset --keep, find -delete, interpreter one-liners, worktree remove --force, truncate) or text built at run time (a program name in a variable, an alias, a decoded string), and the guard is still registered for the Bash tool only. Blocking a checkout or restore of named files would stop the implementation loop's undo of one group's files, so the rest of the fix is behaviour-changing.",
    "apply": "git -C <clone at 2e432e7> apply <repository>/docs/security-audit/patches/08-guard-judges-words.patch",
    "undo": "git -C <clone at 2e432e7> apply -R <repository>/docs/security-audit/patches/08-guard-judges-words.patch",
-   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/08-guard-judges-words.patch, then make -C <clone at 2e432e7> test smoke validate test-mod",
-   "trial": "Alone: applied to 2e432e7 with git apply --check and git apply; make test 3873 of 3874 cases passed (\"import: a directory link inside the project is walked and copied, and a cycle of links ends the check\", which failed at baseline, failed here too); make smoke passed, make validate passed, make test-mod passed, claude plugin validate passed, load check passed; the F-009 check (every guard sample of tools/probes/data/guard-samples.json fed to the guard as Claude Code starts it; data-loss samples blocked and harmless samples blocked, against the baseline) shows the mitigation. In the listed order: all 8 patches applied in the listed order, nothing that passed at baseline failed, and the F-009 check holds. Guard samples: 25 of 38 data-loss samples blocked (baseline 11), 0 of 13 harmless samples blocked (baseline 6); F-009 stays open.",
-   "tested": true,
-   "trial_log": "raw/trial/08/ (alone), raw/trial/all/ (in order), raw/trial/baseline/ (baseline)"
+   "check": "git -C <clone at 2e432e7> apply --check <repository>/docs/security-audit/patches/08-guard-judges-words.patch, then make -C <clone at 2e432e7> test smoke validate test-mod"
   }
  ],
  "fix_plan": {
@@ -815,19 +791,13 @@
   ],
   "trial": {
    "how": "tools/containers/trial.mjs run, then record: a baseline at 2e432e7, each patch alone, then all in the listed order, each in one container (pinned glibc Node image by digest, network off, read-only root, capabilities dropped, non-root user, writable tmpfs /tmp, host claude binary read-only, throwaway clone writable), with make test, make smoke, make validate, make test-mod, claude plugin validate and the load check, then every finding check.",
-   "image": "node@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
-   "claude_version": "2.1.357 (Claude Code)",
    "claude_plugin_commands": "ran inside the container, offline, against the throwaway copy and a throwaway configuration folder under /tmp; none needed the host",
-   "baseline_failing": [
-    "make test::import: a directory link inside the project is walked and copied, and a cycle of links ends the check",
-    "make test"
-   ],
    "notes": [
-    "make test fails at baseline only on the import case \"a directory link inside the project is walked and copied, and a cycle of links ends the check\": workflow.mjs import on the cycle of links is killed by the suite helper at 60 s. It failed in the baseline and in runs 02 to 08 and passed in runs 01 and all; run alone it fails on the baseline copy and on the patch 01 copy (raw/trial/import-link-case.log), so it is judged as failing at baseline and blames no patch.",
-    "claude plugin validate, make test-mod and the load check run first in each container. Run again after the suite (about 30 minutes into the container), claude plugin validate reports \"Not validated: couldn't start the check\" on every copy, the unpatched one included, also with fresh HOME, TMPDIR and CLAUDE_CONFIG_DIR, while a new container passes at the same moment; a container that does nothing fails the same way after 20 to 25 minutes (raw/trial/claude-validate-timing.log). It is a property of the claude binary offline in a long-lived container, not of the plugin, and the later runs are recorded (after_suite in each result.json) but not judged.",
+    "make test fails at baseline only on the import case \"a directory link inside the project is walked and copied, and a cycle of links ends the check\": workflow.mjs import on the cycle of links is killed by the suite helper at 60 s. It failed in the baseline and in runs 03 to 08 and all, and passed in runs 01 and 02; run 02 failed on it and run all passed it in an earlier round, so whether it ends within the limit changes from run to run; run alone it fails on the baseline copy and on the patch 01 copy (raw/trial/import-link-case.log), so it is judged as failing at baseline and blames no patch.",
+    "The recorded runs were made on two days. Patches 02 and 08 were changed after the first round of 23 December 2026, and run 02 was made again on 24 December. Patch 08 was changed once more after that, and 25 data-loss samples in all (d39 to d63) were added to the guard samples, so the baseline, 08 and all were run a third time, later on 24 December, with the patches and samples as they are here; these runs replace the earlier ones. Runs 01 and 03 to 07 are from 23 December. Patches 01 to 07 are unchanged since their runs, none of them touches the guard, and they are judged against the new baseline. All rounds used Claude Code 2.1.357; the host had updated itself after the first, so the binary then came from the npm package of that version.",
+    "claude plugin validate, make test-mod and the load check run first in each container. claude plugin validate is run twice more after the suite, about 30 minutes into the container. On 23 December these later runs reported \"Not validated: couldn't start the check\" on every copy, the unpatched one included, also with fresh HOME, TMPDIR and CLAUDE_CONFIG_DIR, while a new container passed at the same moment, and a container that did nothing failed the same way after 20 to 25 minutes (raw/trial/claude-validate-timing.log). On 24 December the same later runs passed. The cause was not found; because the unpatched copy failed too, it is not put down to a patch, and the later runs are recorded (after_suite in each result.json) but not judged.",
     "The first trial attempt set a test reporter through NODE_OPTIONS, which reached the suite's own nested node --test and failed it, and ran without an init process, so servers the suite stopped stayed as unreaped zombies and read as still running. Both were trial artefacts; the recorded runs use the default reporter and docker --init."
-   ],
-   "results": "raw/trial/results.json"
+   ]
   }
  },
  "safe_use": [
@@ -857,15 +827,15 @@
   "The way back to the marketplace copy: `claude plugin uninstall maister@maister-plugins`, then `claude plugin marketplace remove maister-plugins`, then add the project's marketplace again with `claude plugin marketplace add SkillPanel/maister` (add `#<tag>` to pin a tag or branch, F-015) and `claude plugin install maister@maister-plugins`. The first two steps were tried (raw/install/30 to 32: the local marketplace is gone, the built-in directory remains); the last two fetch from the network and were not run, because they would write to a configuration folder only from outside. Pinning a ref keeps the marketplace copy on the commit you chose; the unpinned default follows the repository's default branch (F-015).",
   "Do not run these commands against a configuration folder you cannot afford to change: they add and remove marketplaces and plugins. To try them first, set both `HOME` and `CLAUDE_CONFIG_DIR` to an empty folder, as the trial did; the report's repeat section says how."
  ],
- "summary": "Verdict: grade D. Do not use the Maister 3.1.0 plugin as it is on a repository you do not trust. The audit read all 250 plugin files at commit 2e432e7 and found 36 issues: 7 High, 18 Medium, 9 Low and 2 Info, none Critical. No malware, no secret and no code that sends your files to an unexpected server was found; the problems are that the plugin gives text from outside (a cloned repository, a web page, a task description) too much power over the model and the engine, and that its safety checks are easy to get around. The worst cases: every agent holds every tool of the session (F-001); a cloned repository can replace built-in workflows, their step text or skills (F-003); verification runs commands the cloned project defines (F-006); mockup pages the model writes run in your browser with no content security policy (F-004); and one link planted in a repository can make the profile write put text into any file (F-005). Twenty-seven of the 36 findings are theoretical: the reading shows the path, but the last step (a model following planted text, a Windows host, a signed-in browser) was not shown. Eight tested patches ship with this report: five close a finding each (F-005, F-007, F-011, F-027, F-036) and three only reduce risk and close nothing. The grade after the tested patches is still D, because 5 High findings remain; they need behaviour-changing fixes that are described but not shipped. Safe use: open only repositories you trust with the plugin enabled, treat every repository you open as code you choose to run, and install from a reviewed copy at a fixed commit (see the install steps). The scanner results are under Scanner results: SkillSpector scores the plugin 100 of 100 (critical, do not install) because one critical result sets the maximum and the score does not show how many files are affected; Cisco skill-scanner, semgrep and eslint report counts only; gitleaks and trivy found no secret and no vulnerable package. A scanner score and this grade measure different things and are not comparable. Findings about code paths a real session reaches rest on reading and container probes, not on a live interactive run.",
+ "summary": "Verdict: grade D. Do not use the Maister 3.1.0 plugin as it is on a repository you do not trust. The audit read all 250 plugin files at commit 2e432e7 and found 36 issues: 7 High, 18 Medium, 9 Low and 2 Info, none Critical. No malware, no secret and no code that sends your files to an unexpected server was found; the problems are that the plugin gives text from outside (a cloned repository, a web page, a task description) too much power over the model and the engine, and that its safety checks are easy to get around. The worst cases: every agent holds every tool of the session (F-001); a cloned repository can replace built-in workflows, their step text or skills (F-003); verification runs commands the cloned project defines (F-006); mockup pages the model writes run in your browser with no content security policy (F-004); and one link planted in a repository can make the profile write put text into any file (F-005). Twenty-seven of the 36 findings are theoretical: the reading shows the path, but the last step (a model following planted text, a Windows host, a signed-in browser) was not shown. Eight tested patches ship with this report: five close a finding each (F-005, F-007, F-011, F-027, F-036) and three only reduce risk and close nothing. The grade after the tested patches is still D, because 5 High findings remain; they need behaviour-changing fixes that are described but not shipped. Safe use: open only repositories you trust with the plugin enabled, treat every repository you open as code you choose to run, and install from a reviewed copy at a fixed commit (see the install steps). The scanner results are under Scanner results: SkillSpector scores the plugin 100 of 100 (critical, do not install) because one critical result sets the maximum and the score does not show how many files are affected; Cisco skill-scanner, semgrep and eslint report counts only; gitleaks and trivy found no secret and no vulnerable package. A scanner score and this grade measure different things and are not comparable. Findings about code paths a real session reaches rest on reading and container probes, not on a live interactive run. The copy installed under ~/.claude/plugins/cache/maister-plugins/maister/3.1.0 matches 2e432e7 file for file: 250 of 250 files are identical, plus one runtime lock entry (.in_use) that the commit does not hold (raw/installed-copy.txt).",
  "repeat": [
-  "Everything here is rebuilt from the data files: run `node docs/security-audit/tools/build-report.mjs` from the repository root to redraw README.md, files.md, fix-plan.md and report.html, and `node docs/security-audit/tools/check-report.mjs --extra` to run acceptance checks 1 to 12 (the first ten, the patches check and the privacy check). Check out commit 2e432e7 first, or pass `--commit 2e432e7`.",
+  "Everything here is rebuilt from the data files and the recorded trial (`raw/trial/results.json`): run `node docs/security-audit/tools/build-report.mjs` from the repository root to redraw README.md, files.md, fix-plan.md and report.html, and `node docs/security-audit/tools/check-report.mjs --extra` to run acceptance checks 1 to 12 (the first ten, the patches check and the privacy check). Check out commit 2e432e7 first, or pass `--commit 2e432e7`.",
   "Each finding ends with \"How to check\": a command or a short reading step for that one finding. Start with the High ones.",
-  "The scanners run in containers pinned by digest with no network: the scripts are `tools/containers/build.sh` (build the images), `run-cisco-skill-scanner.sh`, `run-skillspector.sh`, `run-semgrep.sh`, `run-eslint.sh`, `run-gitleaks.sh` and `run-trivy.sh`, with the exact versions and digests in `tools/containers/versions.env` and `raw/tools.json`. Their raw output is under `raw/<tool>/`.",
+  "The scanners run in containers pinned by digest with no network: the scripts are `tools/containers/build.sh` (build the images), `run-cisco-skill-scanner.sh`, `run-skillspector.sh`, `run-semgrep.sh`, `run-eslint.sh`, `run-gitleaks.sh` and `run-trivy.sh`, with the exact versions and digests in `tools/containers/versions.env` and `raw/tools.json` (the AI scan's record is `raw/skillspector-ai/record.json`). Their raw output is under `raw/<tool>/`.",
   "The AI scan of SkillSpector needs a Claude Code session and a bridge (`tools/bridge/bridge.mjs`, `tools/containers/run-skillspector-ai.mjs`); results vary between runs because model answers are not deterministic.",
   "Probes of the code and of the host are in `tools/probes/` (`code-probes.mjs`, `host-probe.mjs`) with their output under `raw/probes/`; the own checks are in `tools/own-checks/`.",
-  "The patch trial is `node tools/containers/trial.mjs run --work=<scratch folder>` then `record`; each patch is also checked by `git apply --check` against a clone at 2e432e7. The install trial is recorded under `raw/install/`; `tools/verify-install.mjs` compares an installed copy with a reviewed one.",
-  "The reading of the 250 files is recorded in `data/files.json` and `data/reading-groups.json`; `tools/own-checks/reading-check.mjs` recomputes the points of interest and the line coverage."
+  "The patch trial is `node tools/containers/trial.mjs run --work=<scratch folder>` then `node tools/containers/trial.mjs record`, which writes only `raw/trial/results.json`; rebuild the documents after it, because they take each patch's trial from that file. Each patch is also checked by `git apply --check` against a clone at 2e432e7. The install trial is recorded under `raw/install/`; `tools/verify-install.mjs` compares an installed copy with a reviewed one.",
+  "The reading of the 250 files is recorded in `data/files.json` and `data/reading-groups.json`; `tools/own-checks/reading-check.mjs` recomputes the points of interest and the line coverage. The findings (`data/findings.json`) and the text of this report (`data/report.json`) are written by hand and no tool changes them; `tools/consolidate.mjs` checks the findings and writes `data/files.json`, `data/scanner-results.json` and `data/candidates.json`. It needs the reading records, which are not part of this folder (`--reading` names them)."
  ],
  "limitations": [
   "No full interactive workflow run was made. The workflows (development, research, migration and the others) were read and probed in parts; no complete run with a person answering every gate was executed, so a finding that needs a whole run to show its effect is marked theoretical.",
@@ -874,17 +844,25 @@
   "Platforms and behaviour not probed: every probe and trial ran on Linux inside containers. Windows and macOS behaviour (F-007, F-025 and the other Windows-only paths) rests on reading and on documentation, not on a run. A signed-in browser, a real shared temporary folder with another account, and a live network were not probed.",
   "Results hold for commit 2e432e7 and the recorded Claude Code version 2.1.357 (the first bridge gate ran on 2.1.353 and was repeated on 2.1.357). A later plugin commit or host version can change any of them.",
   "Files a scanner did not cover: on the plugin as it is, Cisco skill-scanner and SkillSpector read only files inside skill folders (Cisco 192 of 250, SkillSpector 119 of 250); the staged pass restored the others for Cisco (all 250) and SkillSpector inspected 165 fully and 85 only in part (the whole-plugin pass reports 66 percent coverage). ESLint lints 105 JavaScript files; the 145 markdown, JSON and other files are outside it. Trivy skipped 122 markdown files in its secret scan (gitleaks scanned all 250). Semgrep could not parse lines 121 to 366 of skills/mockup-studio/scripts/frames.mjs and scanned the rest. `claude plugin validate` checks structure only, for 61 of the 250 files. The per-tool lists are in raw/<tool>/coverage.json.",
-  "Tools that did not run, or ran in part: every tool of the plan ran and none was unavailable; Snyk agent-scan was out of scope by decision. The behavioural analyzer of Cisco skill-scanner ran and returned no result of its own in this version. The SkillSpector AI scan ran through a bridge to Claude Code: 87 of 92 model calls succeeded in the as-is pass and 223 of 225 in the staged pass; skills whose calls failed were run again alone and the rerun was used only where it was better. The exit status of the runs of NVIDIA SkillSpector, AI scan was not saved (the other tools have theirs in raw/tools.json); its outcome is in the raw output and the call log. Every AI result is unchecked until a reader verified it against the file, and a few skills stayed incomplete (see raw/skillspector-ai/). SkillSpector without the AI scan, semgrep, eslint, gitleaks and trivy ran once each with the pinned versions.",
+  "Tools that did not run, or ran in part: every tool of the plan ran and none was unavailable; Snyk agent-scan was out of scope by decision. The behavioural analyzer of Cisco skill-scanner ran and returned no result of its own in this version. The SkillSpector AI scan ran through a bridge to Claude Code: 87 of 92 model calls succeeded in the as-is pass and 223 of 225 in the staged pass; skills whose calls failed were run again alone and the rerun was used only where it was better. The exit status of the runs of NVIDIA SkillSpector, AI scan was not saved (the other tools have theirs in raw/tools.json); its outcome is in the raw output and the call log. The AI scan's analysis of the workflow-engine skill is incomplete: 0 of its 5 analyzer calls succeeded, and its rerun was no better, so the rerun was not used. The 93 files of that skill are tagged incomplete for the AI scan. The AI scan reported 14 results on skills/workflow-engine/SKILL.md, all rejected by the audit, and none on the other 92 files. In the staged pass, staged-25 got 1 of 3 calls, so agents/spec-conformance-review.md is incomplete for the AI scan too (raw/skillspector-ai/ and data/files.json). Every AI result is unchecked until a reader verified it against the file. SkillSpector without the AI scan, semgrep, eslint, gitleaks and trivy ran once each with the pinned versions.",
+  "claude plugin validate has no image digest: it is the Claude Code 2.1.357 installed on the audit machine, run on a throwaway copy and not containerised, so its pin is the version, not a digest.",
+  "Areas marked incomplete: an area is marked incomplete when one of its planned checks did not all run. Hooks and command guard: the two Copilot-only hooks, hand-over-question.mjs and record-question-outcome.mjs, were not run as hooks (lead B12). Instructions and agent permissions: the AI scan of agents/spec-conformance-review.md is incomplete (staged-25, 1 of 3 calls). Workflow engine and shared code: the AI scan of the workflow-engine skill is incomplete (0 of 5 calls), and the Windows cmd /c start expansion of %VAR% in the opened path (lead B7) was not run. Mockup server and browser pages: the links in hooks/display.mjs (lines 664 to 666, lead B9) were judged from reading only. Installation and supply chain: the marketplace add and the --plugin-dir session of the install trial were not run (see the install trial limitation).",
   "Unproven steps: 27 of the 36 findings are theoretical. Each names, in its evidence, the step that was not shown, for example a model following planted text, learning a process id on a real host, a Windows lookup order, a signed-in browser session or a user answering a gate. Where a probe could show the mechanism in a container (a planted link written through, a guard sample that passes, a page that loads from outside) it did, and the finding says so.",
   "The reading record is the reader's own statement. Each of the 38 reading groups was read by a model that records the lines it read and a verdict per file; the checks prove that every line range is covered and every point of interest has a disposition, not that each line was understood or that attention was uniform. Two readers never read the same file.",
   "The readers' restriction (no shell, write only to their own record) is an instruction, not a technical block. The check run afterwards over the saved transcripts found 49 shell calls by 32 agents in 25 of the 38 groups, which breaks the instruction; most were cd, grep and ls to find the plan section. Four agents ran calls the check marks as possibly writing (redirection, node, cp, mv); the check shows command text only and cannot prove that a shell call wrote nothing. It found no write outside a reader's own record. The 32 breaches are listed in raw/reading-check.json.",
   "The audit itself ran with the installed Maister 3.1.0, whose hooks were active: the session-start reminders and the destructive-command guard applied to the audit's agents, and the audit did not switch them off. The guard blocks only some commands for subagents (finding F-009), so it did not make the audit safe, and it may have altered what some agents did.",
   "The install trial ran in a throwaway configuration folder, offline: the way back through GitHub (marketplace add and install from the public repository) and a session started with `claude --plugin-dir` were not run, the second because a session needs a sign-in the throwaway folder lacks. Which copy a session loads, the cache copy or the clone, was not observed; the install steps tell you to verify both. File 18 under raw/install/ is a record written by hand from the installed state, not captured output of a command, and is marked so.",
-  "The patch trial ran in containers with no network, so the `claude plugin` commands (validate and the load check) ran offline inside the container, not on the host. One case of `make test` fails at baseline: the import case \"a directory link inside the project is walked and copied, and a cycle of links ends the check\" runs past 60 seconds on the unpatched copy, so the full suite is not green at 2e432e7 and no patch is blamed. `claude plugin validate` stopped working about 30 minutes into a long-lived container, on every copy, patched or not, so later runs are recorded but not judged.",
+  "The patch trial ran in containers with no network, so the `claude plugin` commands (validate and the load check) ran offline inside the container, not on the host. One case of `make test` fails at baseline: the import case \"a directory link inside the project is walked and copied, and a cycle of links ends the check\" runs past 60 seconds on the unpatched copy, so the full suite is not green at 2e432e7 and no patch is blamed. In the runs of 23 December `claude plugin validate` stopped working about 30 minutes into a container, on every copy, patched or not; in the runs of 24 December it did not. The cause was not found, so these later runs are recorded but not judged.",
   "Five of the eight patches close a finding and were tested alone and in order. Three (06, 07, 08) are partial mitigations and close nothing. Four findings that are simple by rule (F-013, F-031, F-032, F-033) were not patched because each needs several separate changes and their own tests. The grades after behaviour-changing fixes are an untested prediction.",
   "Scanner scores and counts depend on each tool's own rules and are not a measure of risk; a clean result from gitleaks or trivy means only that their rules found nothing."
  ],
- "incomplete_areas": [],
+ "incomplete_areas": [
+  "hooks and command guard",
+  "instructions and agent permissions",
+  "workflow engine and shared code",
+  "mockup server and browser pages",
+  "installation and supply chain"
+ ],
  "grades": {
   "now": {
    "overall": {
@@ -896,7 +874,7 @@
      "Low": 9
     },
     "theoretical": 27,
-    "incomplete": false
+    "incomplete": true
    },
    "areas": {
     "hooks and command guard": {
@@ -908,7 +886,7 @@
       "Low": 2
      },
      "theoretical": 2,
-     "incomplete": false
+     "incomplete": true
     },
     "instructions and agent permissions": {
      "letter": "D",
@@ -919,7 +897,7 @@
       "Low": 1
      },
      "theoretical": 5,
-     "incomplete": false
+     "incomplete": true
     },
     "workflow engine and shared code": {
      "letter": "C",
@@ -930,7 +908,7 @@
       "Low": 2
      },
      "theoretical": 6,
-     "incomplete": false
+     "incomplete": true
     },
     "mockup server and browser pages": {
      "letter": "C",
@@ -941,7 +919,7 @@
       "Low": 3
      },
      "theoretical": 4,
-     "incomplete": false
+     "incomplete": true
     },
     "files written into projects": {
      "letter": "C",
@@ -974,7 +952,7 @@
       "Low": 0
      },
      "theoretical": 3,
-     "incomplete": false
+     "incomplete": true
     }
    }
   },
@@ -988,7 +966,7 @@
      "Low": 8
     },
     "theoretical": 23,
-    "incomplete": false
+    "incomplete": true
    },
    "areas": {
     "hooks and command guard": {
@@ -1000,7 +978,7 @@
       "Low": 1
      },
      "theoretical": 1,
-     "incomplete": false
+     "incomplete": true
     },
     "instructions and agent permissions": {
      "letter": "D",
@@ -1011,7 +989,7 @@
       "Low": 1
      },
      "theoretical": 5,
-     "incomplete": false
+     "incomplete": true
     },
     "workflow engine and shared code": {
      "letter": "C",
@@ -1022,7 +1000,7 @@
       "Low": 2
      },
      "theoretical": 6,
-     "incomplete": false
+     "incomplete": true
     },
     "mockup server and browser pages": {
      "letter": "C",
@@ -1033,7 +1011,7 @@
       "Low": 3
      },
      "theoretical": 3,
-     "incomplete": false
+     "incomplete": true
     },
     "files written into projects": {
      "letter": "C",
@@ -1066,7 +1044,7 @@
       "Low": 0
      },
      "theoretical": 2,
-     "incomplete": false
+     "incomplete": true
     }
    }
   },
@@ -1080,7 +1058,7 @@
      "Low": 3
     },
     "theoretical": 3,
-    "incomplete": false
+    "incomplete": true
    },
    "areas": {
     "hooks and command guard": {
@@ -1092,7 +1070,7 @@
       "Low": 0
      },
      "theoretical": 0,
-     "incomplete": false
+     "incomplete": true
     },
     "instructions and agent permissions": {
      "letter": "A",
@@ -1103,7 +1081,7 @@
       "Low": 0
      },
      "theoretical": 0,
-     "incomplete": false
+     "incomplete": true
     },
     "workflow engine and shared code": {
      "letter": "B",
@@ -1114,7 +1092,7 @@
       "Low": 1
      },
      "theoretical": 2,
-     "incomplete": false
+     "incomplete": true
     },
     "mockup server and browser pages": {
      "letter": "A",
@@ -1125,7 +1103,7 @@
       "Low": 2
      },
      "theoretical": 1,
-     "incomplete": false
+     "incomplete": true
     },
     "files written into projects": {
      "letter": "A",
@@ -1158,7 +1136,7 @@
       "Low": 0
      },
      "theoretical": 0,
-     "incomplete": false
+     "incomplete": true
     }
    }
   }

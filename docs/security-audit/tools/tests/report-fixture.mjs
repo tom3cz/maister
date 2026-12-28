@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build, writeBuild } from '../build-report.mjs';
-
+import { R1_TOOLS } from '../check-report.mjs';
 
 export const here = path.dirname(fileURLToPath(import.meta.url));
 export const repoRoot = path.resolve(here, '../../../..');
@@ -48,10 +48,18 @@ export function fixture() {
   fs.writeFileSync(path.join(audit, 'data/files.json'), JSON.stringify(rows, null, 1) + '\n');
   fs.writeFileSync(path.join(audit, 'data/reading-groups.json'), JSON.stringify({ commit, limits: { bytes: 150000, lines: 3000, solo_bytes: 100000, section_lines: 1500 }, groups: [{ id: 'r01', title: 'all', bytes: a.length + b.length, lines: 4, files: ['a.md', 'b.mjs'] }] }, null, 1) + '\n');
   fs.writeFileSync(path.join(audit, 'data/scanner-results.json'), JSON.stringify([{ tool: 'own', version: '1', score: 'n/a', score_note: 'Counts only.', results: [{ id: 's1', rule: 'r', file: 'a.md', line: 2, message: 'm', disposition: 'F-001', reason: 'same', staged: false }] }], null, 1) + '\n');
-  fs.writeFileSync(path.join(audit, 'raw/tools.json'), JSON.stringify([{ name: 'own', version: '1', image_digest: 'none (host script)', command: 'node x', exit_code: 0, ran: true, raw_output: 'raw/own.txt' }], null, 1) + '\n');
+  // One record per tool requirement R1 names; the AI scan's stands in its own file, as in the audit.
+  const tool = (name) => ({ name, version: '1', image_digest: `sha256:${sha256(name)}`, date: '2026-01-01', ran: true, runs: [{ id: 'run', command: 'node x', exit_code: 0, raw_output: 'raw/out.txt' }] });
+  const isAi = (name) => name.endsWith('AI scan');
+  fs.writeFileSync(path.join(audit, 'raw/out.txt'), 'ok\n');
+  fs.writeFileSync(path.join(audit, 'raw/tools.json'), JSON.stringify(R1_TOOLS.filter((n) => !isAi(n)).map(tool), null, 1) + '\n');
+  fs.mkdirSync(path.join(audit, 'raw/skillspector-ai'));
+  fs.writeFileSync(path.join(audit, 'raw/skillspector-ai/record.json'), JSON.stringify({ tool: tool(R1_TOOLS.find(isAi)) }, null, 1) + '\n');
+  fs.mkdirSync(path.join(audit, 'raw/trial'));
+  fs.writeFileSync(path.join(audit, 'raw/trial/results.json'), JSON.stringify({ image: 'node', claude_version: '1', baseline: { failed: [] }, patches: [{ id: '01', file: '01-remove-line.patch', finding: 'F-001', partial: false, tested: true, trial: 'passed alone and in order' }] }, null, 1) + '\n');
   fs.writeFileSync(path.join(audit, 'data/report.json'), JSON.stringify({
     summary: 'Not safe to use as is.', safe_use: ['Open only trusted projects (F-001).'], install_steps: ['Clone the reviewed commit.'], limitations: ['No full workflow run.'], repeat: ['Run the checker.'],
-    patches: [{ file: '01-remove-line.patch', name: 'remove line', closes: ['F-001'], partial: false, size: 1, breakage_risk: 'None known.', verify: 'grep', apply: 'git apply patches/01-remove-line.patch', undo: 'git apply -R patches/01-remove-line.patch', check: 'make test', trial: 'passed alone and in order' }],
+    patches: [{ file: '01-remove-line.patch', name: 'remove line', closes: ['F-001'], partial: false, size: 1, breakage_risk: 'None known.', verify: 'grep', apply: 'git apply patches/01-remove-line.patch', undo: 'git apply -R patches/01-remove-line.patch', check: 'make test' }],
     incomplete_areas: [],
   }, null, 1) + '\n');
   const opts = { audit, repo, commit };

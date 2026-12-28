@@ -52,6 +52,16 @@ test('check 7 fails when a scanner result is rejected without a reason', () => {
   assert.ok(failed(checkAll(f), 7));
 });
 
+test('check 7 fails when a tool requirement R1 names has no record', () => {
+  const f = fixture();
+  assert.deepEqual(checkAll(f)[7], []);
+  const t = rd(f, 'raw/tools.json'); wr(f, 'raw/tools.json', t.filter((x) => x.name !== 'gitleaks'));
+  assert.deepEqual(checkAll(f)[7], ['R1 tool gitleaks has no tool record']);
+  wr(f, 'raw/tools.json', t);
+  fs.rmSync(path.join(f.audit, 'raw/skillspector-ai/record.json'));
+  assert.deepEqual(checkAll(f)[7], ['R1 tool NVIDIA SkillSpector, AI scan has no tool record']);
+});
+
 test('check 8 fails when a URL has no valid class', () => {
   const f = fixture();
   const d = rd(f, 'data/findings.json'); d.urls[0].class = 'probably fine'; wr(f, 'data/findings.json', d);

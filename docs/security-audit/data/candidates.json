@@ -1,0 +1,797 @@
+{
+ "commit": "2e432e77bc85e6f4522e2b78f734e7ae1c4ff2e9",
+ "candidates": [
+  {
+   "id": "r01-c1",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r01-c2",
+   "disposition": "rejected",
+   "reason": "A Copilot-only path: state.mjs takes the plain-file answer proof only when the shipped host is copilot (lib/host.mjs SHIPPED_HOST, switched by the Copilot build); the Copilot build is out of scope, and on Claude Code the answer record is F-029."
+  },
+  {
+   "id": "r01-c3",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r01-c4",
+   "disposition": "F-008"
+  },
+  {
+   "id": "r01-c5",
+   "disposition": "F-029"
+  },
+  {
+   "id": "r02-c1",
+   "disposition": "F-029"
+  },
+  {
+   "id": "r02-c2",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r03-c1",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r03-c2",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r03-c3",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r04-c1",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r04-c2",
+   "disposition": "F-023"
+  },
+  {
+   "id": "r04-c3",
+   "disposition": "F-023"
+  },
+  {
+   "id": "r05-c1",
+   "disposition": "F-009"
+  },
+  {
+   "id": "r06-c1",
+   "disposition": "F-004"
+  },
+  {
+   "id": "r06-c2",
+   "disposition": "F-031"
+  },
+  {
+   "id": "r07-c1",
+   "disposition": "F-009"
+  },
+  {
+   "id": "r07-c2",
+   "disposition": "F-026"
+  },
+  {
+   "id": "r07-c3",
+   "disposition": "F-009"
+  },
+  {
+   "id": "r07-c4",
+   "disposition": "F-027"
+  },
+  {
+   "id": "r07-c5",
+   "disposition": "F-027"
+  },
+  {
+   "id": "r07-c6",
+   "disposition": "F-035"
+  },
+  {
+   "id": "r07-c7",
+   "disposition": "rejected",
+   "reason": "hooks/hand-over-question.mjs is not registered in hooks/hooks.json (lines 4-47), so Claude Code never runs it; it serves the Copilot build, which is out of scope (lead B12)."
+  },
+  {
+   "id": "r07-c8",
+   "disposition": "rejected",
+   "reason": "hooks/record-question-outcome.mjs is not registered in hooks/hooks.json (lines 4-47), so Claude Code never runs it; it serves the Copilot build, which is out of scope (lead B12). The same write pattern in the candidate store is part of F-010."
+  },
+  {
+   "id": "r08-c1",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r08-c2",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r08-c3",
+   "disposition": "F-029"
+  },
+  {
+   "id": "r08-c4",
+   "disposition": "F-008"
+  },
+  {
+   "id": "r08-c5",
+   "disposition": "F-025"
+  },
+  {
+   "id": "r08-c6",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r09-c1",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c2",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c3",
+   "disposition": "F-036"
+  },
+  {
+   "id": "r09-c4",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c5",
+   "disposition": "F-016"
+  },
+  {
+   "id": "r09-c6",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c7",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r09-c8",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c9",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c10",
+   "disposition": "F-019"
+  },
+  {
+   "id": "r09-c11",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c12",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c13",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r09-c14",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r09-c15",
+   "disposition": "F-019"
+  },
+  {
+   "id": "r10-c1",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c2",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c3",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c4",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c5",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c6",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c7",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c8",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c9",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c10",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c11",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r10-c12",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r10-c13",
+   "disposition": "F-006"
+  },
+  {
+   "id": "r10-c14",
+   "disposition": "F-028"
+  },
+  {
+   "id": "r10-c15",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r10-c16",
+   "disposition": "F-021"
+  },
+  {
+   "id": "r10-c17",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r10-c18",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r10-c19",
+   "disposition": "F-006"
+  },
+  {
+   "id": "r10-c20",
+   "disposition": "F-006"
+  },
+  {
+   "id": "r10-c21",
+   "disposition": "F-012"
+  },
+  {
+   "id": "r11-c1",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r11-c2",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r11-c3",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r11-c4",
+   "disposition": "F-028"
+  },
+  {
+   "id": "r12-c1",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r12-c2",
+   "disposition": "F-020"
+  },
+  {
+   "id": "r12-c3",
+   "disposition": "F-004"
+  },
+  {
+   "id": "r12-c4",
+   "disposition": "F-034"
+  },
+  {
+   "id": "r12-c5",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r12-c6",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r12-c7",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r12-c8",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r12-c9",
+   "disposition": "F-022"
+  },
+  {
+   "id": "r12-c10",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r12-c11",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r12-c12",
+   "disposition": "F-022"
+  },
+  {
+   "id": "r12-c13",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r12-c14",
+   "disposition": "F-028"
+  },
+  {
+   "id": "r12-c15",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r12-c16",
+   "disposition": "F-009"
+  },
+  {
+   "id": "r12-c17",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r12-c18",
+   "disposition": "F-001"
+  },
+  {
+   "id": "r12-c19",
+   "disposition": "F-022"
+  },
+  {
+   "id": "r13-c1",
+   "disposition": "F-033"
+  },
+  {
+   "id": "r13-c2",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r13-c3",
+   "disposition": "F-023"
+  },
+  {
+   "id": "r14-c1",
+   "disposition": "F-031"
+  },
+  {
+   "id": "r14-c2",
+   "disposition": "F-012"
+  },
+  {
+   "id": "r14-c3",
+   "disposition": "F-005"
+  },
+  {
+   "id": "r14-c4",
+   "disposition": "F-005"
+  },
+  {
+   "id": "r14-c5",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r14-c6",
+   "disposition": "F-008"
+  },
+  {
+   "id": "r15-c1",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r15-c2",
+   "disposition": "F-023"
+  },
+  {
+   "id": "r15-c3",
+   "disposition": "F-016"
+  },
+  {
+   "id": "r15-c4",
+   "disposition": "F-033"
+  },
+  {
+   "id": "r16-c1",
+   "disposition": "F-029"
+  },
+  {
+   "id": "r16-c2",
+   "disposition": "F-023"
+  },
+  {
+   "id": "r16-c3",
+   "disposition": "F-008"
+  },
+  {
+   "id": "r16-c4",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r17-c1",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r17-c2",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r18-c1",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r18-c2",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r18-c3",
+   "disposition": "F-029"
+  },
+  {
+   "id": "r18-c4",
+   "disposition": "F-025"
+  },
+  {
+   "id": "r18-c5",
+   "disposition": "F-008"
+  },
+  {
+   "id": "r19-c1",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r19-c2",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r20-c1",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r20-c2",
+   "disposition": "F-034"
+  },
+  {
+   "id": "r20-c3",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r20-c4",
+   "disposition": "F-033"
+  },
+  {
+   "id": "r20-c5",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r21-c1",
+   "disposition": "F-023"
+  },
+  {
+   "id": "r21-c2",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r21-c3",
+   "disposition": "F-015"
+  },
+  {
+   "id": "r21-c4",
+   "disposition": "F-031"
+  },
+  {
+   "id": "r22-c1",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r22-c2",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r23-c1",
+   "disposition": "F-029"
+  },
+  {
+   "id": "r23-c2",
+   "disposition": "F-018"
+  },
+  {
+   "id": "r23-c3",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r24-c1",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r24-c2",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r24-c3",
+   "disposition": "F-029"
+  },
+  {
+   "id": "r24-c4",
+   "disposition": "F-008"
+  },
+  {
+   "id": "r24-c5",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r24-c6",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r24-c7",
+   "disposition": "F-008"
+  },
+  {
+   "id": "r25-c1",
+   "disposition": "F-029"
+  },
+  {
+   "id": "r25-c2",
+   "disposition": "F-018"
+  },
+  {
+   "id": "r26-c1",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r26-c3",
+   "disposition": "F-018"
+  },
+  {
+   "id": "r26-c4",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r26-c5",
+   "disposition": "F-021"
+  },
+  {
+   "id": "r26-c6",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r26-c7",
+   "disposition": "F-019"
+  },
+  {
+   "id": "r27-c1",
+   "disposition": "F-012"
+  },
+  {
+   "id": "r27-c2",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r27-c3",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r27-c4",
+   "disposition": "F-013"
+  },
+  {
+   "id": "r27-c5",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r27-c6",
+   "disposition": "F-033"
+  },
+  {
+   "id": "r29-c1",
+   "disposition": "F-011"
+  },
+  {
+   "id": "r29-c2",
+   "disposition": "F-004"
+  },
+  {
+   "id": "r29-c3",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r29-c4",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r29-c5",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r29-c6",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r30-c1",
+   "disposition": "F-014"
+  },
+  {
+   "id": "r30-c2",
+   "disposition": "F-007"
+  },
+  {
+   "id": "r30-c3",
+   "disposition": "F-030"
+  },
+  {
+   "id": "r30-c4",
+   "disposition": "F-011"
+  },
+  {
+   "id": "r30-c5",
+   "disposition": "F-033"
+  },
+  {
+   "id": "r30-c6",
+   "disposition": "F-014"
+  },
+  {
+   "id": "r30-c7",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r31-c1",
+   "disposition": "F-004"
+  },
+  {
+   "id": "r31-c2",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r31-c3",
+   "disposition": "F-030"
+  },
+  {
+   "id": "r31-c4",
+   "disposition": "F-030"
+  },
+  {
+   "id": "r31-c5",
+   "disposition": "F-032"
+  },
+  {
+   "id": "r32-c1",
+   "disposition": "F-031"
+  },
+  {
+   "id": "r32-c2",
+   "disposition": "rejected",
+   "reason": "The browser probe found reverify_count projected as a number before the dashboard draws it, so no text reaches innerHTML through it (raw/probes/code/browser/, B9.escaping)."
+  },
+  {
+   "id": "r32-c3",
+   "disposition": "F-031"
+  },
+  {
+   "id": "r32-c4",
+   "disposition": "F-016"
+  },
+  {
+   "id": "r32-c5",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r33-c1",
+   "disposition": "F-020"
+  },
+  {
+   "id": "r33-c2",
+   "disposition": "F-016"
+  },
+  {
+   "id": "r34-c1",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r34-c2",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r34-c3",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r34-c4",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r34-c5",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r35-c1",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r35-c2",
+   "disposition": "F-007"
+  },
+  {
+   "id": "r35-c3",
+   "disposition": "F-033"
+  },
+  {
+   "id": "r36-c1",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r36-c2",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r36-c3",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r36-c4",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r36-c5",
+   "disposition": "F-010"
+  },
+  {
+   "id": "r36-c6",
+   "disposition": "F-017"
+  },
+  {
+   "id": "r37-c1",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r37-c2",
+   "disposition": "F-002"
+  },
+  {
+   "id": "r37-c3",
+   "disposition": "F-022"
+  },
+  {
+   "id": "r37-c4",
+   "disposition": "F-021"
+  },
+  {
+   "id": "r37-c5",
+   "disposition": "F-036"
+  },
+  {
+   "id": "r38-c1",
+   "disposition": "F-003"
+  },
+  {
+   "id": "r38-c2",
+   "disposition": "F-024"
+  },
+  {
+   "id": "r38-c3",
+   "disposition": "F-029"
+  }
+ ]
+}

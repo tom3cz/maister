@@ -10,6 +10,12 @@
 // --gate is the proof the plan names (raw/bridge/gate.json): the run refuses to start unless it
 // records a full pass. --bridge-gate is the gate at the installed Claude Code version, which the
 // bridge itself requires; it defaults to --gate.
+//
+//   node run-skillspector-ai.mjs record --work DIR --stage-map FILE
+//
+// `record` copies the call logs from the work folder to raw/skillspector-ai/ and writes the scan's
+// results and its tool record to raw/skillspector-ai/record.json, and no other file. tools/consolidate.mjs
+// and tools/check-report.mjs read it there, next to raw/scanner-results.json and raw/tools.json.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -207,6 +213,38 @@ function parseFlags(argv) {
   return f;
 }
 
+const EXIT_NOTE = 'not recorded: the run script printed its exit status to the terminal and it was not saved; the outcome of the scan is in the raw output (execution_successful, analysis_completeness) and the model calls in the call log';
+
+// The tool record of the AI scan. `base` is SkillSpector's own record in raw/tools.json, `logs` the call
+// log summaries by run. The date of a run is the date of its first model call.
+export function buildToolRecord({ base, gateVersion, logs }) {
+  const T = 'AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run';
+  const run = (id, staged, command) => ({
+    id, staged, date: logs[id]?.first?.slice(0, 10) ?? null, command, raw_output: `raw/skillspector-ai/${id}.json`,
+    call_log: `raw/skillspector-ai/call-log-${id}.jsonl`, model_calls: logs[id], exit_code_note: EXIT_NOTE,
+  });
+  const runs = [
+    run('export', false, `${T} --name export --plugin <export plugin folder> --scan-path /plugin/skills --recursive 1 --model sonnet --max-calls 1500`),
+    run('staged', true, `${T} --name staged --plugin <staged copy holding only the 58 generated skills> --scan-path /plugin/skills --recursive 1 --model sonnet --max-calls 1500`),
+    ...['mockup-studio', 'orchestrator-framework', 'workflow-engine', 'staged-25'].map((n) => run(`rerun-${n}`, n.startsWith('staged'), `${T} --name rerun-${n} --scan-path /plugin/skills/${n} --model sonnet --max-calls 300`)),
+  ];
+  return {
+    id: 'skillspector-ai', name: 'NVIDIA SkillSpector, AI scan', kind: 'scanner', publisher: base.publisher, publisher_url: base.publisher_url,
+    package: base.package, version: base.version, date: runs[0].date,
+    date_note: 'The date of each run is the date of its first model call in its call log (raw/skillspector-ai/call-log-*.jsonl, field at).',
+    image: base.image, base_image: base.base_image, pin: base.pin, license: base.license, advisory_check: base.advisory_check,
+    status: 'provided', ran: true,
+    mode: 'AI scan (SkillSpector claude_cli provider) through the stand-in and the host bridge; the container has no network, no login and no home folder',
+    model_requested: 'sonnet (alias)', models_answered: [...new Set(Object.values(logs).flatMap((l) => l.models))],
+    host_claude_code: gateVersion,
+    gate: { plan_gate: 'raw/bridge/gate.json (Claude Code 2.1.353, full pass)', gate_at_run_version: 'raw/skillspector-ai/gate-claude-2.1.357.json (full pass, control leaked as expected)' },
+    bridge: { call: 'tools/bridge/bridge.mjs serve: print mode, no tools, no MCP servers, no plugins, hooks, skills, commands or instruction files, file reads denied, no saved session, empty working folder, prompt on standard input, no shell', concurrency: 'SKILLSPECTOR_MAX_LLM_CONCURRENCY=4' },
+    runs,
+    credential_check: 'the call log holds count, time, model, outcome, reason and byte counts only; no environment value, prompt or answer text is logged',
+    note: 'AI answers are data: every AI result is stored as unchecked until a reader verifies it against the file.',
+  };
+}
+
 const LOG_NAMES = ['export', 'staged', 'rerun-mockup-studio', 'rerun-orchestrator-framework', 'rerun-workflow-engine', 'rerun-staged-25', 'rerun-staged-25-attempt1'];
 
 // record --work DIR --stage-map FILE [--date D]: call logs, results and the tool record.
@@ -222,8 +260,6 @@ function recordVerb(f) {
     fs.copyFileSync(src, path.join(raw, 'skillspector-ai', `call-log-${n}.jsonl`));
     logs[n] = summarizeLog(src);
   }
-  const resFile = path.join(audit, 'data', 'scanner-results.json');
-  const res = rd(resFile);
   const sev = {};
   for (const r of rec.results) sev[r.severity] = (sev[r.severity] ?? 0) + 1;
   const entry = {
@@ -231,34 +267,10 @@ function recordVerb(f) {
     score: { runs: rec.runs, by_severity: sev, model_calls: logs },
     score_note: 'Only the issues the AI scan reported beyond the static scan of the same skill are listed (analyzer ai); the static ones are under skillspector. Every AI result is unchecked: a reader must verify it against the file before it can become a finding. A skill whose model calls failed in the whole-folder run was run again alone; the rerun is used only when more of its model calls succeeded. The staged run covers only the 58 generated skills; the 22 real skills are in the export run.',
   };
-  res.tools = res.tools.filter((t) => t.tool !== 'skillspector-ai');
-  res.tools.push(entry);
-  fs.writeFileSync(resFile, `${JSON.stringify(res, null, 2)}\n`);
-  const toolsFile = path.join(raw, 'tools.json');
-  const tj = rd(toolsFile);
-  const base = tj.tools.find((t) => t.id === 'skillspector');
-  tj.tools = tj.tools.filter((t) => t.id !== 'skillspector-ai');
-  const idx = tj.tools.findIndex((t) => t.id === 'skillspector');
+  const base = rd(path.join(raw, 'tools.json')).tools.find((t) => t.id === 'skillspector');
   const gate = rd(path.join(raw, 'skillspector-ai', 'gate-claude-2.1.357.json'));
-  const T = 'AUDIT_WORK=.maister/scratch/audit-work node tools/containers/run-skillspector-ai.mjs run';
-  tj.tools.splice(idx + 1, 0, {
-    id: 'skillspector-ai', name: 'NVIDIA SkillSpector, AI scan', kind: 'scanner', publisher: base.publisher, publisher_url: base.publisher_url,
-    package: base.package, version: base.version, image: base.image, base_image: base.base_image, pin: base.pin, license: base.license, advisory_check: base.advisory_check,
-    status: 'provided', ran: true,
-    mode: 'AI scan (SkillSpector claude_cli provider) through the stand-in and the host bridge; the container has no network, no login and no home folder',
-    model_requested: 'sonnet (alias)', models_answered: [...new Set(Object.values(logs).flatMap((l) => l.models))],
-    host_claude_code: gate.claude_code_version,
-    gate: { plan_gate: 'raw/bridge/gate.json (Claude Code 2.1.353, full pass)', gate_at_run_version: 'raw/skillspector-ai/gate-claude-2.1.357.json (full pass, control leaked as expected)' },
-    bridge: { call: 'tools/bridge/bridge.mjs serve: print mode, no tools, no MCP servers, no plugins, hooks, skills, commands or instruction files, file reads denied, no saved session, empty working folder, prompt on standard input, no shell', concurrency: 'SKILLSPECTOR_MAX_LLM_CONCURRENCY=4' },
-    runs: [
-      { id: 'export', staged: false, command: `${T} --name export --plugin <export plugin folder> --scan-path /plugin/skills --recursive 1 --model sonnet --max-calls 1500`, raw_output: 'raw/skillspector-ai/export.json', call_log: 'raw/skillspector-ai/call-log-export.jsonl', model_calls: logs.export },
-      { id: 'staged', staged: true, command: `${T} --name staged --plugin <staged copy holding only the 58 generated skills> --scan-path /plugin/skills --recursive 1 --model sonnet --max-calls 1500`, raw_output: 'raw/skillspector-ai/staged.json', call_log: 'raw/skillspector-ai/call-log-staged.jsonl', model_calls: logs.staged },
-      ...['mockup-studio', 'orchestrator-framework', 'workflow-engine', 'staged-25'].map((n) => ({ id: `rerun-${n}`, staged: n.startsWith('staged'), command: `${T} --name rerun-${n} --scan-path /plugin/skills/${n} --model sonnet --max-calls 300`, raw_output: `raw/skillspector-ai/rerun-${n}.json`, call_log: `raw/skillspector-ai/call-log-rerun-${n}.jsonl`, model_calls: logs[`rerun-${n}`] })),
-    ],
-    credential_check: 'the call log holds count, time, model, outcome, reason and byte counts only; no environment value, prompt or answer text is logged',
-    note: 'AI answers are data: every AI result is stored as unchecked until a reader verifies it against the file.',
-  });
-  fs.writeFileSync(toolsFile, `${JSON.stringify(tj, null, 2)}\n`);
+  const tool = buildToolRecord({ base, gateVersion: gate.claude_code_version, logs });
+  fs.writeFileSync(path.join(raw, 'skillspector-ai', 'record.json'), `${JSON.stringify({ tool, scanner_results: entry }, null, 2)}\n`);
   process.stdout.write(`recorded ${rec.results.length} AI-only results; runs ${JSON.stringify(rec.runs.map((r) => ({ run: r.run, ai_only: r.ai_only, also_static: r.also_static, reran: r.reran, incomplete: r.incomplete })))}\n`);
 }
 
