@@ -685,8 +685,8 @@ test('usage errors exit 2 and print nothing', t => {
   const run = scratch(t);
   freezeRun(run);
   for (const [args, host, message] of [
-    [['--agent=x'], null, /dispatch-model needs --host=claude or --host=copilot/],
-    [['--agent=x'], 'codex', /--host is claude or copilot, not "codex"/],
+    [['--agent=x'], null, /dispatch-model needs --host=claude, --host=copilot or --host=opencode/],
+    [['--agent=x'], 'codex', /--host is claude, copilot or opencode, not "codex"/],
     [[], 'claude', /dispatch-model needs --agent/],
     [['--agent=x', '--tier=huge'], 'claude', /--tier is light, standard or deep, not "huge"/],
   ]) {

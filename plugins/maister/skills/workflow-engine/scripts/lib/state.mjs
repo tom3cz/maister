@@ -81,7 +81,7 @@ import { scanState, unansweredRequests } from '../../../../lib/state-scan.mjs';
 // regenerating it only when the *next* gate is asked left every run's final
 // gate reading `pending` forever. The renderer is a separate module so the gate
 // writer can import it without a cycle.
-import { ASK_RESULT, ASK_RESULT_USED } from './ask-record.mjs';
+import { ANSWER_NOTE, ASK_RESULT, ASK_RESULT_USED } from './ask-record.mjs';
 import { syncIndex, INDEX_FILE, REQUEST_SUFFIX } from './gate-index.mjs';
 // The one state reader. This module carried a private `isPlainObject` until the
 // reader was extracted; two copies of the same predicate is the drift that
@@ -99,12 +99,12 @@ import { KNOWN_VERSION, parseDefinition, readDefinition } from './definition.mjs
 import { BUILT_IN_AGENTS, MORE_DETAILS_ID, TARGET_NAME, TARGET_REF, closedBy, downstreamOf, foldDefinition, guardOperands, guardReadsTask, locateWorkflow, nodeKindIn, plainContinueOf, resolve as resolveGraph, skipGuardAsks } from './graph.mjs';
 import { companionsOf, explainerOf, explainerOff, owedCompanions } from './companions.mjs';
 import { placedArtifacts, whereOf } from './artifact-paths.mjs';
-import { briefOfRun, delegatesFor, runHost } from './brief.mjs';
+import { TOOL_WORDS, briefOfRun, delegatesFor, runHost } from './brief.mjs';
 import { displayOf, humanize, labelOf, titleOf } from './display.mjs';
 import { ARTIFACT_ROLES, BY_CONFIG, DECISION_BY, HEADLINE_MAX, RISK_TAGS, PROVENANCE_KEYS, answerPatch, attemptNumber, currentAnswer, decisionOf, fittedHeadline, fixOf, gateAnswer, isEarlierAnswer, isHostAnswer, isPlaceholderName, oneLine, provenanceOf, withPersonActor, withProvenance } from './items.mjs';
 import { checkSet, foldAnswer, requestQuestions } from './question-set.mjs';
 import { FAMILY_NAME, GENERATED_WORKFLOW, ceilingOf, effectiveCeiling, loadPolicy, narrowerLevel, triageFor } from './policy.mjs';
-import { frozenSubagents } from './subagents.mjs';
+import { OMIT, OPENCODE_BUILT_INS, frozenSubagents, opencodeAgentId, opencodeAvailability, opencodeCopyClash, opencodeModelsOf } from './subagents.mjs';
 import { autoContinued, frozenWorkflowConfig } from './workflow-config.mjs';
 import { projectProfile } from './project-profile.mjs';
 import { baseAtFreeze } from './git-tree.mjs';
@@ -117,6 +117,7 @@ import { FORM_PROPERTY, NOTE_PROPERTY, lowered } from './checkpoint.mjs';
 import { heldScopePath, scopeNotes, scopeProblems, scopeRefusalText } from './delivery-scope.mjs';
 import { projectRootOf, runPlace } from '../../../../lib/run-dirs.mjs';
 import { SHIPPED_HOST } from '../../../../lib/host.mjs';
+import { HOST_ENV, byHost, hostEnv } from '../../../../lib/host-env.mjs';
 import { QUESTION_SETS, canAsk, driverFeatures, isDispatchedRun, isTerminalDriver, questionSets } from './driver.mjs';
 import { atClose, dueNext, heldApprovalBefore, renderedLabels, unmetNeeds, unreadGuard } from './gate-brief.mjs';
 // The display files, a projection of this write on the dashboard's terms. Like
@@ -1650,7 +1651,7 @@ function fallbackExecutor(doc) {
  * freshness cannot be reasoned about.
  *
  * `host` is the `--host` the call named, or null; only the freeze reads it
- * (`seedDelegation`). `moveBase` is `writeState`'s option of that name, checked;
+ * (`seedDelegation`, `seedSubagents`). `moveBase` is `writeState`'s option of that name, checked;
  * `taskGroups` its option of that name.
  */
 function apply(doc, patch, now, runDir, out, regress = null, host = null, moveBase = null, taskGroups = null) {
@@ -1659,10 +1660,11 @@ function apply(doc, patch, now, runDir, out, regress = null, host = null, moveBa
   // The run's frozen graph, proven, for the checks that need the definition;
   // resolved at most once per write, and only if one of them asks.
   const graphOf = frozenGraphOf(doc, runDir);
-  // Who answered the run's last question, on the Copilot build only, read
-  // from the state before any part of the patch lands (`answerEvidence`):
-  // null leaves every path below as it was.
-  const prior = SHIPPED_HOST === 'copilot' && runDir !== null && doc.has('workflow') ? typedOf(doc) : null;
+  // Who answered the run's last question, on a build whose hook leaves the
+  // note (Copilot's and OpenCode's, `ANSWER_NOTE`), read from the state before
+  // any part of the patch lands (`answerEvidence`): null leaves every path
+  // below as it was.
+  const prior = byHost(ANSWER_NOTE) && runDir !== null && doc.has('workflow') ? typedOf(doc) : null;
   out.evidence = prior === null ? null : answerEvidence(runDir, prior);
   // Before any pass reads `patch.nodes`: a closing patch's unexecuted nodes
   // sent `skipped` are recorded as the `stopped` a run's end leaves them.
@@ -1711,13 +1713,14 @@ function apply(doc, patch, now, runDir, out, regress = null, host = null, moveBa
   const parentNow = () => (parentRead ??= { orchestrator: readParentState(orchestrator.parent, runDir)?.orchestrator ?? null }).orchestrator;
   // Before `applyScalars`, which would otherwise write the values as sent.
   orchestrator = dropSubagents(orchestrator, notes);
+  orchestrator = dropModelsUnavailable(orchestrator, notes);
   orchestrator = dropProject(orchestrator, notes);
   orchestrator = dropWorkflowConfig(orchestrator, notes);
   orchestrator = narrowDelegation(doc, orchestrator, freezing, notes);
   if (freezing) {
     orchestrator = seedCeiling(orchestrator, policyNow, parentNow, writeWarnings);
     orchestrator = seedFeatures(orchestrator, parentNow, writeWarnings);
-    orchestrator = seedSubagents(orchestrator, patch.workflow, runDir, writeWarnings);
+    orchestrator = seedSubagents(orchestrator, patch.workflow, runDir, writeWarnings, host ?? SHIPPED_HOST);
     orchestrator = seedProject(orchestrator, runDir, writeWarnings);
     orchestrator = seedWorkflowConfig(orchestrator, patch.workflow, runDir, writeWarnings);
     orchestrator = seedConfigOptions(orchestrator, runDir, writeWarnings);
@@ -3754,8 +3757,17 @@ function applyMoveBase(doc, moveBase, now, changed) {
  * warns, and the shipped defaults apply — but a handed-in ladder is recorded
  * either way, applied or refused, so whoever handed it in can read which. A
  * run that cannot read its overlays reads the project's block alone.
+ *
+ * On OpenCode a set model reaches an agent through a hidden copy named by the
+ * model's slug, registered for every model the project's sources and the
+ * unfinished runs name. So the freeze there first refuses a block naming a
+ * model whose slug another of those models gives (`state-opencode-copy-clash`,
+ * nothing written), then checks every model the block names against the list
+ * `opencode models` gives: each one missing is one warning and is recorded in
+ * `orchestrator.options.models_unavailable`, so its agents run as their base
+ * agent. A block naming no OpenCode model reads no list.
  */
-function seedSubagents(orchestrator, workflow, runDir, writeWarnings) {
+function seedSubagents(orchestrator, workflow, runDir, writeWarnings, host) {
   if (runDir === null || !isPlainObject(workflow)) return orchestrator;
   let sources = null;
   try {
@@ -3764,12 +3776,33 @@ function seedSubagents(orchestrator, workflow, runDir, writeWarnings) {
     sources = null;
   }
   const overlays = (sources?.overlays ?? []).filter(overlay => overlay.doc !== null);
-  const { block, warnings } = frozenSubagents({ project: projectRootOf(runDir), overlays, profile: sources?.profile ?? null });
+  const project = projectRootOf(runDir);
+  const { block, warnings } = frozenSubagents({ project, overlays, profile: sources?.profile ?? null });
   writeWarnings.push(...warnings);
   if (block === null || !Object.keys(block).length) return orchestrator;
   const base = isPlainObject(orchestrator) ? orchestrator : {};
-  const options = isPlainObject(base.options) ? base.options : {};
-  return { ...base, options: { ...options, subagents: block } };
+  const options = { ...(isPlainObject(base.options) ? base.options : {}), subagents: block };
+  if (host === 'opencode') {
+    const clash = opencodeCopyClash(block, { project });
+    if (clash !== null) throw new Refusal('state-opencode-copy-clash', clash);
+    const { unavailable, warnings: listed } = opencodeAvailability(opencodeModelsOf(block));
+    writeWarnings.push(...listed);
+    if (unavailable.length) options.models_unavailable = unavailable;
+  }
+  return { ...base, options };
+}
+
+/**
+ * A patch's own `options.models_unavailable`, dropped with a note on every
+ * write: the freeze on OpenCode records it from the model list, and no write
+ * after it changes it.
+ */
+function dropModelsUnavailable(orchestrator, notes) {
+  if (!isPlainObject(orchestrator) || !isPlainObject(orchestrator.options) || !Object.hasOwn(orchestrator.options, 'models_unavailable')) return orchestrator;
+  const { models_unavailable: _sent, ...kept } = orchestrator.options;
+  notes.push(MODELS_UNAVAILABLE_NOTE);
+  const { options: _options, ...rest } = orchestrator;
+  return Object.keys(kept).length ? { ...rest, options: kept } : rest;
 }
 
 /**
@@ -3990,19 +4023,22 @@ function assertRunFolder(doc, patch, runDir) {
  *   claude    `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` when it is a whole
  *             number, else the host's own 3
  *   copilot   the host's own 4; the variable is Claude Code's and is not read
+ *   opencode  the host's own 1; the variable is not read either
  *
  * The host is the `--host` the freeze names, the one `dispatch-model` takes,
  * else the host this build ships for. `mode` is `nested` at a depth
  * of two or more — a subagent and the subagents it dispatches — and `inline`
- * below it, except on Copilot, which is always `inline` with the reason
- * `COPILOT_REASON`: there every subagent level runs under a session of its
- * own, which a binding to the driver's session does not cover, so the runners
+ * below it, except on a host `DELEGATION_REASONS` gives a reason for, which is
+ * always `inline` with that reason: on Copilot (`COPILOT_REASON`) every
+ * subagent level runs under a session of its own, which a binding to the
+ * driver's session does not cover, and on OpenCode (`OPENCODE_REASON`)
+ * subagents run one level below the main session, so on both the runners
  * keep their loops in the main session. A cockpit or dispatch driver, which the freeze patch carries,
  * follows the same rule, its `source` naming the SDK release nesting was
  * checked under (`SDK_CHECKED`); the cockpit strips the depth variable from a
  * session's environment, so its depth is the host's own. A freeze naming no
  * host records the host this build ships for (`SHIPPED_HOST`), which the
- * Copilot build switches to `copilot`.
+ * Copilot and OpenCode builds switch to their own.
  * No write after the freeze widens it (`narrowDelegation`).
  */
 function seedDelegation(orchestrator, host) {
@@ -4010,29 +4046,49 @@ function seedDelegation(orchestrator, host) {
   const driven = DRIVEN_VIA.has(kind);
   const on = host ?? SHIPPED_HOST;
   const { depth, source } = hostDepth(on);
-  const nests = depth >= NESTED_DEPTH && on !== 'copilot';
+  const reason = byHost(DELEGATION_REASONS, on);
+  const nests = depth >= NESTED_DEPTH && reason === null;
   const delegation = { mode: nests ? 'nested' : 'inline', depth, source: driven ? `${kind} driver: ${SDK_CHECKED} (${source})` : source };
-  if (on === 'copilot') delegation.reason = COPILOT_REASON;
+  if (reason !== null) delegation.reason = reason;
   const base = isPlainObject(orchestrator) ? orchestrator : {};
   const options = isPlainObject(base.options) ? base.options : {};
   return { ...base, options: { ...options, delegation } };
 }
 
-/** The levels of subagents a host allows below the main session, and where the number came from. */
+/**
+ * The levels of subagents a host allows below the main session, and where the
+ * number came from: the depth variable the host names (`HOST_ENV`, Claude
+ * Code's alone) when it holds a whole number, else the host's own depth.
+ */
 function hostDepth(host) {
-  if (host === 'copilot') return { depth: COPILOT_DEPTH, source: 'copilot default' };
-  const raw = process.env[DEPTH_ENV];
-  if (typeof raw === 'string' && /^\d+$/.test(raw.trim())) return { depth: Number(raw.trim()), source: DEPTH_ENV };
-  return { depth: CLAUDE_DEPTH, source: 'claude default' };
+  const own = byHost(HOST_DEPTHS, host);
+  const raw = hostEnv('subagentDepth', process.env, host);
+  if (typeof raw === 'string' && /^\d+$/.test(raw.trim())) return { depth: Number(raw.trim()), source: byHost(HOST_ENV, host).subagentDepth };
+  return own;
 }
 
-/** The environment variable Claude Code reads its subagent depth from, and each host's own depth. */
-const DEPTH_ENV = 'CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH';
-const CLAUDE_DEPTH = 3;
-const COPILOT_DEPTH = 4;
+/** Each host's own depth, and the source a freeze that read no variable records. */
+const HOST_DEPTHS = {
+  claude: { depth: 3, source: 'claude default' },
+  copilot: { depth: 4, source: 'copilot default' },
+  opencode: { depth: 1, source: 'opencode default' },
+};
 
 /** Why a Copilot run never nests, recorded as its delegation's reason. */
 export const COPILOT_REASON = 'Copilot runs every subagent level under a session of its own, so the runners do not nest on this host';
+
+/** Why an OpenCode run never nests, recorded as its delegation's reason. */
+export const OPENCODE_REASON = 'OpenCode runs subagents one level below the main session, so the runners do not nest on this host';
+
+/**
+ * The reason each host's runs are frozen inline whatever the depth, or null
+ * for a host whose runs nest at a depth of two or more.
+ */
+export const DELEGATION_REASONS = {
+  claude: null,
+  copilot: COPILOT_REASON,
+  opencode: OPENCODE_REASON,
+};
 
 /**
  * Whether a delegation record was frozen on Copilot: its source names
@@ -4040,7 +4096,19 @@ export const COPILOT_REASON = 'Copilot runs every subagent level under a session
  * `nested` before Copilot runs were frozen inline reads as inline too.
  */
 export function frozenOnCopilot(delegation) {
-  return isPlainObject(delegation) && typeof delegation.source === 'string' && /(^|\()copilot default\)?$/.test(delegation.source);
+  return frozenHost(delegation) === 'copilot';
+}
+
+/**
+ * The host a delegation record was frozen on, read from its source: `copilot`
+ * or `opencode` when the source names that host's own depth, alone or inside
+ * a driver's source, and `claude` otherwise — Claude Code's default or its
+ * depth variable.
+ */
+export function frozenHost(delegation) {
+  if (!isPlainObject(delegation) || typeof delegation.source !== 'string') return 'claude';
+  const named = /(?:^|\()(copilot|opencode) default\)?$/.exec(delegation.source);
+  return named === null ? 'claude' : named[1];
 }
 
 /** The depth at which a subagent can dispatch subagents of its own. */
@@ -4079,6 +4147,7 @@ function isNarrowing(sent) {
 /** The notes `apply` returns for a writer-owned value it dropped. */
 const DELEGATION_NOTE = 'ignored the supplied orchestrator.options.delegation; the freeze records it from the host it names, so no patch sets it — after the freeze a nested run may only narrow it, as {mode: inline, reason}';
 const SUBAGENTS_NOTE = 'ignored the supplied orchestrator.options.subagents; the freeze records it from the project\'s config.yml, the overlays and the profile, so no patch sets it';
+const MODELS_UNAVAILABLE_NOTE = 'ignored the supplied orchestrator.options.models_unavailable; the freeze on OpenCode records it from the list opencode models gives, so no patch sets it';
 const WORKFLOW_CONFIG_NOTE = 'ignored the supplied orchestrator.options.workflow_config; the freeze records it from the workflows block of the project\'s config.yml, so no patch sets it';
 const PROJECT_NOTE = 'ignored the supplied orchestrator.options.project; the freeze records it from the project key of the project\'s config.yml, so no patch sets it';
 const FACT_NOTE = 'ignored the supplied orchestrator.classes_questions; the freeze records it from the policy it applied, so no patch sets it';
@@ -5205,8 +5274,9 @@ export function answerVia(state) {
 }
 
 /**
- * The note the Copilot build's after-question hook leaves beside the run's
- * state: who answered the last question the session asked with the question
+ * The note the Copilot build's after-question hook — or the OpenCode plugin,
+ * which merges the notes of one question set split over several calls —
+ * leaves beside the run's state: who answered the last question the session asked with the question
  * tool — `{outcome: person|host|none, at, questions, answers?, typed?}`, plus
  * `bound: true` once a write has used part of it. Retired, it is renamed to
  * ASK_RESULT_USED: by the next question `--ask` prints (`workflow.mjs`) and by
@@ -5218,7 +5288,8 @@ export { ASK_RESULT, ASK_RESULT_USED };
  * What the run holds about who answered its last question, read from the
  * state before a write's patch lands; null when there is nothing to judge, and
  * the write takes every path it took before the hook existed. It is null
- * unless this is the Copilot build, the run directory is known, the run is
+ * unless this is a build whose hook leaves the note (`ANSWER_NOTE`: Copilot's
+ * or OpenCode's), the run directory is known, the run is
  * answered in session (`answerVia` is `terminal`), and the run holds a note
  * (ASK_RESULT) or a retired one (ASK_RESULT_USED): a run the hook never
  * reported on has no evidence either way.
@@ -5235,7 +5306,7 @@ export { ASK_RESULT, ASK_RESULT_USED };
  * note asked; for anything else `host` is false and `questions` empty.
  */
 export function answerEvidence(runDir, state) {
-  if (SHIPPED_HOST !== 'copilot' || runDir === null || runDir === undefined) return null;
+  if (!byHost(ANSWER_NOTE) || runDir === null || runDir === undefined) return null;
   let text = null;
   try {
     text = fs.readFileSync(path.join(runDir, ASK_RESULT), 'utf8');
@@ -5315,14 +5386,33 @@ function chose({ answers, typed }, option) {
  * the clause for a checkpoint recorded skipped.
  */
 export function needsPerson(what, { subject = 'checkpoint', skip = false } = {}) {
+  const words = byHost(NEEDS_PERSON_WORDS);
   return new Refusal('state-answer-needs-person',
-    `this write records ${what}, but the question tool returned no person's answer to it — under Copilot's autopilot `
-    + 'it reports that nobody is available; a skipped, declined, cancelled or failed question, or one never asked with '
-    + `the tool, is the same — so the answer is the session's own pick. A person must answer this ${subject}. `
-    + `Nothing was written. Stop here: name the ${subject}, tell the person to switch Copilot to interactive mode if `
-    + 'autopilot is on and resume the run, then ask it again with the question tool from its brief. Never send the '
+    `this write records ${what}, but the question tool returned no person's answer to it — ${words.why} — `
+    + `so the answer is the session's own pick. A person must answer this ${subject}. `
+    + `Nothing was written. Stop here: name the ${subject}, ${words.resume}, then ask it again with the question tool from its brief. Never send the `
     + `answer again with a name, ${skip ? 'never record the checkpoint completed without one, and never skip a checkpoint the run has to ask' : 'and never record the checkpoint completed without one'}`);
 }
+
+/**
+ * The host's part of `needsPerson`'s refusal, by the host this build ships
+ * for: `why`, what leaves no person's answer, and `resume`, what the person is
+ * told to do before the question is asked again. Claude Code and Copilot share
+ * Copilot's words, which the refusal has always carried; OpenCode's name its
+ * dismissal and the cancellation `opencode run` gives every question.
+ */
+const COPILOT_NEEDS_PERSON = {
+  why: "under Copilot's autopilot it reports that nobody is available; a skipped, declined, cancelled or failed question, or one never asked with the tool, is the same",
+  resume: 'tell the person to switch Copilot to interactive mode if autopilot is on and resume the run',
+};
+export const NEEDS_PERSON_WORDS = {
+  claude: COPILOT_NEEDS_PERSON,
+  copilot: COPILOT_NEEDS_PERSON,
+  opencode: {
+    why: 'a dismissed, cancelled or failed question — opencode run cancels every question, since it cannot ask — or one never asked with the tool leaves none',
+    resume: 'tell the person this needs an interactive OpenCode session and to resume the run in one',
+  },
+};
 
 /**
  * The refusal for a write that skips the checkpoint `id`, still on the run's
@@ -6175,7 +6265,10 @@ function settleNeeds(doc, nodes, before, runDir, now, out, graphOf) {
  * map leaves out is held to nothing.
  *
  * Names compare by their agent part, after any plugin name and colon, so the
- * name under either variant's prefix and the bare name are one delegate. A
+ * name under either variant's prefix and the bare name are one delegate. On
+ * OpenCode they compare as the agent the dispatch names (`delegateKey`), so a
+ * `maister-` name, a model's copy of it and the bare name are one delegate, and
+ * `explore` or `general` is the built-in agent type it dispatches as. A
  * definition that cannot be read declares nothing, and holds nobody; a
  * declaration on a step that is not `direct:` holds nobody either, as the
  * validator warns (`brief-delegates-not-direct`).
@@ -6191,7 +6284,7 @@ function assertDelegates(doc, before, runDir, graphOf) {
   if (brief === null) return;
   const summaries = isPlainObject(typed.node_summaries) ? typed.node_summaries : {};
   const host = runHost(typed);
-  const agentOf = name => String(name).slice(String(name).lastIndexOf(':') + 1);
+  const agentOf = name => delegateKey(name, host);
   for (const id of completing) {
     const declared = delegatesFor(brief[id], host);
     if (!declared.length) continue;
@@ -6203,10 +6296,24 @@ function assertDelegates(doc, before, runDir, graphOf) {
     if (!missing.length) continue;
     throw new Refusal('state-delegates-unrecorded',
       `${id} cannot complete: its brief declares the delegates ${declared.join(', ')}, and node_summaries.${id}.delegated `
-      + `does not list ${missing.join(', ')}. Nothing was written. Dispatch each missing agent through the Task tool as the `
+      + `does not list ${missing.join(', ')}. Nothing was written. Dispatch each missing agent through the ${byHost(TOOL_WORDS, host).subagent} as the `
       + `brief's delegates: line says — never do its work in the session — then send the closing write again with every `
       + 'dispatched agent in delegated');
   }
+}
+
+/**
+ * The name a delegate is matched by on `host`. On Claude Code and Copilot the
+ * agent part, after any plugin name and colon. On OpenCode the agent id its
+ * base dispatch names: `maister-<agent>` for a bare, prefixed or copy name,
+ * and OpenCode's `explore` or `general` for a built-in agent type — so a
+ * listed `general` matches a declared `general-purpose` or `Plan`.
+ */
+function delegateKey(name, host) {
+  const text = String(name);
+  if (host !== 'opencode') return text.slice(text.lastIndexOf(':') + 1);
+  const bare = text.slice(text.lastIndexOf(':') + 1).trim();
+  return Object.values(OPENCODE_BUILT_INS).includes(bare) ? bare : opencodeAgentId(bare, OMIT);
 }
 
 /**

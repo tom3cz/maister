@@ -38,7 +38,9 @@
  *   (`lib/interface-shapes.mjs`), and what each built-in's definition says;
  * - `subagents.handed_in`: the variable a session's starter hands a ladder in
  *   by, what the ladder holds and the record the freeze keeps of it
- *   (`lib/interface-shapes.mjs`);
+ *   (`lib/interface-shapes.mjs`); `subagents.opencode`: where an OpenCode
+ *   freeze records the models it found unlisted, and the variables naming the
+ *   `opencode` executable and the model-list file read in its place;
  * - `mockup_studio`: the mockup studio's workflow, its layout, the shape of
  *   every file a turn writes, the capture constants with the reasons a screen
  *   is not pictured, and the script with the verbs a reader of a mockups
@@ -230,6 +232,11 @@ export async function describe(root) {
         state_key: shapes.HANDED_IN_STATE_KEY,
         keys: declared(shapes.HANDED_IN_LADDER),
         record: declared(shapes.HANDED_IN_RECORD),
+      },
+      opencode: {
+        models_unavailable: shapes.MODELS_UNAVAILABLE_STATE_KEY,
+        binary_variable: shapes.OPENCODE_BIN_VARIABLE,
+        models_variable: shapes.OPENCODE_MODELS_VARIABLE,
       },
     },
     workflows: builtins,

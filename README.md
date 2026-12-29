@@ -55,6 +55,20 @@ Copilot asks before the workflow engine's `node` commands; [Approving the engine
 
 </details>
 
+<details>
+<summary><b>On OpenCode</b></summary>
+
+You need OpenCode V2 (the port was checked on 2.5.1), Node.js 20 or newer and a checkout of this repository. The OpenCode build is not published: build it and install the built folder.
+
+```bash
+make build
+node dist/opencode/install.mjs
+```
+
+Then restart OpenCode and run `opencode service restart`. Commands are typed `/maister-init`, `/maister-development`, from OpenCode's `/` menu. [Maister on OpenCode](docs/opencode.md) covers the rest: updating, removing, choosing models and what differs from Claude Code.
+
+</details>
+
 ## What a run looks like
 
 A development run has six stages, and it stops after each of the first five:
@@ -274,20 +288,21 @@ What Maister does not do:
 
 Every setting in `.maister/config.yml`, the task directory layout and the subagent models are described in [Configuration](docs/configuration.md).
 
-## Claude Code and GitHub Copilot CLI
+## Claude Code, GitHub Copilot CLI and OpenCode
 
-| | Claude Code | GitHub Copilot CLI |
-|---|---|---|
-| Plugin | `maister` | `maister` |
-| Commands | `/maister:<name>` | `/maister:<name>` |
-| Checkpoints | Options, with the detail beside the one you are on | The same detail, in the question |
-| Run status in the terminal | A band above the prompt and a panel at each checkpoint | Not drawn |
-| Implementation and verification | Each loop runs in a subagent of its own | The loops run in your session |
-| Browser steps | `playwright-cli`, a Playwright MCP server, Claude in Chrome or the desktop app's browser | `playwright-cli` |
+| | Claude Code | GitHub Copilot CLI | OpenCode |
+|---|---|---|---|
+| Plugin | `maister` | `maister` | `maister`, built from a checkout |
+| Commands | `/maister:<name>` | `/maister:<name>` | `/maister-<name>` |
+| Checkpoints | Options, with the detail beside the one you are on | The same detail, in the question | The same detail, in the question |
+| Run status in the terminal | A band above the prompt and a panel at each checkpoint | Not drawn | Not drawn; the browser dashboard shows it |
+| Implementation and verification | Each loop runs in a subagent of its own | The loops run in your session | The loops run in your session |
+| Models | Each agent on its tier's model | Each agent on its tier's model | Every agent on your session's model until you set an `opencode` model |
+| Browser steps | `playwright-cli`, a Playwright MCP server, Claude in Chrome or the desktop app's browser | `playwright-cli` | The browser tool your session has |
 
 Browser checks, user guides with screenshots and the mockup looks and pictures use the browser tool your session already has. Maister ships none. Without one, the browser checks and the user guide are offered without the browser, and a mockup version is still published, with no look and no pictures, and says so.
 
-More in [Maister on GitHub Copilot CLI](docs/copilot.md).
+More in [Maister on GitHub Copilot CLI](docs/copilot.md) and [Maister on OpenCode](docs/opencode.md).
 
 ## Documentation
 
@@ -302,6 +317,7 @@ The [documentation index](docs/README.md) routes you by what you want to do. The
 - [Extending Maister](docs/extending.md): overlays, your own workflows, your skills and agents as steps
 - [Workflow reference](docs/workflow-reference.md): each built-in's steps and checkpoints by id, for overlay authors
 - [Maister on GitHub Copilot CLI](docs/copilot.md): installing, running and the differences
+- [Maister on OpenCode](docs/opencode.md): building, installing, running, models and the differences
 - [Upgrading from 2.x](docs/upgrading-from-2x.md): what changes and what to do first
 - [Troubleshooting](docs/troubleshooting.md): symptoms and fixes
 - [Changelog](CHANGELOG.md): what changed in each release

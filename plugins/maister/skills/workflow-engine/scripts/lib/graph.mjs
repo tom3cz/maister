@@ -61,6 +61,7 @@ import { fileURLToPath } from 'node:url';
 import { KNOWN_VERSION, isNewerVersion, nodeOf, readDefinition } from './definition.mjs';
 import { isArtifactKey, isMarkdown } from './companions.mjs';
 import { GATE_KINDS, HEADER_MAX, ICON_HINTS, PART_REFERENCE, isHeader, isPartAsk, isTitle } from './display.mjs';
+import { OPENCODE_FOLDERS, byHost, hostEnv, opencodeUserDir } from '../../../../lib/host-env.mjs';
 
 /**
  * The picker option that asks for the whole brief, beside a gate's own options.
@@ -130,7 +131,10 @@ export const TARGET_NAME = /^[a-z][a-z0-9-]*$/;
 export const TARGET_REF = /^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*$/;
 
 /** The hosts a definition may name: in a per-host `delegates` set here, in a tier or a ceiling in `subagents.mjs`. */
-export const HOSTS = ['claude', 'copilot'];
+export const HOSTS = ['claude', 'copilot', 'opencode'];
+
+/** The hosts as a reader names them in a sentence: `claude, copilot or opencode`. */
+export const HOST_WORDS = `${HOSTS.slice(0, -1).join(', ')} or ${HOSTS.at(-1)}`;
 
 /**
  * The agent types each host provides itself, spelt as the Task tool takes
@@ -633,8 +637,11 @@ function warnSubagentNames(graph, warnings) {
 
 /**
  * The `direct:` steps whose brief, merged layer by layer as `briefOf` merges
- * it, names at least one delegate for Claude Code: a list, which holds on both
- * hosts, or the map's `claude` set.
+ * it, names at least one delegate for Claude Code: a list, which holds on every
+ * host, or the map's `claude` set. The `claude` set is read whatever host this
+ * copy ships for, OpenCode included: the warning it feeds is about the file
+ * names Claude Code refuses from a subagent, and one definition serves every
+ * host, so the answer must not move with the host that validates it.
  */
 function delegatedSteps(briefs) {
   const merged = new Map();
@@ -1054,25 +1061,30 @@ export function orphanHeadings(file, declared) {
 // ---------------------------------------------------------------------------
 
 /**
- * The consumer project a target is first looked for in. The host declares it
- * to plugin code as `CLAUDE_PROJECT_DIR`; where nothing is declared it is the
- * working directory, which is where every verb of this engine is invoked from.
+ * The consumer project a target is first looked for in. Claude Code and
+ * Copilot declare it to plugin code as `CLAUDE_PROJECT_DIR` (`host-env.mjs`);
+ * OpenCode declares none, and where nothing is declared it is the working
+ * directory, which is where every verb of this engine is invoked from.
  * Read at call time, like the plugin root, so a caller can point it elsewhere.
  */
 export function projectRoot() {
-  const declared = process.env.CLAUDE_PROJECT_DIR;
+  const declared = hostEnv('projectDir');
   return declared ? path.resolve(declared) : process.cwd();
 }
 
-/** Where Claude Code keeps its configuration; `CLAUDE_CONFIG_DIR` relocates it. */
+/**
+ * Where Claude Code keeps its configuration; `CLAUDE_CONFIG_DIR` relocates it
+ * on the hosts that hand it on (`host-env.mjs`), and on OpenCode it is the default.
+ */
 function claudeConfigDir() {
-  const declared = process.env.CLAUDE_CONFIG_DIR;
+  const declared = hostEnv('configDir');
   return declared ? path.resolve(declared) : path.join(os.homedir(), '.claude');
 }
 
 /**
- * The operator's own skill and agent directories, one per host, both swept
- * whatever host is running - for the same reason the project's two layouts are.
+ * The operator's own skill and agent directories, as `{root, ...layout}`: Claude
+ * Code's and Copilot's, both swept whatever host is running - for the same
+ * reason the project's two layouts are - and on OpenCode its user folder too.
  *
  * They sit between the project and this plugin because that is where the hosts
  * themselves put them, and the engine does not perform the lookup that finally
@@ -1083,8 +1095,21 @@ function claudeConfigDir() {
  * executing another. Second place makes the two answers one answer.
  */
 function userHomes() {
-  return [claudeConfigDir(), path.join(os.homedir(), '.copilot')];
+  const homes = [claudeConfigDir(), path.join(os.homedir(), '.copilot')].map(root => ({ root, ...PLUGIN_LAYOUT }));
+  const own = byHost(OWN_USER_HOME)();
+  return own === null ? homes : [...homes, own];
 }
+
+/**
+ * The folder a host keeps its operator's own agents and skills in beyond the
+ * two swept on every host, or null: OpenCode's user folder, with its own
+ * spellings, is read only on OpenCode, where the host itself reads it.
+ */
+export const OWN_USER_HOME = {
+  claude: () => null,
+  copilot: () => null,
+  opencode: () => ({ root: opencodeUserDir(), ...OPENCODE_LAYOUT }),
+};
 
 /** This plugin's own name, read off its manifest; null when the root has none. */
 function pluginName(root) {
@@ -1182,23 +1207,46 @@ function realpathOf(target) {
 }
 
 /**
- * The files a skill or an agent of a given name would be, under one root,
- * across both hosts' layouts. A project keeps skills at `.claude/skills/<name>/
- * SKILL.md` or `.github/skills/<name>/SKILL.md` and agents at `.claude/agents/
- * <name>.md` or `.github/agents/<name>.md`; a plugin keeps them one level up,
- * at `skills/<name>/SKILL.md` and `agents/<name>.md`. Copilot also spells an
- * agent file `<name>.agent.md`, so that spelling is a candidate wherever an
- * agent is looked for.
+ * The folders a skill or an agent sits in under one home, and the endings an
+ * agent's file may take there. Claude Code's and Copilot's layout keeps skills
+ * at `skills/<name>/SKILL.md` and agents at `agents/<name>.md`; Copilot also
+ * spells an agent file `<name>.agent.md`, so that spelling is a candidate
+ * wherever this layout is. OpenCode reads both `agent/` and `agents/`, `skill/`
+ * and `skills/`, and names an agent after its whole file name, so `<name>.md`
+ * is its only spelling.
  */
-function candidatesUnder(root, scheme, name, { project }) {
-  const homes = project ? ['.claude', '.github'] : [''];
+const PLUGIN_LAYOUT = { skills: ['skills'], agents: ['agents'], agentEndings: ['.md', '.agent.md'] };
+const OPENCODE_LAYOUT = { skills: OPENCODE_FOLDERS.skills, agents: OPENCODE_FOLDERS.agents, agentEndings: ['.md'] };
+
+/**
+ * The homes inside a project a skill or an agent is looked for in, per host,
+ * in the order they are searched: `.claude/` ahead of `.github/` on every
+ * host, so a project may be opened under any of them, and `.opencode/` after
+ * both on OpenCode, the one host that reads it.
+ */
+export const PROJECT_HOMES = {
+  claude: [{ home: '.claude', ...PLUGIN_LAYOUT }, { home: '.github', ...PLUGIN_LAYOUT }],
+  copilot: [{ home: '.claude', ...PLUGIN_LAYOUT }, { home: '.github', ...PLUGIN_LAYOUT }],
+  opencode: [{ home: '.claude', ...PLUGIN_LAYOUT }, { home: '.github', ...PLUGIN_LAYOUT }, { home: '.opencode', ...OPENCODE_LAYOUT }],
+};
+
+/**
+ * The files a skill or an agent of a given name would be, under one root: in
+ * each project home `PROJECT_HOMES` names for this host, or, for a plugin or an
+ * operator's folder, at the root itself in the layout it is given — a plugin
+ * keeps them one level up from a project, at `skills/<name>/SKILL.md` and
+ * `agents/<name>.md`.
+ */
+function candidatesUnder(root, scheme, name, { project, layout = PLUGIN_LAYOUT }) {
+  const homes = project ? byHost(PROJECT_HOMES) : [{ home: '', ...layout }];
   const files = [];
-  for (const home of homes) {
+  for (const { home, skills, agents, agentEndings } of homes) {
     if (scheme === 'skill') {
-      files.push(path.join(root, home, 'skills', name, 'SKILL.md'));
+      for (const folder of skills) files.push(path.join(root, home, folder, name, 'SKILL.md'));
     } else {
-      files.push(path.join(root, home, 'agents', `${name}.md`));
-      files.push(path.join(root, home, 'agents', `${name}.agent.md`));
+      for (const folder of agents) {
+        for (const ending of agentEndings) files.push(path.join(root, home, folder, `${name}${ending}`));
+      }
     }
   }
   return files;
@@ -1237,8 +1285,8 @@ export function locateTarget(scheme, written, { project = null } = {}) {
   const target = splitTarget(String(written));
   if (target === null || (scheme !== 'skill' && scheme !== 'agent')) return null;
   const self = pluginRoot();
-  const hit = (root, from, inProject) => {
-    for (const file of candidatesUnder(root, scheme, target.name, { project: inProject })) {
+  const hit = (root, from, inProject, layout = PLUGIN_LAYOUT) => {
+    for (const file of candidatesUnder(root, scheme, target.name, { project: inProject, layout })) {
       if (isFile(file)) return { at: file, from };
     }
     return null;
@@ -1255,7 +1303,7 @@ export function locateTarget(scheme, written, { project = null } = {}) {
   }
 
   return hit(project ?? projectRoot(), 'project', true)
-    ?? userHomes().reduce((found, home) => found ?? hit(home, 'user', false), null)
+    ?? userHomes().reduce((found, home) => found ?? hit(home.root, 'user', false, home), null)
     ?? hit(self, 'plugin', false)
     ?? installedPlugins(self).reduce((found, plugin) => found ?? hit(plugin.root, 'installed', false), null);
 }
@@ -2557,7 +2605,7 @@ export function briefValueProblems(key, value) {
         return problems;
       }
       for (const host of hosts) {
-        if (!HOSTS.includes(host)) report(`.${host}`, `"${host}" is not a host: name ${HOSTS.join(' or ')}`);
+        if (!HOSTS.includes(host)) report(`.${host}`, `"${host}" is not a host: name ${HOST_WORDS}`);
         else delegateSetProblems(value[host], `.${host}`, report, shown);
       }
       return problems;
@@ -3986,7 +4034,7 @@ function checkOps(body, file, prefix, errors) {
             fail(errors, file, `${at}.${key}`, `only ${TUNABLE.join(', ')} may be tuned; "${key}" may not`, id);
           }
         }
-        if (patch.provider !== undefined && !['claude', 'copilot'].includes(patch.provider)) {
+        if (patch.provider !== undefined && !HOSTS.includes(patch.provider)) {
           fail(errors, file, `${at}.provider`, `"${patch.provider}" is not a known provider`, id);
         }
         if (patch.with !== undefined && !isMap(patch.with)) {

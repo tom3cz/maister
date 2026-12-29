@@ -26,7 +26,10 @@ jobs:
         with:
           node-version: 20
 
-      - name: Build and validate Copilot CLI variant
+      # `make build` and `make validate` build the Copilot CLI variant and the
+      # OpenCode variant, and lint both; `make test` runs the engine suite
+      # against a scratch copy of each. Neither build is published.
+      - name: Build and validate the Copilot CLI and OpenCode variants
         run: make build && make validate
 
       # The build writes plugins/maister/interface.json, which is committed.
@@ -117,6 +120,21 @@ jobs:
           bash platforms/copilot-cli/build.sh --out "$variant"
           echo "MAISTER_TEST_VARIANT=$variant" >> "$GITHUB_ENV"
 
+      # The OpenCode build runs on Node alone. The tests read it through
+      # MAISTER_TEST_OPENCODE_VARIANT, in the same mixed path form.
+      - name: Build the OpenCode variant for the tests
+        shell: bash
+        run: |
+          variant="$(cygpath -m "$RUNNER_TEMP")/opencode-variant/opencode"
+          node platforms/opencode/build.mjs --out "$variant"
+          echo "MAISTER_TEST_OPENCODE_VARIANT=$variant" >> "$GITHUB_ENV"
+
+      - name: Lint the OpenCode variant
+        shell: bash
+        run: node tests/opencode-lint.mjs --variant="$MAISTER_TEST_OPENCODE_VARIANT"
+
+      # The engine suite includes the build test that runs a rewritten command
+      # from a build folder holding a space under bash, PowerShell and cmd.exe.
       - name: Test the engine verbs
         shell: bash
         run: node --test tests/engine/*.test.mjs

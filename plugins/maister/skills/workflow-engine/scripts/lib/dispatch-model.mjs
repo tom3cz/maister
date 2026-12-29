@@ -23,6 +23,19 @@
  *
  *     <agent>: model <model|omit|session (your own model id)>, effort <effort|omit> — source: <level>
  *
+ * On OpenCode, whose subagent tool takes no model, a line names the agent id
+ * to dispatch instead, and never an effort:
+ *
+ *     <agent>: agent <id>, model <provider/model[#variant]|session> — source: <level>
+ *
+ * `<id>` is the base `maister-<agent>` with `model session`, the hidden copy
+ * `maister-<agent>--<slug>` with a set model, and OpenCode's `explore` or
+ * `general` for a built-in agent type, whatever is set (a model set for one
+ * adds a note naming OpenCode's own setting). A set model `opencode models`
+ * does not list dispatches the base agent, with a note: with `--state` the
+ * models the freeze recorded in `orchestrator.options.models_unavailable`,
+ * without it the verb's own check of the list.
+ *
  * `omit` means the call carries no such field and the host's own order
  * applies; `session`, printed only for a built-in agent type on Copilot,
  * means the call carries the session's own model id (`subagents.mjs`,
@@ -42,7 +55,7 @@ import path from 'node:path';
 import { parse, isPlainObject } from './state-read.mjs';
 import { projectRoot } from './graph.mjs';
 import { projectRootOf } from './state.mjs';
-import { HANDED_IN_ENV, currentProjectBlock, frozenSubagents, modelShown, projectPart, readHandedIn, resolveAgent, rungsUsed, sameBlock } from './subagents.mjs';
+import { HANDED_IN_ENV, OMIT, SESSION, currentProjectBlock, frozenSubagents, modelShown, opencodeAgentId, opencodeAvailability, opencodeModelsOf, projectPart, readHandedIn, resolveAgent, rungsUsed, sameBlock } from './subagents.mjs';
 
 const CHANGED = "note: .maister/config.yml's subagents block changed since this run started; this run keeps the settings it froze, and the edits apply to the next run";
 
@@ -61,6 +74,8 @@ export function dispatchModel({ state = null, agents, node = null, tier = null, 
   let block = null;
   let workflow = null;
   let used = null;
+  // The OpenCode models the run's freeze found unlisted, or this call's own check finds.
+  let unavailable = [];
   const notes = [];
   const warnings = [];
 
@@ -83,6 +98,7 @@ export function dispatchModel({ state = null, agents, node = null, tier = null, 
     }
     const options = isPlainObject(doc.orchestrator) && isPlainObject(doc.orchestrator.options) ? doc.orchestrator.options : {};
     block = isPlainObject(options.subagents) ? options.subagents : null;
+    if (Array.isArray(options.models_unavailable)) unavailable = options.models_unavailable.map(String);
     workflow = typeof doc.workflow.name === 'string' ? doc.workflow.name : null;
     const runDir = path.dirname(path.resolve(state));
     used = rungsUsed(runDir);
@@ -93,15 +109,35 @@ export function dispatchModel({ state = null, agents, node = null, tier = null, 
     const frozen = frozenSubagents({ project: projectRoot() });
     block = frozen.block;
     warnings.push(...frozen.warnings);
+    if (host === 'opencode') {
+      const checked = opencodeAvailability(opencodeModelsOf(block));
+      unavailable = checked.unavailable;
+      warnings.push(...checked.warnings);
+    }
   }
 
   const lines = [];
   const ignored = [];
+  const unlisted = new Map();
   for (const agent of agents) {
     const answer = resolveAgent(agent, { block, workflow, node, tier, host, used });
-    lines.push(`${agent}: model ${modelShown(answer.model)}, effort ${answer.effort} — source: ${answer.source}`);
+    if (host === 'opencode') {
+      let model = answer.model;
+      if (model !== OMIT && unavailable.includes(model)) {
+        unlisted.set(model, [...(unlisted.get(model) ?? []), agent]);
+        model = OMIT;
+      }
+      lines.push(`${agent}: agent ${opencodeAgentId(agent, model)}, model ${model === OMIT ? SESSION : model} — source: ${answer.source}`);
+      if (answer.note) notes.push(`note: ${answer.note}`);
+    } else {
+      lines.push(`${agent}: model ${modelShown(answer.model)}, effort ${answer.effort} — source: ${answer.source}`);
+    }
     if (answer.budget) notes.push(budgetNote(agent, answer.budget));
     if (answer.tierIgnored) ignored.push(agent);
+  }
+  const when = state === null ? 'gives' : 'gave when this run started';
+  for (const [model, named] of unlisted) {
+    notes.push(`note: ${model} is not in the list opencode models ${when}, so ${named.join(', ')} ${named.length === 1 ? 'runs' : 'run'} on the session's model`);
   }
   if (ignored.length) {
     notes.push(`note: --tier=${tier} was ignored for ${ignored.join(', ')}: a plan tier applies only to an agent whose entry is choose: by-plan-tier, so ${ignored.length === 1 ? 'it resolves' : 'they resolve'} as without one`);

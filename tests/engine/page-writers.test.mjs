@@ -199,10 +199,32 @@ test('no page under docs and no line of the README says a step writes a document
   for (const [name, text] of DOCS) for (const rule of says) assert.doesNotMatch(text, rule, `${name} still says a step writes a page (${rule})`);
 });
 
+// The one allowance: the OpenCode build is not published, so its build script and the install
+// script it writes into the build folder are the only route a person has to install, update or
+// remove it (docs/opencode.md, and the README's OpenCode block). Those two spellings alone are
+// taken out before the rule runs; every other script path, verb or plugin-root reference fails.
+const OPENCODE_INSTALL_ROUTE = /\bnode (?:platforms\/opencode\/build\.mjs|(?:[\w./-]*\/)?opencode\/install\.mjs)(?![\w./-])/g;
+const SCRIPT_PATH = /workflow\.mjs|\bdraw-pages\b|<plugin root>|CLAUDE_PLUGIN_ROOT|node [\w$./<>-]+\.mjs/;
+
 test('no page under docs names a script path as something a person runs', () => {
   for (const [name, text] of DOCS) {
-    assert.doesNotMatch(text, /workflow\.mjs|\bdraw-pages\b|<plugin root>|CLAUDE_PLUGIN_ROOT|node [\w$./<>-]+\.mjs/, `${name} names a script path or verb`);
+    assert.doesNotMatch(text.replace(OPENCODE_INSTALL_ROUTE, ''), SCRIPT_PATH, `${name} names a script path or verb`);
   }
+});
+
+test('the OpenCode install allowance covers the build and install scripts only', () => {
+  const allowed = ['node platforms/opencode/build.mjs --out /x', 'node dist/opencode/install.mjs', 'node /path/to/dist/opencode/install.mjs remove'];
+  for (const line of allowed) assert.doesNotMatch(line.replace(OPENCODE_INSTALL_ROUTE, ''), SCRIPT_PATH, line);
+  const refused = [
+    'node platforms/opencode/plugin.mjs',
+    'node platforms/opencode/install.mjs.bak.mjs',
+    'node dist/opencode/skills/workflow-engine/scripts/workflow.mjs status',
+    'node dist/opencode/jobs.mjs',
+    'node platforms/copilot-cli/install.mjs',
+    'node tools/interface.mjs',
+    'run draw-pages on it',
+  ];
+  for (const line of refused) assert.match(line.replace(OPENCODE_INSTALL_ROUTE, ''), SCRIPT_PATH, line);
 });
 
 test('the user documentation says the engine draws the pages, and CLAUDE.md says what the resume check draws', () => {

@@ -5,7 +5,8 @@
  * `dispatch-model --agent=…` runs it in a shell and gets "command not found",
  * or skips it. So every inline code span in a plugin markdown file that
  * invokes the verb with a flag (`dispatch-model --`) must name the script it
- * belongs to (`workflow.mjs dispatch-model`). A bare mention of the verb, with
+ * belongs to (`workflow.mjs dispatch-model`, or `workflow.mjs" dispatch-model`
+ * where the OpenCode build double-quotes a script path holding whitespace). A bare mention of the verb, with
  * no flag, is prose and passes.
  *
  * An inline code span may wrap across lines inside a paragraph; it is matched
@@ -100,7 +101,7 @@ function spansIn(para) {
       continue;
     }
     const span = joined.slice(i + run, close).replace(/\s*\n\s*/g, ' ');
-    if (span.includes('dispatch-model --') && !span.includes('workflow.mjs dispatch-model')) {
+    if (span.includes('dispatch-model --') && !span.includes('workflow.mjs dispatch-model') && !span.includes('workflow.mjs" dispatch-model')) {
       findings.push({ line: lineAt(i), span });
     }
     i = close + run;

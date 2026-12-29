@@ -13,7 +13,7 @@
  * The contract. `--state` and `--node` name the run and the convergence node
  * that is asking, and the flags pick one form:
  *
- *     picker     --area=<id> --json [--picker=rich|plain]   the in-session
+ *     picker     --area=<id> --json [--picker=rich|plain|opencode]   the in-session
  *                picker as JSON, the field shape of `gate-brief --json`, its
  *                answer recorded as `convergence-decisions-<area id>`
  *     write-up   --area=<id>        the area's full write-up as markdown, the
@@ -98,9 +98,9 @@ import path from 'node:path';
 import { Refusal, openTemp } from '../../../../lib/canonical.mjs';
 import { parse, isPlainObject } from './state-read.mjs';
 import { reread } from './gate-brief.mjs';
-import { formOf as pickerForm } from './checkpoint.mjs';
+import { formOf as pickerForm, questionCallOf } from './checkpoint.mjs';
 import {
-  CHECK_TITLE, INVESTIGATE_FIRST_ID, QUESTION_PREFIX, WARNING, areasProducer, areaDetails, areaEntry, areaPicker, loadAreas, relativePath, sketchFolder,
+  CHECK_TITLE, INVESTIGATE_FIRST_ID, QUESTION_PREFIX, WARNING, areaAnswerLines, areasProducer, areaDetails, areaEntry, areaPicker, loadAreas, relativePath, sketchFolder,
 } from './decision-areas.mjs';
 import { loadPolicy, triageFor } from './policy.mjs';
 import { policyWorkflowOf, projectRootOf } from './state.mjs';
@@ -135,9 +135,24 @@ export function formOf(picker) {
 }
 
 /**
+ * The `opencode` profile's call for an area, for `area-brief --ask` on
+ * OpenCode, as the record takes it: one `{call, ids, options}` — OpenCode's
+ * question tool's arguments, the area's question id, and the option ids in the
+ * call's order. "Investigate first" needs no text property here: what to check
+ * is typed beside it, in the answer the tool adds itself.
+ */
+export function callsOf(picker) {
+  return [{ call: questionCallOf(picker), ids: [picker.question_id], options: [picker.options.map(option => option.id)] }];
+}
+
+/** What each answer to an area's `opencode` call means (`areaAnswerLines`), for the verb, which loads this module alone. */
+export { areaAnswerLines };
+
+/**
  * One area of the run's decision areas in the form asked for: `form` is
  * `picker`, `write-up`, `set` or `check` (no area: the file's usability); `areas` the `--area` ids (exactly one for the
- * first two forms, which the entry point checks); `picker` the profile.
+ * first two forms, which the entry point checks); `picker` the profile:
+ * `rich`, `plain` or `opencode`.
  */
 export function areaBrief({ state, node, areas: ids = [], form, picker = 'rich', patchFile = null }) {
   let doc;

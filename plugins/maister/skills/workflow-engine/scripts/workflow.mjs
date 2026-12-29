@@ -18,7 +18,7 @@
  *                  --state instead, the definition, overlays and profile
  *                  that run recorded and the kind of each of its gates)
  *   write-state    --state, --patch-file (or the patch as JSON on stdin),
- *                  --host at the freeze (claude or copilot), optional
+ *                  --host at the freeze (claude, copilot or opencode), optional
  *                  --no-open (the freeze opens the run's dashboard otherwise),
  *                  optional --next
  *                                                             changed paths
@@ -91,10 +91,11 @@
  *                  then its own section of the guide, as markdown; read-only
  *                  over a run
  *   gate-brief     --state, --node, optional one of --oneline,
- *                  --json [--picker=rich|plain], --checkpoint, --request
- *                  [--reask=<revise option>], --ask [--picker=rich|plain]
+ *                  --json [--picker=rich|plain|opencode], --checkpoint, --request
+ *                  [--reask=<revise option>], --ask [--picker=rich|plain|opencode]
  *                  [--note=<revise option> | --details]; with --patch-file
- *                  (--checkpoint, --request or --ask only) the question
+ *                  (--checkpoint, --request or --ask only, --ask taking
+ *                  --picker=opencode) the question
  *                  set a running node asks
  *                  inside itself                              the gate brief:
  *                  with no form, the closing summary and the node that runs
@@ -113,13 +114,18 @@
  *                  file then deleted) — or the full brief under --details;
  *                  under the rich profile, the call of a question tool that
  *                  shows a preview beside each option, below the `question:`
- *                  line and one line for what each answer means — reads
+ *                  line and one line for what each answer means; under the
+ *                  opencode profile, the call of OpenCode's question tool —
+ *                  a question set's as calls of four questions at most — the
+ *                  same way, recorded beside the state. A build for OpenCode
+ *                  takes the opencode profile wherever --picker is named
+ *                  nowhere — reads
  *                  the run, and writes only its display/next.json, the panel
  *                  an editor extension draws above the question. --node
  *                  names a frozen gate, or held-approval: the checkpoint a
  *                  run raises before it closes while choices are held
  *   area-brief     --state, --node (the convergence node asking), and one of
- *                  --area --json [--picker=rich|plain], --area --ask
+ *                  --area --json [--picker=rich|plain|opencode], --area --ask
  *                  [--details], --area alone, or --patch-file with --area
  *                  repeated or omitted; or --check alone, --node then also
  *                  the brainstorm node itself
@@ -185,9 +191,10 @@
  *   dispatch-model --agent (comma-separated), --host, optional --state,
  *                  --node (with --state) and --tier         one line per agent
  *                  naming the model and effort its call carries, or `omit`,
- *                  and the level that answered; then any notes — the run's
- *                  frozen block with --state, else the project's config.yml
- *                  — read-only
+ *                  and the level that answered (on --host=opencode the agent
+ *                  id to dispatch and its model, never an effort); then any
+ *                  notes — the run's frozen block with --state, else the
+ *                  project's config.yml — read-only
  *   review-brief   --state, or --task-path with --base; optional --base,
  *                  --cycle, --recheck=tests-only|reviews with --fixed-issues,
  *                  or --refresh                            the path of the
@@ -281,12 +288,14 @@ import { isNewerVersion, readDefinition } from './lib/definition.mjs';
 // Shared with the session-start hook, which warns on the same detection, so it
 // sits at the plugin root beside `canonical.mjs` rather than in this skill.
 import { findEditionCollision } from '../../../lib/editions.mjs';
-import { NOTE_LINE, NO_OPTIONS_LINE, QUESTION_LINE, askText, gateTarget, printedAsk, recordAsk } from './lib/ask-record.mjs';
+import { HOST_PICKER, NOTE_LINE, NO_OPTIONS_LINE, QUESTION_LINE, askText, gateTarget, printedAsk, recordAsk } from './lib/ask-record.mjs';
 // Shared with the umbrella runtime's `--input-file`: one rule for a document
 // read from a fixed file instead of stdin.
 import { anchoredFile, consume as consumeFile, readFileText } from '../../../lib/input-file.mjs';
 import { GROUP_ID_RULE, parseGroupList } from './lib/group-id.mjs';
 import { rowSuffix } from './lib/reference.mjs';
+import { HOST_WORDS, HOSTS, projectRoot } from './lib/graph.mjs';
+import { byHost, hostEnv, quotedPath } from '../../../lib/host-env.mjs';
 // Shared with the umbrella runtime too: one bounded read of a document on stdin.
 import { readStdin, STDIN_IDLE_MS } from '../../../lib/stdin.mjs';
 
@@ -474,7 +483,7 @@ const USAGE = {
   locate: '[--name=<workflow name> [--overlay=<overlay file>…] [--profile=<name>] | --state=<state file>]',
   'wave-start': '--plan=<implementation-plan.md> --wave=<wave number> --groups=<id>[,<id>…]',
   'group-done': '--plan=<implementation-plan.md> --groups=<id>[,<id>…] --entry-file=<plan folder>/.work-log-entry.md',
-  'write-state': '--state=<orchestrator-state.yml> [--patch-file=<patch file> | the patch as JSON on stdin] [--host=<claude or copilot>, at the freeze] [--no-open] [--next]',
+  'write-state': `--state=<orchestrator-state.yml> [--patch-file=<patch file> | the patch as JSON on stdin] [--host=<${HOST_WORDS}>, at the freeze] [--no-open] [--next]`,
   'gate-request': '--state=<orchestrator-state.yml> (--patch-file=<request file> | the request as JSON on stdin | --node=<gate or running node> (--reask=<revise option> | --patch-file=<the node\'s question set>))',
   'gate-revise': '--state=<orchestrator-state.yml> --node=<gate> --option=<revise option> [--patch-file=<note file> | the note as JSON on stdin]',
   'move-base': '--state=<orchestrator-state.yml> [--to=<commit>] [--reason=<text>]',
@@ -483,8 +492,8 @@ const USAGE = {
   'prior-context': '--state=<orchestrator-state.yml> [--background] [--node=<node>]',
   'run-context': '--state=<orchestrator-state.yml> --node=<node about to delegate>',
   'node-brief': '--state=<orchestrator-state.yml> --node=<node about to run>',
-  'gate-brief': '--state=<orchestrator-state.yml> --node=<gate, held-approval or running node> [--oneline | --json [--picker=<rich or plain>] | --checkpoint | --request [--reask=<revise option>] | --ask [--picker=<rich or plain>] [--note=<revise option> | --details]] [--patch-file=<the node\'s question set>, with --checkpoint, --request or --ask]',
-  'area-brief': '--state=<orchestrator-state.yml> --node=<convergence node> (--area=<area id> [--json [--picker=<rich or plain>] | --ask [--details]] | --patch-file=<patch file> [--area=<area id>…] | --check)',
+  'gate-brief': '--state=<orchestrator-state.yml> --node=<gate, held-approval or running node> [--oneline | --json [--picker=<rich, plain or opencode>] | --checkpoint | --request [--reask=<revise option>] | --ask [--picker=<rich, plain or opencode>] [--note=<revise option> | --details]] [--patch-file=<the node\'s question set>, with --checkpoint, --request or --ask [--picker=opencode]]',
+  'area-brief': '--state=<orchestrator-state.yml> --node=<convergence node> (--area=<area id> [--json [--picker=<rich, plain or opencode>] | --ask [--details]] | --patch-file=<patch file> [--area=<area id>…] | --check)',
   'finding-brief': '--state=<orchestrator-state.yml> --node=<reviewing node> --findings-file=<findings file in the run> [--patch-file=<patch file>]',
   'resume-check': '[--state=<orchestrator-state.yml>] [--no-open]',
   'subrun-path': '--state=<the parent\'s orchestrator-state.yml> --node=<its workflow: node>',
@@ -492,7 +501,7 @@ const USAGE = {
   import: '--state=<orchestrator-state.yml> --to=<folder of the run> --from=<file or directory>… [--as=<file or folder name>, with one --from]',
   'sync-plan': '--plan=<implementation-plan.md>',
   'draw-pages': '[--state=<orchestrator-state.yml>] [--file=<markdown document or explainer page>], at least one of them',
-  'dispatch-model': '--agent=<name>[,<name>…] --host=<claude or copilot> [--state=<orchestrator-state.yml> [--node=<node>]] [--tier=<light, standard or deep>]',
+  'dispatch-model': `--agent=<name>[,<name>…] --host=<${HOST_WORDS}> [--state=<orchestrator-state.yml> [--node=<node>]] [--tier=<light, standard or deep>]`,
   'review-brief': '(--state=<orchestrator-state.yml> | --task-path=<task directory> --base=<commit>) [--base=<commit>] [--cycle=<cycle number>] [--recheck=<tests-only or reviews> --fixed-issues=<id>[,<id>…] | --refresh]',
   'findings-merge': '(--state=<orchestrator-state.yml> | --task-path=<task directory>) [--cycle=<cycle number>]',
   'project-profile': '[--patch-file=.maister/.project-profile.json | the profile as JSON on stdin] [--fill]',
@@ -591,9 +600,15 @@ const REPEATABLE = new Set(['overlay', 'area', 'from', 'at']);
 
 /**
  * The picker profiles `gate-brief --json` renders: `rich` for a tool that shows
- * option descriptions and previews, `plain` for one that takes labels only.
+ * option descriptions and previews, `plain` for one that takes labels only,
+ * `opencode` for OpenCode's question tool, which shows descriptions and no
+ * preview. A build for OpenCode renders `opencode` wherever no `--picker` is
+ * named (`HOST_PICKER`).
  */
-const PICKERS = ['rich', 'plain'];
+const PICKERS = ['rich', 'plain', 'opencode'];
+
+/** The profiles as a refusal names them: the two every host takes, then OpenCode's own. */
+const PICKER_WORDS = 'rich or plain, or opencode for OpenCode\'s question tool';
 
 /** The flags that take no value: present means true. Every other flag needs one. */
 const BOOLEAN = new Set(['oneline', 'json', 'checkpoint', 'request', 'background', 'refresh', 'answered', 'ask', 'details', 'no-open', 'fill', 'check', 'short', 'next']);
@@ -712,7 +727,7 @@ function readSources(flags) {
 function withEditionCause(errors) {
   const missing = errors.filter(error => error.file && !fs.existsSync(error.file));
   if (!missing.length) return errors;
-  const collision = editionCollision(process.env.CLAUDE_PROJECT_DIR || process.cwd());
+  const collision = editionCollision(projectRoot());
   if (!collision) return errors;
   return errors.map(error => (missing.includes(error)
     ? { ...error, message: `${error.message}. ${collision.message}` }
@@ -968,7 +983,7 @@ async function runWriteState(flags) {
   if (!flags.state) throw new UsageError('write-state needs --state');
   if (flags.host !== undefined) {
     const subagents = await loadModule('subagents.mjs');
-    if (!subagents.HOSTS.includes(flags.host)) throw new UsageError(`--host is claude or copilot, not "${flags.host}"`);
+    if (!subagents.HOSTS.includes(flags.host)) throw new UsageError(`--host is ${HOST_WORDS}, not "${flags.host}"`);
   }
   const module = await loadModule(VERBS['write-state'].module);
   const write = entryOf(module, 'writeState', VERBS['write-state'].module);
@@ -1073,7 +1088,7 @@ async function openAfter(flags) {
 
 /** `edition-collision` for a verb that writes state, reported before anything is read. */
 function refusedForEditions(module, flags) {
-  const collision = editionCollision(process.env.CLAUDE_PROJECT_DIR
+  const collision = editionCollision(hostEnv('projectDir')
     || (typeof module.projectRootOf === 'function' ? module.projectRootOf(path.dirname(path.resolve(flags.state))) : null));
   if (!collision) return false;
   process.stderr.write(`edition-collision: ${collision.message}\n`);
@@ -1570,15 +1585,18 @@ async function runGateBrief(flags) {
   // The profile shapes the in-session picker and nothing else: every other
   // form is read by a driver or a cockpit, which has no picker of this kind.
   // `--json` is the picker as data and `--ask` the call a tool of that profile
-  // takes; a question set has one form, whatever the tool.
-  if (flags.picker !== undefined && form !== 'json' && (form !== 'ask' || flags['patch-file'] !== undefined)) {
-    throw new UsageError('gate-brief takes --picker only with --json or --ask, never beside --patch-file: it shapes the in-session picker');
+  // takes; a question set has one form, whatever the tool, but OpenCode's
+  // tool, which takes the set as calls of its own.
+  const setAsked = form === 'ask' && flags['patch-file'] !== undefined;
+  if (flags.picker !== undefined && form !== 'json' && (form !== 'ask' || (setAsked && flags.picker !== 'opencode'))) {
+    throw new UsageError('gate-brief takes --picker only with --json or --ask, never beside --patch-file but --picker=opencode: it shapes the in-session picker');
   }
   // `--json` renders the preview-showing profile unless told otherwise; a
-  // gate's `--ask` the labels-only call, as it always has.
-  const picker = flags.picker ?? (form === 'ask' && flags['patch-file'] === undefined ? 'plain' : 'rich');
+  // gate's `--ask` the labels-only call, as it always has. A build for
+  // OpenCode renders its own profile in every form unless told otherwise.
+  const picker = flags.picker ?? byHost(HOST_PICKER) ?? (form === 'ask' && flags['patch-file'] === undefined ? 'plain' : 'rich');
   if (!PICKERS.includes(picker)) {
-    throw new UsageError(`gate-brief --picker takes ${PICKERS.join(' or ')}, not "${picker}"`);
+    throw new UsageError(`gate-brief --picker takes ${PICKER_WORDS}, not "${picker}"`);
   }
   // A re-ask is a driven request asked again, so it shapes that form alone.
   if (flags.reask !== undefined && form !== 'request') {
@@ -1623,9 +1641,9 @@ async function runGateBrief(flags) {
     return EXIT.OK;
   }
   if (form === 'ask') {
-    const code = picker === 'rich' && questions === undefined
-      ? await printRichAsk(flags, result)
-      : printAsk(flags, result, entryOf(module, 'noteForm', VERBS['gate-brief'].module));
+    const code = (picker === 'rich' || picker === 'opencode') && questions === undefined
+      ? await printRichAsk(flags, result, picker)
+      : printAsk(flags, result, module);
     // The set has become the call: a file left behind would read as a patch
     // not yet applied. A refusal keeps it, for the caller to correct.
     if (code === EXIT.OK && questions !== undefined) consumeFile(patchFileOf(flags));
@@ -1666,9 +1684,11 @@ const GATE_BRIEF_FORMS = ['oneline', 'json', 'checkpoint', 'request', 'ask'];
  * `--details` the full brief, as text, which the session writes out when More
  * details is chosen.
  */
-function printAsk(flags, result, noteForm) {
+function printAsk(flags, result, module) {
   if (!result.ok) return EXIT.REJECTED;
   if (result.ask) return printCall(flags, result.ask);
+  // OpenCode's calls for a question set: what each label answers, then the calls.
+  if (result.calls) return printCalls(flags, result.calls, entryOf(module, 'setAnswerLines', VERBS['gate-brief'].module)(result.calls));
   if (flags.details === true) {
     process.stdout.write(result.more_details.endsWith('\n') ? result.more_details : `${result.more_details}\n`);
     return EXIT.OK;
@@ -1676,7 +1696,7 @@ function printAsk(flags, result, noteForm) {
   if (flags.note !== undefined) {
     const option = result.picker.options.find(each => each.id === flags.note);
     if (!option?.note_question) return refuseNote(flags, result);
-    return printCall(flags, noteForm(option.note_question));
+    return printCall(flags, entryOf(module, 'noteForm', VERBS['gate-brief'].module)(option.note_question));
   }
   return printCall(flags, result.picker.form);
 }
@@ -1692,8 +1712,14 @@ function printAsk(flags, result, noteForm) {
  * goes in. A gate with no option left prints its question as words too
  * (`NO_OPTIONS_LINE`). No record is kept: the record is for a host hook that
  * hands the call over, and the host of this profile has none.
+ *
+ * Under the `opencode` profile the same, in OpenCode's words: its `question:`
+ * line, the answers with each note call on `--picker=opencode`, the call of
+ * OpenCode's question tool (`questionCallOf`, a note's from `noteCallOf`) —
+ * and its record, through `recordAsk`, whose ids are the gate's form property
+ * and option ids, or a note's property and the notes its options send.
  */
-async function printRichAsk(flags, result) {
+async function printRichAsk(flags, result, picker = 'rich') {
   if (!result.ok) return EXIT.REJECTED;
   if (flags.details === true) {
     process.stdout.write(result.more_details.endsWith('\n') ? result.more_details : `${result.more_details}\n`);
@@ -1707,13 +1733,20 @@ async function printRichAsk(flags, result) {
       process.stdout.write(`${NO_OPTIONS_LINE}\n\n${result.picker.question}\n`);
       return EXIT.OK;
     }
-    const noteCall = id => `gate-brief ${target} --ask --picker=rich --note=${id}`;
-    const lines = [QUESTION_LINE.claude, ...entryOf(shapes, 'answerLines', 'checkpoint.mjs')(result.picker, { gate: flags.node, noteCall })];
-    return printLined(lines, entryOf(shapes, 'callOf', 'checkpoint.mjs')(result.picker));
+    const noteCall = id => `gate-brief ${target} --ask --picker=${picker} --note=${id}`;
+    const answers = entryOf(shapes, 'answerLines', 'checkpoint.mjs')(result.picker, { gate: flags.node, noteCall });
+    if (picker === 'opencode') {
+      const call = entryOf(shapes, 'questionCallOf', 'checkpoint.mjs')(result.picker);
+      return printCalls(flags, [{ call, ids: [shapes.FORM_PROPERTY], options: [result.picker.options.map(each => each.id)] }], answers);
+    }
+    return printLined([QUESTION_LINE.claude, ...answers], entryOf(shapes, 'callOf', 'checkpoint.mjs')(result.picker));
   }
   const option = result.picker.options.find(each => each.id === flags.note);
   if (!option?.note_question) return refuseNote(flags, result);
-  const note = entryOf(shapes, 'noteCallOf', 'checkpoint.mjs')(option, `gate-revise ${target} --option=${option.id}`);
+  const note = entryOf(shapes, 'noteCallOf', 'checkpoint.mjs')(option, `gate-revise ${target} --option=${option.id}`, picker);
+  if (note.call && picker === 'opencode') {
+    return printCalls(flags, [{ call: note.call, ids: [shapes.NOTE_PROPERTY], options: [note.notes] }], note.lines);
+  }
   if (note.call) return printLined([NOTE_LINE.call, ...note.lines], note.call);
   const yes = note.yes === null ? '' : `; a reply of "yes" sends: ${note.yes}`;
   process.stdout.write(`${NOTE_LINE.text}${yes}\n${note.send}\n\n${note.text}\n`);
@@ -1723,6 +1756,19 @@ async function printRichAsk(flags, result) {
 /** The lines, a blank line and the call, as a gate's brief prints them. */
 function printLined(lines, call) {
   process.stdout.write(`${lines.join('\n')}\n\n${askText(call)}`);
+  return EXIT.OK;
+}
+
+/**
+ * OpenCode's calls, each `{call, ids, options}`, recorded beside the run's
+ * state (`recordAsk`, which retires the previous note) and printed below
+ * OpenCode's `question:` line and `lines`, what each answer means: one call,
+ * or several each below its `call <n> of <total>:` line. The record holds the
+ * calls with their ids; the printed text holds the calls alone.
+ */
+function printCalls(flags, calls, lines) {
+  const text = recordAsk({ runDir: path.dirname(path.resolve(flags.state)), calls });
+  process.stdout.write(`${[QUESTION_LINE.opencode, ...lines].join('\n')}\n\n${text}`);
   return EXIT.OK;
 }
 
@@ -1791,9 +1837,11 @@ async function runAreaBrief(flags) {
   if (flags.picker !== undefined && form !== 'picker') {
     throw new UsageError('area-brief takes --picker only with --json: it shapes the in-session picker');
   }
-  const picker = flags.picker ?? 'rich';
+  // A build for OpenCode renders its own profile unless told otherwise.
+  const hostPicker = byHost(HOST_PICKER);
+  const picker = flags.picker ?? hostPicker ?? 'rich';
   if (!PICKERS.includes(picker)) {
-    throw new UsageError(`area-brief --picker takes ${PICKERS.join(' or ')}, not "${picker}"`);
+    throw new UsageError(`area-brief --picker takes ${PICKER_WORDS}, not "${picker}"`);
   }
   if (form !== 'set' && areas.length !== 1) {
     throw new UsageError(`area-brief ${asked ? '--ask' : form === 'picker' ? '--json' : 'without --json or --patch-file'} takes exactly one --area, not ${areas.length}: `
@@ -1804,7 +1852,8 @@ async function runAreaBrief(flags) {
   const patchFile = set ? patchFileOf(flags, { absentOk: true }) : null;
   const module = await loadModule(VERBS['area-brief'].module);
   const render = entryOf(module, 'areaBrief', VERBS['area-brief'].module);
-  const result = render({ state: flags.state, node: flags.node, areas, form, picker: asked ? 'plain' : picker, patchFile });
+  // `--ask` is the labels-only call on Claude Code and Copilot, and OpenCode's own on OpenCode.
+  const result = render({ state: flags.state, node: flags.node, areas, form, picker: asked ? hostPicker ?? 'plain' : picker, patchFile });
   if (!result.ok) for (const reason of result.errors || []) process.stderr.write(`${reason.message ?? reason}\n`);
   if (!result.ok && (form !== 'picker' || asked)) refuseRules('areaBrief');
   for (const warning of result.warnings || []) process.stderr.write(`warning: ${warning}\n`);
@@ -1815,7 +1864,10 @@ async function runAreaBrief(flags) {
     if (!result.ok) return EXIT.REJECTED;
     if (result.fallback) return EXIT.OK;
     if (flags.details === true) process.stdout.write(result.more_details.endsWith('\n') ? result.more_details : `${result.more_details}\n`);
-    else return printCall(flags, entryOf(module, 'formOf', VERBS['area-brief'].module)(result));
+    else if (result.picker === 'opencode') {
+      const details = `area-brief --state=${quotedPath(path.resolve(flags.state))} --node=${flags.node} --area=${areas[0]} --ask --details`;
+      return printCalls(flags, entryOf(module, 'callsOf', VERBS['area-brief'].module)(result), entryOf(module, 'areaAnswerLines', VERBS['area-brief'].module)(result, { details }));
+    } else return printCall(flags, entryOf(module, 'formOf', VERBS['area-brief'].module)(result));
     return EXIT.OK;
   }
   if (form === 'picker') {
@@ -2030,7 +2082,7 @@ async function runResumeCheck(flags) {
  * prints it, and the exit code unchanged.
  */
 async function printResumeSection(module) {
-  const shellPath = file => (/\s/.test(file) ? `'${file.replace(/'/g, "'\\''")}'` : file);
+  const shellPath = file => quotedPath(file);
   const at = 'references/gates.md § Driver-suspended mode — resume';
   try {
     const print = entryOf(await loadModule(VERBS.reference.module), 'reference', VERBS.reference.module);
@@ -2131,13 +2183,14 @@ async function runImport(flags) {
 /**
  * `dispatch-model` reports like `node-brief`: the text on stdout, a refusal on
  * stderr with its code first at exit 1, and a finding about the project's
- * config.yml as one `warning:` line each, exit 0.
+ * config.yml — or, on --host=opencode outside a run, about the model list —
+ * as one `warning:` line each, exit 0.
  */
 async function runDispatchModel(flags) {
-  if (!flags.host) throw new UsageError('dispatch-model needs --host=claude or --host=copilot');
+  if (!flags.host) throw new UsageError(`dispatch-model needs ${HOSTS.slice(0, -1).map(host => `--host=${host}`).join(', ')} or --host=${HOSTS.at(-1)}`);
   const module = await loadModule(VERBS['dispatch-model'].module);
   const subagents = await loadModule('subagents.mjs');
-  if (!subagents.HOSTS.includes(flags.host)) throw new UsageError(`--host is claude or copilot, not "${flags.host}"`);
+  if (!subagents.HOSTS.includes(flags.host)) throw new UsageError(`--host is ${HOST_WORDS}, not "${flags.host}"`);
   const agents = String(flags.agent ?? '').split(',').map(each => each.trim()).filter(Boolean);
   if (!agents.length) throw new UsageError('dispatch-model needs --agent, one name or several joined by commas');
   if (flags.tier !== undefined && !subagents.LADDER.includes(flags.tier)) {

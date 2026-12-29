@@ -30,11 +30,23 @@
  * the question tool's call; the output goes out under the HOOK_SHAPE line the
  * build switches to Copilot's top-level `modifiedArgs`.
  *
- * Registered in the exec form, zero dependencies, Node >= 20.
+ * On OpenCode the same logic runs in-process in the plugin (`handOver` with
+ * the `questions` shape): the record there is `{calls: [{call, ids, options,
+ * used}]}`, a question set split over several calls. A call matches an unused
+ * entry with the same number of questions and the same option labels per
+ * question, trimmed and case-folded; entries of one signature are handed over
+ * in set order, first unused first. The entry handed over is marked `used:
+ * true`, the record written through a temporary file and a rename, and the
+ * record is renamed to `.ask.used.json` once every entry is used.
+ *
+ * Registered in the exec form, zero dependencies, Node >= 20. The stdin entry
+ * runs only when Node was started on this script (`isMainModule`).
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
+
+import { isMainModule } from '../lib/stdin.mjs';
 
 const HOOK_SHAPE = 'claude';
 
@@ -51,8 +63,20 @@ function argumentsOf(input) {
   return args;
 }
 
-/** The ids that make a call the same question: each property's id and its option ids. */
-function signature(call) {
+/**
+ * What makes a call the same question, as a string; null for a call of
+ * another shape. `shape` is the call's shape: `schema` (a `requestedSchema`
+ * form, the default) gives each property's id and its option ids; `questions`
+ * (OpenCode's question tool) gives the number of questions and each question's
+ * option labels, trimmed and case-folded.
+ */
+export function signature(call, shape = 'schema') {
+  if (shape === 'questions') {
+    const questions = call?.questions;
+    if (!Array.isArray(questions) || questions.length === 0) return null;
+    return JSON.stringify(questions.map(question => (Array.isArray(question?.options) ? question.options : [])
+      .map(option => String(option?.label ?? '').trim().toLowerCase()).sort()));
+  }
   const properties = call?.requestedSchema?.properties;
   if (!properties || typeof properties !== 'object') return null;
   const ids = Object.keys(properties).sort().map(key => {
@@ -85,8 +109,11 @@ function projectRoot(dir) {
   }
 }
 
-/** Each run directory's fresh record under the project's tasks. */
-function freshRecords(root, now) {
+/**
+ * Each run directory's fresh record under the project's tasks, as `{dir, file,
+ * written, stateWritten}`: the run whose state was written last first.
+ */
+export function freshRecords(root, now) {
   const tasks = path.join(root, '.maister', 'tasks');
   const records = [];
   for (const type of fs.readdirSync(tasks, { withFileTypes: true })) {
@@ -106,29 +133,79 @@ function freshRecords(root, now) {
   return records.sort((a, b) => b.stateWritten - a.stateWritten || b.written - a.written);
 }
 
-function handOver(call) {
+/** A temporary file's name beside `file`, unique within this process. */
+let temporaries = 0;
+const temporaryOf = file => `${file}.${process.pid}.${++temporaries}.tmp`;
+
+/** Write `value` to `file` as the engine writes a record, through a temporary file and a rename. */
+function writeAtomically(file, value) {
+  const temporary = temporaryOf(file);
+  try {
+    fs.writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`);
+    fs.renameSync(temporary, file);
+  } catch (error) {
+    try { fs.rmSync(temporary, { force: true }); } catch { /* nothing to clean */ }
+    throw error;
+  }
+}
+
+/**
+ * The call to put in place of `call`, or null to let it through as written.
+ * `root` is the project root (the folder holding `.maister/tasks`), `now` the
+ * time in milliseconds and `shape` the call's shape (`signature`). It uses up
+ * what it hands over: on the `schema` shape the matching record is renamed to
+ * `.ask.used.json`, also when it equals `call`; on the `questions` shape the
+ * matching entry is marked used, and the record renamed once every entry is.
+ * Never throws: anything it cannot read or write leaves the call as written.
+ */
+export function handOver(call, { root, now = Date.now(), shape = 'schema' } = {}) {
+  try {
+    const wanted = signature(call, shape);
+    if (!wanted) return null;
+    for (const record of freshRecords(root, now)) {
+      let printed;
+      try { printed = JSON.parse(fs.readFileSync(record.file, 'utf8')); } catch { continue; }
+      if (shape === 'questions') {
+        const calls = Array.isArray(printed?.calls) ? printed.calls : [];
+        const entry = calls.find(each => each?.used !== true && signature(each?.call, shape) === wanted);
+        if (!entry) continue;
+        entry.used = true;
+        writeAtomically(record.file, printed);
+        if (calls.every(each => each?.used === true)) fs.renameSync(record.file, path.join(record.dir, USED));
+        return entry.call;
+      }
+      if (signature(printed) !== wanted) continue;
+      fs.renameSync(record.file, path.join(record.dir, USED));
+      return printed;
+    }
+  } catch {
+    // Fail open: the call goes through as the session wrote it.
+  }
+  return null;
+}
+
+/** The output that puts `call` in place, in the host's shape. */
+function outputOf(call) {
   return JSON.stringify(HOOK_SHAPE === 'copilot'
     ? { modifiedArgs: call }
     : { hookSpecificOutput: { hookEventName: 'PreToolUse', updatedInput: call } });
 }
 
-try {
-  const input = JSON.parse(fs.readFileSync(0, 'utf8'));
-  const agentType = typeof input?.agent_type === 'string' ? input.agent_type : '';
-  const call = argumentsOf(input);
-  const wanted = signature(call);
-  if (agentType === '' && wanted) {
-    const root = projectRoot(typeof input.cwd === 'string' && input.cwd ? input.cwd : process.cwd());
-    for (const record of freshRecords(root, Date.now())) {
-      let printed;
-      try { printed = JSON.parse(fs.readFileSync(record.file, 'utf8')); } catch { continue; }
-      if (signature(printed) !== wanted) continue;
-      fs.renameSync(record.file, path.join(record.dir, USED));
-      if (JSON.stringify(printed) !== JSON.stringify(call)) process.stdout.write(`${handOver(printed)}\n`);
-      break;
+/** The stdin entry: the main session's call, and the record put in its place when it differs. */
+function main() {
+  try {
+    const input = JSON.parse(fs.readFileSync(0, 'utf8'));
+    const agentType = typeof input?.agent_type === 'string' ? input.agent_type : '';
+    const call = argumentsOf(input);
+    if (agentType === '') {
+      const root = projectRoot(typeof input.cwd === 'string' && input.cwd ? input.cwd : process.cwd());
+      const printed = handOver(call, { root });
+      if (printed !== null && JSON.stringify(printed) !== JSON.stringify(call)) process.stdout.write(`${outputOf(printed)}\n`);
     }
+  } catch {
+    // Fail open: the call goes through as the session wrote it.
   }
-} catch {
-  // Fail open: the call goes through as the session wrote it.
+  process.exitCode = 0;
 }
-process.exitCode = 0;
+
+if (isMainModule(import.meta.url)) main();

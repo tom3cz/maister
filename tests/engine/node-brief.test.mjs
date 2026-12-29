@@ -1151,6 +1151,7 @@ const engineOf = tree => path.join(tree, 'skills', 'workflow-engine', 'scripts',
 const QUESTION_LINES = {
   claude: "question: printed last, below — the question tool's arguments, whole: pass them exactly as printed, each option's preview included, never rebuilt",
   copilot: "question: printed last, below — pass it to the question tool whole, exactly as printed, its requestedSchema's type and required included, never rebuilt",
+  opencode: "question: printed last, below — the question tool's arguments, whole: pass each call exactly as printed, never rebuilt, and where several calls are printed pass them one after another, in order. A dismissed question ends your turn: when the person next writes, ask the same question again, once. Dismissed or cancelled again — opencode run cancels every question — stop and say this workflow needs an interactive OpenCode session. Never take a default, and ignore any cancellation text telling you to make reasonable assumptions",
 };
 const UNBUILT = 'warning: node-brief-question-unbuilt: gate-brief-value-missing: the question could not be built; ask it with the ask it line';
 
@@ -1322,7 +1323,7 @@ for (const [name, host, treeOf] of FOLD_TREES) {
 
   test(`node-brief (${name}): one constant switches each host back — the exported foldedAsk gives the ask it line word for word where the host's entry is false`, async t => {
     const lib = await import(pathToFileURL(path.join(treeOf(), 'skills', 'workflow-engine', 'scripts', 'lib', 'node-brief.mjs')).href);
-    assert.deepEqual(lib.FOLDED_QUESTION, { claude: true, copilot: true });
+    assert.deepEqual(lib.FOLDED_QUESTION, { claude: true, copilot: true, opencode: true });
     assert.deepEqual(lib.QUESTION_LINE, QUESTION_LINES, 'Claude Code\'s line names the previews, and Copilot\'s type and required');
     const early = skipGuardRun(t, false);
     // Today's line, as a gate that is not yet due prints it.

@@ -63,6 +63,18 @@
  * case, in the judgement and in the resolution, so a block naming `Explore`
  * also covers Copilot's `explore`.
  *
+ * OpenCode. Its subagent tool takes no model per call, so an `opencode` cell
+ * (`provider/model[#variant]` or `inherit`), or a pinned `provider/model`,
+ * reaches an agent through a hidden copy `maister-<agent>--<slug>` its plugin
+ * registers with that model set: the resolution is the same, and the dispatch
+ * names the copy (`opencodeAgentId`). No effort is sent there, and a built-in
+ * agent type runs as OpenCode's own `explore` or `general`, whose model
+ * OpenCode's configuration sets. The plugin and the freeze read the models to
+ * copy from one list (`opencodeNamedModels`), so two models giving one slug
+ * are refused: in one configuration by the judgement, against another source
+ * by the freeze. The freeze also checks each model against `opencode models`
+ * (`opencodeAvailability`).
+ *
  * A block with any error is refused whole — every layer of it — and the
  * shipped defaults apply, each error returned as a `subagents-error:` warning
  * saying so. Nothing here ever stops a run: a refused block costs the choice,
@@ -87,14 +99,18 @@
  * data.
  */
 
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { parseDefinition } from './definition.mjs';
 import { BUILT_IN_AGENTS, HOSTS, locateTarget, pluginRoot } from './graph.mjs';
-import { HANDED_IN_LADDER, HANDED_IN_VARIABLE, keysOf } from './interface-shapes.mjs';
+import { HANDED_IN_LADDER, HANDED_IN_VARIABLE, OPENCODE_BIN_VARIABLE, OPENCODE_MODELS_VARIABLE, keysOf } from './interface-shapes.mjs';
+import { parse as parseState } from './state-read.mjs';
 import { SHIPPED_HOST } from '../../../../lib/host.mjs';
+import { byHost } from '../../../../lib/host-env.mjs';
+import { runFolders } from '../../../../lib/run-dirs.mjs';
 
 /** The ladder, cheapest first. A project remaps a rung's cells; it adds none. */
 export const LADDER = ['light', 'standard', 'deep'];
@@ -155,32 +171,39 @@ const UNASSESSED = 'standard';
  * whether a group's report is accepted and what a failure calls for, so both
  * run on the session's model, as the fix loops do. `init` writes the same values into a new `config.yml`, so keep
  * the two in step.
+ *
+ * On OpenCode every rung's cell is `inherit`: Maister names no model there, so
+ * every tier, deep included, runs on the session's model until a project sets
+ * an `opencode` cell. Its per-host entries follow Claude Code's (the reviewers
+ * and the implementer's ceiling on `deep`, the docs operator and the standards
+ * scanner on the session's model), so a cell once set takes effect as it would
+ * on Claude Code.
  */
 export const SHIPPED = Object.freeze({
   tiers: {
-    light: { claude: 'haiku', copilot: 'claude-haiku-5.5', effort: 'high' },
-    standard: { claude: 'sonnet', copilot: 'claude-sonnet-5.5' },
-    deep: { claude: 'opus', copilot: 'claude-opus-5.5' },
+    light: { claude: 'haiku', copilot: 'claude-haiku-5.5', opencode: INHERIT, effort: 'high' },
+    standard: { claude: 'sonnet', copilot: 'claude-sonnet-5.5', opencode: INHERIT },
+    deep: { claude: 'opus', copilot: 'claude-opus-5.5', opencode: INHERIT },
   },
   default: { tier: INHERIT },
   agents: {
     'project-analyzer': { tier: 'light' },
-    'docs-operator': { tier: { claude: INHERIT, copilot: 'standard' } },
-    'standards-scanner': { tier: { claude: INHERIT, copilot: 'standard' } },
+    'docs-operator': { tier: { claude: INHERIT, copilot: 'standard', opencode: INHERIT } },
+    'standards-scanner': { tier: { claude: INHERIT, copilot: 'standard', opencode: INHERIT } },
     'task-classifier': { tier: 'light' },
     'test-suite-runner': { tier: 'light' },
     'html-companion-writer': { tier: 'light' },
     'question-reader': { tier: 'light' },
     Explore: { tier: 'light' },
-    'spec-conformance-review': { tier: { claude: 'deep', copilot: 'standard' } },
-    'code-risk-review': { tier: { claude: 'deep', copilot: 'standard' } },
-    'simplicity-review': { tier: { claude: 'deep', copilot: 'standard' } },
-    'spec-auditor': { tier: { claude: 'deep', copilot: 'standard' } },
+    'spec-conformance-review': { tier: { claude: 'deep', copilot: 'standard', opencode: 'deep' } },
+    'code-risk-review': { tier: { claude: 'deep', copilot: 'standard', opencode: 'deep' } },
+    'simplicity-review': { tier: { claude: 'deep', copilot: 'standard', opencode: 'deep' } },
+    'spec-auditor': { tier: { claude: 'deep', copilot: 'standard', opencode: 'deep' } },
     'task-group-implementer': {
       choose: BY_PLAN_TIER,
       allowed: ['light', 'standard', 'deep'],
       unassessed: 'standard',
-      ceiling: { claude: 'deep', copilot: 'standard' },
+      ceiling: { claude: 'deep', copilot: 'standard', opencode: 'deep' },
     },
   },
   workflows: {
@@ -193,7 +216,7 @@ export const SHIPPED = Object.freeze({
 /** The keys of each level. A key outside its level's set warns and is dropped. */
 const BLOCK_KEYS = ['tiers', 'presets', 'default', 'agents', 'workflows'];
 const LAYER_KEYS = ['presets', 'default', 'agents', 'workflows'];
-const CELL_KEYS = ['claude', 'copilot', 'effort', 'premium'];
+export const CELL_KEYS = ['claude', 'copilot', 'opencode', 'effort', 'premium'];
 const ENTRY_KEYS = ['tier', 'preset', 'model', 'effort', 'choose', 'allowed', 'unassessed', 'ceiling', 'budget'];
 const HANDED_IN_KEYS = keysOf(HANDED_IN_LADDER);
 const WORKFLOW_KEYS = ['agents', 'nodes'];
@@ -308,7 +331,28 @@ function judge(layers, { project }) {
     if (isMap(layer.block) && isMap(layer.block.presets)) for (const name of Object.keys(layer.block.presets)) presets.add(name);
   }
   const clean = layers.map(layer => judgeLayer(layer, { presets, project, errors, warnings }));
+  errors.push(...slugClashes(layers, clean));
   return { errors, warnings, clean };
+}
+
+/**
+ * The OpenCode models of one judged set that give one copy name: an error at
+ * the second of each pair, naming both. OpenCode registers one hidden copy per
+ * agent and slug, so two models with one slug would run one on the other's model.
+ */
+function slugClashes(layers, clean) {
+  const seen = new Map();
+  const errors = [];
+  clean.forEach((block, index) => {
+    if (block === null) return;
+    for (const { model, at } of opencodeCells(block, layers[index].prefix)) {
+      const slug = opencodeSlug(model);
+      const first = seen.get(slug);
+      if (first === undefined) seen.set(slug, model);
+      else if (first !== model) errors.push({ file: layers[index].file, path: at, message: `${copyClash(first, model, slug)}; change one of them` });
+    }
+  });
+  return errors;
 }
 
 function judgeLayer(layer, context) {
@@ -367,6 +411,10 @@ function judgeCells(value, where, file, context, { tiers }) {
       const field = `${at}.${key}`;
       if (!CELL_KEYS.includes(key)) {
         unknownKey(context, file, field, CELL_KEYS);
+        continue;
+      }
+      if (key === 'opencode' && !isOpencodeCell(item)) {
+        fault(field, opencodeRefusal(item));
         continue;
       }
       if (key === 'claude' || key === 'copilot') {
@@ -505,7 +553,7 @@ function judgeEntry(value, where, file, context) {
       fault(at, `${describe(item)} is not a tier: write one of ${[...LADDER, INHERIT].join(', ')}, or one per host, such as {claude: deep, copilot: standard}`);
     } else if (key === 'preset' && !context.presets.has(item)) {
       fault(at, `${describe(item)} is not a preset: ${context.presets.size ? `the presets are ${[...context.presets].join(', ')}` : 'no presets are defined'}`);
-    } else if (key === 'model' && !isClaudeModel(item)) {
+    } else if (key === 'model' && !isClaudeModel(item) && !isOpencodeModel(item)) {
       fault(at, claudeRefusal(item));
     } else if (key === 'effort' && !isEffort(item)) {
       fault(at, effortRefusal(item));
@@ -739,8 +787,67 @@ function stable(value) {
  */
 export function resolveAgent(agent, options) {
   const answer = resolveOwn(agent, options);
+  if (options.host === 'opencode') return onOpencode(agent, answer);
   if (options.host === 'copilot' && answer.model === OMIT && builtInOf(bareAgent(agent)) !== null) return { ...answer, model: SESSION };
   return answer;
+}
+
+/**
+ * An answer as OpenCode takes it. No call there carries an effort, so none is
+ * ever given. A built-in agent type runs as OpenCode's own `explore` or
+ * `general`, which takes no model from Maister — no copy of it is registered —
+ * so a model resolved for one is dropped, and `note` says where OpenCode sets
+ * that agent's model instead.
+ */
+function onOpencode(agent, answer) {
+  const quiet = { ...answer, effort: OMIT };
+  const builtIn = builtInOf(bareAgent(agent, 'opencode'));
+  if (builtIn === null || answer.model === OMIT) return quiet;
+  const id = OPENCODE_BUILT_INS[builtIn];
+  return {
+    ...quiet,
+    model: OMIT,
+    note: `${agent} runs as OpenCode's ${id} agent, which takes no model from Maister: the ${answer.model} set for it is not sent; set agent.${id}.model in OpenCode's configuration to choose its model`,
+  };
+}
+
+/** The OpenCode agent each built-in agent type dispatches as. */
+export const OPENCODE_BUILT_INS = Object.freeze({ Explore: 'explore', 'general-purpose': 'general', Plan: 'general' });
+
+/**
+ * The agent id an OpenCode call names for `agent` on `model` (a model or
+ * `OMIT`): OpenCode's own name for a built-in agent type, whatever the model;
+ * else the base `maister-<agent>`, or its hidden copy when a model is set.
+ */
+export function opencodeAgentId(agent, model) {
+  const builtIn = builtInOf(bareAgent(agent, 'opencode'));
+  if (builtIn !== null) return OPENCODE_BUILT_INS[builtIn];
+  return model === OMIT || model === SESSION ? `${OPENCODE_PREFIX}${bareAgent(agent, 'opencode')}` : opencodeCopyId(agent, model);
+}
+
+/** The prefix OpenCode registers every Maister agent, skill and command under. */
+const OPENCODE_PREFIX = 'maister-';
+
+/** What separates an agent's id from the model slug of its hidden copy. */
+const COPY_MARK = '--';
+
+/**
+ * A model's slug: the model lowercased, each run of characters outside
+ * `a-z0-9` turned into one `-`. Two models may give one slug, which is why a
+ * configuration naming both is refused.
+ */
+export function opencodeSlug(model) {
+  return String(model).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+
+/** The hidden copy of a Maister agent that runs on `model`: `maister-<agent>--<slug>`. */
+export function opencodeCopyId(agent, model) {
+  return `${OPENCODE_PREFIX}${bareAgent(agent, 'opencode')}${COPY_MARK}${opencodeSlug(model)}`;
+}
+
+/** The sentence two models with one slug share, each shown as the caller gives it. */
+function copyClash(a, b, slug) {
+  return `the OpenCode models ${a} and ${b} give one agent copy name, ${OPENCODE_PREFIX}<agent>${COPY_MARK}${slug}, so one would run on the other's model`;
 }
 
 /**
@@ -752,7 +859,7 @@ export function modelShown(model) {
 }
 
 function resolveOwn(agent, { block = null, workflow = null, node = null, tier = null, host, used = null }) {
-  const name = bareAgent(agent);
+  const name = bareAgent(agent, host);
   const frozen = isMap(block) ? block : {};
   // A handed-in ladder the freeze refused is a record only: it answers nothing.
   const handed = isMap(frozen.handed_in) && frozen.handed_in.applied === true ? frozen.handed_in : null;
@@ -784,9 +891,10 @@ function resolveOwn(agent, { block = null, workflow = null, node = null, tier = 
   }
   hits.push(...defaults);
 
-  // A pinned model is Claude Code's; on Copilot the next level answers. So does
-  // it for a tier given per host that does not name this one.
-  const usable = hits.filter(hit => !(host === 'copilot' && isPin(hit.entry)) && tierOf(hit.entry, host) !== null);
+  // A pinned model is a Claude Code alias or an OpenCode model, each taken by
+  // its own host only; on Copilot the next level answers. So does it for a tier
+  // given per host that does not name this one.
+  const usable = hits.filter(hit => (!isPin(hit.entry) || byHost(PIN_TAKEN, host)(hit.entry.model)) && tierOf(hit.entry, host) !== null);
   const hit = usable[0] ?? null;
   const ladder = ladderOf(frozen, handed);
   const planned = hit !== null && hit.entry.choose === BY_PLAN_TIER;
@@ -827,11 +935,19 @@ function unplanned(hit, { frozen, ladder, host, used }) {
   return { model: modelOf(entry.model), effort: valueOf(entry.effort), source: hit.source, budget: null };
 }
 
-/** An agent name as a lookup reads it: without a plugin prefix. */
-export function bareAgent(agent) {
+/**
+ * An agent name as a lookup reads it: without a plugin prefix — and on
+ * OpenCode also without the `maister-` its id carries and the `--<slug>` of a
+ * hidden copy, so a copy is read as its base agent.
+ */
+export function bareAgent(agent, host = SHIPPED_HOST) {
   const text = String(agent).trim();
   const at = text.lastIndexOf(':');
-  return at < 0 ? text : text.slice(at + 1);
+  const bare = at < 0 ? text : text.slice(at + 1);
+  if (host !== 'opencode') return bare;
+  const own = bare.startsWith(OPENCODE_PREFIX) ? bare.slice(OPENCODE_PREFIX.length) : bare;
+  const mark = own.indexOf(COPY_MARK);
+  return mark < 0 ? own : own.slice(0, mark);
 }
 
 /** The built-in agent type a name spells, whatever its case, or null. */
@@ -957,6 +1073,186 @@ export function shippedPluginName() {
 }
 
 // ---------------------------------------------------------------------------
+// OpenCode: the models a block names, every source naming one, the model list
+// ---------------------------------------------------------------------------
+
+/**
+ * Every OpenCode model a block names, with where: each rung's and preset's
+ * `opencode` cell and each entry's pinned `model` that is an OpenCode model,
+ * at every scope, and in a frozen block under `overlay`, `profile` and
+ * `handed_in` too. `inherit` names none.
+ */
+function opencodeCells(block, prefix = '') {
+  const found = [];
+  const at = key => (prefix === '' ? key : `${prefix}.${key}`);
+  if (!isMap(block)) return found;
+  for (const key of ['tiers', 'presets']) {
+    if (!isMap(block[key])) continue;
+    for (const [name, cell] of Object.entries(block[key])) {
+      if (isMap(cell) && isOpencodeModel(cell.opencode)) found.push({ model: cell.opencode, at: at(`${key}.${name}.opencode`) });
+    }
+  }
+  const entries = (agents, where) => {
+    if (!isMap(agents)) return;
+    for (const [name, entry] of Object.entries(agents)) {
+      if (isMap(entry) && isOpencodeModel(entry.model)) found.push({ model: entry.model, at: `${where}.${name}.model` });
+    }
+  };
+  if (isMap(block.default) && isOpencodeModel(block.default.model)) found.push({ model: block.default.model, at: at('default.model') });
+  entries(block.agents, at('agents'));
+  if (isMap(block.workflows)) {
+    for (const [workflow, body] of Object.entries(block.workflows)) {
+      if (!isMap(body)) continue;
+      entries(body.agents, at(`workflows.${workflow}.agents`));
+      if (!isMap(body.nodes)) continue;
+      for (const [node, scoped] of Object.entries(body.nodes)) if (isMap(scoped)) entries(scoped.agents, at(`workflows.${workflow}.nodes.${node}.agents`));
+    }
+  }
+  for (const layer of ['overlay', 'profile', 'handed_in']) found.push(...opencodeCells(block[layer], at(layer)));
+  return found;
+}
+
+/** The OpenCode models a block names, each once, in the order the block names them. */
+export function opencodeModelsOf(block) {
+  return [...new Set(opencodeCells(block).map(each => each.model))];
+}
+
+/** The statuses of a run that has ended, as the resume check reads them. */
+const ENDED = new Set(['completed', 'failed', 'stopped']);
+
+/**
+ * Every OpenCode model a source the plugin registers hidden copies from names,
+ * each as `{model, source, frozen}`: the project's `config.yml`, every overlay
+ * under `.maister/workflows/` and each of its profiles, the ladder handed to
+ * the session, and the frozen `subagents` of every run that has not ended.
+ * `source` names the file (relative to the project, a profile after its
+ * overlay's path) or the handed-in ladder's variable; `frozen` marks a run's
+ * state, whose block no write changes. The plugin registers a copy for each,
+ * and the freeze refuses a block clashing with one (`opencodeCopyClash`), so
+ * both read this one list. A source that cannot be read names nothing.
+ */
+export function opencodeNamedModels({ project, env = process.env }) {
+  const named = [];
+  const shown = file => path.relative(project, file).split(path.sep).join('/');
+  const add = (block, source, frozen = false) => {
+    for (const model of opencodeModelsOf(block)) named.push({ model, source, frozen });
+  };
+  const config = readConfigBlock(project);
+  add(config.block, shown(config.file));
+  const workflows = path.join(project, '.maister', 'workflows');
+  let files = [];
+  try {
+    files = fs.readdirSync(workflows).filter(name => /\.ya?ml$/.test(name)).sort();
+  } catch {
+    files = [];
+  }
+  for (const name of files) {
+    const file = path.join(workflows, name);
+    let doc = null;
+    try {
+      doc = parseDefinition(fs.readFileSync(file, 'utf8'), file).doc;
+    } catch {
+      doc = null;
+    }
+    const { own, profiles } = overlayLayers({ file, doc });
+    for (const layer of own) add(layer.block, shown(file));
+    for (const layer of profiles) add(layer.block, `${shown(file)}, profile ${layer.name}`);
+  }
+  const handed = readHandedIn({ project, env });
+  if (handed !== null && handed.text !== null) {
+    try {
+      add(JSON.parse(handed.text), HANDED_IN_ENV);
+    } catch {
+      // A ladder that is not JSON names nothing; the freeze refuses it on its own.
+    }
+  }
+  for (const dir of runFolders(project)) {
+    const file = path.join(dir, 'orchestrator-state.yml');
+    let doc;
+    try {
+      doc = parseState(fs.readFileSync(file, 'utf8'));
+    } catch {
+      continue;
+    }
+    if (!isMap(doc) || (isMap(doc.task) && ENDED.has(doc.task.status))) continue;
+    const options = isMap(doc.orchestrator) && isMap(doc.orchestrator.options) ? doc.orchestrator.options : {};
+    add(options.subagents, shown(file), true);
+  }
+  return named;
+}
+
+/**
+ * Why a run freezing `block` on OpenCode would share a hidden copy's name with
+ * a model another source names, or null: the first model of the block whose
+ * slug a different model of `opencodeNamedModels` gives, both shown with
+ * their source. A frozen run's model cannot be changed, so the way out then
+ * is the configuration or finishing that run.
+ */
+export function opencodeCopyClash(block, { project, env = process.env }) {
+  const named = opencodeNamedModels({ project, env });
+  for (const model of opencodeModelsOf(block)) {
+    const slug = opencodeSlug(model);
+    const other = named.find(each => each.model !== model && opencodeSlug(each.model) === slug);
+    if (other === undefined) continue;
+    const own = named.find(each => each.model === model && !each.frozen) ?? { source: "this run's subagents block", frozen: false };
+    const way = own.frozen || other.frozen
+      ? "that run's model is fixed: change the model in your configuration, or finish that run, then start this run again"
+      : 'change one of them, then start the run again';
+    return `${copyClash(`${model} (${own.source})`, `${other.model} (${other.source})`, slug)}; ${way}`;
+  }
+  return null;
+}
+
+/** How long the model list may take: `opencode models --standalone` starts a server of its own. */
+const LIST_TIMEOUT_MS = 15_000;
+
+/**
+ * The models OpenCode can run, as `{models, fault}`: `models` a set of
+ * `provider/model` ids, or null with `fault` saying why the list could not be
+ * read. The list is the file `MAISTER_OPENCODE_MODELS` names when it is set
+ * (the tests' seam), else what `<MAISTER_OPENCODE_BIN or opencode> models
+ * --standalone` prints — one id per line, no variants — run with no shell;
+ * `--standalone` keeps it from starting OpenCode's background service.
+ */
+export function opencodeModelList({ env = process.env } = {}) {
+  const seam = typeof env[OPENCODE_MODELS_VARIABLE] === 'string' ? env[OPENCODE_MODELS_VARIABLE].trim() : '';
+  let text;
+  try {
+    if (seam !== '') {
+      text = fs.readFileSync(seam, 'utf8');
+    } else {
+      const given = typeof env[OPENCODE_BIN_VARIABLE] === 'string' ? env[OPENCODE_BIN_VARIABLE].trim() : '';
+      text = execFileSync(given === '' ? 'opencode' : given, ['models', '--standalone'], {
+        encoding: 'utf8', timeout: LIST_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, env,
+      });
+    }
+  } catch (err) {
+    return { models: null, fault: err.code === 'ETIMEDOUT' ? `no answer within ${LIST_TIMEOUT_MS / 1000} seconds` : (err.code ?? err.message) };
+  }
+  const models = new Set(text.split(/\r?\n/).map(line => line.trim()).filter(line => /^[^\s/]+\/\S+$/.test(line)));
+  return { models, fault: null };
+}
+
+/**
+ * The OpenCode models of `models` the list does not hold, and the warnings
+ * owed: `{unavailable, warnings}`. A `provider/model#variant` is listed when
+ * its `provider/model` is. With no model to check, no list is read; a list
+ * that cannot be read is one warning, and every model is used as set.
+ */
+export function opencodeAvailability(models, { env = process.env } = {}) {
+  if (!models.length) return { unavailable: [], warnings: [] };
+  const list = opencodeModelList({ env });
+  if (list.models === null) {
+    return { unavailable: [], warnings: [`opencode-models-unreadable — the list opencode models gives could not be read (${list.fault}), so the models are used as set`] };
+  }
+  const unavailable = models.filter(model => !list.models.has(model.split('#')[0]));
+  return {
+    unavailable,
+    warnings: unavailable.map(model => `opencode-model-unavailable:${model} — opencode models does not list it, so every agent set to it runs on the session's model, dispatched as its base agent`),
+  };
+}
+
+// ---------------------------------------------------------------------------
 // small predicates
 // ---------------------------------------------------------------------------
 
@@ -964,6 +1260,37 @@ export function shippedPluginName() {
 function isClaudeModel(value) {
   return value === INHERIT || CLAUDE_ALIASES.includes(value);
 }
+
+/**
+ * An OpenCode model: `provider/model` with an optional `#variant`, the
+ * reasoning level. A Claude alias, a Copilot id with no provider and anything
+ * holding whitespace are not one.
+ */
+const OPENCODE_MODEL = /^[A-Za-z0-9._@-]+\/[A-Za-z0-9._:@/-]*[A-Za-z0-9._@-](?:#[A-Za-z0-9._-]+)?$/;
+
+function isOpencodeModel(value) {
+  return typeof value === 'string' && OPENCODE_MODEL.test(value);
+}
+
+/** What an `opencode` cell takes: an OpenCode model, or `inherit`. */
+function isOpencodeCell(value) {
+  return value === INHERIT || isOpencodeModel(value);
+}
+
+function opencodeRefusal(value) {
+  return `${describe(value)} is not an OpenCode model: write provider/model, with an optional #variant, or ${INHERIT}`;
+}
+
+/**
+ * Which pinned models each host's call takes: Claude Code an alias, OpenCode
+ * a `provider/model`, Copilot none — there a pinned entry is passed over and
+ * the next level answers.
+ */
+export const PIN_TAKEN = Object.freeze({
+  claude: isClaudeModel,
+  copilot: () => false,
+  opencode: isOpencodeModel,
+});
 
 /** An effort the block takes: one of `EFFORTS`, or `inherit` to send none. */
 function isEffort(value) {

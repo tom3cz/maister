@@ -50,6 +50,7 @@ import { TIMESTAMP, dashboardUrl, htmlOutput, legacyMirrorWarning, projectRootOf
 import { drawRunPages } from './pages.mjs';
 import { stamp } from '../../../../lib/canonical.mjs';
 import { SHIPPED_HOST } from '../../../../lib/host.mjs';
+import { byHost, quotedPath } from '../../../../lib/host-env.mjs';
 import { isSetAside, runFolders } from '../../../../lib/run-dirs.mjs';
 import { forgetConventionsShown, publishPointer } from './display-files.mjs';
 import { openRevision } from './revise.mjs';
@@ -70,9 +71,9 @@ export const RUN_ENDED = new Set(['completed', 'failed', 'stopped']);
 export const DRIVEN_SECTION_CALL = 'reference --at="references/gates.md § Driver-suspended mode — the write order" '
   + '--at="references/gates.md § Driver-suspended mode — resume"';
 
-/** A path as a shell reads it: bare, or in single quotes when it holds whitespace. */
+/** A path as a shell on this host reads it: bare, or quoted as one word when it holds whitespace (`quotedPath`). */
 function quoted(file) {
-  return /\s/.test(file) ? `'${file.replace(/'/g, "'\\''")}'` : file;
+  return quotedPath(file);
 }
 
 /**
@@ -106,13 +107,39 @@ function stepOf({ doc, dir, state, gate, revision }) {
   };
 }
 
-/** The 2.x line's install commands, per host. */
-const INSTALL_2X = {
-  claude: '`/plugin marketplace add SkillPanel/maister#release/2.x`, then `/plugin install maister@maister-plugins-2x` '
-    + '(uninstall any other maister channel first, for example `/plugin uninstall maister@maister-plugins`). ',
-  copilot: '`copilot plugin marketplace add SkillPanel/maister#release/2.x`, then '
-    + '`copilot plugin install maister-copilot@maister-plugins-2x` (uninstall any other maister channel first, '
-    + 'for example `copilot plugin uninstall maister@maister-plugins`). ',
+/** The 2.x line's install commands on Claude Code and on Copilot, the two hosts it runs on. */
+const CLAUDE_2X = '`/plugin marketplace add SkillPanel/maister#release/2.x`, then `/plugin install maister@maister-plugins-2x` '
+  + '(uninstall any other maister channel first, for example `/plugin uninstall maister@maister-plugins`). ';
+const COPILOT_2X = '`copilot plugin marketplace add SkillPanel/maister#release/2.x`, then '
+  + '`copilot plugin install maister-copilot@maister-plugins-2x` (uninstall any other maister channel first, '
+  + 'for example `copilot plugin uninstall maister@maister-plugins`). ';
+
+/**
+ * The 2.x line's install commands, per host. The 2.x line never ran on
+ * OpenCode, so OpenCode's names both hosts a 2.x task can be finished on.
+ */
+export const INSTALL_2X = {
+  claude: CLAUDE_2X,
+  copilot: COPILOT_2X,
+  opencode: `on Claude Code, ${CLAUDE_2X}On Copilot, ${COPILOT_2X}`,
+};
+
+/** The words before a host's 2.x install commands in the refusal of a 2.x task. */
+export const FINISH_2X = {
+  claude: 'To finish it, install the 2.x line and resume it there: ',
+  copilot: 'To finish it, install the 2.x line and resume it there: ',
+  opencode: 'To finish it, resume it on Claude Code or Copilot with Maister 2.x, which does not run on OpenCode: ',
+};
+
+/**
+ * How the too-old-Node message ends, per host: on the hosts the 2.x line runs
+ * on, with that line as the install that needs no newer Node; on OpenCode,
+ * where it does not run, with nothing to fall back to.
+ */
+export const OLD_NODE_TAIL = {
+  claude: `; an install that cannot run it stays on the 2.x line: ${CLAUDE_2X.trimEnd()}`,
+  copilot: `; an install that cannot run it stays on the 2.x line: ${COPILOT_2X.trimEnd()}`,
+  opencode: '.',
 };
 
 /** The oldest Node.js major release the engine runs on. */
@@ -132,32 +159,33 @@ export const NODE_UNAVAILABLE = 'RUN-FAILED: node-unavailable';
  *
  * `version` is `process.versions.node` unless given, which is how a test fakes
  * an older one; no flag takes it. A version that cannot be read is let through:
- * the check only refuses a release it knows is too old.
+ * the check only refuses a release it knows is too old. `host` is the host this
+ * copy ships for unless given.
  */
-export function nodeUnavailable(version = process.versions.node) {
+export function nodeUnavailable(version = process.versions.node, host = SHIPPED_HOST) {
   const major = Number.parseInt(String(version).replace(/^v/, ''), 10);
   if (!Number.isFinite(major) || major >= NODE_MAJOR) return null;
   return {
     marker: NODE_UNAVAILABLE,
     message: [
       `This workflow needs Node.js ${NODE_MAJOR} or newer, and this is Node.js ${String(version).replace(/^v/, '')}. `,
-      `Nothing was written. Install Node.js ${NODE_MAJOR} or newer and run the command again; an install that cannot run it `,
-      'stays on the 2.x line: ',
-      (INSTALL_2X[SHIPPED_HOST] ?? INSTALL_2X.claude).trimEnd(),
+      `Nothing was written. Install Node.js ${NODE_MAJOR} or newer and run the command again`,
+      byHost(OLD_NODE_TAIL, host),
     ].join(''),
   };
 }
 
 /**
  * What an operator reads when a 2.x directory is offered for resume, with the
- * install line for the host this copy ships for.
+ * install line for `host`, the host this copy ships for unless given.
  */
-export function writtenBy2x() {
+export function writtenBy2x(host = SHIPPED_HOST) {
   return [
     'This task was started on the maister 2.x plugin — its `orchestrator-state.yml` has no `workflow:` block — ',
     'and maister 3.0 does not resume it. Nothing in the directory was changed, and its artifacts are still ',
-    'readable in place. To finish it, install the 2.x line and resume it there: ',
-    INSTALL_2X[SHIPPED_HOST] ?? INSTALL_2X.claude,
+    'readable in place. ',
+    byHost(FINISH_2X, host),
+    byHost(INSTALL_2X, host),
     'To start the work over on 3.0, run the command again without a task path; a development, research or product design run ',
     'started with `--context=<this task directory>` reads this task\'s files as background.',
   ].join('');

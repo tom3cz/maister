@@ -76,39 +76,84 @@ export function bashPath() {
   return 'bash';
 }
 
-/** The Copilot CLI build `variantRoot` returns, once made or found. */
-let variant = null;
+/** The builds `variantRoot` returns, once made or found, by kind. */
+const variants = new Map();
 
 /**
- * The root of a Copilot CLI build of the plugin, for a test that checks what
- * the build ships. `MAISTER_TEST_VARIANT` names one made already (`make test`
- * builds once for every test file); without it, the build runs once per test
- * process into a fresh folder under the OS temp directory, removed on exit.
- * The path comes back resolved: on macOS the temp directory is a symlink, and
- * the hooks and the engine report their own location resolved, so a path
- * built from an unresolved root would fail every comparison with what they
- * print. A function rather than a constant, so a test file that never asks
- * for the build never makes one.
+ * The root of a build of the plugin, for a test that checks what the build
+ * ships. `kind` is `copilot` (the default) or `opencode`.
+ *
+ * `MAISTER_TEST_VARIANT` names a Copilot CLI build made already, and
+ * `MAISTER_TEST_OPENCODE_VARIANT` an OpenCode one (`make test` builds once for
+ * every test file); without it, the build runs once per test process into a
+ * fresh folder under the OS temp directory, removed on exit. The path comes
+ * back resolved: on macOS the temp directory is a symlink, and the hooks and
+ * the engine report their own location resolved, so a path built from an
+ * unresolved root would fail every comparison with what they print. A function
+ * rather than a constant, so a test file that never asks for the build never
+ * makes one.
  */
-export function variantRoot() {
-  if (variant !== null) return variant;
-  const given = process.env.MAISTER_TEST_VARIANT;
+export function variantRoot(kind = 'copilot') {
+  if (variants.has(kind)) return variants.get(kind);
+  const spec = {
+    copilot: { env: 'MAISTER_TEST_VARIANT', marker: '.claude-plugin/plugin.json', name: 'Copilot CLI' },
+    opencode: { env: 'MAISTER_TEST_OPENCODE_VARIANT', marker: 'registry.json', name: 'OpenCode' },
+  }[kind];
+  if (!spec) throw new Error(`variantRoot: no build of kind ${kind}; it knows copilot and opencode`);
+  const given = process.env[spec.env];
   if (given) {
-    if (!fs.existsSync(path.join(given, '.claude-plugin/plugin.json'))) {
-      throw new Error(`MAISTER_TEST_VARIANT=${given} holds no .claude-plugin/plugin.json; it names no Copilot CLI build`);
+    if (!fs.existsSync(path.join(given, spec.marker))) {
+      throw new Error(`${spec.env}=${given} holds no ${spec.marker}; it names no ${spec.name} build`);
     }
-    variant = fs.realpathSync(given);
-    return variant;
+    const root = fs.realpathSync(given);
+    variants.set(kind, root);
+    return root;
   }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maister-variant-'));
   process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
   const slash = file => file.split(path.sep).join('/');
-  const out = path.join(dir, 'copilot');
-  const result = spawnSync(bashPath(), [slash(path.join(ROOT, 'platforms/copilot-cli/build.sh')), '--out', slash(out)], { encoding: 'utf8' });
+  const out = path.join(dir, kind);
+  const result = kind === 'opencode'
+    ? spawnSync(process.execPath, [path.join(ROOT, 'platforms/opencode/build.mjs'), '--out', out], { encoding: 'utf8' })
+    : spawnSync(bashPath(), [slash(path.join(ROOT, 'platforms/copilot-cli/build.sh')), '--out', slash(out)], { encoding: 'utf8' });
   if (result.error) throw result.error;
-  if (result.status !== 0) throw new Error(`the Copilot CLI build exited ${result.status}: ${result.stderr}`);
-  variant = fs.realpathSync(out);
-  return variant;
+  if (result.status !== 0) throw new Error(`the ${spec.name} build exited ${result.status}: ${result.stderr}`);
+  const root = fs.realpathSync(out);
+  variants.set(kind, root);
+  return root;
+}
+
+/** The host trees `hostTree` made in this process, by host and folder kind. */
+const hostTrees = new Map();
+
+/** The one line of `lib/host.mjs` that says which host a copy of the plugin ships for. */
+const SHIPPED_LINE = "export const SHIPPED_HOST = 'claude';";
+
+/**
+ * A copy of the plugin tree that ships for `host`: `plugins/maister/` copied
+ * whole, with the `SHIPPED_HOST` line of `lib/host.mjs` set to `host` and
+ * nothing else rewritten — the engine as a build for that host runs it, without
+ * waiting for the build. Returns the copy's root, resolved as `variantRoot`'s
+ * is. `spaced` puts the copy under a folder whose name holds a space, for a
+ * test of how a printed command quotes the plugin's own paths. One copy per
+ * host and folder kind is made per test process and removed on exit; `own`, a
+ * test's context, makes a fresh copy of its own instead, removed when that test
+ * ends, for a test that changes a file in it.
+ */
+export function hostTree(host, { spaced = false, own = null } = {}) {
+  const key = `${host}:${spaced}`;
+  if (own === null && hostTrees.has(key)) return hostTrees.get(key);
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'maister-host-')));
+  if (own === null) process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
+  else own.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const root = path.join(dir, spaced ? `${host} tree` : host, 'maister');
+  fs.cpSync(path.join(ROOT, 'plugins/maister'), root, { recursive: true });
+  const marker = path.join(root, 'lib/host.mjs');
+  const text = fs.readFileSync(marker, 'utf8');
+  if (!text.includes(SHIPPED_LINE)) throw new Error(`${marker} holds no ${SHIPPED_LINE} line to set to ${host}`);
+  fs.writeFileSync(marker, text.replace(SHIPPED_LINE, `export const SHIPPED_HOST = '${host}';`));
+  if (own === null) hostTrees.set(key, root);
+  return root;
 }
 
 /**
@@ -193,6 +238,10 @@ function isolated(env) {
   // A suite run from a session that was handed a ladder would freeze it into
   // every scratch run; a test that wants one names its own.
   delete childEnv.MAISTER_SUBAGENTS;
+  // An OpenCode freeze reads its model list from the seam file or the binary
+  // these name, else from `opencode` on PATH; a test that wants one names its own.
+  delete childEnv.MAISTER_OPENCODE_MODELS;
+  delete childEnv.MAISTER_OPENCODE_BIN;
   return Object.assign(childEnv, env);
 }
 

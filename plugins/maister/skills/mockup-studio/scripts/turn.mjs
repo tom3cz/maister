@@ -273,6 +273,7 @@ import { Refusal, claimLock, commit, stamp } from '../../../lib/canonical.mjs';
 import { anchoredFile, consume, readFileText } from '../../../lib/input-file.mjs';
 import { openFile, optedOut } from '../../../lib/open-file.mjs';
 import { runPlace } from '../../../lib/run-dirs.mjs';
+import { byHost } from '../../../lib/host-env.mjs';
 import { isTerminalDriver } from '../../workflow-engine/scripts/lib/driver.mjs';
 import { parse as parseState } from '../../workflow-engine/scripts/lib/state-read.mjs';
 import {
@@ -396,6 +397,13 @@ function recordFolder(taskPath) {
   return runPlace(resolved).shape === 'task' && parts[parts.lastIndexOf('.maister') + 2] === WORKFLOW_NAME && holdsRun(resolved);
 }
 
+/** The studio's command as each host's session types it. */
+const STUDIO_COMMAND = {
+  claude: '/maister:mockup-studio',
+  copilot: '/maister:mockup-studio',
+  opencode: '/maister-mockup-studio',
+};
+
 /**
  * A turn on a record folder is some run's: its step names that run's
  * `turn-result.json` in `--record`. Without one the folder's record and
@@ -410,7 +418,7 @@ function refuseUnrecorded(flags) {
   if (flags.record !== undefined && holdsRun(path.dirname(flags.record))) return;
   const folder = projectRelative(flags['task-path']);
   throw new Refusal('turn-unrecorded',
-    `${folder} is a mockup-studio record folder, and this call names no run that records the turn (--record), so the folder's record and dashboard would go on describing the earlier versions. Nothing was written. A turn typed for this folder is a run of its own: start it through the workflow engine, as /maister:mockup-studio --turn "<note>" --task=${folder} does, with task_path set to this folder; that run's step calls begin with --record.`);
+    `${folder} is a mockup-studio record folder, and this call names no run that records the turn (--record), so the folder's record and dashboard would go on describing the earlier versions. Nothing was written. A turn typed for this folder is a run of its own: start it through the workflow engine, as ${byHost(STUDIO_COMMAND)} --turn "<note>" --task=${folder} does, with task_path set to this folder; that run's step calls begin with --record.`);
 }
 
 async function begin(flags) {

@@ -35,11 +35,28 @@
  * open: input it cannot read, no run, or any error, and it writes nothing.
  * Registered for the Copilot variant only (`platforms/copilot-cli/hooks.json`).
  *
- * Registered in the exec form, zero dependencies, Node >= 20.
+ * On OpenCode the same record is kept in-process by the plugin
+ * (`recordOpencodeAnswer`), from the question tool's result or from the
+ * `form.cancelled` event a dismissal gives instead (`opencodeAnswers`). There
+ * the record is `{calls: [{call, ids, options, used}]}`, and a result is tied
+ * to the run whose record holds a call with the same question texts — after a
+ * hand-over the call is the record's own. The chosen labels are mapped back
+ * through that call's ids and option ids into the same note, and the notes of
+ * one record's calls merge (`mergeNote`): a later note for a call replaces that
+ * call's part, and the note says `person` only while every call of the record
+ * has a part and every call's latest part is a person's: a call not asked yet
+ * has no person's part, so a set answered in part is `none`. OpenCode has no
+ * "nobody there" result, so `host` is never written there.
+ *
+ * Registered in the exec form, zero dependencies, Node >= 20. The stdin entry
+ * runs only when Node was started on this script (`isMainModule`).
  */
 
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+
+import { isMainModule } from '../lib/stdin.mjs';
 
 const HOOK_SHAPE = 'claude';
 
@@ -115,7 +132,7 @@ function answersOf(rest, keys) {
 }
 
 /** The properties whose value is not among the options the call offered for them. */
-function typedOf(answers, properties) {
+export function typedOf(answers, properties) {
   const typed = [];
   for (const [key, field] of Object.entries(properties)) {
     const options = optionsOf(field);
@@ -128,8 +145,8 @@ function typedOf(answers, properties) {
   return typed;
 }
 
-/** The note for this result. */
-function noteOf(input, call) {
+/** The note for this result: Claude Code's or Copilot's hook input, and the call it answered. */
+export function noteOf(input, call) {
   const properties = call?.requestedSchema?.properties;
   const keys = properties && typeof properties === 'object' ? Object.keys(properties) : [];
   const note = { outcome: 'none', at: new Date().toISOString(), questions: keys };
@@ -205,16 +222,49 @@ function runsOf(root, now) {
   return runs.sort((a, b) => b.state - a.state);
 }
 
-/** The runs this question is tied to. */
-function tiedRuns(root, call, now) {
+/** A call's question texts, trimmed, or null for a call that is not OpenCode's. */
+function questionTexts(call) {
+  const questions = call?.questions;
+  if (!Array.isArray(questions) || questions.length === 0) return null;
+  return JSON.stringify(questions.map(question => String(question?.question ?? '').trim()));
+}
+
+/** What tells one OpenCode record from another: a hash of its calls, the `used` marks left out. */
+function recordOf(calls) {
+  return createHash('sha256').update(JSON.stringify(calls.map(entry => entry?.call ?? null))).digest('hex').slice(0, 16);
+}
+
+/**
+ * The runs this question is tied to, each `{dir, state, fresh}`. `shape` is the
+ * call's shape: `schema` (a `requestedSchema` form, the default) ties by the
+ * question and option ids of a run's `.ask.json` or `.ask.used.json`;
+ * `questions` (OpenCode's) ties by the question texts of one of its calls, and
+ * the tied run then also carries `index` and `entry`, the call's place and
+ * entry in the record, `record` (`recordOf`) and `calls`, how many calls the
+ * record holds. With no tie by record, the
+ * fresh active run and every active run whose note still says `person`.
+ */
+export function tiedRuns(root, call, now, { shape = 'schema' } = {}) {
   const runs = runsOf(root, now);
-  const wanted = signature(call);
-  if (wanted) {
-    const matching = runs.filter(run => [USED, RECORD].some(name => {
-      const printed = readJson(path.join(run.dir, name));
-      return printed && signature(printed) === wanted;
-    }));
-    if (matching.length > 0) return [matching[0]];
+  if (shape === 'questions') {
+    const texts = questionTexts(call);
+    for (const run of texts ? runs : []) {
+      for (const name of [RECORD, USED]) {
+        const calls = readJson(path.join(run.dir, name))?.calls;
+        if (!Array.isArray(calls)) continue;
+        const index = calls.findIndex(entry => questionTexts(entry?.call) === texts);
+        if (index >= 0) return [{ ...run, index, entry: calls[index], record: recordOf(calls), calls: calls.length }];
+      }
+    }
+  } else {
+    const wanted = signature(call);
+    if (wanted) {
+      const matching = runs.filter(run => [USED, RECORD].some(name => {
+        const printed = readJson(path.join(run.dir, name));
+        return printed && signature(printed) === wanted;
+      }));
+      if (matching.length > 0) return [matching[0]];
+    }
   }
   const tied = [];
   const current = runs.find(run => run.fresh && isActive(run.dir));
@@ -226,9 +276,14 @@ function tiedRuns(root, call, now) {
   return tied;
 }
 
-function writeNote(dir, note) {
+/** A temporary file's name beside `file`, unique within this process. */
+let temporaries = 0;
+const temporaryOf = file => `${file}.${process.pid}.${++temporaries}.tmp`;
+
+/** Write the run's note, through a temporary file and a rename. Throws when it cannot. */
+export function writeNote(dir, note) {
   const target = path.join(dir, NOTE);
-  const temporary = `${target}.${process.pid}.tmp`;
+  const temporary = temporaryOf(target);
   try {
     fs.writeFileSync(temporary, `${JSON.stringify(note, null, 2)}\n`);
     fs.renameSync(temporary, target);
@@ -238,19 +293,161 @@ function writeNote(dir, note) {
   }
 }
 
-try {
-  const input = JSON.parse(fs.readFileSync(0, 'utf8'));
-  const agentType = typeof input?.agent_type === 'string' ? input.agent_type : '';
-  if (agentType === '') {
-    let call = null;
-    try { call = argumentsOf(input); } catch { /* a call it cannot read is a free-form one */ }
-    const root = projectRoot(typeof input.cwd === 'string' && input.cwd ? input.cwd : process.cwd());
-    const note = noteOf(input, call);
-    for (const run of tiedRuns(root, call, Date.now())) {
-      try { writeNote(run.dir, note); } catch { /* one run's failure leaves the others */ }
-    }
-  }
-} catch {
-  // Fail open: nothing is recorded.
+const NO_ANSWER = Object.freeze({ outcome: 'none', answers: null });
+
+/**
+ * Who answered an OpenCode question, read from what the plugin saw:
+ * `{outcome: 'person', answers}` — one array of the chosen labels (or the
+ * person's own words) per question, in the call's order, a question left
+ * unanswered an empty array — or `{outcome: 'none', answers: null}`.
+ *
+ * It reads the question tool's `execute.after` payload: `status: "completed"`
+ * with `result.output.answers` (or `result.metadata.answers`) holding at least
+ * one answer is a person's; an error (`status: "error"`, `error: {_tag,
+ * message}`) — the cancellation `opencode run` gives every question among them —
+ * and a completed call with no answer are not. A `form.cancelled` event
+ * (`{type: "form.cancelled", data: {id, sessionID}}`), which is all a dismissal
+ * gives, is not either. Anything else is read as no answer.
+ */
+export function opencodeAnswers(result) {
+  if (result === null || typeof result !== 'object') return NO_ANSWER;
+  if (result.type === 'form.cancelled' || result.error) return NO_ANSWER;
+  if (typeof result.status === 'string' && result.status !== 'completed') return NO_ANSWER;
+  const raw = result.result?.output?.answers ?? result.result?.metadata?.answers;
+  if (!Array.isArray(raw)) return NO_ANSWER;
+  const answers = raw.map(answer => (Array.isArray(answer) ? answer : [answer])
+    .filter(label => typeof label === 'string' && label.trim() !== ''));
+  if (answers.every(labels => labels.length === 0)) return NO_ANSWER;
+  return { outcome: 'person', answers };
 }
-process.exitCode = 0;
+
+/** Where `label` stands among a question's options: an exact label first, then one equal trimmed and case-folded. */
+function labelIndex(options, label) {
+  const labels = options.map(option => String(option?.label ?? ''));
+  const exact = labels.indexOf(label);
+  if (exact >= 0) return exact;
+  const fold = text => text.trim().toLowerCase();
+  return labels.findIndex(each => fold(each) === fold(label));
+}
+
+/**
+ * One call's part of the note: `{call, outcome, questions, answers?, typed?}`.
+ * Each answered question's labels become its option ids, several joined by
+ * `, ` as Copilot's note gives a multi-select; a value that is no option's
+ * label is the person's own words, kept as typed and listed under `typed`. A
+ * question left unanswered is neither answered nor listed, and a call with no
+ * answered question is not a person's.
+ */
+function partOf(entry, index, read) {
+  const ids = Array.isArray(entry?.ids) ? entry.ids.map(String) : [];
+  const none = { call: index, outcome: 'none', questions: ids };
+  if (read.outcome !== 'person') return none;
+  const part = { call: index, outcome: 'person', questions: [], answers: {}, typed: [] };
+  ids.forEach((id, at) => {
+    const labels = read.answers[at] ?? [];
+    if (labels.length === 0) return;
+    const options = entry.call?.questions?.[at]?.options ?? [];
+    const optionIds = entry.options?.[at] ?? [];
+    let ownWords = false;
+    const values = labels.map(label => {
+      const found = labelIndex(options, label);
+      if (found >= 0 && optionIds[found] !== undefined) return String(optionIds[found]);
+      ownWords = true;
+      return label;
+    });
+    part.questions.push(id);
+    part.answers[id] = values.join(', ');
+    if (ownWords) part.typed.push(id);
+  });
+  return part.questions.length === 0 ? none : part;
+}
+
+/**
+ * The note after one call's `part`, merged with the run's `current` note when
+ * that note is of the same `record` and no write has used it yet (`bound`): a
+ * part for the same call replaces the earlier one, and the parts of different
+ * calls are unioned. `calls` is how many calls the record holds. The outcome
+ * is `person` only while each of those calls has a part and every call's
+ * latest part is a person's: a call never asked has no part, and it counts
+ * against the note, so answers to a later call the session never asked are not
+ * covered by the person's answer to an earlier one. A record of one call — the
+ * only kind Claude Code and Copilot know — is `person` on its one person's
+ * part. The note is the one Copilot's hook writes — `outcome`,
+ * `at`, `questions`, and for a person `answers` (one question's value alone, a
+ * map for several) and `typed` — plus `record` and `parts`, which the next
+ * merge reads.
+ */
+export function mergeNote(current, part, record, at, calls = 1) {
+  const mergeable = current !== null && typeof current === 'object' && current.record === record
+    && current.bound !== true && Array.isArray(current.parts);
+  const parts = [...(mergeable ? current.parts.filter(each => each?.call !== part.call) : []), part]
+    .sort((a, b) => a.call - b.call);
+  const unique = list => [...new Set(list)];
+  const complete = parts.length >= calls;
+  const note = { outcome: complete && parts.every(each => each.outcome === 'person') ? 'person' : 'none', at, questions: unique(parts.flatMap(each => each.questions ?? [])) };
+  if (note.outcome === 'person') {
+    const answers = Object.assign({}, ...parts.map(each => each.answers ?? {}));
+    note.answers = note.questions.length === 1 ? answers[note.questions[0]] : answers;
+    const typed = unique(parts.flatMap(each => each.typed ?? []));
+    if (typed.length > 0) note.typed = typed;
+  }
+  note.record = record;
+  note.parts = parts;
+  return note;
+}
+
+/**
+ * Record who answered one OpenCode question call: `root` is the project root,
+ * `call` the question tool's arguments as they ran (after any hand-over),
+ * `result` its `execute.after` payload or the `form.cancelled` event of its
+ * form (`opencodeAnswers`), `now` the time in milliseconds. A run tied by its
+ * record gets the merged note (`mergeNote`); a run tied without one (a question
+ * the engine did not print) gets the outcome alone, its earlier parts and
+ * answers dropped. Such a note lists the questions its run's earlier note
+ * listed when the outcome is `none`, so what was asked stays on record, and no
+ * question when it is `person`, so that answer covers no checkpoint. Returns
+ * the run directories written. Never throws: what it cannot read or write is skipped.
+ */
+export function recordOpencodeAnswer({ root, call, result, now = Date.now() }) {
+  const read = opencodeAnswers(result);
+  const at = new Date(now).toISOString();
+  const written = [];
+  let runs;
+  try { runs = tiedRuns(root, call, now, { shape: 'questions' }); } catch { return written; }
+  for (const run of runs) {
+    try {
+      let note;
+      if (run.entry) {
+        note = mergeNote(readJson(path.join(run.dir, NOTE)), partOf(run.entry, run.index, read), run.record, at, run.calls);
+      } else {
+        const asked = read.outcome === 'none' ? readJson(path.join(run.dir, NOTE))?.questions : null;
+        note = { outcome: read.outcome, at, questions: Array.isArray(asked) ? asked : [] };
+      }
+      writeNote(run.dir, note);
+      written.push(run.dir);
+    } catch { /* one run's failure leaves the others */ }
+  }
+  return written;
+}
+
+/** The stdin entry: the main session's result, noted in every run it is tied to. */
+function main() {
+  try {
+    const input = JSON.parse(fs.readFileSync(0, 'utf8'));
+    const agentType = typeof input?.agent_type === 'string' ? input.agent_type : '';
+    if (agentType === '') {
+      let call = null;
+      try { call = argumentsOf(input); } catch { /* a call it cannot read is a free-form one */ }
+      const root = projectRoot(typeof input.cwd === 'string' && input.cwd ? input.cwd : process.cwd());
+      const note = noteOf(input, call);
+      for (const run of tiedRuns(root, call, Date.now())) {
+        try { writeNote(run.dir, note); } catch { /* one run's failure leaves the others */ }
+      }
+    }
+  } catch {
+    // Fail open: nothing is recorded.
+  }
+  process.exitCode = 0;
+}
+
+if (isMainModule(import.meta.url)) main();

@@ -99,7 +99,7 @@ test('--host names claude or copilot, or the write is refused before anything is
   const run = scratch(t);
   const result = freezeWith(run, { host: 'codex' });
   assert.equal(result.code, 2);
-  assert.match(result.stderr, /--host is claude or copilot, not "codex"/);
+  assert.match(result.stderr, /--host is claude, copilot or opencode, not "codex"/);
   assert.equal(fs.existsSync(run.state), false);
 });
 

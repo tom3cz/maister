@@ -188,7 +188,7 @@ is ignored, and the run still starts. `/maister:run <workflow> --check` and
 ## Subagent models
 
 Most of a run's work is done by subagents. The `subagents` key says which model and effort each
-one runs on, on Claude Code and on GitHub Copilot CLI.
+one runs on, on Claude Code, on GitHub Copilot CLI and on OpenCode.
 
 ### The defaults
 
@@ -244,9 +244,15 @@ This is a shortened copy of what init writes; init's file lists every agent it a
   agent runs on the session's. On Copilot, a call to one of Copilot's built-in agents, such as
   `explore`, carries the session's own model id instead, because a built-in agent called without
   a model runs on a default of its own. Only the project's `config.yml` can remap the ladder.
+  An `opencode` cell is a model as `opencode models` lists it, `provider/model` with an optional
+  `#variant`, or `inherit`; with no `opencode` cell every tier, `deep` included, runs on your
+  session's model. [Maister on OpenCode](opencode.md#models) has the rules, a worked example and what
+  an unavailable model does.
 - **`agents`** — an entry per agent: a `tier`, a `preset`, or a `model` with an `effort`. A tier
   can differ by host: `{ claude: deep, copilot: standard }`. When a per-host tier leaves a host out,
-  the entry is passed over there and the next entry or default answers.
+  the entry is passed over there and the next entry or default answers. A pinned `model` written
+  `provider/model` is used on OpenCode alone: Claude Code and Copilot pass over it without a warning,
+  and the next entry or default answers.
 - **`workflows`** — entries for one workflow, `workflows.<name>.agents`, or for one step of it,
   `workflows.<name>.nodes.<step>.agents`. The step names are listed in
   [Built-in workflow reference](workflow-reference.md).

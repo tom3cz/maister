@@ -28,7 +28,7 @@
  */
 
 import { BRIEF_KEYS, briefValueProblems } from './graph.mjs';
-import { frozenOnCopilot, sourcesOf } from './state.mjs';
+import { frozenHost, sourcesOf } from './state.mjs';
 import { shippedHost } from './subagents.mjs';
 
 /**
@@ -117,8 +117,8 @@ export function delegatesFor(entry, host) {
 }
 
 /**
- * The host a run is on, as its freeze recorded it: `copilot` when the
- * delegation was frozen on Copilot (`frozenOnCopilot`), `claude` when a
+ * The host a run is on, as its freeze recorded it: `copilot` or `opencode`
+ * when the delegation was frozen on that host (`frozenHost`), `claude` when a
  * delegation was frozen otherwise, and the host this plugin ships for when
  * the run records none. Every freeze records one, on the host it names or
  * else the one the build ships for.
@@ -126,8 +126,20 @@ export function delegatesFor(entry, host) {
 export function runHost(doc) {
   const options = isMap(doc?.orchestrator) && isMap(doc.orchestrator.options) ? doc.orchestrator.options : {};
   if (!isMap(options.delegation)) return shippedHost();
-  return frozenOnCopilot(options.delegation) ? 'copilot' : 'claude';
+  return frozenHost(options.delegation);
 }
+
+/**
+ * The words each host's session knows its dispatch tools by, as a brief and a
+ * refusal name them: the tool an agent is dispatched through, the tool a skill
+ * is handed to, and what a delegate line prints beside each agent. OpenCode's
+ * subagent tool takes an agent id and no model, so its line names the id.
+ */
+export const TOOL_WORDS = {
+  claude: { subagent: 'Task tool', skill: 'Skill tool', beside: 'on the model and effort beside it' },
+  copilot: { subagent: 'Task tool', skill: 'Skill tool', beside: 'on the model and effort beside it' },
+  opencode: { subagent: 'subagent tool', skill: 'skill tool', beside: 'as the agent id beside it' },
+};
 
 function collectDisabled(list, into) {
   if (!Array.isArray(list)) return;

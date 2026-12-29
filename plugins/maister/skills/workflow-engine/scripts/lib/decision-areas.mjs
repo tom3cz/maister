@@ -587,7 +587,11 @@ function preview(alternative, reason, sketch = null) {
 
 /**
  * The picker an area is asked with in the terminal, for the `rich` profile (a
- * picker showing previews) or the plain one (labels only). Same field shape as
+ * picker showing previews), the plain one (labels only) or the `opencode` one
+ * (descriptions, no preview): the rich profile's options without their
+ * previews, and the write-up in the question as the plain profile places it —
+ * every alternative's line, then the recommendation and its reason — before
+ * the lines the rich profile closes on. Same field shape as
  * `gate-brief --json`: `{ok, picker, question, header, options, details,
  * more_details, question_id, errors, warnings}`. `more_details` is the
  * write-up, unclipped and with its markdown, in both profiles. With `added`,
@@ -622,14 +626,16 @@ export function areaPicker(area, areas, profile = 'rich', added = null) {
     if (added) options.push({ id: INVESTIGATE_FIRST_ID, label: INVESTIGATE_FIRST_LABEL, recommended: false });
     options.push({ id: MORE_DETAILS_ID, label: MORE_DETAILS_LABEL, recommended: false, details: true });
   } else {
+    const opencode = profile === 'opencode';
     const shown = all.slice(0, RICH_CAP);
     const left = all.slice(RICH_CAP).map(alternative => alternative.title);
+    if (opencode && recommended) lines.push(`${RECOMMENDED_LABEL} ${recommended.title}${DASH}${closed(area.recommendation.reason)}`);
     if (left.length) lines.push(`${NOT_LISTED} ${left.join(', ')}${NOT_LISTED_END}`);
     // The tool lists four options, and the alternatives take three. The
     // fourth is More details, or "Investigate first" when the area offers it:
     // a choice needs a slot, and the write-up can be asked for by typing.
     if (added) lines.push(CONTEXT_TYPED);
-    question = lines.join('\n');
+    question = opencode ? unmarked(lines.join('\n')) : lines.join('\n');
     header = clipHeader(area.area);
     const sketchOf = alternative => (added?.pages ?? []).find(page => page.option === alternative.id) ?? null;
     options = shown.map(alternative => {
@@ -658,10 +664,12 @@ export function areaPicker(area, areas, profile = 'rich', added = null) {
         details: true,
         preview: detailsPreview(more_details),
       });
+    // OpenCode's tool has no place for a preview: its question carries the write-up instead.
+    if (opencode) options = options.map(({ preview: _preview, ...option }) => option);
   }
   return {
     ok: true,
-    picker: profile === 'plain' ? 'plain' : 'rich',
+    picker: profile === 'plain' || profile === 'opencode' ? profile : 'rich',
     question,
     header,
     options,
@@ -672,6 +680,25 @@ export function areaPicker(area, areas, profile = 'rich', added = null) {
     errors: [],
     warnings: [],
   };
+}
+
+/**
+ * What each answer to an area's `opencode` call means, one line an option in
+ * the call's order: the option id it records under the area's question id,
+ * that More details is never an answer (`details` the call that writes the
+ * write-up out), and that "Investigate first" is never one either. A picker
+ * whose `details` is `typed` adds the line for a typed "details".
+ */
+export function areaAnswerLines(picker, { details }) {
+  const never = `never recorded — run ${details}, write out what it prints, then ask this again`;
+  const lines = picker.options.map(option => {
+    const answer = `answer ${JSON.stringify(option.label)}:`;
+    if (option.details) return `${answer} ${never}`;
+    if (option.id === INVESTIGATE_FIRST_ID) return `${answer} never recorded — check what the person typed beside it, or what is least certain here, in the code and the docs, then ask this again`;
+    return `${answer} record it under ${picker.question_id} as option ${option.id}`;
+  });
+  if (picker.details === 'typed') lines.push(`answer typed "details": ${never}`);
+  return lines;
 }
 
 /**

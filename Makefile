@@ -9,11 +9,18 @@ export MAISTER_NO_OPEN = 1
 # (`make validate VARIANT=/some/scratch/folder`).
 VARIANT ?= dist/copilot
 
+# Where the OpenCode build goes: ignored by git, rebuilt by `build` and by
+# `validate`, any folder (`make validate OPENCODE_VARIANT=/some/scratch/folder`).
+# Nothing publishes it; CI's publish job builds the Copilot CLI variant alone.
+OPENCODE_VARIANT ?= dist/opencode
+
 # The interface file first: build.sh copies the source tree into $(VARIANT),
-# then regenerates the variant's own from what it built.
+# then regenerates the variant's own from what it built. The OpenCode build runs
+# last, so the install command it prints is the last line of the output.
 build:
 	@out="$$(node tools/interface.mjs --root plugins/maister)" && test -n "$$out" || { echo "build: plugins/maister/interface.json was not written; the interface generator did not run" >&2; exit 1; }; echo "$$out"
 	bash platforms/copilot-cli/build.sh --out "$(VARIANT)"
+	node platforms/opencode/build.mjs --out "$(OPENCODE_VARIANT)"
 
 # Regenerate every shipped workflow diagram. `make validate` byte-compares each
 # one against a fresh regeneration, so run this after editing a definition and
@@ -273,18 +280,35 @@ validate:
 	@test -z "$$(find plugins/maister/hooks "$(VARIANT)/hooks" -name '*.sh' 2>/dev/null)" || (echo "FAIL: a shell hook is shipped; hooks are Node, run in the exec form" && exit 1)
 	@! grep -nE '"(command|exec)": *"(bash|sh)\b|"bash":|"powershell":' plugins/maister/hooks/hooks.json platforms/copilot-cli/hooks.json "$(VARIANT)/hooks/hooks.json" || (echo "FAIL: a hooks.json entry runs a hook through a shell" && exit 1)
 	@! grep -n 'child_process' plugins/maister/hooks/*.mjs "$(VARIANT)"/hooks/*.mjs || (echo "FAIL: a hook starts a process, which may need a shell or jq" && exit 1)
+	@echo "Building the OpenCode variant into $(OPENCODE_VARIANT)..."
+	@node platforms/opencode/build.mjs --out "$(OPENCODE_VARIANT)" >/dev/null
+	@test -f "$(OPENCODE_VARIANT)/registry.json" || { echo "FAIL: $(OPENCODE_VARIANT) holds no build; every OpenCode check below would pass with nothing checked"; exit 1; }
+	@echo "Checking the OpenCode variant: no Claude Code construct survives, every agent carries the three sentences, the package exports its entry..."
+	@node tests/opencode-lint.mjs --variant="$(OPENCODE_VARIANT)"
+	@echo "Checking every OpenCode skill, agent and command frontmatter is valid YAML..."
+	@node tests/frontmatter-lint.mjs --variant="$(OPENCODE_VARIANT)"
+	@echo "Checking the OpenCode variant ships no browser tool and names none..."
+	@node tests/browser-tool-lint.mjs --variant="$(OPENCODE_VARIANT)"
+	@echo "Checking every OpenCode dispatch-model invocation names the workflow script..."
+	@node tests/dispatch-command-lint.mjs --variant="$(OPENCODE_VARIANT)"
+	@echo "Checking every OpenCode agent and workflow guide names a plugin file under the plugin root..."
+	@node tests/plugin-path-lint.mjs --variant="$(OPENCODE_VARIANT)"
+	@echo "Checking no OpenCode prompt template or suggested command puts a person's text inside quotes..."
+	@node tests/person-text-lint.mjs --variant="$(OPENCODE_VARIANT)"
 	@echo "All checks passed"
 
 # The engine verb suite: every verb run as a driver runs it, against committed
 # fixtures copied into a scratch directory per test. Prerequisites: bash and
 # node >= 20, nothing installed. The Copilot CLI build the tests read is made
 # once into a scratch folder and handed to every test file through
-# MAISTER_TEST_VARIANT. The glob is expanded by the shell because Node 20's
+# MAISTER_TEST_VARIANT, and the OpenCode build beside it through
+# MAISTER_TEST_OPENCODE_VARIANT. The glob is expanded by the shell because Node 20's
 # --test takes no glob of its own.
 test:
 	@dir=$$(mktemp -d); \
 	bash platforms/copilot-cli/build.sh --out "$$dir/copilot" >/dev/null \
-	  && MAISTER_TEST_VARIANT="$$dir/copilot" node --test tests/engine/*.test.mjs; status=$$?; \
+	  && node platforms/opencode/build.mjs --out "$$dir/opencode" >/dev/null \
+	  && MAISTER_TEST_VARIANT="$$dir/copilot" MAISTER_TEST_OPENCODE_VARIANT="$$dir/opencode" node --test tests/engine/*.test.mjs; status=$$?; \
 	rm -r "$$dir"; exit $$status
 
 # The engine verbs and the hooks run through a shell, from paths holding a
@@ -308,7 +332,7 @@ test-mod:
 	rm -r "$$tmp"; exit $$status
 
 clean:
-	rm -rf "$(VARIANT)"
+	rm -rf "$(VARIANT)" "$(OPENCODE_VARIANT)"
 
 watch:
 	fswatch -o plugins/maister/ | xargs -n1 -I{} make build

@@ -107,3 +107,10 @@ test('lintText: a span never runs past a paragraph, and fenced blocks are skippe
 test('lintText: a double-backtick span is read whole', () => {
   assert.deepEqual(lintText('Run ``dispatch-model --agent=a` ``.\n').map(f => f.line), [1]);
 });
+
+test('lintText: the double-quoted script form of a build path with a space passes, and the bare forms still fail', () => {
+  const quoted = 'node "/opt/with space/maister/skills/workflow-engine/scripts/workflow.mjs" dispatch-model --agent=maister-docs-operator --host=opencode';
+  assert.deepEqual(lintText(`Run \`${quoted}\`.\n`), []);
+  assert.equal(lintText('Run `dispatch-model --agent=a` now.\n').length, 1);
+  assert.equal(lintText('Run `node "/opt/with space/x.mjs" dispatch-model --agent=a` now.\n').length, 1);
+});

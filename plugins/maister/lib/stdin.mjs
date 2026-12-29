@@ -18,7 +18,14 @@
  * whose verbs take a JSON document on stdin, so it sits at the plugin root
  * rather than inside either skill. Each entry point keeps its own parse and its
  * own usage error; this module owns only the read and its bound.
+ *
+ * It also says whether a module is the script Node was started on
+ * (`isMainModule`), so a hook script runs its stdin entry only then, and
+ * the OpenCode plugin can import the same script's functions without it.
  */
+
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 /**
  * How long stdin may stay silent, without ending, before the document on it is
@@ -66,4 +73,24 @@ export function readStdin({ stream = process.stdin, idleMs = STDIN_IDLE_MS } = {
     stream.on('error', onError);
     arm();
   });
+}
+
+/**
+ * Is the module at `moduleUrl` (its `import.meta.url`) the script Node was
+ * started on? Yes when its real path is the real path of `argv1`, so a script
+ * started through a link, or from a path holding a space, is still its own
+ * main module. False when `argv1` is missing or either path cannot be
+ * resolved — a process that is not Node running a script file, such as a host
+ * that imports the module into its own service. Windows compares the paths
+ * without regard to case, as its file system does.
+ */
+export function isMainModule(moduleUrl, argv1 = process.argv[1]) {
+  if (typeof argv1 !== 'string' || argv1 === '') return false;
+  try {
+    const self = fs.realpathSync(fileURLToPath(moduleUrl));
+    const started = fs.realpathSync(argv1);
+    return process.platform === 'win32' ? self.toLowerCase() === started.toLowerCase() : self === started;
+  } catch {
+    return false;
+  }
 }

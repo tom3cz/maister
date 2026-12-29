@@ -9,18 +9,22 @@ author to date.
 ## Making a change
 
 1. Make your change under `plugins/maister/` (or the relevant top-level directory). The Copilot
-   CLI build is generated from it and never committed.
+   CLI build and the OpenCode build are generated from it and never committed. A change to what
+   the OpenCode build rewrites lives in `platforms/opencode/`.
 2. `make build` — regenerate `plugins/maister/interface.json` and build the Copilot CLI variant
-   into `dist/copilot/`, which git ignores.
-3. `make validate` — build the variant afresh, then lint it and the plugin source.
-4. `make test` — run the engine verb suite (`tests/`). It builds its own copy of the variant
-   first. Needs Node 20 or newer and nothing installed.
+   into `dist/copilot/` and the OpenCode variant into `dist/opencode/`, which git ignores.
+3. `make validate` — build both variants afresh, then lint them and the plugin source. The
+   OpenCode build is checked by `tests/opencode-lint.mjs` and by the frontmatter, browser-tool,
+   dispatch-command, plugin-path and person-text lints, each run with `--variant=` on it.
+4. `make test` — run the engine verb suite (`tests/`), the OpenCode build, plugin, install and
+   guide tests included. It builds its own copy of each variant first. Needs Node 20 or newer and
+   nothing installed.
 5. `make test-mod` — when you change `hooks/display.mjs` or its contract in `types/`: the
    Claude Code CLI validates the plugin and runs the hooks module's tests (`tests/mod/`).
    Skipped where the `claude` CLI is not installed.
 6. Commit the source change, with `plugins/maister/interface.json` when `make build` changed it.
    Nothing under `dist/` is committed: CI publishes the Copilot build to the `dist/beta` and
-   `dist/stable` branches.
+   `dist/stable` branches. It builds, validates and tests the OpenCode build but publishes none.
 
 After editing a workflow definition under `plugins/maister/skills/workflow-engine/workflows/`, run
 `make diagram` and `make reference` as well: the first regenerates the diagram beside each

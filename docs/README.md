@@ -19,6 +19,7 @@ For everyone who uses Maister: find the page for what you want to do. The [READM
 | [Configuration](configuration.md) | `.maister/config.yml`, the task directory, the models subagents run on, the project profile, browser tools |
 | [Troubleshooting](troubleshooting.md) | Symptoms, their causes and the fix |
 | [Maister on GitHub Copilot CLI](copilot.md) | Installing, running and the differences on Copilot CLI |
+| [Maister on OpenCode](opencode.md) | Building, installing, running, choosing models and the differences on OpenCode |
 
 ## Upgrading
 

@@ -1063,7 +1063,7 @@ export function richPicker(checkpoint) {
  */
 export function plainPicker(checkpoint) {
   const shown = unmarkedAll(checkpoint);
-  const question = [...glance(shown, { companion: 'name', lines: Infinity, budget: Infinity }), shown.ask].join('\n');
+  const question = plainQuestion(checkpoint);
   const options = ordered(shown).map(option => ({
     id: option.id,
     label: markedLabel(plainTitle(shown, option), option.recommended),
@@ -1071,6 +1071,31 @@ export function plainPicker(checkpoint) {
     ...answerFields(option, 'plain'),
   }));
   return withDetails('plain', question, options, {});
+}
+
+/** The labels-only picker's question: the glance, then the ask last, drawn from the checkpoint `unmarked`. */
+function plainQuestion(checkpoint) {
+  const shown = unmarkedAll(checkpoint);
+  return [...glance(shown, { companion: 'name', lines: Infinity, budget: Infinity }), shown.ask].join('\n');
+}
+
+/**
+ * The picker for OpenCode's question tool (the `opencode` profile), which
+ * shows each option's label and description and no preview. `rich` is the
+ * checkpoint's rich picker as the gate shapes it (its slots, its options named
+ * in the question). The question is the plain profile's — the glance, then
+ * the ask, unmarked — so what a preview carried is on screen, followed by
+ * whatever the rich picker added after its ask (the options not listed, or
+ * "details" to type); the options are the rich picker's, recommended first,
+ * with More details while a slot is free, each without its preview.
+ */
+export function questionPicker(checkpoint, rich) {
+  const tail = rich.question.startsWith(checkpoint.ask) ? rich.question.slice(checkpoint.ask.length) : '';
+  return {
+    ...rich,
+    question: `${plainQuestion(checkpoint)}${unmarked(tail)}`,
+    options: rich.options.map(({ preview: _preview, ...option }) => option),
+  };
 }
 
 /** The one property of a labels-only picker's form, by which the answer comes back. */
@@ -1141,6 +1166,25 @@ export function callOf({ question, header, options }) {
 }
 
 /**
+ * A picker as OpenCode's question tool takes it (the `opencode` profile): one
+ * question, its header, single choice, its options in order, each its label
+ * and its description and nothing else — no preview, which the tool has no
+ * place for, and no Other, which the tool adds itself. As with `callOf`, the
+ * picker's ids and a revise's fields are said in `answerLines`, and the record
+ * beside the run's state carries the ids the plugin maps an answer back by.
+ */
+export function questionCallOf({ question, header, options }) {
+  return {
+    questions: [{
+      question,
+      header: header ?? '',
+      options: options.map(option => ({ label: option.label, description: option.description ?? '' })),
+      multiple: false,
+    }],
+  };
+}
+
+/**
  * What each answer to `callOf`'s question means, one line an option, in the
  * call's order: the write that records a continue or a stop on `gate` — the
  * patch itself (`answerPatch`), since a line that named the id alone left the
@@ -1165,22 +1209,35 @@ export function answerLines({ options }, { gate, noteCall }) {
  * the least and none are made up: the question to send as a message, the one
  * suggestion's note a reply of "yes" sends, or null, and the same send line.
  * `revise` is the call that sends the note: `gate-revise`, its target and the
- * option.
+ * option. Under the `opencode` `profile` the call is OpenCode's question tool's
+ * (`multiple`, each option a label and a description), and `notes` the note
+ * each of its options sends, in order, for the call's record.
  */
-export function noteCallOf(option, revise) {
+export function noteCallOf(option, revise, profile = 'rich') {
   const suggestions = option.suggestions ?? [];
   const asked = option.note_question;
   const send = `send it: ${revise}: {"note": "<the note>"}`;
   if (suggestions.length < PICKER_MIN) return { text: asked.question, yes: suggestions[0]?.note ?? null, send };
-  return {
-    call: {
+  const call = profile === 'opencode'
+    ? {
+      questions: [{
+        question: asked.question,
+        header: asked.header,
+        options: suggestions.map(each => ({ label: each.label, description: each.description ?? '' })),
+        multiple: true,
+      }],
+    }
+    : {
       questions: [{
         question: asked.question,
         header: asked.header,
         multiSelect: true,
         options: suggestions.map(each => ({ label: each.label, ...(each.description ? { description: each.description } : {}) })),
       }],
-    },
+    };
+  return {
+    call,
+    ...(profile === 'opencode' ? { notes: suggestions.map(each => each.note) } : {}),
     lines: [
       ...suggestions.map(each => `note ${JSON.stringify(each.label)}: ${each.note}`),
       'the note: the notes of the options chosen, joined by "; ", then any text typed; nothing chosen and nothing typed is no note',

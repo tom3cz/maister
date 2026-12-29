@@ -69,13 +69,16 @@
  * in order, recommended first, each with its id, its label and a description —
  * so the model maps fields rather than composing a question, and an answer
  * echoes one line rather than the whole brief.
- * The picker takes one of two profiles, one per kind of asking tool, and the
+ * The picker takes one of three profiles, one per kind of asking tool, and the
  * build picks the profile per tool. `rich` keeps the compact question and the
  * descriptions and puts the whole brief in the recommended option's preview;
  * `plain` puts the whole brief in the question and lists labels only, and
  * returns `form`, the same question and options as the asking tool's own
- * arguments, so the session passes them rather than building a form. Both mark
- * the recommended label, keep every option's id, and add "More details" — the
+ * arguments, so the session passes them rather than building a form;
+ * `opencode`, for a tool that shows descriptions and no preview, puts the
+ * plain profile's question beside the rich profile's options, previews
+ * dropped (`questionPicker`). Each marks
+ * the recommended label, keeps every option's id, and adds "More details" — the
  * request for the full brief, never an answer — while the tool has a slot free.
  * `--oneline` is the driven form a gate request carries, and it is the shape a
  * cockpit and a driver read: every line of the brief, `Recommended: <id>` and
@@ -129,17 +132,19 @@ import { KNOWN_VERSION, readDefinition } from './definition.mjs';
 import { MORE_DETAILS_ID, closedBy, downstreamOf, grantOrder, guardOperands, guardReadsTask, guardTerms, nodeKindIn, resolve, reviseStretch, skipGuardAsks } from './graph.mjs';
 import { displayOf, gateKindOf, headerOf, humanize, labelOf, partAskOf, titleOf } from './display.mjs';
 import { CONTEXT_BLOCKS, SUITE_RUNS, attemptOf, companionsOfRun, definitionPathOf, htmlOutput, isStalePage, owedPages, policyWorkflowOf, projectRootOf, sanctionedAbsences } from './state.mjs';
-import { STORIES_HEADING, approvesHeld, formOf, grantsText, lowered, moreDetails, panelOf, plainPicker, questionPanelOf, requestOf, richPicker } from './checkpoint.mjs';
+import { STORIES_HEADING, approvesHeld, formOf, grantsText, lowered, moreDetails, panelOf, plainPicker, questionPanelOf, questionPicker, requestOf, richPicker } from './checkpoint.mjs';
 import { phaseOf } from './display-files.mjs';
 import { pageCurrent } from './pages.mjs';
 import { BY_CONFIG, artifactOf, classWords, currentAnswer, decisionOf, decisionText, fixOf, fixText, headlineOf as entryHeadline, isEarlierAnswer, isHostAnswer, riskOf, riskTagText, riskText } from './items.mjs';
 import { configContinueLine } from './workflow-config.mjs';
 import { questionSets } from './driver.mjs';
 import { areasProducer, loadAreas, relativePath, sketchFolder } from './decision-areas.mjs';
-import { ROUNDS_MAX, addressed, checkSet, questionCheckpoint, questionRequest, roundsAsked, setForm, sharedOpenings } from './question-set.mjs';
+import { ROUNDS_MAX, addressed, checkSet, questionCheckpoint, questionRequest, roundsAsked, setCalls, setForm, sharedOpenings } from './question-set.mjs';
 
 // The note question's call, for `gate-brief --ask --note`: the verb loads this module alone.
 export { noteForm } from './checkpoint.mjs';
+// What each label of a question set's OpenCode calls answers, for `gate-brief --ask --patch-file` there.
+export { setAnswerLines } from './question-set.mjs';
 import { checkCites, checkEvidence, checkSketches, citesKey, evidenceKey, sketchKeys } from './evidence.mjs';
 import { subjectKey, subjectOf } from './gate-subject.mjs';
 import { heldScopePath, scopeProblems, scopeRefusalText } from './delivery-scope.mjs';
@@ -275,7 +280,7 @@ export function gateBrief({ state, node, form = 'plain', picker = 'rich', reask 
     return refuse('gate-brief-unknown-node',
       `--node=${node} names no node of this run (workflow.nodes has no "${node}"); correct the --node argument — no state write fixes this`);
   }
-  if (questions !== undefined) return questionBrief({ doc, state, workflow, recorded, node, form, questions });
+  if (questions !== undefined) return questionBrief({ doc, state, workflow, recorded, node, form, picker, questions });
   if (entryOf(recorded, node).kind !== 'gate') {
     return refuse('gate-brief-not-a-gate',
       `--node=${node} names a node this run recorded as ${JSON.stringify(entryOf(recorded, node).kind ?? null)}, not a gate; correct the --node argument — no state write fixes this. `
@@ -551,10 +556,13 @@ export function gateBrief({ state, node, form = 'plain', picker = 'rich', reask 
     }
     return { ok: true, request, panel, errors: [], warnings };
   }
-  const shaped = picker === 'plain' ? plainPicker(checkpoint) : richHeldPicker(checkpoint, options);
+  const shaped = picker === 'plain' ? plainPicker(checkpoint)
+    : picker === 'opencode' ? questionPicker(checkpoint, richHeldPicker(checkpoint, options))
+      : richHeldPicker(checkpoint, options);
   // The plain profile's header titles a form property, which has no length
   // limit and shows a cut word as written: it takes the closing node's own
-  // title, where the rich profile's chip takes the short header.
+  // title, where the rich profile's chip — and OpenCode's question header —
+  // take the short header.
   const header = picker === 'plain' ? titleOf(titles, closing.id) : checkpoint.header;
   return {
     ok: true,
@@ -592,7 +600,7 @@ export function renderedLabels({ doc, runDir, node }) {
  * carrying `dir:` waits while its worker runs elsewhere, and when the dispatch
  * closes out `partial` the waiting node asks what the close-out holds.
  */
-function questionBrief({ doc, state, workflow, recorded, node, form, questions }) {
+function questionBrief({ doc, state, workflow, recorded, node, form, picker, questions }) {
   const entry = entryOf(recorded, node);
   if (entry.kind === 'gate') {
     return refuse('gate-brief-not-askable',
@@ -687,6 +695,9 @@ function questionBrief({ doc, state, workflow, recorded, node, form, questions }
   });
   // In session the set is the question tool's call and nothing else: no
   // panel, since no request waits on a driver while the session asks it.
+  // OpenCode's tool takes the set as consecutive calls of at most four
+  // questions (`setCalls`), each kept with its ids for the record.
+  if (form === 'ask' && picker === 'opencode') return { ok: true, calls: setCalls(checkpoint), panel: null, errors: [], warnings };
   if (form === 'ask') return { ok: true, ask: setForm(checkpoint), panel: null, errors: [], warnings };
   // The panel a pending set shows: display only, as a gate's is, so one that
   // cannot be built costs the brief nothing. The asking node is running, so it
@@ -901,6 +912,7 @@ function heldApprovalBrief({ doc, state, workflow, recorded, form, picker, reask
     if (rest.length) {
       shaped.question = `${shaped.question} Also offered, not listed: ${rest.map(option => `${option.label} (${option.id})`).join(', ')}; name one to choose it.`;
     }
+    if (picker === 'opencode') shaped = questionPicker(checkpoint, shaped);
   }
   return {
     ok: true,
@@ -914,7 +926,8 @@ function heldApprovalBrief({ doc, state, workflow, recorded, form, picker, reask
 
 /**
  * The picker as returned: its profile, then — on the plain profile — the form
- * the asking tool takes as it stands, then its fields under their header.
+ * the asking tool takes as it stands, then its fields under their header. The
+ * `opencode` profile's call is built from those fields (`questionCallOf`).
  */
 function pickerWith(picker, shaped, header) {
   const fields = { ...shaped, header };
