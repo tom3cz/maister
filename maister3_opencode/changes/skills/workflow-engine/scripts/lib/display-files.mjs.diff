@@ -1,0 +1,36 @@
+diff --git a/skills/workflow-engine/scripts/lib/display-files.mjs b/skills/workflow-engine/scripts/lib/display-files.mjs
+index e7d5d5548da85d18c304d156f147917f937172de..598ce56c7f95a72dc0812ed6d1aa794f6c0f8f24 100644
+--- a/skills/workflow-engine/scripts/lib/display-files.mjs
++++ b/skills/workflow-engine/scripts/lib/display-files.mjs
+@@ -73,6 +73,7 @@ import * as canonical from '../../../../lib/canonical.mjs';
+ import { isPlainObject } from './state-read.mjs';
+ import { delegationOf, humanize, titleOf } from './display.mjs';
+ import { frozenIds } from './question-triage.mjs';
++import { hostEnv } from '../../../../lib/host-env.mjs';
+ 
+ /** The directory beside the state file that holds a run's display files. */
+ export const DISPLAY_DIR = 'display';
+@@ -86,8 +87,12 @@ export const BRIEF = 'brief.json';
+ /** Where a session's run pointer lives, under the project root. */
+ export const SESSIONS_DIR = path.join('.maister', 'display', 'sessions');
+ 
+-/** The environment variable a host names its session in, and the shape an id must have to name a file. */
+-const SESSION_ENV = 'CLAUDE_CODE_SESSION_ID';
++/**
++ * The shape a session id must have to name a file. The variable a host names
++ * its session in is `host-env.mjs`'s: `CLAUDE_CODE_SESSION_ID` on Claude Code
++ * and Copilot, `MAISTER_SESSION_ID`, which the Maister plugin sets in every
++ * shell, on OpenCode.
++ */
+ export const SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
+ 
+ /**
+@@ -96,7 +101,7 @@ export const SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
+  * reading of it: the display pointer and the pending marker both take it here.
+  */
+ export function hostSession(env = process.env) {
+-  const session = env[SESSION_ENV];
++  const session = hostEnv('sessionId', env);
+   return typeof session === 'string' && SESSION_ID.test(session) ? session : null;
+ }
+ 

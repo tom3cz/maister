@@ -1,0 +1,60 @@
+diff --git a/skills/workflow-engine/scripts/lib/runner.mjs b/skills/workflow-engine/scripts/lib/runner.mjs
+index 78d2d0478bfcaf87a22dc39420ac593278dff466..72f0c8e87419a0746a71fe31842def601bb186c4 100644
+--- a/skills/workflow-engine/scripts/lib/runner.mjs
++++ b/skills/workflow-engine/scripts/lib/runner.mjs
+@@ -69,8 +69,8 @@
+  * the run and prints one JSON object naming what the node does next:
+  *
+  *   {next: inline, reason}            the run records no nested delegation,
+- *                                     or was frozen on Copilot, where the
+- *                                     runners never nest
++ *                                     or was frozen on Copilot or OpenCode,
++ *                                     where the runners never nest
+  *   {next: dispatch, resume}          dispatch the runner; resume is `fresh`,
+  *                                     `auto` (continue from the files: no
+  *                                     current result, an unusable one, or one
+@@ -188,13 +188,14 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ 
+ import { isPlainObject, parse } from './state-read.mjs';
+-import { COPILOT_REASON, attemptOf, frozenOnCopilot } from './state.mjs';
++import { DELEGATION_REASONS, attemptOf, frozenHost } from './state.mjs';
+ import { questionSets, canAsk } from './driver.mjs';
+ import { VERIFICATION, readJson, writeJson } from './review-brief.mjs';
+ import { ACCEPT_OPTION } from './finding-brief.mjs';
+ import { ROUNDS_MAX, checkSet, roundsAsked } from './question-set.mjs';
+ import { isClassedItem } from './question-triage.mjs';
+ import { hostSession } from './display-files.mjs';
++import { byHost, hostEnv } from '../../../../lib/host-env.mjs';
+ import { stamp } from '../../../../lib/canonical.mjs';
+ import { GROUP_ID_PATTERN, groupSlug } from './group-id.mjs';
+ 
+@@ -426,7 +427,9 @@ export function runnerStep({ state, node, answered = false, runner = VERIFICATIO
+   const warnings = [];
+   const ok = (step, extra = {}) => ({ ok: true, step, ...extra, errors: [], warnings });
+   const delegation = isPlainObject(run.doc.orchestrator?.options?.delegation) ? run.doc.orchestrator.options.delegation : null;
+-  if (frozenOnCopilot(delegation)) return ok({ next: 'inline', reason: COPILOT_REASON });
++  // A run frozen on a host whose runners never nest stays inline with that host's reason, whatever its record's mode.
++  const reason = byHost(DELEGATION_REASONS, frozenHost(delegation));
++  if (reason) return ok({ next: 'inline', reason });
+   if (delegation?.mode !== 'nested') return ok({ next: 'inline', reason: inlineReason(delegation) });
+   const next = (runner === IMPLEMENTATION ? implementationStep : verificationStep)({ run, node, answered, warnings, ok });
+   // A runner sent back to continue from the files while an agent it sent is
+@@ -971,12 +974,12 @@ function loggedGroups(runDir) {
+   return latest;
+ }
+ 
+-/** The environment variable a host names its own process in. */
+-const PROCESS_ENV = 'CLAUDE_PID';
+-
+-/** The host process this call runs under, as the host names it, or null. */
++/**
++ * The host process this call runs under, as the host names it in the
++ * environment (`host-env.mjs`: `CLAUDE_PID`, none on OpenCode), or null.
++ */
+ function hostProcess(env = process.env) {
+-  const value = Number(env[PROCESS_ENV]);
++  const value = Number(hostEnv('processId', env));
+   return Number.isInteger(value) && value > 0 ? value : null;
+ }
+ 

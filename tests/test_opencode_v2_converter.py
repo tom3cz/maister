@@ -143,6 +143,21 @@ class ConvertedBundleTest(unittest.TestCase):
         self.assertNone([str(p.relative_to(self.bundle)) for p in files if b"\r" in p.read_bytes()],
                         "files with CR line endings")
 
+    def test_the_version_markers_and_the_scope_of_the_global_section(self):
+        plugin = (self.bundle / "plugins" / "maister-compatibility" / "index.ts").read_text(encoding="utf-8")
+        self.assertEqual(plugin.split("\n", 1)[0], "// maister-compatibility: side by side with Maister 3.x, v1")
+        commands = sorted((self.bundle / "commands").rglob("*.md"))
+        self.assertEqual(len(commands), 5)
+        conv = load_converter()
+        for path in commands:
+            with self.subTest(command=path.stem):
+                _, body = conv.parse_frontmatter(path.read_text(encoding="utf-8"))
+                marker = body.splitlines()[0]
+                self.assertEqual(marker, f"<!-- Maister 2.x command: {path.stem} -->")
+                self.assertEqual(conv.MAISTER_ID_RE.findall(marker), [path.stem])
+        scope = "This section applies to `maister-*` commands, skills and agents only."
+        self.assertIn(scope, (self.bundle / "AGENTS.md").read_text(encoding="utf-8"))
+
     def test_plugin_root_placeholder_only_where_variable_stood(self):
         token = load_converter().PLUGIN_ROOT_PLACEHOLDER
         self.assertNotRegex(token, r"CLAUDE_PLUGIN_ROOT|CLAUDE_PROJECT_DIR")
@@ -283,6 +298,24 @@ class ValidatorTest(unittest.TestCase):
         lines = skill.read_text(encoding="utf-8").splitlines()
         line_no = max(i for i, line in enumerate(lines, 1) if line == text)
         return self.conv.validate(bundle, *self.counts(bundle)), f"skills/maister-development/SKILL.md:{line_no}"
+
+    def test_refuses_a_command_or_a_plugin_without_its_version_marker(self):
+        bundle = self.converted("version-markers")
+        command = next((bundle / "commands").rglob("maister-reviews-code.md"))
+        plugin = bundle / "plugins" / "maister-compatibility" / "index.ts"
+        cases = {command: ("<!-- Maister 2.x command: maister-reviews-code -->",
+                           "<!-- Maister 2.x command: maister-reviews-spec-audit -->"),
+                 plugin: ("// maister-compatibility: side by side with Maister 3.x, v1", "// maister-compatibility")}
+        for path, (marker, other) in cases.items():
+            original = path.read_text(encoding="utf-8")
+            for label, text in {"changed": original.replace(marker, other, 1),
+                                "not the first line": original.replace(marker, "\n" + marker, 1)}.items():
+                with self.subTest(file=path.name, marker=label):
+                    path.write_text(text, encoding="utf-8")
+                    errors = self.conv.validate(bundle, *self.counts(bundle))
+                    self.assertTrue([e for e in errors if marker in e and path.name in e], errors)
+            path.write_text(original, encoding="utf-8")
+        self.assertEqual(self.conv.validate(bundle, *self.counts(bundle)), [])
 
     def test_refuses_unknown_maister_id_with_path_and_line(self):
         errors, where = self.refusals_at_line("Load the `maister-no-such-skill` skill with the skill tool.")

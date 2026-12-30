@@ -30,7 +30,10 @@ REVIEWER = "agents/maister-code-reviewer.md"
 RUNNER_LINE = ("Moved to the background at its foreground wait (the 30-minute ceiling for a recognised test command, "
                "OpenCode's default otherwise): wait for OpenCode's completion notice, then report the whole suite")
 
-PLUGIN_ROOT_NOTE = "The path above is the OpenCode configuration folder the installer wrote in; use it as written."
+PLUGIN_ROOT_NOTE = ("If the path above still holds a placeholder where a folder should be, replace the placeholder with the "
+                    "OpenCode configuration folder the session rules name; a path the installer filled in is used as written.")
+DOCS_SKILL = "skills/maister-docs-manager/SKILL.md"
+DOCS_TEMPLATE = "skills/maister-docs-manager/references/agents-md-template.md"
 
 # (label, file, text the row must put in, 2.2.6 text the row must take out)
 ROWS = [
@@ -119,6 +122,39 @@ class PassageRewriteTest(unittest.TestCase):
                 text = self.read(rel)
                 self.assertNotIn(".claude-plugin", text)
                 self.assertNotIn("set in the session", text)
+
+    def test_the_plugin_root_note_sends_an_unfilled_path_to_the_session_rules(self):
+        for rel in (MOCKUP_SKILL, MOCKUP_REF):
+            with self.subTest(file=rel):
+                text = self.read(rel)
+                self.assertEqual(text.count(PLUGIN_ROOT_NOTE), 1)
+                self.assertNotIn("the installer wrote in; use it as written", text)
+
+    def test_the_docs_manager_keeps_to_its_own_agents_md_section(self):
+        template, skill = self.read(DOCS_TEMPLATE), self.read(DOCS_SKILL)
+        headings = ("## Project Documentation & Standards", "## Maister Workflows")
+        block = template.split("```markdown\n", 1)[1].split("\n```", 1)[0]
+        start = block.index(headings[1])
+        for heading, body in zip(headings, (block[:start], block[start:])):
+            with self.subTest(section=heading):
+                self.assertIn(heading, body)
+                self.assertIn("This section governs `/maister-…` work", body)
+
+        def between(first: str, last: str) -> str:
+            return skill[skill.index(first):skill.index(last)]
+
+        manage = between("### 7. Manage AGENTS.md Integration", "### 8. Validate Documentation Consistency")
+        with self.subTest(step="look for, add and change"):
+            self.assertIn("the one naming `.maister/docs/INDEX.md`", manage)
+            self.assertIn("`.maister3/docs/INDEX.md`, belongs to Maister 3.x", manage)
+            self.assertIn("never counts as this one being there", manage)
+            self.assertIn("add or change only that section", manage)
+        with self.subTest(step="consistency check"):
+            check = between("3. **Check AGENTS.md integration:**", "4. **Check project documentation:**")
+            self.assertIn("the section naming `.maister/docs/INDEX.md`", check)
+            self.assertIn("does not count", check)
+        with self.subTest(step="listing"):
+            self.assertIn("has the documentation section naming `.maister/docs/INDEX.md`", skill)
 
     def test_a_passage_that_spans_lines_matches_a_crlf_checkout(self):
         conv = load_converter()

@@ -1,0 +1,34 @@
+# Models for Maister 3.x on OpenCode, for everyone who installs this plugin folder.
+#
+# Nothing is set here, so every Maister agent runs on the model of your session.
+# The settings of one project are in its .maister/config.yml, under `subagents:`;
+# what a project sets wins over this file. This file has the same shape.
+#
+# A model is written provider/model as `opencode models` lists it, with an
+# optional #variant, the model's reasoning level. Quote a value that has one.
+# A model the person's OpenCode does not list gives one warning when a run
+# starts, and the session's model is used. A run keeps the settings it started
+# with.
+#
+# Agents with a tier:
+#   light      project-analyzer, task-classifier, test-suite-runner,
+#              html-companion-writer, question-reader
+#   standard   task-group-implementer, when the plan gives its group no tier
+#   deep       spec-conformance-review, code-risk-review, simplicity-review,
+#              spec-auditor
+# task-group-implementer runs on the tier the plan gives its group. Every other
+# agent runs on the session's model unless `agents` or `default` names one.
+#
+# A new conversion or install replaces this file. Keep your own copy elsewhere
+# and give it to the conversion script with --models.
+#
+# Example with Qwen models. Check the ids in `opencode models`, then remove the
+# leading "# " from the lines you want.
+#
+# subagents:
+#   tiers:
+#     light:    { opencode: qwen/qwen3-coder-flash }
+#     standard: { opencode: qwen/qwen3-coder-plus }
+#     deep:     { opencode: "qwen/qwen3-max#high" }
+#   agents:
+#     gap-analyzer: { tier: deep }

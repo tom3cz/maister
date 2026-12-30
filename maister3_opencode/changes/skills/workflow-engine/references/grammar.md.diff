@@ -1,0 +1,13 @@
+diff --git a/skills/workflow-engine/references/grammar.md b/skills/workflow-engine/references/grammar.md
+index 8bbffb4b93485dd6b58f2faaada15bcbe284be0d..3ef6140b948b864574a1a41999c5c6398d00c775 100644
+--- a/skills/workflow-engine/references/grammar.md
++++ b/skills/workflow-engine/references/grammar.md
+@@ -348,7 +348,7 @@ carries `sets`, all of them name the same keys, and no two set the same combinat
+ two answers would be one route. Such a gate decides the route, and it may leave out the stop when
+ one of its continues is the way to the end — a continue that turns every optional stretch off,
+ say, so the run finishes with its closing node rather than stopping before it. An option id
+-is lower-case letters, digits and dashes, starting with a letter. A continue or a stop routes
++is lower-case letters, digits and dashes, starting with a letter; `more-details` and `pause-here` are reserved for choices the question itself offers, and are refused here. A continue or a stop routes
+ nowhere: what happens next is decided by the graph and the guards, and the gate brief's `Next:`
+ line names the node that actually runs. Under the default `on:`, nothing
+ downstream of a stopped gate ever becomes ready, which is what makes a stop end the run.

@@ -1,0 +1,13 @@
+diff --git a/skills/workflow-engine/references/sub-runs.md b/skills/workflow-engine/references/sub-runs.md
+index f51f45a0af09fee98b5e214f888bb926f4b1d484..e81a66602d075aa48d7c350a6974305242c9ca35 100644
+--- a/skills/workflow-engine/references/sub-runs.md
++++ b/skills/workflow-engine/references/sub-runs.md
+@@ -71,7 +71,7 @@ brief after a blank line, the closing patch's line, or, with a `warning:` line o
+ 
+ | Line | Then |
+ |---|---|
+-| `waiting: <node> run=<child-run-id> — the sub-run has not ended; nothing was written` | under a cockpit or dispatch driver, type the waiting marker from it and end the turn (A2) |
++| `waiting: <node> run=<child-run-id> — the sub-run has not ended; nothing was written` | under a cockpit or dispatch driver, type the waiting marker from it and end the turn (A2); under a terminal driver the child is this session's: go on with its next step, which the walk of the child prints after the line, or, when it broke off inside a step, run the `resume-check` call the `next:` line names |
+ | `started: <node> run=<child-run-id> — the sub-run is frozen and linked` | walk one: the child runs in session, and the walk of the child follows, its first step's brief included; walk two: nothing follows — type the waiting marker from it and end the turn |
+ | `stopped: <node> run=<child-run-id> — the sub-run stopped and the stop patch is written: run run-complete` | run `run-complete`; no `RUN-FAILED` (A7) |
+ | the writer's own `next:` line, as the walk prints it | act on the brief that follows it, or close the run — a failed child with no `on:` node to take it is the closing patch, then `run-complete`, which prints the pinned reason |

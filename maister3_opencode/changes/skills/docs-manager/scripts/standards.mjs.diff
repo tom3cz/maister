@@ -1,0 +1,34 @@
+diff --git a/skills/docs-manager/scripts/standards.mjs b/skills/docs-manager/scripts/standards.mjs
+index 61488bc154edc7dd06f49e9e53c7b3108162f02b..98597790fd213ef8e9b70f68aa479aaaff7f1125 100644
+--- a/skills/docs-manager/scripts/standards.mjs
++++ b/skills/docs-manager/scripts/standards.mjs
+@@ -206,7 +206,9 @@
+  * holds `{ok: false, errors: [{code, message}]}` and stderr each message, prefixed
+  * `standards:`. The codes: standards-unknown-verb, standards-unknown-flag,
+  * standards-flag-needs-value, standards-flag-repeated, standards-bad-value,
+- * standards-unknown-signal, standards-unknown-group, standards-bad-root. An
++ * standards-unknown-signal, standards-unknown-group, standards-bad-root, and
++ * task-of-another-maister when the `--root` or `--out` of a verb that writes lies
++ * in a task folder of the other Maister (`lib/maister2.mjs`). An
+  * invalid edits file exits 1 too, with the edits report on stdout, `ok` false,
+  * and each message on stderr; an edit refused on its own does not. 2 when
+  * the resolver itself cannot run — the table, the map or the bundled tree
+@@ -224,6 +226,7 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
++import { OTHER_FOLDER_CODE, refusedFolder } from '../../../lib/maister2.mjs';
+ import { headingOf, isBlank, normalise, oneRule, parseSections, trimBlank } from '../../../lib/rule-sections.mjs';
+ import { EDIT, EDITS_FLAGS, EDITS_INVALID, EDITS_REFUSED, EDITS_ROOT, EDITS_VERB, EDIT_KINDS, heldToShape, pathFromRoot, say } from '../../../lib/standards-shapes.mjs';
+ import { FIELDS, projectProfile } from '../../workflow-engine/scripts/lib/project-profile.mjs';
+@@ -362,6 +365,10 @@ function parseArgs(argv, table) {
+   if (typeof flags.from === 'string' && flags.from !== '' && !isDirectory(path.resolve(flags.from))) {
+     refuse('standards-bad-root', `--from=${flags.from} is not a directory; it takes a standards folder that exists`);
+   }
++  for (const place of verb === COPY || verb === EDITS ? [flags.root, flags.out] : []) {
++    const refused = typeof place === 'string' && place !== '' ? refusedFolder(place) : null;
++    if (refused !== null) refuse(OTHER_FOLDER_CODE, refused);
++  }
+   if (verb === COPY) {
+     if (typeof flags.chosen !== 'string') {
+       refuse('standards-flag-needs-value', `copy needs --chosen: ${takes('chosen', table)}`);

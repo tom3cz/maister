@@ -1,0 +1,52 @@
+diff --git a/skills/workflow-engine/references/gates.md b/skills/workflow-engine/references/gates.md
+index 4555d6a2361cd9a42a349f1f6f11e6c19d7aed63..127dec19a0322d66573d1ff2e0be56e996b5b31f 100644
+--- a/skills/workflow-engine/references/gates.md
++++ b/skills/workflow-engine/references/gates.md
+@@ -349,7 +349,9 @@ gate closes, and its option labels carry their consequence; it also returns `for
+ message-and-form question tool, one property `decision` whose value is the chosen id. Both end with the More details
+ option — `{id: "more-details", details: true}`, never an answer — while the tool has a slot
+ free (`details: "option"`); otherwise the question ends `Type "details" for the full brief.`
+-(`details: "typed"`). `more_details` is the full brief. A revise option adds `note: true`,
++(`details: "typed"`). The `opencode` profile also offers `{id: "pause-here", pause: true,
++resume}`, never an answer and never recommended, beside the options a tool has slots for
++(*Choosing "Pause here"*). `more_details` is the full brief. A revise option adds `note: true`,
+ `reruns`, `revision`, `suggestions[{label, description, note, recommended}]` — none of them
+ recommended — and `note_question`, the note question built for the profile: `{header,
+ question, multi_select, options}`, its `options` empty when there are fewer than two
+@@ -460,7 +462,8 @@ questions.
+    Where the picker has no header or no description, leave them out; the labels still carry the
+    choice. The recorded answer is the chosen option's `id`, never its label. **The
+    `more-details` option is never recorded**: it is the More details request (`references/in-node-questions.md` § *In-node
+-   questions*), and the writer refuses it as an answer.
++   questions*), and the writer refuses it as an answer. **Nor is `pause-here`**, which leaves the
++   gate unanswered: write nothing, and end the turn (*Choosing "Pause here"*).
+ <!-- claude-code -->
+    **The brief prints the question.** A due gate's brief ends with the question, that call,
+    below its `question:`, `answer`, `ask again:` and `details:` lines: pass it to the question
+@@ -786,6 +789,26 @@ never re-ask a gate the operator has already answered — a gate a revise reset
+ asked again, because the operator asked for exactly that, and a driven revise that came without
+ its note is asked again for it (*Revising at a gate*).
+ 
++## Choosing "Pause here"
++
++On OpenCode every checkpoint asked in session offers "Pause here", held approvals included,
++directly before the stop, or last before More details when no stop is listed. A question inside a
++step has none: closing that question already leaves the run open. It is the opposite of a stop:
++nothing is decided, the run stays open, and the same checkpoint is asked again when the run is
++resumed. When the person chooses it, or says as much in their own words:
++
++- write nothing: no answer, no node status, no closing patch;
++- say in one message that the run stays open and how to resume it, with `/maister:run <task folder>`
++  as the question's `answer` line gives it — for a run inside another run the folder is the outer
++  one's;
++- end your turn, and ask nothing.
++
++The choice is no consent to anything else: the writer refuses `pause-here` as an answer
++(`state-gate-option-unknown`), and after it every other answer (`state-answer-needs-person`) until
++the question has been asked again. When the person wants to go on, in this session or a new one,
++resume the run: `resume-check` leads to the same question. `pause-here` is a reserved option id,
++refused in a definition.
++
+ ## The closing checkpoint `held-approval`
+ 
+ When no checkpoint follows a held choice, the run raises one of its own before it closes, under

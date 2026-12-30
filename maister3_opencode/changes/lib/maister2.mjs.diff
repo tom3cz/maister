@@ -1,0 +1,107 @@
+diff --git a/lib/maister2.mjs b/lib/maister2.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5ec61b3356b9e9ab9fffd933fecbac43fa98c721
+--- /dev/null
++++ b/lib/maister2.mjs
+@@ -0,0 +1,101 @@
++/**
++ * The other Maister beside this one on OpenCode, version 2.x, and the names it
++ * goes by.
++ *
++ * Both plugins may run in one OpenCode and in one project, so 3.x keeps its
++ * hands off what is the other's: its project folder, its agents, skills and
++ * commands, and the sessions it drives. Every place that has to know one of
++ * those names reads it here. This is also the one file of the plugin the
++ * generator does not rename and the bundle check does not judge by its names:
++ * a name of 2.x written anywhere else is a leftover.
++ *
++ * The folder `.maister/` is shared by two owners, Maister 2.x on OpenCode and
++ * Maister in Claude Code. Every script that writes at a path it is given refuses
++ * a task folder there first (`refusedFolder`), in the one message below: the
++ * workflow engine, the mockup studio's scripts, the candidate store's and the
++ * standards script.
++ *
++ * Zero dependencies, `node:` builtins only, Node >= 20.
++ */
++
++import fs from 'node:fs';
++import path from 'node:path';
++
++import { PROJECT_DIR } from './host-env.mjs';
++
++/** The project folder of Maister 2.x, and of Maister in Claude Code. */
++export const OTHER_PROJECT_DIR = '.maister';
++
++/** The prefix 2.x registers its agents, skills and commands under. */
++export const OTHER_PREFIX = 'maister-';
++
++/** The name of the plugin 2.x runs as, which is its file name in OpenCode's `plugins/` folder too. */
++export const OTHER_PLUGIN = 'maister-compatibility';
++
++/** What the plugin file of a 2.x that can run beside 3.x holds as a comment. A version follows after a comma. */
++export const OTHER_SIDE_BY_SIDE = 'maister-compatibility: side by side with Maister 3.x';
++
++/** How the text of every 2.x command begins, before the command's name; ` -->` ends the line. */
++export const OTHER_COMMAND_MARKER = '<!-- Maister 2.x command: ';
++
++/** How a message starts that 2.x sends to a session of its own accord. */
++export const OTHER_CONTINUATION = '[maister auto-continue]';
++
++/** The refusal code of a task folder that belongs to the other owner. */
++export const OTHER_FOLDER_CODE = 'task-of-another-maister';
++
++/** The folders of a project folder that hold runs. */
++const RUN_PLACES = ['tasks', 'umbrella'];
++
++/** The 2.x workflow whose tasks lie in a folder of `.maister/tasks/`. */
++const WORKFLOW_OF = {
++  development: 'development', performance: 'performance', migrations: 'migration', research: 'research', 'product-design': 'product-design',
++};
++
++/** Where a 2.x task that lies in this version's folder is finished; ends in a space, as the texts it stands among do. */
++export const FINISH_ON_OPENCODE = `To finish it, move the folder to \`${OTHER_PROJECT_DIR}/\`, where Maister 2.x for OpenCode keeps its tasks, `
++  + `and continue there with \`/${OTHER_PREFIX}<workflow> <the moved folder>\`. `;
++
++/**
++ * The task folder under `.maister/` that `file` is or lies in, or null. The
++ * innermost project folder on the path decides, so a project of this version
++ * that itself sits inside someone's `.maister/` is this version's.
++ */
++export function otherTaskFolder(file) {
++  const parts = path.resolve(file).split(path.sep);
++  let own = -1;
++  let other = -1;
++  parts.slice(0, -1).forEach((part, i) => {
++    if (!RUN_PLACES.includes(parts[i + 1])) return;
++    if (part === PROJECT_DIR) own = i;
++    else if (part === OTHER_PROJECT_DIR) other = i;
++  });
++  return other > own ? parts.slice(0, other + 4).join(path.sep) : null;
++}
++
++/**
++ * Why no script of this version writes at `file`, or null when it may: the
++ * message a person reads for a task folder under `.maister/`, also when the
++ * path only leads there through a link. Nothing is read but the links.
++ */
++export function refusedFolder(file) {
++  const folder = otherTaskFolder(file) ?? otherTaskFolder(realPath(path.resolve(file)));
++  if (folder === null) return null;
++  const type = folder.split(path.sep).at(-2);
++  const workflow = Object.hasOwn(WORKFLOW_OF, type) ? WORKFLOW_OF[type] : '<workflow>';
++  return `${folder} lies under \`${OTHER_PROJECT_DIR}/\`, and this Maister, 3.x on OpenCode, keeps its tasks under \`${PROJECT_DIR}/\`. `
++    + 'The task belongs to one of two others, so it is not continued here, and nothing was written. '
++    + `If Maister 2.x for OpenCode started it, continue with \`/${OTHER_PREFIX}${workflow} ${folder}\`. `
++    + 'If Maister in Claude Code started it, continue it in Claude Code. '
++    + 'To start the work over here, run the command again without a task path.';
++}
++
++/** `file` with the links of its nearest existing folder resolved. */
++function realPath(file) {
++  try {
++    return fs.realpathSync.native(file);
++  } catch {
++    const parent = path.dirname(file);
++    return parent === file ? file : path.join(realPath(parent), path.basename(file));
++  }
++}

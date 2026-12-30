@@ -1,0 +1,220 @@
+diff --git a/skills/workflow-engine/scripts/lib/context-import.mjs b/skills/workflow-engine/scripts/lib/context-import.mjs
+index f8c761a56226a30cb9f843c24846b5d5312d102f..e0fe7d4b26918ae8cbac15d8ee89eee4b1197f68 100644
+--- a/skills/workflow-engine/scripts/lib/context-import.mjs
++++ b/skills/workflow-engine/scripts/lib/context-import.mjs
+@@ -28,6 +28,23 @@
+  * directory is checked whole before anything is copied, so a refused one
+  * leaves no part of itself in the run.
+  *
++ * A directory holding a cycle of links — a link that leads back into a
++ * directory the walk down to it has already entered — is skipped as well,
++ * before anything is copied, as `import-copy-failed`. A copy that follows links
++ * would descend into the cycle without end: every turn of it a deeper copy,
++ * every branch on the way doubling the work, until the path grows too long or
++ * the process runs out of memory, which took minutes and left a part of the
++ * copy behind.
++ *
++ * Every other link below a directory is checked before anything is copied too,
++ * at any depth, so a source skipped for one leaves an earlier copy as it was.
++ * One that leads to the destination — the copy's own place, `<to>/<its name>`
++ * or `<to>/<as>` — to anything inside it or to a directory holding it would
++ * have the copy copied into itself without end: `import-source-overlaps`. One
++ * whose target does not exist has nothing to be copied as, and a target, an
++ * entry or a source that is neither a file nor a directory, such as a named
++ * pipe, could hold the read for ever: `import-copy-failed`.
++ *
+  * One wider area is admitted: the workspace a member run belongs to. A run the
+  * cockpit starts in a member of a workspace lives in that member's checkout,
+  * or in a worktree under its `.worktrees/`, while every input it is handed —
+@@ -130,15 +147,45 @@ export function importContext({ state, to, from, as = null }) {
+       skipped.push({ from: given, code: 'import-source-outside', message: `${given} reaches outside ${reach}${through} (read as ${outside.real}); import copies only from inside ${admitted}. Have the person copy the file into the project first, then import it from there.` });
+       continue;
+     }
++    let cycle;
++    try {
++      cycle = cycleOf(realOf(source));
++    } catch (err) {
++      skipped.push({ from: given, code: 'import-copy-failed', message: `${given} could not be read to check its links: ${err.message}` });
++      continue;
++    }
++    if (cycle !== null) {
++      skipped.push({ from: given, code: 'import-copy-failed', message: `${given} could not be copied: the link ${cycle.link} leads back into ${cycle.real}, which the copy has already entered, so copying it as what it points at would never end. Import the folders inside it that hold no such link, or have the person remove the link first.` });
++      continue;
++    }
+     const target = path.join(dir, as ?? path.basename(source));
+-    if (overlaps(realOf(source), realOf(target))) {
++    // Where the copy lands: a link standing there is replaced, never followed.
++    const place = path.join(realOf(dir), path.basename(target));
++    if (overlaps(realOf(source), realOf(target)) || overlaps(realOf(source), place)) {
+       skipped.push({ from: given, code: 'import-source-overlaps', message: `${given} holds the destination or lies inside it, so it cannot be copied there` });
+       continue;
+     }
++    let entries;
++    try {
++      entries = entriesOf(realOf(source));
++    } catch (err) {
++      skipped.push({ from: given, code: 'import-copy-failed', message: `${given} could not be read to check its links: ${err.message}` });
++      continue;
++    }
++    const into = entries.find(entry => entry.link && overlaps(entry.real, place));
++    if (into !== undefined) {
++      skipped.push({ from: given, code: 'import-source-overlaps', message: `${given} cannot be copied: the link ${into.at} leads to ${into.real}, which holds the destination or lies inside it` });
++      continue;
++    }
++    const unfit = [{ at: source, link: false }, ...entries].map(unfitness).find(reason => reason !== null);
++    if (unfit !== undefined) {
++      skipped.push({ from: given, code: 'import-copy-failed', message: `${given} could not be copied: ${unfit}` });
++      continue;
++    }
+     try {
+       fs.mkdirSync(dir, { recursive: true });
+       fs.rmSync(target, { recursive: true, force: true });
+-      fs.cpSync(source, target, { recursive: true, dereference: true, force: true });
++      copyResolved(source, target);
+       copied.push({ from: given, to: posix(runDir, target), files: countFiles(target) });
+     } catch (err) {
+       skipped.push({ from: given, code: 'import-copy-failed', message: `${given} could not be copied: ${err.message}` });
+@@ -275,6 +322,101 @@ function outsideOf(source, areas) {
+   return isDirectory(real) ? walk(real) : null;
+ }
+ 
++/**
++ * The first link below `real` (a real path) that closes a cycle, or null:
++ * `{link, real}`, `link` the link and `real` the directory it leads back into.
++ * The directories are walked as `outsideOf` walks them, each real directory
++ * once, and a way back into one still open on the walk's path — `real` itself
++ * or a directory between it and the link — is a cycle: a copy that follows
++ * links would enter it again without end. A link leads back when its target is
++ * an open directory or holds one, as a link to the source's parent does, whose
++ * plain folders lead down into the source again. A directory reached a second
++ * way, and closed already, is no cycle and is not walked again.
++ */
++function cycleOf(real) {
++  if (!isDirectory(real)) return null;
++  const open = new Set();
++  const closed = new Set();
++  const walk = dir => {
++    open.add(dir);
++    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
++      const at = path.join(dir, entry.name);
++      let next = null;
++      if (entry.isSymbolicLink()) {
++        const target = realOf(at);
++        const entered = [...open].find(each => isWithin(each, target));
++        if (entered !== undefined) return { link: at, real: entered };
++        if (isDirectory(target)) next = target;
++      } else if (entry.isDirectory()) {
++        next = realOf(at);
++      }
++      if (next !== null && !closed.has(next)) {
++        const found = walk(next);
++        if (found !== null) return found;
++      }
++    }
++    open.delete(dir);
++    closed.add(dir);
++    return null;
++  };
++  return walk(real);
++}
++
++/**
++ * Every entry a copy of `real` (a real path) meets, as `{at, link, real}`:
++ * where it lies, whether it is a link, and its path with links resolved. None
++ * for a file. The directories are walked as `outsideOf` walks them, each real
++ * directory once.
++ */
++function entriesOf(real) {
++  const entries = [];
++  const seen = new Set();
++  const walk = dir => {
++    if (seen.has(dir)) return;
++    seen.add(dir);
++    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
++      const at = path.join(dir, entry.name);
++      const found = { at, link: entry.isSymbolicLink(), real: realOf(at) };
++      entries.push(found);
++      if (isDirectory(found.real)) walk(found.real);
++    }
++  };
++  if (isDirectory(real)) walk(real);
++  return entries;
++}
++
++/**
++ * Why the entry `at` cannot be copied as what it is or points at, or null: it
++ * cannot be read, as a link without a target cannot, or is neither a file nor
++ * a directory. It is looked up, never opened, so a named pipe holds nothing up.
++ */
++function unfitness({ at, link }) {
++  const named = link ? `the link ${at}` : at;
++  try {
++    const stat = fs.statSync(at);
++    if (stat.isFile() || stat.isDirectory()) return null;
++    return `${named} ${link ? 'leads to what is' : 'is'} neither a file nor a folder`;
++  } catch (err) {
++    return `${named} ${link ? 'leads to nothing that can be read' : 'cannot be read'} (${err.message})`;
++  }
++}
++
++/**
++ * Copy `source` to `target`, a directory recursively, every link at any depth
++ * as what it points at. `fs.cpSync` is no substitute: with `dereference` it
++ * resolves only the source itself on Node 24 and keeps the links below it. A
++ * file keeps its mode, and a target reached twice is copied at each place. It
++ * ends only on a source the checks above passed.
++ */
++function copyResolved(source, target) {
++  if (!fs.statSync(source).isDirectory()) {
++    fs.copyFileSync(source, target);
++    return;
++  }
++  fs.mkdirSync(target);
++  for (const name of fs.readdirSync(source)) copyResolved(path.join(source, name), path.join(target, name));
++}
++
+ function isFile(file) {
+   try {
+     return fs.statSync(file).isFile();
+@@ -291,10 +433,14 @@ function isDirectory(file) {
+   }
+ }
+ 
+-/** Whether `inner` is `outer` or lies inside it. */
++/**
++ * Whether `inner` is `outer` or lies inside it. Only `..` as a whole part of
++ * the relative path leads out; a name that begins with two dots, such as
++ * `..cache`, is a name and not a step up.
++ */
+ function isWithin(inner, outer) {
+   const relative = path.relative(outer, inner);
+-  return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));
++  return relative === '' || (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative));
+ }
+ 
+ /** Whether copying `source` to `target` would copy a directory into itself, or a file onto itself. */
+@@ -302,10 +448,22 @@ function overlaps(source, target) {
+   return isWithin(target, source) || isWithin(source, target);
+ }
+ 
+-/** How many files `target` holds: one for a file, every file below it for a directory. */
++/**
++ * How many files `target` holds: one for a file, every file below it for a
++ * directory. A copy holds no link, so a target copied at two places is counted
++ * at each.
++ */
+ function countFiles(target) {
+   if (!fs.statSync(target).isDirectory()) return 1;
+-  return fs.readdirSync(target, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile()).length;
++  let files = 0;
++  const walk = dir => {
++    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
++      if (entry.isDirectory()) walk(path.join(dir, entry.name));
++      else if (entry.isFile()) files += 1;
++    }
++  };
++  walk(target);
++  return files;
+ }
+ 
+ /** `file` relative to `runDir`, spelled with `/` on every platform. */

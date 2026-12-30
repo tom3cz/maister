@@ -1,0 +1,34 @@
+diff --git a/skills/workflow-engine/scripts/lib/reference.mjs b/skills/workflow-engine/scripts/lib/reference.mjs
+index 24d84cece92dbc273ad3f77191c5baceb2ad84a5..ff22bbd572bc704734faba1f53c9279d159ecc8e 100644
+--- a/skills/workflow-engine/scripts/lib/reference.mjs
++++ b/skills/workflow-engine/scripts/lib/reference.mjs
+@@ -9,7 +9,11 @@
+  * and one answer can block every later one. A command that prints the text is
+  * not such a read. Shell output is cut off past a size, and a cut-off output
+  * lands in a file the session would have to read back, so a print is held
+- * under `PRINT_MAX` characters and a section is asked for by its heading.
++ * under `PRINT_MAX` characters and a section is asked for by its heading. On
++ * OpenCode the files hold `<plugin root>` for the plugin's own folder and the
++ * print the folder itself (`fillPluginRoot`). `PRINT_MAX` and the listed sizes
++ * measure the text before that, so a section that prints from one install
++ * prints from every other, however long its path.
+  *
+  * The contract. Each `--at` is `<file>`, `<file> § <heading>` or
+  * `<file> § <heading> § <row>`. The file is an
+@@ -40,6 +44,7 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ 
+ import { Refusal } from '../../../../lib/canonical.mjs';
++import { fillPluginRoot } from '../../../../lib/host-env.mjs';
+ import { guideRows, readerRows } from './graph.mjs';
+ 
+ /** The most characters one call prints: below the hosts' cut-off for a shell command's output. */
+@@ -93,7 +98,7 @@ export function reference({ ats, pluginRoot }) {
+       `the print would be ${text.length} characters, past the ${PRINT_MAX} a shell output holds whole. Nothing was printed. `
+       + `Name a section with --at="<file> § <heading>", one whose size fits, or one row of a section's table with --at="<file> § <heading> § <its first cell>":\n${listing}`);
+   }
+-  return { ok: true, text };
++  return { ok: true, text: fillPluginRoot(text, root) };
+ }
+ 
+ /**

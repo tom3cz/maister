@@ -1,0 +1,85 @@
+diff --git a/skills/workflow-engine/scripts/lib/run-context.mjs b/skills/workflow-engine/scripts/lib/run-context.mjs
+index 2d09f2ae27789c7fe571df77559623c15dce34c3..b8f82b50620bbe29a31438261550e78f526f03c6 100644
+--- a/skills/workflow-engine/scripts/lib/run-context.mjs
++++ b/skills/workflow-engine/scripts/lib/run-context.mjs
+@@ -57,9 +57,10 @@ import { companionsOfRun, explainerState, htmlOutput, isContextBlock, projectRoo
+ import { isMarkdown, owedCompanions } from './companions.mjs';
+ import { briefOfRun, delegatesFor, runHost } from './brief.mjs';
+ import { changesCodeOf, pluginRoot } from './graph.mjs';
++import { bareAgent } from './subagents.mjs';
+ import { HELD_APPROVAL } from './question-triage.mjs';
+ // The host this tree is built for; the Copilot build switches the constant.
+-import { SHIPPED_HOST } from '../../../../lib/host.mjs';
++import { byHost, quotedPath } from '../../../../lib/host-env.mjs';
+ 
+ /**
+  * The two plugin files the block names, built from this module's own location
+@@ -132,25 +133,29 @@ function scratchLine(state, own) {
+  * Whether the step's helpers are all this plugin's own: the set is the agent of
+  * an `agent:` step plus the delegates its brief declares, it is not empty, and
+  * each member, bare or as `maister:<name>`, names an agent file this plugin
+- * ships, which carries the scratch sentence itself. A host type such as Explore
++ * ships, which carries the scratch sentence itself. On OpenCode a member is
++ * read through `bareAgent` as well, so `<prefix><name>` and a model's copy
++ * `<prefix><name>--<slug>` name that file too. A host type such as Explore
+  * and a project's own agent are not.
+  */
+ function helpersAreOwn(doc, runDir, sources, declared, node) {
+   const helpers = [];
+   if (typeof declared?.uses === 'string' && declared.uses.startsWith('agent:')) helpers.push(declared.uses.slice('agent:'.length));
++  const host = runHost(doc);
+   const brief = sources === null ? null : briefOfRun(doc, runDir, sources);
+-  helpers.push(...delegatesFor(brief?.[node], runHost(doc)));
++  helpers.push(...delegatesFor(brief?.[node], host));
+   if (!helpers.length) return false;
+   return helpers.every(helper => {
+     if (typeof helper !== 'string') return false;
+-    const name = helper.startsWith('maister:') ? helper.slice('maister:'.length) : helper;
++    const own = helper.startsWith('maister:') ? helper.slice('maister:'.length) : helper;
++    const name = host === 'opencode' && !own.includes(':') ? bareAgent(own, 'opencode') : own;
+     return /^[A-Za-z0-9_-]+$/.test(name) && fs.existsSync(path.join(pluginRoot(), 'agents', `${name}.md`));
+   });
+ }
+ 
+-/** A path as a shell reads it: bare, or in single quotes when it holds whitespace. */
++/** A path as a shell on this host reads it: bare, or quoted as one word when it holds whitespace (`quotedPath`). */
+ function quoted(file) {
+-  return /\s/.test(file) ? `'${file.replace(/'/g, "'\\''")}'` : file;
++  return quotedPath(file);
+ }
+ 
+ const CONTRACT = 'summary contract: open every markdown artifact you write with ## TL;DR (at most 5 lines, conclusions in plain words), '
+@@ -307,9 +312,10 @@ function taskPathOf(doc, runDir, root) {
+  * shared `project_context` paths, then each context block's in key order, then
+  * the standards index when the project has one. On Claude Code the root
+  * instructions importing it leave it out, even where a list names it, because
+- * the session and every plugin subagent already carry it. A Copilot subagent is
+- * given no repository instructions, so on the Copilot build this listing is its
+- * one route to the index and an existing index is always listed. A
++ * the session and every plugin subagent already carry it. A Copilot or OpenCode
++ * subagent is given no repository instructions, so on those builds this listing
++ * is its one route to the index and an existing index is always listed
++ * (`LISTS_IMPORTED_INDEX`). A
+  * value that is not a list, or an item that is not a one-line string, was not
+  * written by the writer and is skipped. The list is printed read-only: a
+  * delegate reads these files, and changes one only when its own task names it.
+@@ -326,11 +332,18 @@ function docsOf(doc, root) {
+     for (const item of list) if (isLine(item)) seen.add(path.resolve(root, item));
+   }
+   const index = path.resolve(root, STANDARDS_INDEX);
+-  if (SHIPPED_HOST !== 'copilot' && importsIndex(root)) seen.delete(index);
++  if (!byHost(LISTS_IMPORTED_INDEX) && importsIndex(root)) seen.delete(index);
+   else if (fs.existsSync(index)) seen.add(index);
+   return [...seen];
+ }
+ 
++/**
++ * Whether a host's run context lists the standards index even when the
++ * project's `CLAUDE.md` imports it: only Claude Code hands its subagents the
++ * repository instructions that import carries.
++ */
++export const LISTS_IMPORTED_INDEX = { claude: false, copilot: true, opencode: true };
++
+ /** Whether `dir` is a directory; an unreadable path is not. */
+ function isDirectory(dir) {
+   try {

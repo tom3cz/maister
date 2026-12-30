@@ -1,0 +1,27 @@
+# The sub-run `pause-outer` starts: one step and one checkpoint.
+name: pause-inner
+version: 1
+description: "Probes one subject and settles it, as a sub-run."
+
+nodes:
+  probe:
+    uses: direct:probe
+    needs: []
+
+  settle:
+    type: gate
+    needs: [probe]
+    ask: "Probe finished. Settle its findings?"
+    options:
+      settle-findings: continue
+      stop-here: stop
+
+  report:
+    uses: direct:report
+    needs: [settle]
+
+display:
+  titles:
+    probe: Probe
+    settle: Settle the findings
+    report: Report

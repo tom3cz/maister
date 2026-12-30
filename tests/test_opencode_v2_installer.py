@@ -24,6 +24,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 CONVERTER = REPO / "convert_maister_to_opencode_v2.py"
 BASH = shutil.which("bash")
+NODE = shutil.which("node")
+HARNESS = REPO / "tests" / "opencode_v2_plugin_harness.mjs"
 BACKUP_RE = re.compile(r"^\.opencode-maister-backup-\d{8}-\d{6}(?:-\d+)?$")
 RESTART_LINE = "close OpenCode, run `opencode service restart`, then start OpenCode"
 
@@ -174,6 +176,24 @@ class BashInstallerTest(unittest.TestCase):
         self.assertEqual(json.loads((backup / "opencode.json").read_text(encoding="utf-8")), FOREIGN_CONFIG)
         self.assertIn("old section", (backup / "AGENTS.md").read_text(encoding="utf-8"))
         self.assertFalse((backup / "agents" / "my-agent.md").exists(), "a foreign file was backed up as Maister's")
+
+    @unittest.skipUnless(NODE, "Node.js is not installed; the plugin harness needs it")
+    def test_after_the_install_the_plugin_rules_still_name_the_placeholder(self):
+        xdg = self.case / "xdg"
+        result = self.install(xdg)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        work = self.case / "harness"
+        work.mkdir()
+        scenario = {"steps": [
+            {"op": "tool", "sessionID": "main", "tool": "skill", "input": {"id": "maister-mockup-studio"}},
+            {"op": "context", "sessionID": "main", "agent": "build"},
+        ]}
+        plugin = xdg / "opencode" / "plugins" / "maister-compatibility" / "index.ts"
+        run = subprocess.run([NODE, "--no-warnings", str(HARNESS), str(plugin), str(work)],
+                             input=json.dumps(scenario), capture_output=True, text=True, timeout=60)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        rules = json.loads(run.stdout)["results"][-1][0]
+        self.assertIn(f"{self.token} stands for that folder", rules)
 
     def test_second_run_leaves_one_set_and_a_suffixed_second_backup(self):
         xdg = self.case / "xdg"

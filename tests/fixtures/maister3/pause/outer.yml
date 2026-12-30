@@ -1,0 +1,18 @@
+# A run that starts `pause-inner` as a sub-run, whose checkpoint is paused at.
+name: pause-outer
+version: 1
+description: "Starts one inner run and wraps up."
+
+nodes:
+  inner:
+    uses: workflow:pause-inner
+    needs: []
+
+  wrap:
+    uses: direct:wrap
+    needs: [inner]
+
+display:
+  titles:
+    inner: Inner run
+    wrap: Wrap-up

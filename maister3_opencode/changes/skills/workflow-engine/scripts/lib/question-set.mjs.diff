@@ -1,0 +1,64 @@
+diff --git a/skills/workflow-engine/scripts/lib/question-set.mjs b/skills/workflow-engine/scripts/lib/question-set.mjs
+index 821bbec907c04789febb5455608fd6fd360b0307..6ed103ec60a85a73f4b92f5d3c98067867aacf8e 100644
+--- a/skills/workflow-engine/scripts/lib/question-set.mjs
++++ b/skills/workflow-engine/scripts/lib/question-set.mjs
+@@ -435,6 +435,59 @@ export function setForm(checkpoint) {
+   };
+ }
+ 
++/** The most questions one call of OpenCode's question tool asks: one form, a page of four. */
++export const CALL_QUESTIONS = 4;
++
++/**
++ * A question set as OpenCode's question tool takes it (the `opencode`
++ * profile): consecutive calls of at most `CALL_QUESTIONS` questions, in set
++ * order, each `{call, ids, options}` — the tool's arguments, the question ids
++ * in order, and each question's option ids in the call's order, by which the
++ * record maps the labels the tool returns back to ids. A question is its text
++ * and why, with the technical note where it carries one; its header; its
++ * options, the recommended first and marked `(Recommended)`, each a label and
++ * a description; and `multiple` for a multi-select. No preview, no default
++ * and no Other: the tool has none of the first two and adds the last itself.
++ * Plain text throughout, as the set form is.
++ */
++export function setCalls(checkpoint) {
++  const calls = [];
++  for (let at = 0; at < checkpoint.questions.length; at += CALL_QUESTIONS) {
++    const page = checkpoint.questions.slice(at, at + CALL_QUESTIONS).map(question => ({
++      question,
++      options: [...question.options.filter(option => option.recommended), ...question.options.filter(option => !option.recommended)],
++    }));
++    calls.push({
++      call: {
++        questions: page.map(({ question, options }) => {
++          const lines = [unmarked(question.question)];
++          if (question.why) lines.push(unmarked(question.why));
++          if (question.addressee === 'technical') lines.push(TECHNICAL_NOTE);
++          return {
++            question: lines.join('\n'),
++            header: unmarked(question.header ?? ''),
++            options: options.map(option => ({ label: unmarked(markedLabel(option.label, option.recommended)), description: unmarked(option.description ?? '') })),
++            multiple: question.multi_select === true,
++          };
++        }),
++      },
++      ids: page.map(({ question }) => question.id),
++      options: page.map(({ options }) => options.map(option => option.id)),
++    });
++  }
++  return calls;
++}
++
++/**
++ * What each label of `setCalls`' calls answers, one line a question in set
++ * order: the question's id, then each label the tool may return beside the
++ * option id it records. The tool returns labels, never ids.
++ */
++export function setAnswerLines(calls) {
++  return calls.flatMap(({ call, ids, options }) => call.questions.map((question, index) => (
++    `answer to ${ids[index]}: ${question.options.map((option, at) => `${JSON.stringify(option.label)} is ${options[index][at]}`).join(', ')}`)));
++}
++
+ /**
+  * A question's options as the request carries them: each one continues the
+  * run, and `recommended` is carried as the checked set says it, false included,

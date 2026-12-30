@@ -1,0 +1,31 @@
+diff --git a/skills/standards-update/SKILL.md b/skills/standards-update/SKILL.md
+index 966382c22b8dc363f8c682cc166721ea7ffaf6d3..9e931398116183666e2fa7eb70b79cb3f6c6b759 100644
+--- a/skills/standards-update/SKILL.md
++++ b/skills/standards-update/SKILL.md
+@@ -6,7 +6,7 @@ argument-hint: "[standard, convention or project fact] [--from=PATH] [--built-in
+ 
+ # Update Project Standards
+ 
+-Update or create standards in `.maister/docs/standards/` based on conversation context, a provided description or the candidates finished workflow runs filed in the project's candidate store, `.maister/standard-candidates/` — or, when the knowledge is a decision or a fact about the system rather than a way of writing code, record it in a project document under `.maister/docs/project/`. What makes a good candidate and where one belongs is described once, in docs-manager's standard candidates reference, `<plugin root>/skills/docs-manager/references/standard-candidates.md` § *What a candidate is*, *How one is written*, *Where one belongs* and *Offered, not recommended*, the plugin root two levels above this skill's base directory; print those sections before Phase 1, and the project's own wording in its `CLAUDE.md` block or at the top of INDEX.md over it. Automatically detects the best-matching category and file. Works with every folder under `standards/`, the ones init copied and the project's own alike, with sub-folders as groups within them; it also splits a file that has outgrown its size guidance and refreshes the documentation index.
++Update or create standards in `.maister/docs/standards/` based on conversation context, a provided description or the candidates finished workflow runs filed in the project's candidate store, `.maister/standard-candidates/` — or, when the knowledge is a decision or a fact about the system rather than a way of writing code, record it in a project document under `.maister/docs/project/`. What makes a good candidate and where one belongs is described once, in docs-manager's standard candidates reference, `<plugin root>/skills/docs-manager/references/standard-candidates.md` § *What a candidate is*, *How one is written*, *Where one belongs* and *Offered, not recommended*, the plugin root two levels above this skill's base directory; print those sections before Phase 1, and the project's own wording in its `CLAUDE.md` block that names @.maister/docs/INDEX.md, or at the top of INDEX.md, over it. Automatically detects the best-matching category and file. Works with every folder under `standards/`, the ones init copied and the project's own alike, with sub-folders as groups within them; it also splits a file that has outgrown its size guidance and refreshes the documentation index.
+ 
+ Every write goes through the `docs-operator` subagent, which preloads docs-manager. Each call that changes documents names the docs index check for it: `check` is `<plugin root>/skills/docs-manager/scripts/docs-check.mjs`, the plugin root being two levels above this skill's base directory, written as an absolute path.
+ 
+@@ -70,7 +70,7 @@ For each selected standard:
+ ### SYNC STEP 4: Refresh INDEX.md
+ 
+ Invoke `docs-operator` subagent via Task tool (subagent_type: `maister:docs-operator`, model and effort from `node ${CLAUDE_PLUGIN_ROOT}/skills/workflow-engine/scripts/workflow.mjs dispatch-model --agent=maister:docs-operator --host=claude`, run just before):
+-> "Refresh INDEX.md. Changed: [the added and updated standards paths]. Check: [check path]. Verify CLAUDE.md integration."
++> "Refresh INDEX.md. Changed: [the added and updated standards paths]. Check: [check path]. Verify CLAUDE.md integration: this version's section that names @.maister/docs/INDEX.md."
+ 
+ Wait for docs-operator to complete, then immediately proceed to SYNC STEP 5.
+ 
+@@ -239,7 +239,7 @@ For **updates**:
+ For a **project document**, the same calls with its `project/[name].md` path — the Update or Add Documentation File operation — adding the knowledge where it reads naturally in the document. The project's **contributor guide**, when it lives outside `.maister/docs/` (a `CONTRIBUTING.md` at the project root, or the guide the project's `CLAUDE.md` block names), takes the same Update call with that path and no INDEX.md refresh: the index maps `.maister/docs/` alone.
+ 
+ For **creates**:
+-> "Create documentation file: standards/[category]/[name].md. Category: [category]. Content: [conventions]. Create with proper markdown, organized sections, code examples. Then refresh INDEX.md with this path as changed. Check: [check path]. Verify CLAUDE.md integration."
++> "Create documentation file: standards/[category]/[name].md. Category: [category]. Content: [conventions]. Create with proper markdown, organized sections, code examples. Then refresh INDEX.md with this path as changed. Check: [check path]. Verify CLAUDE.md integration: this version's section that names @.maister/docs/INDEX.md."
+ 
+ Wait for docs-operator to complete, then immediately proceed to Phase 5.
+ 

@@ -1,0 +1,13 @@
+diff --git a/skills/mockup-studio/references/visual-companion.md b/skills/mockup-studio/references/visual-companion.md
+index 1f82d020379ee57efa4792ff78e2883eb8d3a431..7deee3c5e8e4fe45ea1bd638c745d09e7468567e 100644
+--- a/skills/mockup-studio/references/visual-companion.md
++++ b/skills/mockup-studio/references/visual-companion.md
+@@ -35,7 +35,7 @@ Both verbs take the folder that holds `versions/` — `<task_path>/<output_subdi
+ A turn stops the server only when its own `start` answered `reused: false`: a server that answered
+ `reused: true` belongs to a person (`--view`) or to another turn, and the turn leaves it running.
+ 
+-The server binds `127.0.0.1` only, on the first free port of 3847–3850, records itself in
++The server binds `127.0.0.1` only, on the first free port of 3857–3860, records itself in
+ `<folder>/.companion.pid`, and exits by itself after fifteen minutes without a request. Every request
+ counts as activity, the interval request included, so an open shell keeps the server running until
+ its tab is closed or `--view --stop` is run. A turn that ends early — a refusal, a failed step —

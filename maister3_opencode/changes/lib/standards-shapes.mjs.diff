@@ -1,0 +1,15 @@
+diff --git a/lib/standards-shapes.mjs b/lib/standards-shapes.mjs
+index c888a3300d917b58e09280f54d3249a28854c03a..4ca6118c43cbe45b02da69e85f5cc943fe382aaf 100644
+--- a/lib/standards-shapes.mjs
++++ b/lib/standards-shapes.mjs
+@@ -234,7 +234,9 @@ export const BARE_FLAGS = ['json', 'all', 'closed'];
+ /**
+  * Each verb with the flags it takes and the refusals it answers with, exit 1
+  * and `{ok: false, refused: [<message>, …]}`. `--id` may be given more than
+- * once. A verb with no refusal answers every call it can parse.
++ * once. A verb with no refusal answers every call it can parse, but for the one
++ * refusal they all share, with a `code` beside it: a task folder of the other
++ * Maister (`maister2.mjs`).
+  */
+ export const CANDIDATE_VERBS = {
+   file: { flags: ['run', 'tasks', 'today'], refusals: { 'run-file-unreadable': 'could not read the candidates: <error>' } },

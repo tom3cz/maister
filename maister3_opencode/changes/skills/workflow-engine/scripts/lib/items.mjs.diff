@@ -1,0 +1,13 @@
+diff --git a/skills/workflow-engine/scripts/lib/items.mjs b/skills/workflow-engine/scripts/lib/items.mjs
+index b14363edd57a6bdfc55ba659a0e38648bcf35c35..ddd685a8912f27c2751941e1f2498771484f6a06 100644
+--- a/skills/workflow-engine/scripts/lib/items.mjs
++++ b/skills/workflow-engine/scripts/lib/items.mjs
+@@ -61,7 +61,7 @@ export const DECISION_SOURCES = [...DECISION_BY, BY_CONFIG];
+ export const SOURCE_LABELS = { run: 'Analysis', audit: 'Audit', default: 'Default', operator: 'You', config: 'Project config' };
+ 
+ /** What a host calls itself in an answer's `actor.id`, as a reader names it. */
+-export const HOST_LABELS = { copilot: 'Copilot' };
++export const HOST_LABELS = { copilot: 'Copilot', opencode: 'OpenCode' };
+ 
+ /** A host's display name for its actor id; an id this build does not know reads as itself. */
+ export function hostLabel(id) {

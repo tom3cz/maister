@@ -1,0 +1,21 @@
+diff --git a/skills/workflow-engine/scripts/lib/review-brief.mjs b/skills/workflow-engine/scripts/lib/review-brief.mjs
+index 22c5b4b4c36b8ede0b5a3a16b85d1e133f68abae..8724f2473203e49b15e9ddb592ecee074a4a5667 100644
+--- a/skills/workflow-engine/scripts/lib/review-brief.mjs
++++ b/skills/workflow-engine/scripts/lib/review-brief.mjs
+@@ -86,6 +86,7 @@
+ import fs from 'node:fs';
+ import path from 'node:path';
+ 
++import { OTHER_PROJECT_DIR } from '../../../../lib/maister2.mjs';
+ import { isPlainObject, parse } from './state-read.mjs';
+ import { projectRootOf, runPlace } from './state.mjs';
+ import { readPlan } from './plan-sync.mjs';
+@@ -212,7 +213,7 @@ export function reviewBrief({ state = null, taskPath = null, base = null, cycle
+     contract: path.join(pluginRoot, CONTRACT),
+     changed: null,
+     diffstat: null,
+-    excluded: [`${ownDirOf(repo)}/**`],
++    excluded: [`${ownDirOf(repo)}/**`, `${repo.prefix}${OTHER_PROJECT_DIR}/**`],
+     fix: null,
+     recheck: null,
+     documents: null,

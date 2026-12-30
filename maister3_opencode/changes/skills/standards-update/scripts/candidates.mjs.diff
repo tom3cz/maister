@@ -1,0 +1,40 @@
+diff --git a/skills/standards-update/scripts/candidates.mjs b/skills/standards-update/scripts/candidates.mjs
+index f614be7bc95ca5d240ba32d32f07d104399ee221..94d70667380bd184c8f23189c17f11d5cd4b211f 100644
+--- a/skills/standards-update/scripts/candidates.mjs
++++ b/skills/standards-update/scripts/candidates.mjs
+@@ -92,9 +92,13 @@
+  * sighting), is one string: text as it is, a list of text joined with `, `.
+  * Anything else is a problem named with its file's path and read as none.
+  *
++ * A task folder of the other Maister (`lib/maister2.mjs`) is refused under
++ * `--run`, `--tasks` and `--out`, whichever the verb, before anything is read:
++ * `{ok: false, code: "task-of-another-maister", refused: [<message>]}`.
++ *
+  * Exit 0 when the verb did its work, 1 when `file`, `applied`, `dismiss` or
+- * `merge` refused or `decisions` was handed a file it cannot read as one, 2 on
+- * a usage error or a file this script could not write. Exec
++ * `merge` refused, a folder was refused or `decisions` was handed a file it
++ * cannot read as one, 2 on a usage error or a file this script could not write. Exec
+  * form, no shebang, zero dependencies, `node:` builtins only, Node >= 20.
+  */
+ 
+@@ -102,6 +106,7 @@ import crypto from 'node:crypto';
+ import fs from 'node:fs';
+ import path from 'node:path';
+ 
++import { OTHER_FOLDER_CODE, refusedFolder } from '../../../lib/maister2.mjs';
+ import { headingOf, parseSections } from '../../../lib/rule-sections.mjs';
+ import {
+   BARE_FLAGS, CANDIDATE_VERBS, CLOSING_RECORD, DECISION, DECISIONS, DECISIONS_INVALID, DECISIONS_LEFT_OUT,
+@@ -1068,6 +1073,11 @@ function main() {
+     const tasks = path.resolve(flags.tasks ?? DEFAULT_TASKS);
+     const today = flags.today ?? new Date().toISOString().slice(0, 10);
+     const runDir = flags.run ? path.resolve(flags.run) : null;
++    const refused = [tasks, runDir, flags.out].filter(Boolean).map(refusedFolder).find(message => message !== null);
++    if (refused !== undefined) {
++      process.stdout.write(`${JSON.stringify({ ok: false, code: OTHER_FOLDER_CODE, refused: [refused] }, null, 2)}\n`);
++      return EXIT.REFUSED;
++    }
+     if (flags.verb === 'file') result = file(runDir, tasks, today);
+     else if (flags.verb === 'close') result = close(runDir, tasks, today);
+     else if (flags.verb === 'latest') result = latest(tasks, today);

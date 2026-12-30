@@ -116,7 +116,12 @@ class GeneratedDocumentsTest(unittest.TestCase):
         self.assertIn(self.conv.AUTO_CONTINUE_MARKER, built)
         self.assertNotIn(self.conv.AUTO_CONTINUE_MARKER, unbuilt)
         self.assertIn(TYPE_CONTINUE, unbuilt)
+        self.assertRegex(built, r"stops there[^.]*until the session starts new work")
+        self.assertNotIn("new work", unbuilt)
         self.assertEqual(self.readme, self.conv.install_readme())
+
+    def test_readme_warns_against_copying_the_configuration_files_over_ones_own(self):
+        self.assertRegex(self.readme, r"Do not copy the bundle's `opencode\.json` or `AGENTS\.md` over your own")
 
     def test_report_records_mappings_probes_ceiling_auto_continue_and_smoke_tests(self):
         report = self.report
@@ -127,7 +132,8 @@ class GeneratedDocumentsTest(unittest.TestCase):
             with self.subTest(mapping=text):
                 self.assertIn(text, mappings)
         for source_file in {row[0] for row in self.conv.PASSAGE_REWRITES}:
-            self.assertIn(source_file, mappings)
+            # The report is rewritten like every output: a CLAUDE.md template is named as renamed.
+            self.assertIn(self.conv.rewrite_claude_md_reference(source_file), mappings)
 
         probes = section(report, "OpenCode 2.5.1 probe outcomes")
         self.assertEqual([row[0] for row in self.conv.PROBE_OUTCOMES], [f"P{n}" for n in range(1, 12)])
@@ -143,6 +149,9 @@ class GeneratedDocumentsTest(unittest.TestCase):
         continuation = section(report, "Auto-continue")
         self.assertRegex(continuation, r"^\s*Built\b")
         self.assertIn(f"at most {self.conv.AUTO_CONTINUE_LIMIT} ", continuation)
+        for text in ["It sends nothing while you were the last to act", "loading a skill does not start the count again",
+                     "neither does a rewrite of the workflow's `orchestrator-state.yml`"]:
+            self.assertIn(text, continuation)
         unbuilt = section("\n".join(self.conv.behaviour_report(False)), "Auto-continue")
         self.assertRegex(unbuilt, r"^\s*Not built\b")
         self.assertIn("P2", unbuilt)

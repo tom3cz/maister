@@ -1,0 +1,50 @@
+diff --git a/skills/mockup-studio/server/index.mjs b/skills/mockup-studio/server/index.mjs
+index 4e728a8fab90d2307624b2cb9e32b6946943a12c..4ea1cf2bc7625e7432259f0f755080a776143405 100644
+--- a/skills/mockup-studio/server/index.mjs
++++ b/skills/mockup-studio/server/index.mjs
+@@ -17,7 +17,7 @@
+  * this same root, that server's port is printed with `reused: true` and
+  * nothing starts. Any other pid file — a dead process, another root's server,
+  * an unreadable file — is replaced. A new server binds `127.0.0.1` only, on
+- * the first free port of 3847–3850, writes `<root>/.companion.pid` (`{pid, port, root}`) atomically,
++ * the first free port of 3857–3860, writes `<root>/.companion.pid` (`{pid, port, root}`) atomically,
+  * and exits by itself after 15 minutes without a request (any request counts,
+  * the interval request included).
+  *
+@@ -59,8 +59,11 @@
+  * error, a message on stderr.
+  *
+  * Refusals owned: `root-missing` (the root is not a directory), `ports-busy`
+- * (3847–3850 are all taken), `folder-unwritable` (the pid file could not be
+- * written; the server that could not record itself has already exited).
++ * (3857–3860 are all taken), `folder-unwritable` (the pid file could not be
++ * written; the server that could not record itself has already exited), and
++ * `task-of-another-maister` (the root lies in a task folder of the other
++ * Maister, `lib/maister2.mjs`), which `stop` raises too: neither the pid file
++ * nor the viewer there is this version's to touch.
+  */
+ 
+ import crypto from 'node:crypto';
+@@ -71,11 +74,12 @@ import { spawn } from 'node:child_process';
+ import { fileURLToPath } from 'node:url';
+ 
+ import { commit, Refusal } from '../../../lib/canonical.mjs';
++import { OTHER_FOLDER_CODE, refusedFolder } from '../../../lib/maister2.mjs';
+ import { FORMATS, SLUG_PATTERN, VERSION_PATTERN } from '../scripts/lib/shapes.mjs';
+ 
+ const EXIT = { OK: 0, REFUSED: 1, INTERNAL: 2 };
+ 
+-const PORTS = [3847, 3848, 3849, 3850];
++const PORTS = [3857, 3858, 3859, 3860];
+ const HOST = '127.0.0.1';
+ const PID_FILE = '.companion.pid';
+ const IDLE_MS = 15 * 60 * 1000;
+@@ -530,6 +534,8 @@ async function main() {
+     throw err;
+   }
+   try {
++    const refused = refusedFolder(args.root);
++    if (refused !== null) throw new Refusal(OTHER_FOLDER_CODE, refused);
+     if (args.verb === 'serve') {
+       serve(args.root);
+       return;

@@ -1,0 +1,25 @@
+diff --git a/skills/workflow-engine/scripts/lib/interface-shapes.mjs b/skills/workflow-engine/scripts/lib/interface-shapes.mjs
+index 4fe85e222b19124c3e7a74de43d5197b6836b637..7382b3931b9084e0ef838b5bfa1fcf89406c3148 100644
+--- a/skills/workflow-engine/scripts/lib/interface-shapes.mjs
++++ b/skills/workflow-engine/scripts/lib/interface-shapes.mjs
+@@ -428,6 +428,20 @@ export const HANDED_IN_RECORD = {
+   ...HANDED_IN_LADDER,
+ };
+ 
++/**
++ * Where the freeze on OpenCode records the models `opencode models` did not
++ * list: a list of `provider/model[#variant]` ids, written by the freeze alone
++ * and only when one is missing. An agent set to one of them is dispatched as
++ * its base agent, on the session's model.
++ */
++export const MODELS_UNAVAILABLE_STATE_KEY = 'orchestrator.options.models_unavailable';
++
++/** The variable naming the `opencode` executable the engine lists models with; the plugin sets it. */
++export const OPENCODE_BIN_VARIABLE = 'MAISTER_OPENCODE_BIN';
++
++/** The variable naming a file that holds the model list instead, one `provider/model` per line: the tests' seam. */
++export const OPENCODE_MODELS_VARIABLE = 'MAISTER_OPENCODE_MODELS';
++
+ /** The names of a shape's keys, in declared order. */
+ export function keysOf(shape) {
+   return Object.keys(shape);

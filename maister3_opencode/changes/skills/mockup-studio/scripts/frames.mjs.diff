@@ -1,0 +1,31 @@
+diff --git a/skills/mockup-studio/scripts/frames.mjs b/skills/mockup-studio/scripts/frames.mjs
+index ffcbce0c790fe273bc7abd80bdd0379599472b61..aedc49374ed19296f0f12d6aa2a7cfd6e5bfbea3 100644
+--- a/skills/mockup-studio/scripts/frames.mjs
++++ b/skills/mockup-studio/scripts/frames.mjs
+@@ -53,6 +53,9 @@
+  *   render-threw        any other throw
+  *   folder-unwritable   `.frames.json` could not be written (every write
+  *                       fault, the write primitives' included)
++ *   task-of-another-maister  the version folder lies in a task folder of the
++ *                       other Maister (`lib/maister2.mjs`); a turn ends
++ *                       earlier, when `begin` refuses that folder
+  * The skill maps `render-touches-dom` to the degraded reason of the same name
+  * and every other refusal to `render-failed`; either way the turn falls back
+  * to sketch screens drawn from the same scenes, keeps prototype.html and
+@@ -66,6 +69,7 @@ import { types } from 'node:util';
+ import vm from 'node:vm';
+ 
+ import { Refusal, commit } from '../../../lib/canonical.mjs';
++import { OTHER_FOLDER_CODE, refusedFolder } from '../../../lib/maister2.mjs';
+ import { FRAMES_FILE, SLUG_PATTERN, departures } from './lib/shapes.mjs';
+ import { RESERVED_SLUGS } from './lib/slugs.mjs';
+ 
+@@ -323,6 +327,8 @@ function frames(page, script) {
+ 
+ function exportFrames(flags) {
+   const versionDir = flags['version-dir'];
++  const refused = refusedFolder(versionDir);
++  if (refused !== null) throw new Refusal(OTHER_FOLDER_CODE, refused);
+   const page = readPage(versionDir);
+   const script = scenesScript(page);
+   const document = { screens: frames(page, script) };

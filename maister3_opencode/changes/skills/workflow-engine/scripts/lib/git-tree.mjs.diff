@@ -1,0 +1,35 @@
+diff --git a/skills/workflow-engine/scripts/lib/git-tree.mjs b/skills/workflow-engine/scripts/lib/git-tree.mjs
+index 3bc07cf983d09181fe5d8005dcac096b8109af03..604e2d86559a4882ef1e84224e3ffbd5a94f2abc 100644
+--- a/skills/workflow-engine/scripts/lib/git-tree.mjs
++++ b/skills/workflow-engine/scripts/lib/git-tree.mjs
+@@ -34,7 +34,8 @@
+  *
+  * Paths are as git spells them: relative to the repository's top, with `/`.
+  * The project's own `.maister/` is excluded from every read, wherever the
+- * project root sits inside the repository.
++ * project root sits inside the repository, and so is the folder of the other
++ * Maister beside it (`lib/maister2.mjs`), which a run changes as little.
+  *
+  * Zero dependencies, `node:` builtins only, Node >= 20.
+  */
+@@ -44,6 +45,8 @@ import fs from 'node:fs';
+ import os from 'node:os';
+ import path from 'node:path';
+ 
++import { OTHER_PROJECT_DIR } from '../../../../lib/maister2.mjs';
++
+ /** The budget of one ordinary git read. */
+ const READ_TIMEOUT_MS = 30_000;
+ 
+@@ -124,9 +127,9 @@ export function ownDirOf(repo) {
+   return `${repo.prefix}${OWN_DIR}`;
+ }
+ 
+-/** The pathspec every read takes: the whole repository but the project's own directory. */
++/** The pathspec every read takes: the whole repository but the project's own directory and the other Maister's. */
+ function scope(repo) {
+-  return ['--', '.', `:(top,exclude)${ownDirOf(repo)}`];
++  return ['--', '.', `:(top,exclude)${ownDirOf(repo)}`, `:(top,exclude)${repo.prefix}${OTHER_PROJECT_DIR}`];
+ }
+ 
+ /** The commit `rev` names, or null when it names none. */

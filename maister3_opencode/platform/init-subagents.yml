@@ -1,0 +1,51 @@
+# subagents — which model maister's subagents run on. Nothing is set here: every
+# agent runs on your session's model, or on the model the installed plugin's
+# models.yml names. A setting made here wins over that file, so set only what
+# this project needs: remove the leading "# " from those lines and the ones above
+# them, `agents:` or `tiers:` included.
+# A run freezes this block when it starts, so an edit applies to the next run.
+subagents:
+#   tiers:                     # the ladder; a task group's planner tier picks a rung
+#     light:    { opencode: <provider>/<model>[#<variant>] }   # the clerical agents and the codebase scouts
+#     standard: { opencode: <provider>/<model>[#<variant>] }   # most task groups
+#     deep:     { opencode: <provider>/<model>[#<variant>] }   # the reviewers, the spec audit, the hardest groups
+#   # A cell is provider/model as `opencode models` lists it, with an optional
+#   # #variant, the model's reasoning level.
+#   agents:
+#     explore: { tier: light }   # the codebase scouts maister starts; OpenCode's agent.explore.model sets their model
+#     project-analyzer: { tier: light }
+#     # the docs operator and the standards scans: your session's model
+#     docs-operator: { tier: { claude: inherit, copilot: standard, opencode: inherit } }
+#     standards-scanner: { tier: { claude: inherit, copilot: standard, opencode: inherit } }
+#     task-classifier: { tier: light }
+#     test-suite-runner: { tier: light }
+#     html-companion-writer: { tier: light }
+#     question-reader: { tier: light }
+#     # the reviewers: the deep rung
+#     spec-conformance-review: { tier: { claude: deep, copilot: standard, opencode: deep } }
+#     code-risk-review: { tier: { claude: deep, copilot: standard, opencode: deep } }
+#     simplicity-review: { tier: { claude: deep, copilot: standard, opencode: deep } }
+#     spec-auditor: { tier: { claude: deep, copilot: standard, opencode: deep } }
+#     task-group-implementer:
+#       choose: by-plan-tier     # each task group on its planner tier's rung
+#       allowed: [light, standard, deep]
+#       unassessed: standard     # a group the plan gives no tier
+#       ceiling:                 # a failed group is retried once a rung up, never past this
+#         claude: deep
+#         copilot: standard
+#         opencode: deep
+#       # budget: { deep: 3 }    # cap the groups a run sends to a rung: a fourth deep group asks first
+#   workflows:                   # the verification fix loops' fixes run on your session's model
+#     development: { nodes: { verification: { agents: { task-group-implementer: { model: inherit } } } } }
+#     performance: { nodes: { verification: { agents: { task-group-implementer: { model: inherit } } } } }
+#     migration: { nodes: { issue-resolution: { agents: { task-group-implementer: { model: inherit } } } } }
+#     # research:                # entries for one workflow only
+#     #   agents: { information-gatherer: { preset: scout } }
+#   # presets:                   # named models to pin an agent to
+#   #   scout: { opencode: <provider>/<model>[#<variant>] }
+#   # default: { tier: standard }  # every agent no entry names, here or in maister's own table
+# Three levels set a model, the most specific winning: a step (workflows.<name>.nodes),
+# an agent (agents.<name>), a rung (tiers). inherit, in a cell or as an entry's model,
+# is your session's model. Effort is never sent on OpenCode: a #variant sets the
+# reasoning level instead. A model `opencode models` does not list runs on your
+# session's model, with one warning when the run starts.

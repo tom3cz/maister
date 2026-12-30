@@ -1,0 +1,16 @@
+diff --git a/lib/host.mjs b/lib/host.mjs
+index a70ea0ec716caf9029470c5b07af94ebb0b5c217..15b899624778f3e6a21e47aa06a9a1fa41deed35 100644
+--- a/lib/host.mjs
++++ b/lib/host.mjs
+@@ -1,7 +1,8 @@
+ /**
+  * The host this copy of the plugin ships for. The source tree is Claude Code's
+- * plugin; the Copilot CLI build rewrites the one line below and stops when it
+- * is not there. The plugin's name is the same on every host, so the name cannot
+- * say which host a copy is for.
++ * plugin; the Copilot CLI build and the OpenCode build each rewrite the one
++ * line below, to `'copilot'` and `'opencode'`, and stop when it is not there.
++ * The plugin's name is the same on every host, so the name cannot say which
++ * host a copy is for.
+  */
+ export const SHIPPED_HOST = 'claude';

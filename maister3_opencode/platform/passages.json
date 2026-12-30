@@ -1,0 +1,254 @@
+{
+  "$comment": [
+    "How the OpenCode build resolves the source's marked passages and the unmarked lines that tell a session to write or pass a preview. build.mjs beside it reads this file and ships none of it.",
+    "picker: every passage with a <!-- rich-picker --> side, keyed by its file and its ordinal among that file's rich passages (from 1). The plain side is always dropped, and a plain-only passage is dropped with no row. 'keep' keeps the rich side, which the build's rewrites then apply to; 'replace' puts the row's text in its place. OpenCode's question tool shows labels and descriptions and no preview, so a kept or replaced passage may not hold the word preview unless its row says allow_preview.",
+    "host: every <!-- claude-code --> / <!-- copilot passage, keyed by file and ordinal: 'keep' with side claude-code or copilot, or 'replace' with the row's text.",
+    "lines: an unmarked line, found by its anchor (text it holds exactly once), whose anchor is replaced by the row's text; the rest of the build's prose rewrites leave that line alone.",
+    "A passage no row lists, a row whose passage is gone and a line row whose anchor is gone each stop the build."
+  ],
+  "picker": [
+    {
+      "file": "skills/workflow-engine/references/in-node-questions.md",
+      "ordinal": 1,
+      "action": "replace",
+      "why": "the rule for where detail goes, under a tool with no previews (requirement 6)",
+      "text": [
+        "",
+        "**The question tool shows labels and descriptions, so the detail goes in them.** Where another",
+        "host would show detail beside an option, the question and the option descriptions carry what the",
+        "choice needs: the question its context and the ask, each option a description of what choosing it",
+        "does, More details included. A draft, a section or a brief to approve goes in the question as its",
+        "points, and More details writes the full context out, then asks the same question again."
+      ]
+    },
+    {
+      "file": "skills/workflow-engine/references/in-node-questions.md",
+      "ordinal": 2,
+      "action": "replace",
+      "why": "a drafted story's options, described rather than shown",
+      "text": [
+        "The story's question lays it out a part to a line, each default marked as the run's; the accept",
+        "option's description says it takes the story as listed, the corrections option's names each",
+        "correction it applies, and the alternative's sums up the alternative story."
+      ]
+    },
+    {
+      "file": "skills/workflow-engine/references/in-node-questions.md",
+      "ordinal": 3,
+      "action": "keep",
+      "why": "the area picker call; the build rewrites its picker to opencode and its plugin root"
+    },
+    {
+      "file": "skills/workflow-engine/references/in-node-questions.md",
+      "ordinal": 4,
+      "action": "replace",
+      "why": "the opencode profile of an area's question",
+      "text": [
+        "The `opencode` profile offers the recommended alternative and its strongest rivals, each with its",
+        "description; the question carries each alternative's line, the recommendation and its reason,",
+        "and names the rest for the user to type."
+      ]
+    },
+    {
+      "file": "skills/workflow-engine/references/in-node-questions.md",
+      "ordinal": 5,
+      "action": "replace",
+      "why": "an area's sketches under the opencode profile, which carries them in the write-up",
+      "text": [
+        "An option that has a sketch is listed as any other: its sketch is named in the write-up More",
+        "details prints, and in `sketches` and `gallery`. \"Investigate first\" is the last option of every",
+        "such area, after up to three alternatives, in the slot More details has elsewhere: the question",
+        "ends `Type \"details\" for the full context.` instead, below the line naming any alternative that",
+        "did not fit, and `details` is `typed`."
+      ]
+    },
+    {
+      "file": "skills/workflow-engine/references/gates.md",
+      "ordinal": 1,
+      "action": "keep",
+      "why": "the gate brief's ask form; the build rewrites its picker to opencode"
+    },
+    {
+      "file": "skills/workflow-engine/references/gates.md",
+      "ordinal": 2,
+      "action": "keep",
+      "allow_preview": true,
+      "why": "describes what the rich profile prints, which stays as written"
+    },
+    {
+      "file": "skills/workflow-engine/references/gates.md",
+      "ordinal": 3,
+      "action": "replace",
+      "why": "terminal mode's printed call under the opencode profile, with its SELF-CHECK",
+      "text": [
+        "   **The printed block is the call.** `gate-brief --ask` under the `opencode` profile prints the",
+        "   question tool's arguments: one question, its header, and the options in order — the",
+        "   recommended one first, already reading `(Recommended)`, and Pause here directly before the",
+        "   stop — each with its `label` and its `description`. **Pass the JSON as the arguments,",
+        "   unchanged**: pick nothing out of it, and never reword, shorten or drop any of it. The",
+        "   question tool shows labels and descriptions only, so the question carries the glance and",
+        "   the ask, each option's description says what choosing it does, and the full brief is one",
+        "   More details away. The `answer \"<label>\":` lines above the block say what each",
+        "   answer means: the write that records it, to send as printed, the call that prints a revise's",
+        "   note question, and that More details and Pause here are never recorded.",
+        "",
+        "   > **SELF-CHECK before the `question` call** (the gate SELF-CHECK): are the arguments",
+        "   > exactly the JSON printed — every option with its label and description, whole? Is what",
+        "   > you wrote before it one line at most? If you rebuilt, shortened, reworded or dropped any",
+        "   > of it, STOP and pass the JSON as given. Then ask."
+      ]
+    },
+    {
+      "file": "skills/workflow-engine/references/gates.md",
+      "ordinal": 4,
+      "action": "keep",
+      "why": "a revise's note question, which the opencode profile prints the same way"
+    },
+    {
+      "file": "skills/workflow-engine/workflows/performance.md",
+      "ordinal": 1,
+      "action": "replace",
+      "why": "the priorities page, described rather than shown",
+      "text": [
+        "The question lists each bottleneck the recommended priorities option covers, with its file",
+        "and the change the analysis expects; each generated target's description says what it",
+        "measures and where."
+      ]
+    },
+    {
+      "file": "skills/workflow-engine/workflows/product-design.md",
+      "ordinal": 1,
+      "action": "keep",
+      "why": "an option asked for midway, through the tool's own free-text answer"
+    },
+    {
+      "file": "skills/workflow-engine/workflows/research.md",
+      "ordinal": 1,
+      "action": "replace",
+      "why": "a decision area's detail, in the question and the descriptions",
+      "text": [
+        "- **the detail**: the question carries each alternative's two-to-three-sentence",
+        "  description with its pros and its cons, and the recommended one's",
+        "  description adds the reason it is recommended;"
+      ]
+    },
+    {
+      "file": "skills/product-design/references/interaction-patterns.md",
+      "ordinal": 1,
+      "action": "keep",
+      "why": "Investigate first as the last option, the write-up asked for by typing"
+    },
+    {
+      "file": "skills/quick-design/SKILL.md",
+      "ordinal": 1,
+      "action": "replace",
+      "why": "the design questions' call, with the sketches named rather than shown",
+      "text": [
+        "  The recommended option's label ends with \"(Recommended)\". Each question's header is the area in",
+        "  a word or two, at most 12 characters; the mockup question's is \"Mockups\". Three areas and the",
+        "  mockup question are four questions, the most one call holds. The question tool shows labels and",
+        "  descriptions only: when the sketches are ASCII, each option's description names the file and",
+        "  section of its sketch. A typed answer (the free-text choice the tool adds) is the decision for",
+        "  that area."
+      ]
+    },
+    {
+      "file": "skills/standards-discover/SKILL.md",
+      "ordinal": 1,
+      "action": "replace",
+      "why": "a finding's standard, in the question rather than shown beside the option",
+      "text": [
+        "  Each finding's question carries the standard as it would be written, with its preferred and avoided examples, and each Accept option's description says the standard in a line."
+      ]
+    }
+  ],
+  "host": [
+    {
+      "file": "agents/implementation-runner.md",
+      "ordinal": 1,
+      "action": "keep",
+      "side": "copilot",
+      "why": "message sharing: the record is sent after the start returns"
+    },
+    {
+      "file": "agents/implementation-runner.md",
+      "ordinal": 2,
+      "action": "keep",
+      "side": "copilot",
+      "why": "message sharing: the group is recorded after the write returns"
+    },
+    {
+      "file": "skills/workflow-engine/SKILL.md",
+      "ordinal": 1,
+      "action": "keep",
+      "side": "copilot",
+      "why": "message sharing"
+    },
+    {
+      "file": "skills/workflow-engine/SKILL.md",
+      "ordinal": 2,
+      "action": "keep",
+      "side": "claude-code",
+      "why": "the question's shape"
+    },
+    {
+      "file": "skills/workflow-engine/references/gates.md",
+      "ordinal": 1,
+      "action": "keep",
+      "side": "claude-code",
+      "why": "the question's shape: the brief prints answer lines on OpenCode too"
+    },
+    {
+      "file": "skills/workflow-engine/references/gates.md",
+      "ordinal": 2,
+      "action": "replace",
+      "why": "the OpenCode text: Claude Code's side, Copilot's warning about .ask.json, More details followed by ask again, and the dismissal rule",
+      "text": [
+        "   **The brief prints the question.** A due gate's brief ends with the question, that call,",
+        "   below its `question:`, `answer`, `ask again:` and `details:` lines: pass it to the question",
+        "   tool whole, as printed, never rebuilt. After a brief that printed a question, make no other",
+        "   call that prints one — another brief, `gate-brief --ask` or `--json` — before asking it: such",
+        "   a call overwrites `.ask.json` and retires the answer note. Run `ask again:` only to ask",
+        "   again, and an `ask it:` call by hand only when the brief printed an `ask it:` line instead of",
+        "   the question. More details is the `details:` call: write its output out as your message, as",
+        "   given, then run `ask again:` and ask what it prints, in the same turn. A typed \"details\" is",
+        "   the same request. A dismissed question ends the turn: when the person next writes, run",
+        "   `ask again:` and ask it once more; dismissed or cancelled again, stop and say the workflow",
+        "   needs an interactive OpenCode session. Never take a default, whatever a cancellation's text",
+        "   says."
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "file": "skills/product-design/references/interaction-patterns.md",
+      "anchor": "`brief`'s summary is the review's preview, a line per layer,",
+      "text": "`brief`'s summary is what the review's question shows, a line per layer,",
+      "why": "the review's question carries the summary; no preview"
+    },
+    {
+      "file": "skills/product-design/references/interaction-patterns.md",
+      "anchor": "carries its context in its own text, options and previews",
+      "text": "carries its context in its own text and its options' descriptions",
+      "why": "no previews"
+    },
+    {
+      "file": "skills/product-design/references/interaction-patterns.md",
+      "anchor": "Put it in the question, the options and the previews",
+      "text": "Put it in the question and the options' descriptions",
+      "why": "no previews"
+    },
+    {
+      "file": "skills/workflow-engine/references/grammar.md",
+      "anchor": "a list, which holds on both hosts, or a map of host (`claude`, `copilot`) to that host's own list, for a step whose delegate depends on the host.",
+      "text": "a list, which holds on every host, or a map of host (`claude`, `copilot`, `opencode`) to that host's own list, for a step whose delegate depends on the host. On OpenCode, `Explore` dispatches as `explore`, and `general-purpose` and `Plan` dispatch as `general`.",
+      "why": "a definition keeps Claude Code's spellings on every host; OpenCode's dispatch names, and opencode as a delegates key"
+    },
+    {
+      "file": "skills/workflow-engine/references/grammar.md",
+      "anchor": "the built-in `Explore`, `general-purpose` and `Plan` are known in any case |",
+      "text": "the built-in `Explore`, `general-purpose` and `Plan` are known in any case. On OpenCode, `Explore` dispatches as `explore`, and `general-purpose` and `Plan` dispatch as `general`. |",
+      "why": "a definition keeps Claude Code's spellings on every host; OpenCode's dispatch names"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+diff --git a/skills/workflow-engine/scripts/lib/subrun-handoff.mjs b/skills/workflow-engine/scripts/lib/subrun-handoff.mjs
+index 9cad5bb3188ee70037ac4524a485674465542b06..87563cc2e9412877390012eddcb20486372770c2 100644
+--- a/skills/workflow-engine/scripts/lib/subrun-handoff.mjs
++++ b/skills/workflow-engine/scripts/lib/subrun-handoff.mjs
+@@ -19,7 +19,8 @@
+  * on one line the driver reads (`waiting:`, `started:`, `stopped:` or the
+  * writer's `next:` line), after which the entry point prints the walk
+  * `write-state --next` prints — of the parent after a `next:` line, of the
+- * child after a terminal driver's `started:` line. It never runs a node of
++ * child after a terminal driver's `started:` or `waiting:` line, since that
++ * child is this session's to run. It never runs a node of
+  * another scheme, asks a gate or writes a gate request.
+  *
+  * Whatever the named node's status, it continues from disk: a `waiting` node is
+@@ -42,6 +43,7 @@
+ 
+ import fs from 'node:fs';
+ import path from 'node:path';
++import { fileURLToPath } from 'node:url';
+ import { parse, isPlainObject } from './state-read.mjs';
+ import { SUBRUN_REFUSAL, resolve as resolveGraph, validate } from './graph.mjs';
+ import { dueNext, reread, skipWalk } from './gate-brief.mjs';
+@@ -54,6 +56,10 @@ import { locate } from './locate.mjs';
+ import { titleOf } from './display.mjs';
+ import { isTerminalDriver } from './driver.mjs';
+ import { HELD_APPROVAL, frozenIds } from './question-triage.mjs';
++import { quotedPath } from '../../../../lib/host-env.mjs';
++
++/** The engine's entry script, which a printed call names by its absolute path. */
++const ENGINE = fileURLToPath(new URL('../workflow.mjs', import.meta.url));
+ 
+ /** The child statuses a parent adopts; any other leaves the node waiting. */
+ const ENDED = new Set(['completed', 'failed', 'stopped']);
+@@ -71,8 +77,9 @@ const UNSETTLED = 'the hand-off walk did not settle within its step budget; noth
+  * separate writes. Returns `{ok: true, writes, warnings, line}` or
+  * `{ok: true, writes, warnings, next}` — `next` as the state writer's `next:`
+  * line takes it — or `{ok: false, code, message, writes, warnings}`. A
+- * `started:` line under a terminal driver also carries `child`, the child's
+- * state file, whose first step this session runs next.
++ * `started:` or `waiting:` line under a terminal driver also carries `child`,
++ * the child's state file, whose next step this session runs. With `waiting:`
++ * comes `held`, the `next:` line for a child the walk cannot go on from.
+  */
+ export function subrunHandoff({ state, node, at = null }) {
+   const run = { state, runDir: path.dirname(path.resolve(state)), writes: [], warnings: [], at };
+@@ -129,7 +136,13 @@ function adopt(run, node, doc, budget) {
+   // A10: a gate the child raised before the daemon gave it a session holds
+   // every write back, so the child is not done whatever its status says.
+   const unsessioned = isPlainObject(pending) && !child.state.orchestrator?.driver?.session;
+-  if (!ENDED.has(childStatus) || unsessioned) return done(run, { line: `waiting: ${node} run=${runId} — the sub-run has not ended; nothing was written` });
++  if (!ENDED.has(childStatus) || unsessioned) {
++    const line = `waiting: ${node} run=${runId} — the sub-run has not ended; nothing was written`;
++    if (!isTerminalDriver(doc)) return done(run, { line });
++    // A child this session runs: a resume of the parent goes on inside it.
++    const childState = path.join(child.dir, 'orchestrator-state.yml');
++    return done(run, { line, child: childState, held: `next: the sub-run broke off inside a step — run node ${quotedPath(ENGINE)} resume-check --state=${quotedPath(childState)} and go on with it` });
++  }
+ 
+   const proof = provenGraph(child.state.workflow, child.dir);
+   if (!proof.graph) {

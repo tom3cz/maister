@@ -10,7 +10,7 @@ installer, and fails static validation when known Claude-only tool references re
 Static validation is not a runtime guarantee; test the bundle before relying on it.
 """
 from __future__ import annotations
-import argparse, json, re, sys, zipfile
+import argparse, json, os, re, sys, zipfile
 from pathlib import Path, PurePosixPath
 
 VERSION = "OpenCode V2 target"
@@ -58,6 +58,16 @@ AUTO_CONTINUE_MARKER = "[maister auto-continue]"
 AUTO_CONTINUE_LIMIT = 3  # continuations in a row before the plugin waits for the person
 AUTO_CONTINUE_GRACE_SECONDS = 60  # wait after the last hold ends, before a continuation is sent
 
+# The first line of the generated plugin. Maister 3.x looks for the text before the comma: a compatibility
+# plugin without it acts in every session, 3.x ones included, and needs its update.
+SIDE_BY_SIDE_MARKER = "// maister-compatibility: side by side with Maister 3.x, v1"
+
+
+def command_marker(command: str) -> str:
+    """The first line of a converted command's text: tells both versions' plugins which one the session uses."""
+    return f"<!-- Maister 2.x command: {command} -->"
+
+
 PLUGIN_TS_TEMPLATE = r'''
 /**
  * Maister compatibility plugin for OpenCode V2.
@@ -65,14 +75,29 @@ PLUGIN_TS_TEMPLATE = r'''
  * The shell guard is best-effort policy enforcement, not a security boundary.
  * The guard is hooked first and is the only part allowed to fail closed: when it cannot be hooked,
  * setup fails. Every other hook and the event subscription fail open on their own and log one line.
+ * Maister 3.x (maister3-* names) may be installed beside it, so the version a session uses (see versionOf)
+ * decides what each hook does there. A session with no sign of either gets only NAMES_POINTER, and a 3.x
+ * session gets nothing from this plugin's context hooks, so that the two versions' texts never mix.
  */
 import { Plugin } from "@opencode/plugin"
 import { readFileSync, readdirSync, realpathSync, statSync } from "node:fs"
 import { basename, dirname, join, relative, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
 
-// Every session's standing instructions, subagents' included.
+// All that a session with no sign of either Maister version gets.
+const NAMES_POINTER = `MAISTER 2.x NAMES
+When the user's message invokes /maister-<name>, follow that command's text; when it has none, load the skill with the exact ID maister-<name> with the skill tool as your first action. This note is about maister-* names only and asks nothing else of you.`
+
+// The OpenCode configuration folder: this plugin lies in <folder>/plugins/<its own folder>/. An installer
+// writes the folder into the converted texts where they hold the placeholder; a plain copy leaves it, so the
+// rules name the folder. The placeholder is written in two parts here, so that no installer replaces it.
+const CONFIG_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..")
+const CONFIG_PLACEHOLDER = "__MAISTER_OPENCODE_" + "CONFIG_DIR__"
+
+// The standing instructions of every session that uses Maister 2.x, subagents' included.
 const SHARED_RULES = `MAISTER ON OPENCODE
 Use only tools actually available in this OpenCode session. Load Maister skills with the skill tool using their exact maister-* IDs.
+Maister's files: the OpenCode configuration folder is ${CONFIG_DIR}. ${CONFIG_PLACEHOLDER} stands for that folder: where a Maister text or command still holds it, write the folder in its place.
 Delegate to Maister agents with the subagent tool. Its V2 input uses agent, description, and prompt; do not use Claude's Task tool or subagent_type field.
 Background results: every agent you dispatch with the subagent tool runs in the background. The tool returns at once, and the agent's result reaches you later as a <background-result kind="subagent"> message; one with state="running" is an interim reply, not the agent's final result. Wait for each dispatched agent's final result (its report) before you read its output, write the dashboard or start work that depends on it, and never do its work in the meantime.
 Long-command rule: use the shell tool's background setting only for a process meant to keep running, such as a server or a watcher, and never wait on such a process. Run every other command in the foreground. When a command is moved to the background at its foreground wait (the __TEST_COMMAND_TIMEOUT_MINUTES__-minute ceiling for a recognised test command, OpenCode's default otherwise), do not poll it; you are resumed by OpenCode's completion notice when it ends.
@@ -84,7 +109,7 @@ If a source Maister step cannot be represented in OpenCode V2, explain the limit
 // A main session's standing instructions, on top of the shared ones.
 const MAIN_RULES = `MAISTER ON OPENCODE: MAIN SESSION
 When the user prompt invokes a source-style /maister:<name> workflow, map it to the exact maister-<name> skill and invoke the skill tool as your FIRST action, before classifying the task or doing independent analysis. When the user invokes a native /maister-* command, follow that command template immediately; do not replace it with an ad-hoc workflow.
-Turn continuity: never end your turn in the middle of a phase. End it only at a question gate asked with the question tool, at the workflow's end, at a failure where you ask the person how to go on, or while you wait for a dispatched agent's <background-result> or a waited-on command's completion notice; OpenCode wakes you when it arrives. A process you started in the background on purpose (a server or a watcher) is never waited on. A phase summary does not end the turn: go straight on to the next step.
+Turn continuity: never end your turn in the middle of a phase. End it only at a question gate asked with the question tool, at the workflow's end, at a failure where you ask the person how to go on, when the person chose to stop, pause or continue later, or while you wait for a dispatched agent's <background-result> or a waited-on command's completion notice; OpenCode wakes you when it arrives. When the person chose to stop, pause or continue later, in an answer or in the chat, start no new work: say how to resume with the task folder, do not ask again, and end your turn. A process you started in the background on purpose (a server or a watcher) is never waited on. A phase summary does not end the turn: go straight on to the next step.
 At every → Pause or → MANDATORY GATE checkpoint, ask with the question tool and wait for the answer; never ask a gate's question in chat. Never bypass a gate because of auto-accept mode, session reminders, previous approvals, or a compaction summary.
 Dashboard: at each moment § 8 of the orchestrator patterns names (initialization, each phase start, each gate, each phase end, implementation entry, every wave end, implementation finalize, every verification cycle, workflow finalization), rewrite dashboard-data.js before the next step.
 OpenCode's todowrite tool replaces the full todo list. Send the complete current list when creating or updating it. Maister requires todowrite, so the V2 config enables experimental.todo.`
@@ -198,6 +223,39 @@ function realPathOf(path: string): string {
   }
 }
 
+// The Maister version a session uses, by the names it uses: maister-* for 2.x, maister3-* for 3.x.
+type Version = "2.x" | "3.x"
+
+function versionOfId(id: unknown): Version | null {
+  const match = typeof id === "string" ? /^maister(3?)-/.exec(id) : null
+  return match ? (match[1] ? "3.x" : "2.x") : null
+}
+
+// The version a part of the person's message names: an attached skill's text, or the marker line every
+// command's text starts with. Only at the part's start, so a quoted one is no sign.
+function versionOfText(text: unknown): Version | null {
+  const match = typeof text === "string"
+    ? /^\s*(?:<skill_content name="|<!-- Maister [23]\.x command: )(maister3?-)/.exec(text) : null
+  return match ? versionOfId(match[1]) : null
+}
+
+// The version a tool call uses. A 2.x state file written is the one further sign (see claimStates).
+function versionOfCall(tool: string, input: any): Version | null {
+  if (tool === "skill") return versionOfId(input?.id)
+  if (tool === "subagent") return versionOfId(input?.agent)
+  const engine = tool === "shell" && /(?:^|[\\/\s"'])maister3[\\/](?:[^\s"']*[\\/])?workflow\.mjs\b/.test(String(input?.command))
+  return engine ? "3.x" : null
+}
+
+// Whether a state file is Maister 3.x's: only those have a top-level `workflow:` block.
+function isEngineState(path: string): boolean {
+  try {
+    return /^workflow:\s*(#.*)?$/m.test(readFileSync(path, "utf8"))
+  } catch {
+    return false
+  }
+}
+
 const MID_PHASE_STATUSES = new Set(["pending", "in_progress"])
 
 // The task.status of an orchestrator-state.yml: the `status:` key directly under the top-level `task:`.
@@ -233,18 +291,24 @@ type SessionInfo = {
   parentID: string | null // from session.created; null for a main session
   agent: string | null
   created: boolean // true once session.created was seen; false for a session seen before the plugin loaded
+  version: Version | null // the Maister version used last; kept for a main session, see versionOf
+  signsRead: Set<string> // the ids of the messages whose sign was counted, each once
   // The session's run, from the event stream; all but executing serve the idle continuation (R11) only.
   forms: Set<string> // question forms created and not yet replied to or cancelled
   executing: boolean // from session.execution.started to the turn's end; a subagent session from its session.created
   ended: "succeeded" | "failed" | "interrupted" | null // how the last turn ended; null while one runs or once a continuation used it
   held: boolean // something held the continuation off since the turn ended normally
   timer: any // the grace timer, while it runs
-  continued: number // continuations sent in a row
-  continuedAt: number // the state file's mtime when the last continuation was sent
+  continued: number // continuations sent in a row, without new work or a word from the person
   capped: boolean // the limit was logged for this run of continuations
+  personLast: boolean // the person acted last; no continuation until the session itself starts new work
+  personUnread: boolean // the person wrote while a turn ran, and the model has made no request since
 }
 
 const SESSION_LIMIT = 4096
+// How long a shell call's session waits for its shell to be created, and how many calls are kept.
+const SHELL_CALL_TTL_MS = 60 * 1000
+const SHELL_CALL_LIMIT = 256
 
 export default Plugin.define({
   id: "maister.compatibility",
@@ -281,8 +345,9 @@ export default Plugin.define({
       let info = sessions.get(sessionID)
       if (!info) {
         info = {
-          parentID: null, agent: agent ?? null, created: false,
-          forms: new Set(), executing: false, ended: null, held: false, timer: null, continued: 0, continuedAt: 0, capped: false,
+          parentID: null, agent: agent ?? null, created: false, version: null, signsRead: new Set(),
+          forms: new Set(), executing: false, ended: null, held: false, timer: null, continued: 0, capped: false,
+          personLast: false, personUnread: false,
         }
         sessions.set(sessionID, info)
         if (sessions.size > SESSION_LIMIT) sessions.delete(sessions.keys().next().value)
@@ -308,6 +373,30 @@ export default Plugin.define({
     const rootOf = (sessionID: string): string => {
       for (let up = sessions.get(sessionID)?.parentID; up; up = sessions.get(up)?.parentID) sessionID = up
       return sessionID
+    }
+    // The version a session uses: its main session's newest sign, or else that session's own agent.
+    const versionOf = (sessionID: string): Version | null => {
+      const main = sessions.get(rootOf(sessionID))
+      return main?.version ?? versionOfId(main?.agent)
+    }
+    // Counts a sign as the newest one. A subagent session follows its main session, so its own signs
+    // count only while the main session has none.
+    const noteVersion = (sessionID: string, version: Version | null, agent?: string | null) => {
+      if (!version) return
+      const root = rootOf(sessionID)
+      if (root !== sessionID && versionOf(root)) return
+      track(root, root === sessionID ? agent : null).version = version
+    }
+    // The signs in the person's messages of a request, each counted once: a call made later outranks it.
+    const readMessages = (event: any) => {
+      const { signsRead } = track(event.sessionID, event.agent)
+      for (const message of event.messages) {
+        if (message.role !== "user" || typeof message.id !== "string" || signsRead.has(message.id)) continue
+        const signs = message.content.map((part: any) => part.type === "text" ? versionOfText(part.text) : null).filter(Boolean)
+        if (!signs.length) continue
+        signsRead.add(message.id)
+        noteVersion(event.sessionID, signs.at(-1))
+      }
     }
     // Whether a session of the main session's tree, or of any other tree, has a turn running.
     const isRunning = (root: string): boolean => [...sessions].some(([id, info]) => info.executing && rootOf(id) === root)
@@ -347,13 +436,62 @@ export default Plugin.define({
       if (!written.length) return
       track(root, agent)
       for (const path of written) owners.set(path, root)
+      if (written.some((path) => !isEngineState(path))) noteVersion(event.sessionID, "2.x", event.agent)
     }
-    // The newest state file the session owns.
+
+    // The create.before hook of a shell names no session, so each shell call announces its command first.
+    // Returns the session that announced the command, used once; none when no session or two did.
+    let shellCalls: { command: string; sessionID: string | null; at: number }[] = []
+    const announceShell = (event: any) => {
+      if (event.tool !== "shell" || typeof event.input?.command !== "string") return
+      shellCalls.push({ command: event.input.command, sessionID: event.sessionID, at: Date.now() })
+      if (shellCalls.length > SHELL_CALL_LIMIT) shellCalls.shift()
+    }
+    const takeShell = (command: string): string | null => {
+      shellCalls = shellCalls.filter((call) => Date.now() - call.at <= SHELL_CALL_TTL_MS)
+      const matching = shellCalls.filter((call) => call.command === command)
+      if (!matching.length) return null
+      shellCalls.splice(shellCalls.indexOf(matching[0]), 1)
+      const { sessionID } = matching[0]
+      if (matching.every((call) => call.sessionID === sessionID)) return sessionID
+      for (const call of matching) call.sessionID = null // which shell is whose stays open for the others too
+      return null
+    }
+    // auto-continue:begin
+    const restartCount = (info: SessionInfo) => {
+      info.continued = 0
+      info.capped = false
+    }
+    // A path that no .maister folder holds, seen from the project (whose own place may be under one).
+    const isOutsideMaister = (path: unknown): boolean =>
+      typeof path === "string" && path !== "" && !relative(project, resolve(project, path)).split(/[\\/]/).includes(".maister")
+    // The files a patch names in its header lines; none when it has no such line.
+    const patchedPaths = (input: any): string[] =>
+      Object.values(input ?? {}).flatMap((value) => typeof value !== "string" ? [] :
+        [...value.matchAll(/^\*\*\* (?:Add File|Update File|Delete File|Move to): *(.*\S)/gm)].map((match) => match[1]))
+    const startsNewWork = (tool: string, input: any): boolean => {
+      if (tool === "subagent" || tool === "skill") return true
+      if (tool === "shell") return isTestCommand(input?.command)
+      if (tool === "write" || tool === "edit") return isOutsideMaister(input?.path)
+      return tool === "patch" && patchedPaths(input).some(isOutsideMaister)
+    }
+    // A main session's own call that starts new work clears personLast and starts the count of continuations
+    // again; a skill load only clears personLast, since loading a skill is no progress. A call the model had
+    // decided on before it read the person's message is not its reply to it, so it changes nothing.
+    const noteNewWork = (event: any) => {
+      if (!startsNewWork(event.tool, event.input) || isSubagentSession(event.sessionID, event.agent)) return
+      const info = track(event.sessionID, event.agent)
+      if (info.personUnread) return
+      info.personLast = false
+      if (event.tool !== "skill") restartCount(info)
+    }
+    // auto-continue:end
+    // The newest state file the session owns, 3.x ones left out.
     const ownedState = (sessionID: string): { path: string; mtime: number } | null => {
       let newest: { path: string; mtime: number } | null = null
       for (const [path, owner] of owners) {
         const mtime = owner === sessionID ? mtimeOf(path) : null
-        if (mtime !== null && (!newest || mtime > newest.mtime)) newest = { path, mtime }
+        if (mtime !== null && (!newest || mtime > newest.mtime) && !isEngineState(path)) newest = { path, mtime }
       }
       return newest
     }
@@ -375,17 +513,19 @@ export default Plugin.define({
 ${relative(project, data)} is older than ${relative(project, state.path)}, and it already was at your previous request. Rewrite dashboard-data.js from the state now, as § 8 of the orchestrator patterns says, before the next step.`
     }
 
-    // R13: a subagent session may not ask the person.
+    // R13: a subagent session may not ask the person. Maister 3.x has its own rule for its sessions.
     const denyQuestionToSubagent = (event: any) => {
-      if (!isSubagentSession(event.sessionID, event.agent)) return
+      if (!isSubagentSession(event.sessionID, event.agent) || versionOf(event.sessionID) === "3.x") return
       event.effect = "deny"
       event.message =
         "Maister: a subagent never uses the question tool. Return your question in your result; the session that dispatched you asks the person."
     }
 
     // R10: raise a recognised test command's foreground wait to the ceiling; never lower it, and leave 0 (no limit).
+    // A 3.x session's command keeps its wait; one that no single session can be named for gets the longer one.
     const raiseTestCommandWait = (event: any) => {
-      if (!isTestCommand(event.command)) return
+      const sessionID = takeShell(event.command)
+      if (!isTestCommand(event.command) || (sessionID && versionOf(sessionID) === "3.x")) return
       if (typeof event.timeout !== "number" || event.timeout === 0 || event.timeout >= TEST_COMMAND_TIMEOUT_MS) return
       event.timeout = TEST_COMMAND_TIMEOUT_MS
     }
@@ -399,6 +539,8 @@ ${relative(project, data)} is older than ${relative(project, state.path)}, and i
         return
       }
       if (event.action !== "shell" || !shouldGuardAgent(event.agent)) return
+      // OpenCode's own general and explore work for either version; maister-* agents are guarded in every session.
+      if (!versionOfId(event.agent) && versionOf(event.sessionID) === "3.x") return
       const blocked = event.resources.find((command) =>
         DANGEROUS_SHELL_PATTERNS.some((pattern) => pattern.test(command)),
       )
@@ -409,31 +551,56 @@ ${relative(project, data)} is older than ${relative(project, state.path)}, and i
         `Maister blocked a potentially destructive shell command from subagent ${event.agent}. Review it and use an explicit, safer operation. Trusted verifier/execution agents are exempt; the primary agent follows OpenCode permissions. This pattern-based guard is not a security boundary.`
     })
 
-    // Inject the Maister rules into each V2 model request: the shared rules to every session, the
-    // main rules, the post-compaction anchors and the dashboard reminder to main sessions only.
+    // Adds a text to a request's system text. OpenCode's Claude Agent provider (the signed-in claude program)
+    // takes its own copy of the system text in a hook that runs before any plugin's, and sends the model only
+    // that copy, in this option. The option exists for that provider alone.
+    const addSystemText = (event: any, text: string) => {
+      event.system.push({ type: "text", text })
+      if (typeof event.options?.claudeCodeInstructions !== "string") return
+      event.options.claudeCodeInstructions = [event.options.claudeCodeInstructions, text].filter(Boolean).join("\n\n")
+    }
+
+    // Inject the Maister rules into each V2 model request of a session that uses Maister 2.x: the shared
+    // rules to all, the main rules, the post-compaction anchors and the dashboard reminder to main sessions
+    // only. A session with no sign gets the pointer; a 3.x session gets nothing.
     await attempt("session context", () => ctx.session.hook("context", (event) => {
       const subagent = isSubagentSession(event.sessionID, event.agent)
-      track(event.sessionID, event.agent)
-      event.system.push({ type: "text", text: SHARED_RULES })
+      const info = track(event.sessionID, event.agent)
+      info.personUnread = false // this request carries what the person wrote
+      safely("message signs", () => readMessages(event))
+      const justCompacted = compacted.delete(event.sessionID)
+      const version = versionOf(event.sessionID)
+      if (version !== "2.x") {
+        if (version !== "3.x") addSystemText(event, NAMES_POINTER)
+        return
+      }
+      addSystemText(event, SHARED_RULES)
       if (subagent) return
-      event.system.push({ type: "text", text: MAIN_RULES })
-      if (compacted.delete(event.sessionID)) event.system.push({ type: "text", text: COMPACTION_ANCHORS })
+      addSystemText(event, MAIN_RULES)
+      if (justCompacted) addSystemText(event, COMPACTION_ANCHORS)
       const reminder = safely("dashboard reminder", () => dashboardReminder(event.sessionID))
-      if (reminder) event.system.push({ type: "text", text: reminder })
+      if (reminder) addSystemText(event, reminder)
     }))
 
     // Preserve active Maister workflow state in V2 compaction context.
     await attempt("session compaction", () => ctx.session.hook("compaction", (event) => {
-      event.system.push({ type: "text", text: COMPACTION_INSTRUCTIONS })
+      safely("message signs", () => readMessages(event))
+      if (versionOf(event.sessionID) === "2.x") addSystemText(event, COMPACTION_INSTRUCTIONS)
     }))
 
     await attempt("shell create.before", () => ctx.shell.hook("create.before", (event) => {
       safely("test-command ceiling", () => raiseTestCommandWait(event))
     }))
 
-    // Which session writes which workflow state (see ownedState).
+    // Which version a session uses, which session starts which shell and writes which workflow state (see
+    // ownedState), and when a main session starts new work.
     await attempt("tool execute.before", () => ctx.tool.hook("execute.before", (event) => {
+      safely("call signs", () => noteVersion(event.sessionID, versionOfCall(event.tool, event.input), event.agent))
+      safely("shell call", () => announceShell(event))
       safely("state snapshot", () => noteStates(event))
+      // auto-continue:begin
+      safely("new work", () => noteNewWork(event))
+      // auto-continue:end
     }))
     await attempt("tool execute.after", () => ctx.tool.hook("execute.after", (event) => {
       safely("state ownership", () => claimStates(event))
@@ -456,6 +623,19 @@ ${relative(project, data)} is older than ${relative(project, state.path)}, and i
         // A subagent session starts its run at once; count it as running before its first execution event.
         if (info.parentID !== null) info.executing = true
       },
+      "session.skill.activated": (data) => {
+        if (typeof data?.sessionID === "string") noteVersion(data.sessionID, versionOfId(data.id))
+      },
+      // A message that starts a turn. One sent while a turn runs takes its place at the next request, which
+      // reads its sign (readMessages); so does one whose event comes after the request that carried it.
+      "session.inbox.enqueued": (data) => {
+        if (typeof data?.sessionID !== "string" || data.item?.type !== "user") return
+        const info = track(data.sessionID)
+        if (info.executing || info.signsRead.has(data.inboxID)) return
+        const { text, skills } = data.item.payload ?? {}
+        const signs = [...(skills ?? []).map((skill: any) => versionOfId(skill?.id)), versionOfText(text)].filter(Boolean)
+        noteVersion(data.sessionID, signs.at(-1) ?? null)
+      },
       "session.compaction.ended": (data) => {
         if (typeof data?.sessionID === "string") compacted.add(data.sessionID)
       },
@@ -463,7 +643,9 @@ ${relative(project, data)} is older than ${relative(project, state.path)}, and i
 
     // auto-continue:begin
     // R11: when a main session ends its turn in the middle of a phase with nothing to wait for, prompt it to
-    // go on: at most AUTO_CONTINUE_LIMIT times in a row, never to a subagent session.
+    // go on: at most AUTO_CONTINUE_LIMIT times in a row, only while the session uses Maister 2.x, never to a
+    // subagent session, and never while the person was the last to act (they answered or closed a question,
+    // wrote, or interrupted the turn).
     const on = (type: string, handler: (data: any) => void) => {
       const before = eventHandlers[type]
       eventHandlers[type] = before ? (data) => { before(data); handler(data) } : handler
@@ -510,27 +692,22 @@ ${relative(project, data)} is older than ${relative(project, state.path)}, and i
       const info = sessions.get(sessionID)
       if (!info || info.executing || info.ended !== "succeeded") return
       if (!(info.created || info.agent) || isSubagentSession(sessionID, info.agent)) return
-      if (info.forms.size > 0 || isHeld(sessionID)) return
+      if (versionOf(sessionID) !== "2.x") return
+      if (info.personLast || info.forms.size > 0 || isHeld(sessionID)) return
       const state = ownedState(sessionID)
       const status = state ? taskStatus(state.path) : null
       if (!state || !status || !MID_PHASE_STATUSES.has(status)) return
-      if (state.mtime > info.continuedAt) {
-        // The state was rewritten after the last continuation: the run moved on.
-        info.continued = 0
-        info.capped = false
-      }
       if (info.continued >= AUTO_CONTINUE_LIMIT) {
         if (!info.capped) log(`auto-continue limit of ${AUTO_CONTINUE_LIMIT} reached for session ${sessionID}; waiting for the person`)
         info.capped = true
         return
       }
       info.continued += 1
-      info.continuedAt = state.mtime
       info.ended = null
       idleMains.delete(sessionID)
       const file = relative(project, state.path)
       log(`auto-continue ${info.continued}/${AUTO_CONTINUE_LIMIT} sent to session ${sessionID} (${file})`)
-      const text = `${AUTO_CONTINUE_MARKER} Your turn ended in the middle of a phase of the Maister workflow whose state is ${file}. Carry on from the next step of the current phase. If you are waiting for the person's answer, ask it with the question tool.`
+      const text = `${AUTO_CONTINUE_MARKER} Your turn ended in the middle of a phase of the Maister workflow whose state is ${file}. Carry on from the next step of the current phase. If the person chose to stop, pause or continue later, end your turn and ask nothing. A checkpoint you have not asked yet still needs the person's answer.`
       Promise.resolve()
         .then(() => ctx.session.prompt({ sessionID, text }))
         .then((message: any) => {
@@ -568,6 +745,7 @@ ${relative(project, data)} is older than ${relative(project, state.path)}, and i
       if (!isSubagentSession(data.sessionID, info.agent)) {
         stopTimer(info)
         info.ended = how
+        if (how === "interrupted") info.personLast = true
         info.held = false
         if (how !== "succeeded") idleMains.delete(data.sessionID)
         else {
@@ -593,20 +771,27 @@ ${relative(project, data)} is older than ${relative(project, state.path)}, and i
     on("session.created", (data) => {
       if (typeof data?.sessionID === "string" && typeof data.parentID === "string" && data.parentID !== "") recheck()
     })
+    const personSpoke = (info: SessionInfo) => {
+      info.personLast = true
+      restartCount(info)
+    }
     on("session.inbox.enqueued", (data) => {
       if (typeof data?.sessionID !== "string" || data.item?.type !== "user") return
       const text = data.item?.payload?.text
       if (ownMessages.has(data.inboxID) || (typeof text === "string" && text.startsWith(AUTO_CONTINUE_MARKER))) return
-      const info = track(data.sessionID) // the person's message
-      info.continued = 0
-      info.capped = false
+      const info = track(data.sessionID)
+      personSpoke(info)
+      info.personUnread = info.executing
     })
     on("form.created", (data) => {
       const form = data?.form
       if (typeof form?.sessionID === "string" && typeof form.id === "string") track(form.sessionID).forms.add(form.id)
     })
     const formClosed = (data: any) => {
-      if (typeof data?.sessionID === "string") sessions.get(data.sessionID)?.forms.delete(data.id)
+      if (typeof data?.sessionID !== "string") return
+      const info = track(data.sessionID)
+      info.forms.delete(data.id)
+      personSpoke(info)
     }
     on("form.replied", formClosed)
     on("form.cancelled", formClosed)
@@ -674,7 +859,7 @@ AUTO_CONTINUE_BLOCK_RE = re.compile(r"^[ \t]*// auto-continue:begin\n.*?^[ \t]*/
 def plugin_source(auto_continue: bool = AUTO_CONTINUE_BUILT) -> str:
     """The generated plugin; without the continuation code when auto-continue is not built (probe P2 "no")."""
     text = PLUGIN_TS_TEMPLATE if auto_continue else AUTO_CONTINUE_BLOCK_RE.sub("", PLUGIN_TS_TEMPLATE)
-    return (text
+    return (SIDE_BY_SIDE_MARKER + text
             .replace("__TEST_COMMAND_TIMEOUT_MINUTES__", str(TEST_COMMAND_TIMEOUT_MINUTES))
             .replace("__TEST_COMMAND_PATTERNS__", json.dumps(TEST_COMMAND_PATTERNS))
             .replace("__TEST_COMMAND_WATCH_PATTERNS__", json.dumps(TEST_COMMAND_WATCH_PATTERNS))
@@ -730,7 +915,10 @@ def adapt_skill_references(text: str, skill_dirs: dict[str, str]) -> str:
     return text
 
 # Stands where mockup-studio explains Claude Code's plugin root: the installers name the folder instead.
-PLUGIN_ROOT_NOTE = "The path above is the OpenCode configuration folder the installer wrote in; use it as written."
+PLUGIN_ROOT_NOTE = (
+    "If the path above still holds a placeholder where a folder should be, replace the placeholder with the "
+    "OpenCode configuration folder the session rules name; a path the installer filled in is used as written."
+)
 # Passage rewrites: (source-relative file, exact anchor in its converted form, replacement).
 # Each anchor must be found exactly once in its own file, or the conversion stops (R19).
 RUNNER_BACKGROUND_LINE = (
@@ -740,6 +928,11 @@ RUNNER_BACKGROUND_LINE = (
 MOCKUP_SERVER_START = (
     'node "__MAISTER_OPENCODE_CONFIG_DIR__/skills/maister-mockup-studio/server/index.mjs" '
     "--task-path=${task_path} --output-subdir=${output_subdir}"
+)
+# Opens each of the two Maister sections of a project's AGENTS.md: Maister 3.x writes its own beside them.
+AGENTS_SECTION_SCOPE = (
+    "This section governs `/maister-…` work: the `maister-*` commands, skills and agents. "
+    "Work under `maister3-*` names does not follow it."
 )
 PASSAGE_REWRITES: list[tuple[str, str, str]] = [
     ("skills/implementation-plan-executor/SKILL.md",
@@ -797,6 +990,27 @@ PASSAGE_REWRITES: list[tuple[str, str, str]] = [
     ("agents/code-reviewer.md",
      "or `maister-performance`",
      "or `performance`"),
+    ("skills/docs-manager/references/claude-md-template.md",
+     "Before writing or changing any code",
+     AGENTS_SECTION_SCOPE + " Before writing or changing any code"),
+    ("skills/docs-manager/references/claude-md-template.md",
+     "This project uses the maister plugin for structured development workflows.",
+     "This project uses the maister plugin for structured development workflows. " + AGENTS_SECTION_SCOPE),
+    ("skills/docs-manager/SKILL.md",
+     "3. Look for a documentation reference section in CLAUDE.md",
+     "3. Look for this plugin's documentation reference section in CLAUDE.md: the one naming `.maister/docs/INDEX.md`. "
+     "A section naming another path, such as `.maister3/docs/INDEX.md`, belongs to Maister 3.x: it never counts as this "
+     "one being there, and it is not changed, merged or removed."),
+    ("skills/docs-manager/SKILL.md",
+     "4. If the section doesn't exist or is incomplete:",
+     "4. If the section doesn't exist or is incomplete (add or change only that section):"),
+    ("skills/docs-manager/SKILL.md",
+     "- Verify it contains documentation reference section",
+     "- Verify it contains the section naming `.maister/docs/INDEX.md` (one naming `.maister3/docs/INDEX.md` is "
+     "Maister 3.x's and does not count)"),
+    ("skills/docs-manager/SKILL.md",
+     "4. Show whether CLAUDE.md has documentation integration",
+     "4. Show whether CLAUDE.md has the documentation section naming `.maister/docs/INDEX.md`"),
 ]
 
 def apply_passage_rewrites(source_rel: str, text: str, applied: set[int]) -> str:
@@ -817,6 +1031,15 @@ def check_passage_rewrites_applied(applied: set[int]) -> None:
         if index not in applied:
             raise ValueError(f"Passage rewrite anchor found 0 times, expected exactly once, in {file} (file not in the source): {anchor!r}")
 
+def normalize_root(value: str) -> str:
+    value = value.replace("\\", "/").strip()
+    while value.startswith("./"):
+        value = value[2:]
+    path = PurePosixPath(value)
+    if path.is_absolute() or ".." in path.parts:
+        raise ValueError(f"Unsafe plugin source path in marketplace manifest: {value!r}")
+    return "" if str(path) in ("", ".") else path.as_posix().rstrip("/") + "/"
+
 def find_root(z) -> str:
     """Resolve the Claude Code Maister plugin, not the Copilot-generated sibling."""
     names = [n for n in z.namelist() if safe_name(n) and not n.endswith("/")]
@@ -826,15 +1049,6 @@ def find_root(z) -> str:
             any(n.startswith(root + "agents/") and n.endswith(".md") for n in names)
             and any(n.startswith(root + "skills/") and n.endswith("/SKILL.md") for n in names)
         )
-
-    def normalize_root(value: str) -> str:
-        value = value.replace("\\", "/").strip()
-        while value.startswith("./"):
-            value = value[2:]
-        path = PurePosixPath(value)
-        if path.is_absolute() or ".." in path.parts:
-            raise ValueError(f"Unsafe plugin source path in marketplace manifest: {value!r}")
-        return "" if str(path) in ("", ".") else path.as_posix().rstrip("/") + "/"
 
     # The repository root marketplace manifest is authoritative. It deliberately
     # declares both `maister` (Claude Code) and `maister-copilot` (Copilot CLI).
@@ -927,7 +1141,11 @@ def find_root(z) -> str:
 
 
 class DirectorySource:
-    """Read a repository checkout using the same interface as ZipFile."""
+    """Read a repository checkout using the same interface as ZipFile.
+
+    The plugin folder is found first, and only that folder is listed and read (with the marketplace
+    file that names it): a checkout also holds other work, which may be large or deeply nested.
+    """
 
     EXCLUDED_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".mypy_cache", ".pytest_cache"}
 
@@ -943,15 +1161,68 @@ class DirectorySource:
         return False
 
     def namelist(self):
-        names = []
-        for path in self.base.rglob("*"):
-            if not path.is_file():
-                continue
-            relative = path.relative_to(self.base)
-            if any(part in self.EXCLUDED_DIRS for part in relative.parts):
-                continue
-            names.append(relative.as_posix())
+        names = set()
+        marketplace = self.base / ".claude-plugin" / "marketplace.json"
+        if marketplace.is_file():
+            names.add(marketplace.relative_to(self.base).as_posix())
+            folders = self._marketplace_folders(marketplace)
+        else:
+            folders = self._plugin_folders()
+        for folder in folders:
+            names.update(self._files(folder))
         return sorted(names)
+
+    def _marketplace_folders(self, marketplace: Path) -> list[Path]:
+        """The folders the marketplace file names for maister; find_root reports what is wrong with it."""
+        try:
+            entries = json.loads(marketplace.read_bytes().decode("utf-8"))["plugins"]
+            return [
+                self.base / normalize_root(entry["source"])
+                for entry in entries
+                if isinstance(entry, dict) and str(entry.get("name", "")).lower() == "maister"
+                and isinstance(entry.get("source"), str) and entry["source"].strip()
+            ]
+        except (ValueError, KeyError, TypeError):
+            return []
+
+    def _plugin_folders(self) -> list[Path]:
+        """Without a marketplace file: the folder itself, plugins/maister, then one level down
+        (an unpacked archive). Several found one level down are all listed, so find_root refuses them."""
+        for folder in (self.base, self.base / "plugins" / "maister"):
+            if self._holds_plugin(folder):
+                return [folder]
+        children = sorted(
+            child for child in self.base.iterdir()
+            if child.is_dir() and not child.name.startswith(".") and child.name not in self.EXCLUDED_DIRS
+        )
+        return [
+            folder for child in children for folder in (child, child / "plugins" / "maister")
+            if self._holds_plugin(folder)
+        ]
+
+    @staticmethod
+    def _holds_plugin(folder: Path) -> bool:
+        if not any((folder / "agents").rglob("*.md")) or not any((folder / "skills").rglob("SKILL.md")):
+            return False
+        try:
+            manifest = json.loads((folder / ".claude-plugin" / "plugin.json").read_bytes().decode("utf-8"))
+            return str(manifest.get("name", "")).lower() == "maister"
+        except (OSError, ValueError, AttributeError):
+            return True  # no readable manifest: find_root decides
+
+    def _files(self, folder: Path):
+        for current, directories, files in os.walk(folder):
+            at_top = Path(current) == folder
+            # Pruned before the walk enters them; of the dot folders at the top only the manifest's is read.
+            directories[:] = [
+                name for name in directories
+                if name not in self.EXCLUDED_DIRS
+                and not (at_top and name.startswith(".") and name != ".claude-plugin")
+            ]
+            for name in files:
+                path = Path(current, name)
+                if path.is_file():
+                    yield path.relative_to(self.base).as_posix()
 
     def read(self, name: str) -> bytes:
         if not safe_name(name):
@@ -1238,10 +1509,12 @@ def validate(bundle: Path, expected_agents: int, expected_skills: int, expected_
         if not SKILL_RE.fullmatch(fm.get("name", "")): errors.append(f"Invalid skill name: {p}")
         if not 1 <= len(fm.get("description", "")) <= 1024: errors.append(f"Missing/invalid skill description: {p}")
     for p in commands:
-        s = p.read_text(encoding="utf-8"); fm, _ = parse_frontmatter(s)
+        s = p.read_text(encoding="utf-8"); fm, body = parse_frontmatter(s)
         if not p.stem.startswith("maister-"): errors.append(f"Command ID is missing maister- prefix: {p}")
         if not FM_RE.match(s): errors.append(f"Command lacks frontmatter: {p}")
         if not fm.get("description"): errors.append(f"Command lacks description: {p}")
+        if body.split("\n", 1)[0] != command_marker(p.stem):
+            errors.append(f"Command text does not start with its version marker {command_marker(p.stem)}: {p}")
     try:
         config = json.loads((bundle / "opencode.json").read_text(encoding="utf-8"))
         if config.get("experimental", {}).get("todo") is not True:
@@ -1267,6 +1540,8 @@ def validate(bundle: Path, expected_agents: int, expected_skills: int, expected_
         errors.append("Missing Maister V2 compatibility plugin")
     else:
         plugin_text = plugin.read_text(encoding="utf-8")
+        if plugin_text.split("\n", 1)[0] != SIDE_BY_SIDE_MARKER:
+            errors.append(f"V2 plugin does not start with its marker comment {SIDE_BY_SIDE_MARKER}: {plugin}")
         required_markers = [
             'import { Plugin } from "@opencode/plugin"',
             "Plugin.define({",
@@ -1946,11 +2221,16 @@ def behaviour_report(auto_continue: bool = AUTO_CONTINUE_BUILT) -> list[str]:
     if auto_continue:
         lines += [
             "Built (probe P2). When a main session's turn ends normally in the middle of a workflow phase, with no open "
-            f"question form, the plugin sends it a message that starts with `{AUTO_CONTINUE_MARKER}`. It holds off while a "
+            f"question form, the plugin sends it a message that starts with `{AUTO_CONTINUE_MARKER}`. It sends nothing while "
+            "you were the last to act: you answered or closed a question, wrote in the chat, or interrupted the turn. That "
+            "ends when the main session itself starts new work: a subagent, a skill, a recognised test command, or a file "
+            "written outside `.maister/`. The plugin sees these calls, not what your answer meant. It holds off while a "
             "subagent runs or a waited-on command has not finished, and then sends "
             f"{AUTO_CONTINUE_GRACE_SECONDS} seconds after the last of them ends. It sends at most {AUTO_CONTINUE_LIMIT} in "
-            "a row, then waits for you; your next message, or a rewrite of the workflow's `orchestrator-state.yml`, "
-            "resets the count. It never prompts a subagent, and sends nothing after a turn that failed or was interrupted.", "",
+            "a row, then waits for you. Your answer, closing a question, your message or new work starts the count again; "
+            "loading a skill does not start the count again, and neither does a rewrite of the workflow's "
+            "`orchestrator-state.yml`. It never prompts a subagent, and sends nothing after a turn that failed or was "
+            "interrupted.", "",
             "A workflow belongs to the session that works on it: the main session that, itself or through a subagent, last "
             "wrote its `orchestrator-state.yml` since OpenCode started (seen through OpenCode's tool hooks). Only that "
             "session is continued, and reminded of a dashboard older than the state while the task is `pending` or "
@@ -1971,8 +2251,9 @@ def install_readme(auto_continue: bool = AUTO_CONTINUE_BUILT) -> str:
     stopped = (
         "If the turn of a main session ends in the middle of a phase of the workflow it works on (it has written that "
         "task's `orchestrator-state.yml` since OpenCode started), the plugin continues it with a message that "
-        f"starts with `{AUTO_CONTINUE_MARKER}`, at most {AUTO_CONTINUE_LIMIT} times in a row. If the run still stops, "
-        "type \"continue\"."
+        f"starts with `{AUTO_CONTINUE_MARKER}`, at most {AUTO_CONTINUE_LIMIT} times in a row. When you answer or close a "
+        "question, write in the chat or interrupt the turn, the plugin stops there and sends nothing until the session "
+        "starts new work. If the run still stops, type \"continue\"."
         if auto_continue else
         "Auto-continue is not built: if a run stops in the middle of a phase, type \"continue\"."
     )
@@ -1992,6 +2273,8 @@ A file that the installer created, rather than changed, is not in the backup. If
     return f"""# Install Maister globally in OpenCode V2
 
 Extract this bundle to a temporary folder, then follow the section for your platform. No project files need to be copied or modified.
+
+Do not copy the bundle's `opencode.json` or `AGENTS.md` over your own: that replaces your settings and instructions. The installers merge them.
 
 Both installers write to `$XDG_CONFIG_HOME/opencode`, or `~/.config/opencode` when that variable is not set. Besides the `maister-*` files they replace only the marked Maister section of `AGENTS.md`, and add the MCP server entries, `experimental.todo` and `experimental.subagent_depth` to `opencode.json` (or `opencode.jsonc`).
 
@@ -2227,7 +2510,7 @@ def main() -> int:
                     warnings.append(f"{n}: Claude command frontmatter field {field!r} has no direct V2 command equivalent and was omitted")
 
                 converted_command = (
-                    "---\n" + "\n".join(command_frontmatter) + "\n---\n\n" + body.lstrip()
+                    "---\n" + "\n".join(command_frontmatter) + "\n---\n" + command_marker(slug) + "\n\n" + body.lstrip()
                 ).encode("utf-8")
                 command_output = target / "commands" / command_output_rel
                 outputs[command_output] = converted_command
@@ -2244,6 +2527,8 @@ def main() -> int:
             outputs[target / "plugins/maister-compatibility/index.ts"] = PLUGIN_TS.encode("utf-8")
 
             guidance = """# Global Maister compatibility instructions for OpenCode V2
+
+This section applies to `maister-*` commands, skills and agents only. Work under any other name, `maister3-*` included, does not follow it.
 
 This section adapts the Maister workflow to OpenCode. Keep the original workflow gates and verification standards wherever possible.
 
@@ -2286,7 +2571,8 @@ Supported Maister slash commands are converted to native OpenCode Markdown comma
                 "- Claude's background flag on a shell command → \"in the background (see the long-command rule)\".",
                 "- Skill, agent and command IDs carry one `maister-` prefix.",
                 "- Session rules (plugin): every subagent runs in the background and its completed `<background-result>` is awaited; the main session does not end its turn in the middle of a phase; after a compaction it loads the skill and re-reads the state; the session that works on a workflow is reminded of a dashboard older than its state.",
-                "- Passages rewritten for OpenCode (waiting for `<background-result>`, the test-suite runner's timeout rules, loading the docs-manager skill, starting the mockup server, scope values) in: " + ", ".join(f"`{name}`" for name in dict.fromkeys(row[0] for row in PASSAGE_REWRITES)) + ".",
+                "- Beside Maister 3.x (plugin): a session belongs to the version it used last, by its skills, agents, commands or, for 2.x, a state file it wrote, and its subagents follow it. Only a 2.x session gets the session rules, the compaction text, the dashboard reminder and auto-continue; a session with no sign of either version gets one short note on `/maister-<name>`, and a 3.x session gets none of these texts. In a 3.x session the plugin also leaves questions, the foreground wait of test commands, and the shell commands of `general` and `explore` alone. `maister-*` agents are guarded in every session, and a state file with a top-level `workflow:` block (Maister 3.x's) is never continued.",
+                "- Passages rewritten for OpenCode (waiting for `<background-result>`, the test-suite runner's timeout rules, loading the docs-manager skill, starting the mockup server, the plugin-root note, scope values, the project's `AGENTS.md` sections) in: " + ", ".join(f"`{name}`" for name in dict.fromkeys(row[0] for row in PASSAGE_REWRITES)) + ".",
                 "- Source hook scripts are never executed. Their workflow-bootstrap and gate-reminder semantics are carried by the V2 `context` / `compaction` hooks; the destructive-command policy is ported to `permission.evaluate` with the source whitelist semantics. The shell guard is best-effort, not a security boundary.", "",
                 *behaviour_report(),
                 "## Content-preservation audit", "",

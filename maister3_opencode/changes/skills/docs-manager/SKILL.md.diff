@@ -1,0 +1,46 @@
+diff --git a/skills/docs-manager/SKILL.md b/skills/docs-manager/SKILL.md
+index 0c517a2aa50fb58d26122bfe048a842911d2830e..f049292f68fd9263faf0f6ef33f04d2693cdc832 100644
+--- a/skills/docs-manager/SKILL.md
++++ b/skills/docs-manager/SKILL.md
+@@ -95,7 +95,7 @@ Use this when a project doesn't have `.maister/docs/` or needs documentation for
+ 5. Write INDEX.md with Refresh INDEX.md — every copied file is new — one `## Standards: <folder>` section per copied folder; a folder that was not copied gets no section: the index maps only what the project holds.
+ 6. **MANDATORY - Update CLAUDE.md:**
+    - Check if `CLAUDE.md` exists in the project root; if not, create it — the integration is mandatory — and name it in the result
+-   - Add the documentation reference section (see "Manage CLAUDE.md Integration" operation)
++   - Add this version's documentation reference section, the one that names @.maister/docs/INDEX.md (see "Manage CLAUDE.md Integration" operation)
+    - Ensure it emphasizes reading INDEX.md at the beginning of any task
+ 7. Inform the caller about the documentation structure created
+ 
+@@ -207,7 +207,7 @@ Use this to show what documentation is bundled with this plugin and their instal
+    - Show installation status (bundled only, installed, or customized)
+    - If installed, show whether it differs from the baseline (customized)
+ 3. Show whether INDEX.md maps every document — the check's result
+-4. Show whether CLAUDE.md has documentation integration
++4. Show whether CLAUDE.md has this version's documentation integration, the section that names @.maister/docs/INDEX.md
+ 5. Remind the user that plugin documentation is baseline/reference only, and project documentation (if installed) is the source of truth
+ 
+ **Result:** The user sees a complete inventory of available baseline documentation and their installation status in the current project.
+@@ -221,11 +221,11 @@ Use this to ensure the project's CLAUDE.md properly integrates with the document
+ **What to do:**
+ 1. Check if `CLAUDE.md` exists in the project root
+ 2. If it doesn't exist, create it — the integration is mandatory — and name it in the result
+-3. Look for a documentation reference section in CLAUDE.md
++3. Look for this version's documentation reference section in CLAUDE.md: the section that names @.maister/docs/INDEX.md under its heading `## Maister 3 Documentation & Standards`. A section that names another path, or that carries the headings `## Project Documentation & Standards` or `## Maister Workflows`, belongs to another Maister version: it is never counted as this one's section, and it stays as it is.
+ 4. If the section doesn't exist or is incomplete:
+    - Print the template from the project root with `node <plugin root>/skills/workflow-engine/scripts/workflow.mjs reference --at="skills/docs-manager/references/claude-md-template.md"`, the plugin root two levels above this skill's base directory, as an absolute path — never the read tool, since the plugin sits outside the project
+-   - Add the template section to CLAUDE.md
+-5. Ensure the documentation section is placed prominently in CLAUDE.md (near the top)
++   - Add the template section to CLAUDE.md, beside any other Maister version's section, which stays as it is
++5. Ensure this version's documentation section is placed prominently in CLAUDE.md (near the top)
+ 6. Verify that the INDEX.md path is correct and the file exists, reading the path from the folder the instructions file sits in
+ 7. If `.maister/docs/` doesn't exist, suggest running the initialization operation first
+ 
+@@ -244,7 +244,7 @@ Use this to check that documentation is consistent, up-to-date, and properly int
+ 2. **Check INDEX.md:** run the check and report its failures (unindexed documents, dead or duplicate entries, conflict markers) and its warnings (entries past their guide, dates, ticket references, counts, standards files past their guide)
+ 3. **Check CLAUDE.md integration:**
+    - Verify CLAUDE.md exists
+-   - Verify it contains documentation reference section
++   - Verify it contains this version's documentation reference section, the one that names @.maister/docs/INDEX.md under its heading `## Maister 3 Documentation & Standards`: another Maister version's section is never counted as it, and never counted as this one's
+    - Verify it uses valid file reference format: @.maister/docs/INDEX.md (with @ prefix, without backticks)
+    - Warn if using incorrect formats like `.maister/docs/INDEX.md` or `@.maister/docs/INDEX.md` (backticks)
+ 4. **Check project documentation:**

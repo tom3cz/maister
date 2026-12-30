@@ -11,3 +11,9 @@
 .maister/
 /.worktrees/
 .playwright-mcp/
+
+# Python caches and converter output
+__pycache__/
+/dist/
+/maister-opencode-v2/
+/maister3-opencode-v2/

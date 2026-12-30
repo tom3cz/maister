@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "note": "A made-up policy that holds the one question of held.yml for a person's approval.",
+  "floor": {"floor-a": {"description": "A made-up floor id."}},
+  "families": {
+    "signed-family": {"class": "approve", "description": "Needs a person's approval."},
+    "fallback-family": {"class": "consult", "description": "Read for a question with no row."}
+  },
+  "unknown_family": "fallback-family",
+  "table": [
+    {"workflow": "pause-held", "id": "finish-choice", "kind": "question", "families": ["signed-family"]}
+  ],
+  "bands": {
+    "clear": {"description": "No raise of its own."},
+    "toss-up": {"description": "At least approve.", "at_least": "approve"}
+  },
+  "ceilings": {
+    "approve": {"settles": "decide-alone", "delegates": false, "description": "Settles only what needs nobody."},
+    "advice": {"settles": "record", "delegates": false, "description": "Settles and records."},
+    "decide": {"settles": "consult", "delegates": true, "description": "Names consult, which the run never settles."}
+  }
+}

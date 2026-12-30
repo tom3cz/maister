@@ -1,0 +1,15 @@
+diff --git a/skills/mockup-studio/references/turn-contract.md b/skills/mockup-studio/references/turn-contract.md
+index f4f3efd59ea13d5b94e4821016e1f4c83110a8c3..a63005cb0ebaacac65ba040fc25543da6739b982 100644
+--- a/skills/mockup-studio/references/turn-contract.md
++++ b/skills/mockup-studio/references/turn-contract.md
+@@ -365,8 +365,9 @@ report the failure. The write primitives' own codes are always reported as `fold
+ | `render-threw` | `frames.mjs` | A `render` threw, or there is no `render`. Fall back (`render-failed`) |
+ | `folder-unwritable` | `frames.mjs` | `.frames.json` could not be written. Fall back (`render-failed`) |
+ | `root-missing` | viewer `start` | The folder to serve does not exist; nothing started. Run `begin` first, or pass the folder that holds `versions/` |
+-| `ports-busy` | viewer `start` | 3847–3850 are all taken; nothing started. Open the pages by `file://` path, or skip the look pass with a note |
++| `ports-busy` | viewer `start` | 3857–3860 are all taken; nothing started. Open the pages by `file://` path, or skip the look pass with a note |
+ | `folder-unwritable` | viewer `start` | The viewer could not record its pid file and has already ended. Make the folder writable, or skip the look pass with a note |
++| `task-of-another-maister` | every verb, `frames.mjs`, viewer `start` and `stop` | The folder belongs to the other Maister. Nothing was written; a turn ends here, at `begin`. Pass the message on: it says where to go on |
+ 
+ **Falling back from a prototype.** A `frames.mjs` refusal writes nothing, but an older
+ `.frames.json` from an earlier attempt stays: delete it before `finish`, write the sketch screens

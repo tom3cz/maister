@@ -1,0 +1,33 @@
+# One question the policy beside this file holds for a person's approval, so the
+# run raises `held-approval` before it closes.
+name: pause-held
+version: 1
+description: "Outlines the work, chooses how to finish it and closes."
+
+nodes:
+  outline:
+    uses: direct:outline
+    needs: []
+
+  outline-approval:
+    type: gate
+    needs: [outline]
+    ask: "Outline written. Continue?"
+    options:
+      continue-past-outline: continue
+      stop-at-outline: stop
+
+  choosing:
+    uses: direct:choosing
+    needs: [outline-approval]
+
+  closing:
+    uses: direct:closing
+    needs: [choosing]
+
+display:
+  titles:
+    outline: Outline
+    outline-approval: Outline approval
+    choosing: Choosing
+    closing: Closing

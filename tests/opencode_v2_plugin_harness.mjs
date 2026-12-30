@@ -4,7 +4,8 @@
 //   node tests/opencode_v2_plugin_harness.mjs <plugin index.ts> <work folder>   (scenario JSON on stdin)
 //
 // It strips the plugin's types with `module.stripTypeScriptTypes`, writes the result to
-// <work folder>/plugin.mjs beside a stub `@opencode/plugin` (`Plugin.define` returns its argument),
+// <work folder>/config/plugins/maister-compatibility/plugin.mjs, the place an installed plugin has in an
+// OpenCode configuration folder, beside a stub `@opencode/plugin` (`Plugin.define` returns its argument),
 // imports it and runs `setup` against a fake `ctx` that records every hook. The scenario then
 // drives those hooks and the event stream, and the harness prints one JSON object:
 //   { setup: "ok" | "failed", setupError?, hooks: [registration order], logs: [console.error lines],
@@ -19,14 +20,19 @@
 // (it streams them by default, before the call resolves, as the race the plugin must survive),
 // steps: [...] }. Hook names: permission.evaluate, session.context, session.compaction,
 // shell.create.before, tool.execute.before, tool.execute.after, event.subscribe. Steps:
-//   { op: "event", type, data }                       push one event to the stream; result null
-//   { op: "context", sessionID, agent }               run the context hooks; result: pushed texts
-//   { op: "compaction", sessionID }                   run the compaction hooks; result: pushed texts
+//   { op: "event", type, data }                       push one event to the stream (session.skill.activated and a
+//                                                     session.inbox.enqueued with attached skills included);
+//                                                     result null
+//   { op: "context", sessionID, agent, messages? }    run the context hooks on the session's messages
+//                                                     ({ id, role, content: [{ type, text }] }, default none);
+//                                                     result: pushed texts
+//   { op: "compaction", sessionID, messages? }        run the compaction hooks; result: pushed texts
 //   { op: "shell", command, timeout }                 run create.before; result: { timeout }
 //   { op: "tool", sessionID, agent?, tool, input, status?, during?: [steps] }
 //                                                     run the tool hooks of one call: execute.before, then the
 //                                                     `during` steps (what the call does), then execute.after
-//                                                     with status (default "completed"); result null
+//                                                     with status (default "completed"); result: the results
+//                                                     of the `during` steps
 //   { op: "permission", sessionID, agent, action, resources }   result: { effect, message }
 //   { op: "touch", path, offsetSeconds, content? }    write the project file (if missing, or always when
 //                                                     content is given), set its mtime to the fake
@@ -56,7 +62,8 @@ const stub = join(workFolder, 'node_modules', '@opencode', 'plugin');
 mkdirSync(stub, { recursive: true });
 writeFileSync(join(stub, 'package.json'), JSON.stringify({ name: '@opencode/plugin', type: 'module', main: 'index.mjs' }));
 writeFileSync(join(stub, 'index.mjs'), 'export const Plugin = { define: (definition) => definition };\n');
-const stripped = join(workFolder, 'plugin.mjs');
+const stripped = join(workFolder, 'config', 'plugins', 'maister-compatibility', 'plugin.mjs');
+mkdirSync(dirname(stripped), { recursive: true });
 let source = stripTypeScriptTypes(readFileSync(pluginPath, 'utf8'));
 // Reach the module-level `timers` object without a named export in the plugin itself.
 if (/^const timers = /m.test(source)) source += '\nexport { timers as __maisterTimers };\n';
@@ -142,12 +149,14 @@ const texts = (event) => event.system.map((part) => part.text);
 const steps = {
   async event(step) { pushEvent({ type: step.type, data: step.data }); await settle(); return null; },
   async context(step) {
-    const event = { sessionID: step.sessionID, agent: step.agent, system: [], messages: [], tools: [] };
-    return texts(await run('session.context', event));
+    const event = { sessionID: step.sessionID, agent: step.agent, system: [], messages: step.messages ?? [], tools: [], options: step.options ?? {} };
+    const given = texts(await run('session.context', event));
+    return step.options ? { given, options: event.options } : given;
   },
   async compaction(step) {
-    const event = { sessionID: step.sessionID, system: [], messages: [] };
-    return texts(await run('session.compaction', event));
+    const event = { sessionID: step.sessionID, system: [], messages: step.messages ?? [], options: step.options ?? {} };
+    const given = texts(await run('session.compaction', event));
+    return step.options ? { given, options: event.options } : given;
   },
   async shell(step) {
     const event = { command: step.command, cwd: project, timeout: step.timeout, shell: '/bin/bash', env: {} };
@@ -158,9 +167,10 @@ const steps = {
     const call = { tool: step.tool, sessionID: step.sessionID, agent: step.agent ?? 'build',
       messageID: 'msg_tool', id: `call_${++calls}`, input: step.input ?? {} };
     await run('tool.execute.before', { ...call });
-    for (const inner of step.during ?? []) await steps[inner.op](inner);
+    const results = [];
+    for (const inner of step.during ?? []) results.push(await steps[inner.op](inner));
     await run('tool.execute.after', { ...call, status: step.status ?? 'completed' });
-    return null;
+    return results;
   },
   async permission(step) {
     const event = { sessionID: step.sessionID, agent: step.agent, action: step.action, resources: step.resources ?? ['*'], effect: 'allow' };

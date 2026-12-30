@@ -1,0 +1,77 @@
+# Three checkpoints in a row, one for each place "Pause here" can stand: a full
+# one with four options, one with no stop, and one with more options than the
+# question lists, whose stop is only named in the question.
+name: pause-checkpoints
+version: 1
+description: "Drafts, polishes and widens one piece of work, with a checkpoint after each."
+
+nodes:
+  draft:
+    uses: direct:draft
+    needs: []
+
+  draft-approval:
+    type: gate
+    needs: [draft]
+    ask: "Draft written. Continue?"
+    options:
+      polish-lightly: {effect: continue, sets: {full: false}}
+      polish-fully: {effect: continue, sets: {full: true}}
+      redo-draft: {effect: revise, reruns: draft}
+      stop-at-draft: stop
+
+  polish:
+    uses: direct:polish
+    needs: [draft-approval]
+
+  polish-approval:
+    type: gate
+    needs: [polish]
+    ask: "Polished. Continue?"
+    options:
+      widen-one: {effect: continue, sets: {all: false}}
+      widen-all: {effect: continue, sets: {all: true}}
+
+  widen:
+    uses: direct:widen
+    needs: [polish-approval]
+
+  widen-approval:
+    type: gate
+    needs: [widen]
+    ask: "Widened. Continue?"
+    options:
+      close-short: {effect: continue, sets: {long: false, rest: false}}
+      close-long: {effect: continue, sets: {long: true, rest: false}}
+      close-later: {effect: continue, sets: {long: false, rest: true}}
+      redo-widen: {effect: revise, reruns: widen}
+      stop-at-widen: stop
+
+  wrap:
+    uses: direct:wrap
+    needs: [widen-approval]
+
+display:
+  titles:
+    draft: Draft
+    draft-approval: Approve the draft
+    polish: Polish
+    polish-approval: Approve the polish
+    widen: Widening
+    widen-approval: Approve the widening
+    wrap: Wrap-up
+  option_labels:
+    draft-approval:
+      polish-lightly: "Polish lightly"
+      polish-fully: "Polish fully"
+      redo-draft: "Redo the draft"
+      stop-at-draft: "Stop here"
+    polish-approval:
+      widen-one: "Widen one part"
+      widen-all: "Widen every part"
+    widen-approval:
+      close-short: "Close with a short note"
+      close-long: "Close with a long note"
+      close-later: "Close and list the rest"
+      redo-widen: "Redo the widening"
+      stop-at-widen: "Stop here"
