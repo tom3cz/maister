@@ -1,0 +1,9 @@
+{
+  "plain":       { "steps": [ { "text": "$TICKET" } ] },
+  "quick":       { "maister3": true, "steps": [ { "command": "maister3-quick-dev", "text": "$TICKET" } ] },
+  "openspec":    { "openspec": true, "steps": [ { "skill": "openspec-propose", "text": "$TICKET" }, { "skill": "openspec-apply-change", "text": "Apply the change you proposed." } ] },
+  "full":        { "maister3": true, "steps": [ { "command": "maister3-development", "text": "$TICKET", "quietSeconds": 60, "nudges": 3, "until": "maister3-run-over" } ] },
+
+  "quickreview": { "tried": false, "maister3": true, "steps": [ { "command": "maister3-quick-dev", "text": "$TICKET" }, { "command": "maister3-reviews-code-risk", "text": "", "quietSeconds": 40 }, { "text": "Fix the findings of that review that are worth fixing." } ] },
+  "superpowers": { "tried": false, "plugins": ["$WORK/tools/superpowers"], "steps": [ { "text": "$TICKET", "quietSeconds": 40, "nudges": 6, "nudgeText": "Yes, go on with your recommendation.", "until": "src/discounts.mjs" } ] }
+}

@@ -1,0 +1,6 @@
+[
+  { "code": "SPRING10", "type": "percent", "value": 10 },
+  { "code": "FIVER", "type": "fixed", "value": 500, "minSubtotal": 2000 },
+  { "code": "MAY20", "type": "percent", "value": 20, "expires": "2026-05-31" },
+  { "code": "BIG100", "type": "fixed", "value": 10000 }
+]

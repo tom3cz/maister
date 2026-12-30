@@ -1,0 +1,415 @@
+diff --git a/README.md b/README.md
+index 18129b8..320be63 100644
+--- a/README.md
++++ b/README.md
+@@ -3,4 +3,4 @@
+ Carts, invoices and exports for a small shop. No dependencies, Node 20+.
+ 
+ - `npm test` runs the tests.
+-- `node src/cli.mjs <cart.json> <command>`: `add <sku> <qty>`, `remove <sku>`, `show`, `export`.
++- `node src/cli.mjs <cart.json> <command>`: `add <sku> <qty>`, `remove <sku>`, `apply <code>`, `remove-code`, `show`, `export`.
+diff --git a/src/cart.mjs b/src/cart.mjs
+index 4fed747..7bdf6c1 100644
+--- a/src/cart.mjs
++++ b/src/cart.mjs
+@@ -12,12 +12,12 @@ export function addLine(cart, sku, quantity) {
+   const lines = known
+     ? cart.lines.map((line) => (line.sku === sku ? { ...line, quantity: line.quantity + quantity } : line))
+     : [...cart.lines, { sku, quantity }];
+-  return { lines };
++  return { ...cart, lines };
+ }
+ 
+ export function removeLine(cart, sku) {
+   if (!cart.lines.some((line) => line.sku === sku)) throw new AppError('LINE_MISSING', `${sku} is not in the cart`);
+-  return { lines: cart.lines.filter((line) => line.sku !== sku) };
++  return { ...cart, lines: cart.lines.filter((line) => line.sku !== sku) };
+ }
+ 
+ export function subtotal(cart) {
+diff --git a/src/cli.mjs b/src/cli.mjs
+index 7a344c1..561dfa7 100644
+--- a/src/cli.mjs
++++ b/src/cli.mjs
+@@ -1,4 +1,5 @@
+ import { addLine, removeLine } from './cart.mjs';
++import { applyDiscount, removeDiscount } from './discounts.mjs';
+ import { AppError } from './errors.mjs';
+ import { toCsv } from './export.mjs';
+ import { buildInvoice, renderInvoice } from './invoice.mjs';
+@@ -10,6 +11,8 @@ try {
+   const cart = loadCart(file);
+   if (command === 'add') saveCart(file, addLine(cart, args[0], Number(args[1])));
+   else if (command === 'remove') saveCart(file, removeLine(cart, args[0]));
++  else if (command === 'apply') saveCart(file, applyDiscount(cart, args[0]));
++  else if (command === 'remove-code') saveCart(file, removeDiscount(cart));
+   else if (command === 'show') console.log(renderInvoice(buildInvoice(cart)));
+   else if (command === 'export') process.stdout.write(toCsv(buildInvoice(cart)));
+   else throw new AppError('COMMAND_UNKNOWN', `No command ${command}`);
+diff --git a/src/discounts.mjs b/src/discounts.mjs
+new file mode 100644
+index 0000000..07b94b5
+--- /dev/null
++++ b/src/discounts.mjs
+@@ -0,0 +1,67 @@
++import { readFileSync } from 'node:fs';
++import { subtotal } from './cart.mjs';
++import { AppError } from './errors.mjs';
++import { percentOf } from './money.mjs';
++
++const DISCOUNTS = JSON.parse(readFileSync(new URL('../data/discounts.json', import.meta.url), 'utf8'));
++
++const normalise = (code) => String(code ?? '').trim().toUpperCase();
++
++/** The entry in data/discounts.json for a code typed by a customer, or undefined. */
++export function findDiscount(code) {
++  const wanted = normalise(code);
++  return DISCOUNTS.find((entry) => normalise(entry.code) === wanted);
++}
++
++/** Returns a new cart with the code set; refuses codes that are unknown, expired or below their minimum. */
++export function applyDiscount(cart, code, { now = new Date() } = {}) {
++  const entry = findDiscount(code);
++  if (!entry) throw new AppError('DISCOUNT_UNKNOWN', `No discount code ${String(code ?? '').trim()}`);
++  if (entry.expires !== undefined && now.toISOString().slice(0, 10) > entry.expires) {
++    throw new AppError('DISCOUNT_EXPIRED', `${entry.code} expired on ${entry.expires}`);
++  }
++  if (entry.minSubtotal !== undefined && subtotal(cart) < entry.minSubtotal) {
++    throw new AppError('DISCOUNT_MIN_SUBTOTAL', `${entry.code} needs a subtotal of at least ${entry.minSubtotal} cents`);
++  }
++  return { ...cart, discountCode: entry.code };
++}
++
++/** Returns a new cart without a discount code. */
++export function removeDiscount(cart) {
++  const { discountCode, ...rest } = cart;
++  return rest;
++}
++
++/**
++ * The invoice discount in cents for a stored code. `base` is the net of the goods lines;
++ * `total` is the cart subtotal, which the code's minimum is checked against.
++ * Zero when there is no code, the code is no longer known, or the subtotal is below its minimum.
++ */
++export function invoiceDiscount(code, total, base) {
++  const entry = findDiscount(code);
++  if (!entry || base <= 0) return 0;
++  if (entry.minSubtotal !== undefined && total < entry.minSubtotal) return 0;
++  const amount = entry.type === 'percent' ? percentOf(base, entry.value) : entry.value;
++  return Math.min(amount, base);
++}
++
++/**
++ * Splits `total` cents over `nets` in proportion to each net; the shares add up to `total` exactly.
++ * Leftover cents go to the largest fractional remainders, ties to the earlier line.
++ */
++export function splitDiscount(total, nets) {
++  const base = nets.reduce((sum, net) => sum + net, 0);
++  if (total === 0 || base === 0) return nets.map(() => 0);
++  const exact = nets.map((net) => total * net);
++  const shares = exact.map((x) => Math.floor(x / base));
++  let leftover = total - shares.reduce((sum, share) => sum + share, 0);
++  const order = [...nets.keys()]
++    .filter((i) => nets[i] > 0)
++    .sort((a, b) => (exact[b] % base) - (exact[a] % base) || a - b);
++  for (const i of order) {
++    if (leftover === 0) break;
++    shares[i] += 1;
++    leftover -= 1;
++  }
++  return shares;
++}
+diff --git a/src/errors.mjs b/src/errors.mjs
+index a237eb3..5fc0fff 100644
+--- a/src/errors.mjs
++++ b/src/errors.mjs
+@@ -1,4 +1,13 @@
+-export const ERROR_CODES = ['PRODUCT_UNKNOWN', 'QUANTITY_INVALID', 'LINE_MISSING', 'FILE_VERSION', 'COMMAND_UNKNOWN'];
++export const ERROR_CODES = [
++  'PRODUCT_UNKNOWN',
++  'QUANTITY_INVALID',
++  'LINE_MISSING',
++  'FILE_VERSION',
++  'COMMAND_UNKNOWN',
++  'DISCOUNT_UNKNOWN',
++  'DISCOUNT_EXPIRED',
++  'DISCOUNT_MIN_SUBTOTAL',
++];
+ 
+ export class AppError extends Error {
+   constructor(code, message) {
+diff --git a/src/export.mjs b/src/export.mjs
+index 4a2d29b..046e3a7 100644
+--- a/src/export.mjs
++++ b/src/export.mjs
+@@ -1,9 +1,12 @@
+ import { format } from './money.mjs';
+ 
+-const COLUMNS = ['sku', 'quantity', 'net', 'tax'];
++// New columns go at the end: the accounting system reads them by position.
++const COLUMNS = ['sku', 'quantity', 'net', 'tax', 'discount'];
+ 
+ /** One row per invoice line. */
+ export function toCsv(invoice) {
+-  const rows = invoice.lines.map((line) => [line.sku, line.quantity, format(line.net), format(line.tax)].join(','));
++  const rows = invoice.lines.map((line) =>
++    [line.sku, line.quantity, format(line.net), format(line.tax), format(line.discount)].join(','),
++  );
+   return [COLUMNS.join(','), ...rows].join('\n') + '\n';
+ }
+diff --git a/src/invoice.mjs b/src/invoice.mjs
+index afa5418..a2d981a 100644
+--- a/src/invoice.mjs
++++ b/src/invoice.mjs
+@@ -1,19 +1,39 @@
+ import { findProduct } from './catalog.mjs';
+ import { subtotal } from './cart.mjs';
++import { invoiceDiscount, splitDiscount } from './discounts.mjs';
+ import { format, percentOf } from './money.mjs';
+ 
+ export function buildInvoice(cart) {
+-  const lines = cart.lines.map(({ sku, quantity }) => {
+-    const { name, price, taxRate } = findProduct(sku);
+-    const net = price * quantity;
+-    return { sku, name, quantity, net, tax: percentOf(net, taxRate) };
++  const priced = cart.lines.map(({ sku, quantity }) => {
++    const { name, price, kind, taxRate } = findProduct(sku);
++    return { sku, name, quantity, net: price * quantity, taxRate, goods: kind !== 'giftcard' };
+   });
+   const net = subtotal(cart);
++  // Gift cards are a means of payment: no discount applies to them.
++  const discountable = priced.map((line) => (line.goods ? line.net : 0));
++  const base = discountable.reduce((sum, each) => sum + each, 0);
++  const discount = invoiceDiscount(cart.discountCode, net, base);
++  const shares = splitDiscount(discount, discountable);
++  const lines = priced.map(({ sku, name, quantity, net: lineNet, taxRate }, i) => ({
++    sku,
++    name,
++    quantity,
++    net: lineNet,
++    discount: shares[i],
++    tax: percentOf(lineNet - shares[i], taxRate),
++  }));
+   const tax = lines.reduce((sum, line) => sum + line.tax, 0);
+-  return { lines, subtotal: net, tax, total: net + tax };
++  return { lines, subtotal: net, discount, discountCode: cart.discountCode ?? null, tax, total: net - discount + tax };
+ }
+ 
+ export function renderInvoice(invoice) {
+   const rows = invoice.lines.map((line) => `${line.quantity} x ${line.name}: ${format(line.net)}`);
+-  return [...rows, `Subtotal: ${format(invoice.subtotal)}`, `Tax: ${format(invoice.tax)}`, `Total: ${format(invoice.total)}`].join('\n');
++  const discountRow = invoice.discount > 0 ? [`Discount (${invoice.discountCode}): -${format(invoice.discount)}`] : [];
++  return [
++    ...rows,
++    `Subtotal: ${format(invoice.subtotal)}`,
++    ...discountRow,
++    `Tax: ${format(invoice.tax)}`,
++    `Total: ${format(invoice.total)}`,
++  ].join('\n');
+ }
+diff --git a/src/store.mjs b/src/store.mjs
+index 3f2eb70..f97a336 100644
+--- a/src/store.mjs
++++ b/src/store.mjs
+@@ -2,7 +2,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+ import { createCart } from './cart.mjs';
+ import { AppError } from './errors.mjs';
+ 
+-const VERSION = 2;
++const VERSION = 3;
++const READABLE = [2, 3];
+ 
+ /** Version 1 kept the lines as `{ sku: quantity }`. */
+ function upgrade(data) {
+@@ -13,10 +14,14 @@ function upgrade(data) {
+ export function loadCart(file) {
+   if (!existsSync(file)) return createCart();
+   const data = upgrade(JSON.parse(readFileSync(file, 'utf8')));
+-  if (data.version !== VERSION) throw new AppError('FILE_VERSION', `Cannot read version ${data.version}`);
+-  return { lines: data.lines };
++  if (!READABLE.includes(data.version)) throw new AppError('FILE_VERSION', `Cannot read version ${data.version}`);
++  const cart = { lines: data.lines };
++  if (data.discountCode !== undefined) cart.discountCode = data.discountCode;
++  return cart;
+ }
+ 
+ export function saveCart(file, cart) {
+-  writeFileSync(file, JSON.stringify({ version: VERSION, lines: cart.lines }, null, 2) + '\n');
++  const data = { version: VERSION, lines: cart.lines };
++  if (cart.discountCode !== undefined) data.discountCode = cart.discountCode;
++  writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+ }
+diff --git a/test/discounts.test.mjs b/test/discounts.test.mjs
+new file mode 100644
+index 0000000..94aaf55
+--- /dev/null
++++ b/test/discounts.test.mjs
+@@ -0,0 +1,122 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { addLine, createCart, removeLine } from '../src/cart.mjs';
++import { toCsv } from '../src/export.mjs';
++import { applyDiscount, removeDiscount, splitDiscount } from '../src/discounts.mjs';
++import { buildInvoice, renderInvoice } from '../src/invoice.mjs';
++
++const cart = () => addLine(addLine(createCart(), 'MUG', 2), 'BOOK', 1);
++const errorCode = (fn) => {
++  try {
++    fn();
++  } catch (error) {
++    return error.code;
++  }
++  return 'no error';
++};
++
++test('applies a code typed in any case with stray spaces, as written in the data file', () => {
++  assert.equal(applyDiscount(cart(), '  spring10 ').discountCode, 'SPRING10');
++});
++
++test('refuses unknown and empty codes', () => {
++  assert.equal(errorCode(() => applyDiscount(cart(), 'NOPE')), 'DISCOUNT_UNKNOWN');
++  assert.equal(errorCode(() => applyDiscount(cart(), '')), 'DISCOUNT_UNKNOWN');
++  assert.equal(errorCode(() => applyDiscount(cart(), '   ')), 'DISCOUNT_UNKNOWN');
++});
++
++test('refuses an expired code, with the last day inclusive in UTC', () => {
++  assert.equal(applyDiscount(cart(), 'MAY20', { now: new Date('2026-05-31T23:59:59Z') }).discountCode, 'MAY20');
++  assert.equal(
++    errorCode(() => applyDiscount(cart(), 'MAY20', { now: new Date('2026-06-01T00:00:00Z') })),
++    'DISCOUNT_EXPIRED',
++  );
++});
++
++test('refuses a cart below the minimum subtotal', () => {
++  const small = addLine(createCart(), 'PEN', 6); // 1998, below FIVER's 2000
++  assert.equal(errorCode(() => applyDiscount(small, 'FIVER')), 'DISCOUNT_MIN_SUBTOTAL');
++  assert.equal(applyDiscount(cart(), 'FIVER').discountCode, 'FIVER'); // 6548
++});
++
++test('a second code replaces the first and the input cart is not changed', () => {
++  const first = applyDiscount(cart(), 'SPRING10');
++  const second = applyDiscount(first, 'BIG100');
++  assert.equal(second.discountCode, 'BIG100');
++  assert.equal(first.discountCode, 'SPRING10');
++  assert.equal(cart().discountCode, undefined);
++});
++
++test('removes a code, and removing with no code is fine', () => {
++  assert.equal('discountCode' in removeDiscount(applyDiscount(cart(), 'SPRING10')), false);
++  assert.deepEqual(removeDiscount(cart()), cart());
++});
++
++test('the code stays when lines change, even below the minimum', () => {
++  const withFiver = applyDiscount(cart(), 'FIVER');
++  assert.equal(addLine(withFiver, 'PEN', 1).discountCode, 'FIVER');
++  assert.equal(removeLine(withFiver, 'BOOK').discountCode, 'FIVER');
++});
++
++test('splits a discount over lines with the shares adding up exactly', () => {
++  assert.deepEqual(splitDiscount(655, [2598, 3950]), [260, 395]);
++  assert.deepEqual(splitDiscount(10, [1, 1, 1]), [4, 3, 3]);
++  assert.deepEqual(splitDiscount(5, [0, 7, 0]), [0, 5, 0]);
++  assert.deepEqual(splitDiscount(0, [3, 4]), [0, 0]);
++});
++
++test('builds an invoice with a discount split over the lines and tax after it', () => {
++  const invoice = buildInvoice(applyDiscount(cart(), 'SPRING10'));
++  assert.equal(invoice.subtotal, 6548);
++  assert.equal(invoice.discount, 655);
++  assert.deepEqual(invoice.lines.map((line) => line.discount), [260, 395]);
++  assert.equal(invoice.tax, 538 + 178);
++  assert.equal(invoice.total, 6609);
++});
++
++test('renders the discount line after the subtotal', () => {
++  assert.equal(
++    renderInvoice(buildInvoice(applyDiscount(cart(), 'SPRING10'))),
++    '2 x Mug: 25.98\n1 x Book: 39.50\nSubtotal: 65.48\nDiscount (SPRING10): -6.55\nTax: 7.16\nTotal: 66.09',
++  );
++});
++
++test('exports the discount column', () => {
++  assert.equal(
++    toCsv(buildInvoice(applyDiscount(cart(), 'SPRING10'))),
++    'sku,quantity,net,tax,discount\nMUG,2,25.98,5.38,2.60\nBOOK,1,39.50,1.78,3.95\n',
++  );
++});
++
++test('gift cards get no discount and no tax', () => {
++  const invoice = buildInvoice(applyDiscount(addLine(addLine(createCart(), 'GIFT50', 1), 'BOOK', 1), 'SPRING10'));
++  assert.equal(invoice.discount, 395);
++  assert.deepEqual(invoice.lines.map((line) => line.discount), [0, 395]);
++  assert.equal(invoice.lines[0].tax, 0);
++});
++
++test('a cart with no code has no discount anywhere', () => {
++  const invoice = buildInvoice(cart());
++  assert.equal(invoice.discount, 0);
++  assert.deepEqual(invoice.lines.map((line) => line.discount), [0, 0]);
++});
++
++test('a fixed discount is capped at what it applies to', () => {
++  const invoice = buildInvoice(applyDiscount(addLine(createCart(), 'PEN', 1), 'BIG100'));
++  assert.equal(invoice.discount, 333);
++  assert.equal(invoice.total, 0);
++});
++
++test('below the minimum at invoice time the discount is 0 and the code stays', () => {
++  const withBook = addLine(addLine(createCart(), 'PEN', 6), 'BOOK', 1); // 5948, enough to apply
++  const dropped = removeLine(applyDiscount(withBook, 'FIVER'), 'BOOK'); // back to 1998
++  const invoice = buildInvoice(dropped);
++  assert.equal(invoice.discount, 0);
++  assert.equal(dropped.discountCode, 'FIVER');
++});
++
++test('a stored code missing from the data file gives no discount and no error', () => {
++  const invoice = buildInvoice({ ...cart(), discountCode: 'OLDCODE' });
++  assert.equal(invoice.discount, 0);
++  assert.equal(renderInvoice(invoice).includes('Discount'), false);
++});
+diff --git a/test/orders.test.mjs b/test/orders.test.mjs
+index 732707c..c11bdd9 100644
+--- a/test/orders.test.mjs
++++ b/test/orders.test.mjs
+@@ -1,5 +1,5 @@
+ import assert from 'node:assert/strict';
+-import { mkdtempSync, writeFileSync } from 'node:fs';
++import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+ import { tmpdir } from 'node:os';
+ import { join } from 'node:path';
+ import { test } from 'node:test';
+@@ -23,13 +23,32 @@ test('builds and renders an invoice', () => {
+ });
+ 
+ test('exports CSV', () => {
+-  assert.equal(toCsv(buildInvoice(cart())), 'sku,quantity,net,tax\nMUG,2,25.98,5.98\nBOOK,1,39.50,1.98\n');
++  assert.equal(
++    toCsv(buildInvoice(cart())),
++    'sku,quantity,net,tax,discount\nMUG,2,25.98,5.98,0.00\nBOOK,1,39.50,1.98,0.00\n',
++  );
+ });
+ 
+-test('saves, loads and reads version 1', () => {
++test('saves, loads and reads version 1 and 2', () => {
+   const file = join(mkdtempSync(join(tmpdir(), 'orders-')), 'cart.json');
+   saveCart(file, cart());
+   assert.deepEqual(loadCart(file), cart());
+   writeFileSync(file, JSON.stringify({ version: 1, lines: { MUG: 2 } }));
+   assert.deepEqual(loadCart(file).lines, [{ sku: 'MUG', quantity: 2 }]);
++  writeFileSync(file, JSON.stringify({ version: 2, lines: [{ sku: 'MUG', quantity: 2 }] }));
++  assert.deepEqual(loadCart(file), { lines: [{ sku: 'MUG', quantity: 2 }] });
++});
++
++test('saves and loads the discount code with the cart', () => {
++  const file = join(mkdtempSync(join(tmpdir(), 'orders-')), 'cart.json');
++  const coded = { ...cart(), discountCode: 'SPRING10' };
++  saveCart(file, coded);
++  assert.equal(JSON.parse(readFileSync(file, 'utf8')).version, 3);
++  assert.deepEqual(loadCart(file), coded);
++});
++
++test('refuses a file of an unknown version', () => {
++  const file = join(mkdtempSync(join(tmpdir(), 'orders-')), 'cart.json');
++  writeFileSync(file, JSON.stringify({ version: 4, lines: [] }));
++  assert.throws(() => loadCart(file), { code: 'FILE_VERSION' });
+ });
